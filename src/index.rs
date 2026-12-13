@@ -13,8 +13,9 @@ use tantivy::schema::{
 };
 use tantivy::{Index, TantivyDocument, Term, doc};
 
+use crate::fresh;
 use crate::normalize::{for_index, for_query};
-use crate::store::Store;
+use crate::store::{Store, now};
 
 struct Fields {
     url: Field,
@@ -213,14 +214,25 @@ impl SearchIndex {
         let collect = |query: &BooleanQuery| {
             searcher.search(query, &TopDocs::with_limit(limit).order_by_score())
         };
-        let mut found = collect(&self.full_query(&terms))?;
+        // Tier 0 holds every word, tier 1 only some of them.
+        let mut found: Vec<(u8, f32, tantivy::DocAddress)> = collect(&self.full_query(&terms))?
+            .into_iter()
+            .map(|(score, address)| (0, score, address))
+            .collect();
         if found.len() < wanted && terms.len() > 1 {
-            found.extend(collect(&self.query(&terms, Occur::Should))?);
+            let partial = collect(&self.query(&terms, Occur::Should))?;
+            found.extend(
+                partial
+                    .into_iter()
+                    .map(|(score, address)| (1, score, address)),
+            );
         }
+        let sensitive = fresh::is_time_sensitive(&terms);
+        let today = now() / 86_400;
         let mut seen = HashSet::new();
         let mut titles = HashSet::new();
         let mut ranked = Vec::new();
-        for (score, address) in found {
+        for (tier, mut score, address) in found {
             if !seen.insert(address) {
                 continue;
             }
@@ -239,8 +251,17 @@ impl SearchIndex {
             if !title.is_empty() && !titles.insert((site.clone(), title)) {
                 continue;
             }
-            ranked.push((site, (score, host, d)));
+            if sensitive {
+                score *= fresh::factor(&d.title, today);
+            }
+            ranked.push((tier, site, (score, host, d)));
         }
+        // Stable, so equal scores keep the index order.
+        ranked.sort_by(|a, b| a.0.cmp(&b.0).then(b.2.0.total_cmp(&a.2.0)));
+        let ranked = ranked
+            .into_iter()
+            .map(|(_, site, item)| (site, item))
+            .collect();
         let mut hits = Vec::new();
         for (score, host, d) in diverse_page(ranked, page, size) {
             let (availability, checked_at) = store.availability(&host)?;

@@ -110,6 +110,7 @@ fn is_challenge(page: &Page) -> bool {
 
 enum Outcome {
     Challenge(u16),
+    Unreachable(String),
     Page(Box<Page>, u16),
     Redirect(Url),
     Gone(u16, &'static str),
@@ -118,7 +119,8 @@ enum Outcome {
 
 enum Rules {
     AllowAll,
-    DenyAll,
+    /// robots.txt could not be had, so nothing may be fetched. Says why.
+    DenyAll(String),
     Parsed(Box<Robot>),
 }
 
@@ -128,30 +130,31 @@ impl Rules {
             .map_err(|_| ())
             .and_then(|u| Url::parse(&u).map_err(|_| ()))
         else {
-            return Self::DenyAll;
+            return Self::DenyAll("no robots.txt address".into());
         };
         for _ in 0..5 {
             match fetcher.get(&url).await {
                 Ok(Response::Page { body, .. }) => {
                     return match Robot::new("PaidaBot", &body) {
                         Ok(r) => Self::Parsed(Box::new(r)),
-                        Err(_) => Self::DenyAll,
+                        Err(_) => Self::DenyAll("cannot be parsed".into()),
                     };
                 }
                 Ok(Response::Redirect(next)) => url = next,
                 Ok(Response::Status(s)) if (400..500).contains(&s) && s != 429 => {
                     return Self::AllowAll;
                 }
-                _ => return Self::DenyAll,
+                Ok(Response::Status(s)) => return Self::DenyAll(format!("HTTP {s}")),
+                Err(e) => return Self::DenyAll(e.root_cause().to_string()),
             }
         }
-        Self::DenyAll
+        Self::DenyAll("too many redirects".into())
     }
 
     fn allowed(&self, url: &Url) -> bool {
         match self {
             Self::AllowAll => true,
-            Self::DenyAll => false,
+            Self::DenyAll(_) => false,
             Self::Parsed(r) => r.allowed(url.as_str()),
         }
     }
@@ -214,9 +217,13 @@ async fn crawl_host(
         }
         let r = &rules[&origin];
         let slow = r.delay().is_some_and(|d| d > SLOW_DELAY);
-        let outcome = if matches!(r, Rules::DenyAll) {
-            Outcome::Failed("robots.txt unavailable".into())
-        } else if !r.allowed(&url) {
+        if let Rules::DenyAll(why) = r {
+            // One URL records it; the rest of the host waits.
+            let why = format!("robots.txt unavailable: {why}");
+            out.push((url, depth, Outcome::Unreachable(why)));
+            break;
+        }
+        let outcome = if !r.allowed(&url) {
             Outcome::Gone(0, "blocked by robots.txt")
         } else {
             let outcome = visit(&fetcher, &url).await;
@@ -230,7 +237,7 @@ async fn crawl_host(
         }
     }
     // An unreachable robots.txt may be temporary: ask again next time.
-    rules.retain(|_, r| !matches!(r, Rules::DenyAll));
+    rules.retain(|_, r| !matches!(r, Rules::DenyAll(_)));
     (out, rules)
 }
 
@@ -242,7 +249,7 @@ const SITEMAP_BYTES: usize = 10 * 1024 * 1024;
 /// Compressed (.gz) sitemap files are not supported.
 async fn read_sitemaps(mut fetcher: Fetcher, root: Url, delay: Duration) -> (Vec<Url>, RuleCache) {
     let rules = Rules::load(&fetcher, &root).await;
-    if matches!(rules, Rules::DenyAll) {
+    if matches!(rules, Rules::DenyAll(_)) {
         return (Vec::new(), RuleCache::new());
     }
     let host = root.host_str().unwrap_or_default().to_string();
@@ -495,10 +502,16 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     follow(store, &next, depth + 1, opts.max_depth, from)?;
                     store.remove(url.as_str(), 301, "redirect")?;
                 }
+                Outcome::Unreachable(why) => {
+                    store.fail(url.as_str(), &why)?;
+                    if let Some(host) = url.host_str() {
+                        store.postpone_host(host, 6 * 3600)?;
+                    }
+                }
                 Outcome::Challenge(status) => {
                     store.remove(url.as_str(), status, "bot challenge")?;
                     if let Some(host) = url.host_str() {
-                        store.postpone_host(host)?;
+                        store.postpone_host(host, 24 * 3600)?;
                     }
                 }
                 Outcome::Gone(status, why) => store.remove(url.as_str(), status, why)?,

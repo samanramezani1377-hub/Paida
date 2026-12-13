@@ -3,6 +3,7 @@ pub mod check;
 pub mod crawl;
 pub mod extract;
 pub mod fetch;
+pub mod fresh;
 pub mod index;
 pub mod normalize;
 pub mod sitemap;

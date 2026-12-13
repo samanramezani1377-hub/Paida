@@ -3,7 +3,7 @@
 name: Search
 on:
   push:
-    paths: ["queries/**", ".github/workflows/search.yml"]
+    paths: ["queries/**", "src/**", ".github/workflows/search.yml"]
   workflow_run:
     workflows: ["Measure"]
     types: [completed]

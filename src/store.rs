@@ -145,11 +145,11 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Leaves a host alone for a day.
-    pub fn postpone_host(&self, host: &str) -> Result<()> {
+    /// Leaves a host alone for `secs` seconds.
+    pub fn postpone_host(&self, host: &str, secs: i64) -> Result<()> {
         self.db.execute(
             "UPDATE urls SET next_fetch = MAX(next_fetch, ?2) WHERE host = ?1",
-            params![host, now() + 24 * 3600],
+            params![host, now() + secs],
         )?;
         Ok(())
     }
