@@ -15,7 +15,7 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal && rustup default stable
@@ -35,11 +35,11 @@ jobs:
             echo "::notice::no previous data, starting fresh"
           fi
       - run: ./target/release/paida seed seeds/seeds.txt
-      - run: ./target/release/paida expand --limit 20
+      - run: ./target/release/paida expand --limit 100
       - name: crawl
         shell: bash
         run: |
-          /usr/bin/time -v ./target/release/paida crawl --max-pages 500 --max-depth 2 2>&1 | tee crawl.log
+          /usr/bin/time -v ./target/release/paida crawl --max-pages 2500 --max-depth 2 2>&1 | tee crawl.log
           grep -E 'attempted|sitemap phase|Elapsed|Maximum resident|Percent of CPU' crawl.log | sed -E 's/^[[:space:]]*/::notice::/'
       # Apply the current normalizer to everything collected so far.
       - run: ./target/release/paida reindex
