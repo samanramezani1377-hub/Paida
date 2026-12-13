@@ -206,6 +206,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         }
                         if page.noindex {
                             store.remove(url.as_str(), status, "noindex")?;
+                        } else if page.text.is_empty() {
+                            // Script-only shells and bot challenges have nothing to search.
+                            store.remove(url.as_str(), status, "no text")?;
                         } else {
                             let doc = Doc {
                                 url: url.to_string(),

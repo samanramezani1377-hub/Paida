@@ -18,10 +18,11 @@ async fn crawl_index_search() {
         .route("/robots.txt", get(|| async { "User-agent: *\nDisallow: /private" }))
         .route("/", get(|| async { html(r#"<title>خانه</title><body>
             <a href="/a">a</a><a href="/private">p</a><a href="/hidden">h</a>
-            <a href="/old">o</a><a href="/missing">m</a><a href="https://other.example/">x</a></body>"#) }))
+            <a href="/old">o</a><a href="/empty">e</a><a href="/missing">m</a><a href="https://other.example/">x</a></body>"#) }))
         .route("/a", get(|| async { html("<title>خريد كتاب‌ها</title><body>فروشگاه کتاب در شیراز</body>") }))
         .route("/private", get(|| async { html("<title>محرمانه</title><body>راز</body>") }))
         .route("/hidden", get(|| async { html(r#"<meta name="robots" content="noindex"><body>پنهان</body>"#) }))
+        .route("/empty", get(|| async { html("<title>shell</title><body><script>app()</script></body>") }))
         .route("/old", get(|| async { (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, "/a")]) }));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}/", listener.local_addr().unwrap());
