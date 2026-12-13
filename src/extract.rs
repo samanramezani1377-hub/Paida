@@ -136,10 +136,9 @@ pub fn extract(base: &Url, html: &str) -> Page {
         if let Some(host) = src
             .and_then(|s| base.join(s).ok())
             .and_then(|u| u.host_str().map(str::to_string))
+            && Some(host.as_str()) != base.host_str()
         {
-            if Some(host.as_str()) != base.host_str() {
-                page.external_assets.insert(host);
-            }
+            page.external_assets.insert(host);
         }
     }
     page

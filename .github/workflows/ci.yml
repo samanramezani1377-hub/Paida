@@ -14,7 +14,13 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
-      - run: cargo clippy --locked --all-targets -- -D warnings
+      - name: clippy
         if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cargo clippy --locked --all-targets --message-format=short -- -D warnings 2>&1 | tee clippy.log || {
+            grep -E '^(src|tests)/' clippy.log | head -10 | sed 's/^/::error::/'
+            exit 1
+          }
       - run: cargo fmt --check
         if: ${{ !cancelled() }}

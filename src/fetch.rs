@@ -129,11 +129,11 @@ impl Fetcher {
         self.check_url(url)?;
         let res = self.client.get(url.clone()).send().await?;
         let status = res.status();
-        if status.is_redirection() {
-            if let Some(loc) = res.headers().get(LOCATION) {
-                let next = url.join(std::str::from_utf8(loc.as_bytes())?)?;
-                return Ok(Response::Redirect(next));
-            }
+        if status.is_redirection()
+            && let Some(loc) = res.headers().get(LOCATION)
+        {
+            let next = url.join(std::str::from_utf8(loc.as_bytes())?)?;
+            return Ok(Response::Redirect(next));
         }
         if !status.is_success() {
             return Ok(Response::Status(status.as_u16()));
