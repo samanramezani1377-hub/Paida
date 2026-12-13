@@ -218,10 +218,11 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     }
                     Outcome::Redirect(next) => {
                         // Depth grows, so redirect loops and chains end.
-                        if let (Some(from), Some(to)) = (url.host_str(), next.host_str()) {
-                            if from != to && same_site(from, to) {
-                                store.add_seed(to, next.as_str())?;
-                            }
+                        if let (Some(from), Some(to)) = (url.host_str(), next.host_str())
+                            && from != to
+                            && same_site(from, to)
+                        {
+                            store.add_seed(to, next.as_str())?;
                         }
                         follow(store, &next, depth + 1, opts.max_depth)?;
                         store.remove(url.as_str(), 301, "redirect")?;

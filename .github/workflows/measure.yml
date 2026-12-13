@@ -17,5 +17,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
       - run: ./target/release/paida seed seeds/seeds.txt
-      - run: /usr/bin/time -v ./target/release/paida crawl --max-pages 500 --max-depth 2
-      - run: ./target/release/paida stats
+      - name: crawl
+        shell: bash
+        run: |
+          /usr/bin/time -v ./target/release/paida crawl --max-pages 500 --max-depth 2 2>&1 | tee crawl.log
+          grep -E 'attempted|Elapsed|Maximum resident' crawl.log | sed -E 's/^[[:space:]]*/::notice::/'
+      - name: stats
+        shell: bash
+        run: |
+          ./target/release/paida stats | tee stats.log
+          sed 's/^/::notice::/' stats.log
+      - name: per host
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("data/paida.db")
+          q = lambda sql: "; ".join(f"{a}={b}" for a, b in db.execute(sql))
+          print("::notice::pages " + q("SELECT host, COUNT(text_z) FROM urls GROUP BY host ORDER BY 2 DESC"))
+          print("::notice::errors " + q("SELECT substr(error,1,80), COUNT(*) FROM urls WHERE error IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 12"))
+          PY
