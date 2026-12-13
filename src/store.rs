@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT 
   host TEXT PRIMARY KEY, next_fetch INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
+CREATE INDEX IF NOT EXISTS urls_host_due ON urls(host, next_fetch, depth);
+CREATE INDEX IF NOT EXISTS urls_host_root ON urls(host, depth);
+CREATE INDEX IF NOT EXISTS urls_dirty ON urls(dirty) WHERE dirty = 1;
 ";
 
 pub const REFRESH_SECS: i64 = 7 * 24 * 3600;
@@ -130,19 +133,46 @@ impl Store {
         Ok(self.candidates()?.into_iter().map(|(h, _)| h).collect())
     }
 
-    /// Due URLs as (url, host, depth), at most `per_host` for each host.
+    /// Due URLs as (url, host, depth), at most `per_host` for each host. Reads
+    /// only those rows per host, however long the queue is.
     pub fn due(&self, per_host: usize, limit: usize) -> Result<Vec<(String, String, u32)>> {
-        let mut q = self.db.prepare(
-            "SELECT url, host, depth FROM (
-               SELECT url, host, depth,
-                      ROW_NUMBER() OVER (PARTITION BY host ORDER BY depth, rowid) AS n
-               FROM urls WHERE next_fetch <= ?1)
-             WHERE n <= ?2 ORDER BY n, depth LIMIT ?3",
+        let now = now();
+        let mut hosts = self
+            .db
+            .prepare_cached("SELECT host FROM hosts WHERE seed = 1")?;
+        let mut urls = self.db.prepare_cached(
+            "SELECT url, depth FROM urls WHERE host = ?1 AND next_fetch <= ?2
+             ORDER BY next_fetch, depth, rowid LIMIT ?3",
         )?;
-        let rows = q.query_map(params![now(), per_host as i64, limit as i64], |r| {
-            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
-        })?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
+        let mut rows = Vec::new();
+        for host in hosts.query_map([], |r| r.get::<_, String>(0))? {
+            let host = host?;
+            let found = urls.query_map(params![host, now, per_host as i64], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
+            })?;
+            for (n, row) in found.enumerate() {
+                let (url, depth) = row?;
+                rows.push((n, depth, url, host.clone()));
+            }
+        }
+        // Every host's first URL comes before any host's second.
+        rows.sort_by_key(|r| (r.0, r.1));
+        rows.truncate(limit);
+        Ok(rows
+            .into_iter()
+            .map(|(_, depth, url, host)| (url, host, depth))
+            .collect())
+    }
+
+    /// Groups many writes into one transaction.
+    pub fn begin(&self) -> Result<()> {
+        self.db.execute_batch("BEGIN")?;
+        Ok(())
+    }
+
+    pub fn commit(&self) -> Result<()> {
+        self.db.execute_batch("COMMIT")?;
+        Ok(())
     }
 
     /// Leaves a host alone for `secs` seconds.
@@ -252,6 +282,18 @@ impl Store {
         Ok(())
     }
 
+    /// The title of a stored page, without unpacking its text.
+    pub fn title(&self, url: &str) -> Result<Option<String>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT title FROM urls WHERE url = ?1 AND text_z IS NOT NULL",
+                [url],
+                |r| r.get(0),
+            )
+            .optional()?)
+    }
+
     pub fn doc(&self, url: &str) -> Result<Option<Doc>> {
         Ok(self
             .db
@@ -320,5 +362,28 @@ impl Store {
                 })
             },
         )?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn due_takes_turns_between_hosts() {
+        let dir = std::env::temp_dir().join(format!("paida-due-{}", std::process::id()));
+        let store = Store::open(&dir).unwrap();
+        for host in ["a.ir", "b.ir"] {
+            store.add_seed(host, &format!("https://{host}/")).unwrap();
+            for i in 0..3 {
+                store
+                    .enqueue(&format!("https://{host}/{i}"), host, 1)
+                    .unwrap();
+            }
+        }
+        let due = store.due(2, 10).unwrap();
+        let hosts: Vec<&str> = due.iter().map(|d| d.1.as_str()).collect();
+        assert_eq!(hosts, ["a.ir", "b.ir", "a.ir", "b.ir"]);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

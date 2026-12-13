@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use paida::{api, check, crawl, fetch::Fetcher, index::SearchIndex, store::Store};
+use paida::{api, bench, check, crawl, fetch::Fetcher, index::SearchIndex, store::Store};
 
 #[derive(Parser)]
 #[command(about = "Paida: independent search engine prototype")]
@@ -31,6 +31,9 @@ enum Cmd {
         concurrency: usize,
         #[arg(long, default_value_t = 1000)]
         delay_ms: u64,
+        /// Do not crawl once the data directory is this large
+        #[arg(long, default_value_t = 100)]
+        max_disk_gb: u64,
     },
     /// Seed `.ir` hosts found through links
     Expand {
@@ -51,6 +54,13 @@ enum Cmd {
     /// Hosts found through links, as candidates for new seeds
     Discovered,
     Stats,
+    /// Load test with synthetic pages, in an empty data directory
+    Synth {
+        #[arg(long, default_value_t = 100_000)]
+        pages: usize,
+        #[arg(long, default_value_t = 300)]
+        queries: usize,
+    },
     Serve {
         #[arg(long, default_value = "127.0.0.1:8080")]
         addr: SocketAddr,
@@ -81,7 +91,13 @@ async fn main() -> Result<()> {
             max_depth,
             concurrency,
             delay_ms,
+            max_disk_gb,
         } => {
+            let used = dir_size(&cli.data)? + dir_size(&cli.data.join("index")).unwrap_or(0);
+            if used >= max_disk_gb.saturating_mul(1_000_000_000) {
+                println!("disk limit reached ({used} bytes): not crawling");
+                return Ok(());
+            }
             let opts = crawl::Options {
                 max_pages,
                 max_depth,
@@ -138,6 +154,21 @@ async fn main() -> Result<()> {
                 let per_page = (index as i64 + s.compressed_text_bytes) / s.pages;
                 println!("index+text bytes per page: {per_page}");
             }
+        }
+        Cmd::Synth { pages, queries } => {
+            let r = bench::run(&cli.data, pages, queries)?;
+            println!(
+                "result pages={} insert_s={:.0} index_s={:.0} schedule_ms={:.0} \
+                 query_p50_ms={:.1} query_p95_ms={:.1} page50_ms={:.1} disk_mb={}",
+                r.pages,
+                r.insert_secs,
+                r.index_secs,
+                r.schedule_ms,
+                r.query_p50_ms,
+                r.query_p95_ms,
+                r.deep_page_ms,
+                r.disk_bytes / 1_000_000
+            );
         }
         Cmd::Serve { addr } => {
             let router = api::router(cli.data)?;

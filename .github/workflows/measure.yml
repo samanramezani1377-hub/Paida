@@ -41,8 +41,14 @@ jobs:
         run: |
           /usr/bin/time -v ./target/release/paida crawl --max-pages 2500 --max-depth 2 2>&1 | tee crawl.log
           grep -E 'attempted|sitemap phase|Elapsed|Maximum resident|Percent of CPU' crawl.log | sed -E 's/^[[:space:]]*/::notice::/'
-      # Apply the current normalizer to everything collected so far.
-      - run: ./target/release/paida reindex
+      # A full rebuild is only needed when the normalizer itself changed.
+      - name: reindex if the normalizer changed
+        run: |
+          now=$(sha256sum src/normalize.rs | cut -d' ' -f1)
+          if [ "$(cat data/normalizer.sha 2>/dev/null)" != "$now" ]; then
+            ./target/release/paida reindex
+            echo "$now" > data/normalizer.sha
+          fi
       - name: save data
         uses: actions/upload-artifact@v4
         with:

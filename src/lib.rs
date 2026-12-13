@@ -1,4 +1,5 @@
 pub mod api;
+pub mod bench;
 pub mod check;
 pub mod crawl;
 pub mod extract;

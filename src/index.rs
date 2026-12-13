@@ -122,7 +122,7 @@ impl SearchIndex {
         let mut writer: tantivy::IndexWriter = self.index.writer(50_000_000)?;
         let mut total = 0;
         loop {
-            let batch = store.dirty(500)?;
+            let batch = store.dirty(5000)?;
             if batch.is_empty() {
                 break;
             }
@@ -259,21 +259,23 @@ impl SearchIndex {
             let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
                 continue;
             };
-            let Some(d) = store.doc(url)? else { continue };
+            let Some(title) = store.title(url)? else {
+                continue;
+            };
             let host = url::Url::parse(url)
                 .ok()
                 .and_then(|u| u.host_str().map(str::to_string))
                 .unwrap_or_default();
             let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
             // Same title on the same site is almost always the same listing.
-            let title = d.title.trim().to_string();
-            if !title.is_empty() && !titles.insert((site.clone(), title)) {
+            let key = title.trim().to_string();
+            if !key.is_empty() && !titles.insert((site.clone(), key)) {
                 continue;
             }
             if sensitive {
-                score *= fresh::factor(&d.title, today);
+                score *= fresh::factor(&title, today);
             }
-            ranked.push((tier, site, (score, host, d)));
+            ranked.push((tier, site, (score, host, url.to_string())));
         }
         // Stable, so equal scores keep the index order.
         ranked.sort_by(|a, b| a.0.cmp(&b.0).then(b.2.0.total_cmp(&a.2.0)));
@@ -282,7 +284,9 @@ impl SearchIndex {
             .map(|(_, site, item)| (site, item))
             .collect();
         let mut hits = Vec::new();
-        for (score, host, d) in diverse_page(ranked, page, size) {
+        // Text is unpacked only for the results actually shown.
+        for (score, host, url) in diverse_page(ranked, page, size) {
+            let Some(d) = store.doc(&url)? else { continue };
             let (availability, checked_at) = store.availability(&host)?;
             let snippet = if d.description.is_empty() {
                 snippet(&d.text, &terms)
