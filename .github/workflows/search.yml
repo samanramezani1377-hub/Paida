@@ -4,6 +4,9 @@ name: Search
 on:
   push:
     paths: ["queries/**", ".github/workflows/search.yml"]
+  workflow_run:
+    workflows: ["Measure"]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read

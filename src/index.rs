@@ -2,10 +2,12 @@
 
 use std::path::Path;
 
+use std::collections::{HashMap, HashSet, VecDeque};
+
 use anyhow::Result;
 use serde::Serialize;
 use tantivy::collector::TopDocs;
-use tantivy::query::{BooleanQuery, BoostQuery, Occur, Query, TermQuery};
+use tantivy::query::{BooleanQuery, BoostQuery, Occur, PhraseQuery, Query, TermQuery};
 use tantivy::schema::{
     Field, IndexRecordOption, STORED, STRING, Schema, TextFieldIndexing, TextOptions, Value,
 };
@@ -53,6 +55,43 @@ fn schema() -> (Schema, Fields) {
         body: b.add_text_field("body", text),
     };
     (b.build(), fields)
+}
+
+/// At most this many results from one site on a page while others are waiting.
+const PER_HOST: usize = 2;
+
+/// Splits ranked `(host, item)` pairs into pages and returns page `page`. A
+/// site over its share is pushed to a later page; if too few other sites are
+/// left, its results fill the gap rather than leaving the page short.
+fn diverse_page<T>(ranked: Vec<(String, T)>, page: usize, size: usize) -> Vec<T> {
+    let mut waiting: VecDeque<(String, T)> = ranked.into();
+    let mut current = Vec::new();
+    for _ in 0..=page {
+        let mut shown: HashMap<String, usize> = HashMap::new();
+        let mut over = VecDeque::new();
+        current = Vec::new();
+        while current.len() < size {
+            let Some((host, item)) = waiting.pop_front() else {
+                break;
+            };
+            let count = shown.entry(host.clone()).or_default();
+            if *count < PER_HOST {
+                *count += 1;
+                current.push(item);
+            } else {
+                over.push_back((host, item));
+            }
+        }
+        while current.len() < size {
+            let Some((_, item)) = over.pop_front() else {
+                break;
+            };
+            current.push(item);
+        }
+        over.append(&mut waiting);
+        waiting = over;
+    }
+    current
 }
 
 /// Window of the original text around the first matching word.
@@ -141,7 +180,26 @@ impl SearchIndex {
         BooleanQuery::new(clauses.collect())
     }
 
-    /// All words must match; if nothing does, any word may.
+    /// Every word must match, with a bonus for the exact phrase.
+    fn full_query(&self, terms: &[String]) -> BooleanQuery {
+        let all: Box<dyn Query> = Box::new(self.query(terms, Occur::Must));
+        let mut clauses = vec![(Occur::Must, all)];
+        if terms.len() > 1 {
+            for (field, boost) in [(self.f.title, 4.0), (self.f.body, 2.0)] {
+                let words = terms
+                    .iter()
+                    .map(|t| Term::from_field_text(field, t))
+                    .collect();
+                let phrase = Box::new(PhraseQuery::new(words));
+                let boosted: Box<dyn Query> = Box::new(BoostQuery::new(phrase, boost));
+                clauses.push((Occur::Should, boosted));
+            }
+        }
+        BooleanQuery::new(clauses)
+    }
+
+    /// Pages with every word come first; if they do not fill the requested
+    /// page, pages with only some of the words follow.
     pub fn search(&self, store: &Store, raw: &str, page: usize, size: usize) -> Result<Vec<Hit>> {
         let mut terms = for_query(raw);
         terms.truncate(16);
@@ -149,17 +207,25 @@ impl SearchIndex {
             return Ok(Vec::new());
         }
         let searcher = self.reader.searcher();
-        let mut query = self.query(&terms, Occur::Must);
-        if searcher.search(&query, &tantivy::collector::Count)? == 0 {
-            query = self.query(&terms, Occur::Should);
+        // Enough candidates to survive duplicate removal and the per-site limit.
+        let wanted = page.saturating_add(1).saturating_mul(size);
+        let limit = wanted.saturating_mul(3).saturating_add(30);
+        let collect = |query: &BooleanQuery| {
+            searcher.search(query, &TopDocs::with_limit(limit).order_by_score())
+        };
+        let mut found = collect(&self.full_query(&terms))?;
+        if found.len() < wanted && terms.len() > 1 {
+            found.extend(collect(&self.query(&terms, Occur::Should))?);
         }
-        let collector = TopDocs::with_limit(size)
-            .and_offset(page.saturating_mul(size))
-            .order_by_score();
-        let mut hits = Vec::new();
-        for (score, address) in searcher.search(&query, &collector)? {
-            let found: TantivyDocument = searcher.doc(address)?;
-            let Some(url) = found.get_first(self.f.url).and_then(|v| v.as_str()) else {
+        let mut seen = HashSet::new();
+        let mut titles = HashSet::new();
+        let mut ranked = Vec::new();
+        for (score, address) in found {
+            if !seen.insert(address) {
+                continue;
+            }
+            let document: TantivyDocument = searcher.doc(address)?;
+            let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
                 continue;
             };
             let Some(d) = store.doc(url)? else { continue };
@@ -167,6 +233,16 @@ impl SearchIndex {
                 .ok()
                 .and_then(|u| u.host_str().map(str::to_string))
                 .unwrap_or_default();
+            let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
+            // Same title on the same site is almost always the same listing.
+            let title = d.title.trim().to_string();
+            if !title.is_empty() && !titles.insert((site.clone(), title)) {
+                continue;
+            }
+            ranked.push((site, (score, host, d)));
+        }
+        let mut hits = Vec::new();
+        for (score, host, d) in diverse_page(ranked, page, size) {
             let (availability, checked_at) = store.availability(&host)?;
             let snippet = if d.description.is_empty() {
                 snippet(&d.text, &terms)
@@ -184,5 +260,31 @@ impl SearchIndex {
             });
         }
         Ok(hits)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::diverse_page;
+
+    fn ranked(hosts: &[&str]) -> Vec<(String, usize)> {
+        hosts
+            .iter()
+            .enumerate()
+            .map(|(i, h)| (h.to_string(), i))
+            .collect()
+    }
+
+    #[test]
+    fn one_site_cannot_take_the_whole_page() {
+        let r = ranked(&["a", "a", "a", "a", "b", "c"]);
+        assert_eq!(diverse_page(r.clone(), 0, 4), [0, 1, 4, 5]);
+        assert_eq!(diverse_page(r, 1, 4), [2, 3]);
+    }
+
+    #[test]
+    fn a_single_site_still_fills_the_page() {
+        let r = ranked(&["a", "a", "a"]);
+        assert_eq!(diverse_page(r, 0, 3), [0, 1, 2]);
     }
 }

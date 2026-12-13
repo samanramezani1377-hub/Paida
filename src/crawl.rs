@@ -49,10 +49,40 @@ pub fn add_seed(store: &Store, line: &str) -> Result<()> {
     store.add_seed(host, url.as_str())
 }
 
-/// Turns up to `limit` discovered `.ir` hosts into seeds, oldest first.
+/// Global platforms that are linked from everywhere and are not Iranian sites.
+const GLOBAL_PLATFORMS: [&str; 14] = [
+    "amazon.com",
+    "apple.com",
+    "bing.com",
+    "cloudflare.com",
+    "facebook.com",
+    "github.com",
+    "google.com",
+    "instagram.com",
+    "linkedin.com",
+    "microsoft.com",
+    "twitter.com",
+    "whatsapp.com",
+    "x.com",
+    "youtube.com",
+];
+/// A `.com` host needs links from this many sites before it is crawled.
+const COM_MIN_LINKS: i64 = 3;
+
+fn worth_seeding(host: &str, links: i64) -> bool {
+    if host.ends_with(".ir") {
+        return true;
+    }
+    let global = GLOBAL_PLATFORMS
+        .iter()
+        .any(|d| host == *d || host.ends_with(&format!(".{d}")));
+    host.ends_with(".com") && links >= COM_MIN_LINKS && !global
+}
+
+/// Turns up to `limit` discovered hosts into seeds, most linked first.
 pub fn expand(store: &Store, limit: usize) -> Result<usize> {
     let mut added = 0;
-    for host in store.discovered_hosts()? {
+    for (host, links) in store.candidates()? {
         if added >= limit {
             break;
         }
@@ -61,7 +91,7 @@ pub fn expand(store: &Store, limit: usize) -> Result<usize> {
             Some(bare) => bare.to_string(),
             None => format!("www.{host}"),
         };
-        if !host.ends_with(".ir") || store.is_seed(&twin)? {
+        if !worth_seeding(&host, links) || store.is_seed(&twin)? {
             continue;
         }
         add_seed(store, &host)?;
@@ -278,7 +308,7 @@ fn queue_sitemap_pages(store: &Store, host: &str, pages: Vec<Url>, max_depth: u3
         {
             store.add_seed(h, url.join("/")?.as_str())?;
         }
-        follow(store, &url, 1, max_depth)?;
+        follow(store, &url, 1, max_depth, host)?;
     }
     store.sitemap_done(host)
 }
@@ -297,12 +327,15 @@ enum Done {
     },
 }
 
-fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32) -> Result<()> {
+fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32, from: &str) -> Result<()> {
     let Some(host) = url.host_str() else {
         return Ok(());
     };
     if !store.is_seed(host)? {
         store.discover_host(host)?;
+        if !same_site(host, from) {
+            store.link_hosts(host, site_key(from))?;
+        }
     } else if depth <= max_depth && url.as_str().len() <= 2000 {
         store.enqueue(url.as_str(), host, depth)?;
     }
@@ -432,7 +465,8 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             match outcome {
                 Outcome::Page(page, status) => {
                     for link in &page.links {
-                        follow(store, link, depth + 1, opts.max_depth)?;
+                        let from = url.host_str().unwrap_or_default();
+                        follow(store, link, depth + 1, opts.max_depth, from)?;
                     }
                     if page.noindex {
                         store.remove(url.as_str(), status, "noindex")?;
@@ -457,7 +491,8 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     {
                         store.add_seed(to, next.as_str())?;
                     }
-                    follow(store, &next, depth + 1, opts.max_depth)?;
+                    let from = url.host_str().unwrap_or_default();
+                    follow(store, &next, depth + 1, opts.max_depth, from)?;
                     store.remove(url.as_str(), 301, "redirect")?;
                 }
                 Outcome::Challenge(status) => {
@@ -476,7 +511,16 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
 
 #[cfg(test)]
 mod tests {
-    use super::{Url, extract, is_challenge, same_site};
+    use super::{Url, extract, is_challenge, same_site, worth_seeding};
+
+    #[test]
+    fn which_discovered_hosts_are_crawled() {
+        assert!(worth_seeding("a.ir", 0));
+        assert!(worth_seeding("a.com", 3));
+        assert!(!worth_seeding("a.com", 2));
+        assert!(!worth_seeding("maps.google.com", 50));
+        assert!(!worth_seeding("a.org", 50));
+    }
 
     #[test]
     fn interstitial_is_recognised() {

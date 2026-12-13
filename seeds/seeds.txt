@@ -124,3 +124,15 @@ www.post.ir
 www.irancell.ir
 mci.ir
 www.rightel.ir
+# Topics that had weak results: cooking, jobs, health, used cars.
+sarashpazpapion.com
+jobinja.ir
+jobvision.ir
+www.irantalent.com
+www.e-estekhdam.com
+karboom.io
+www.niniban.com
+drdr.ir
+www.hamrah-mechanic.com
+karnameh.com
+khodro45.com

@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS urls(
   status INTEGER, failures INTEGER NOT NULL DEFAULT 0, error TEXT,
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
   dirty INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS sitemap_runs(
+CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS sitemap_runs(
   host TEXT PRIMARY KEY, next_fetch INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
@@ -106,12 +106,28 @@ impl Store {
             .unwrap_or(false))
     }
 
-    pub fn discovered_hosts(&self) -> Result<Vec<String>> {
-        let mut q = self
-            .db
-            .prepare("SELECT host FROM hosts WHERE seed = 0 ORDER BY rowid")?;
-        let rows = q.query_map([], |r| r.get(0))?;
+    /// Records that the site `source` links to `target`.
+    pub fn link_hosts(&self, target: &str, source: &str) -> Result<()> {
+        self.db.execute(
+            "INSERT OR IGNORE INTO host_links(target, source) VALUES(?1, ?2)",
+            [target, source],
+        )?;
+        Ok(())
+    }
+
+    /// Unseeded hosts with the number of sites linking to each, most linked first.
+    pub fn candidates(&self) -> Result<Vec<(String, i64)>> {
+        let mut q = self.db.prepare(
+            "SELECT h.host, COUNT(l.source) AS n FROM hosts h
+               LEFT JOIN host_links l ON l.target = h.host
+             WHERE h.seed = 0 GROUP BY h.host ORDER BY n DESC, h.rowid",
+        )?;
+        let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn discovered_hosts(&self) -> Result<Vec<String>> {
+        Ok(self.candidates()?.into_iter().map(|(h, _)| h).collect())
     }
 
     /// Due URLs as (url, host, depth), at most `per_host` for each host.
