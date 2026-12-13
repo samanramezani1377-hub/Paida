@@ -4,7 +4,7 @@
 name: Measure
 on:
   push:
-    paths: ["seeds/**", "queries/**", "src/**", "Cargo.lock", ".github/workflows/measure.yml"]
+    paths: ["seeds/**", "src/**", "Cargo.lock", ".github/workflows/measure.yml"]
   workflow_dispatch:
 permissions:
   contents: read

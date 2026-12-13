@@ -1,0 +1,48 @@
+# Runs the queries against the accumulated data, without crawling, and reports
+# the top results so they can be judged by eye.
+name: Search
+on:
+  push:
+    paths: ["queries/**", ".github/workflows/search.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: restore data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          test -n "$id"
+          gh run download "$id" -n paida-data -D data
+      - name: search
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, time
+          queries = [l.strip() for l in open("queries/three-words.txt", encoding="utf-8") if l.strip()]
+          blocks = []
+          for q in queries:
+              start = time.time()
+              out = subprocess.run(["./target/release/paida", "search", q],
+                                   capture_output=True, text=True, check=True).stdout
+              ms = (time.time() - start) * 1000
+              hits = json.loads(out)
+              lines = [f"Q: {q} ({len(hits)} hits, {ms:.0f} ms)"]
+              lines += [f"  {i}. {h['title'][:80]} | {h['host']}" for i, h in enumerate(hits[:5], 1)]
+              blocks.append("\n".join(lines))
+          # GitHub keeps only 10 notices per step, so group the queries.
+          for i in range(0, len(blocks), 2):
+              text = "\n".join(blocks[i:i + 2])
+              print(text)
+              print("::notice::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+          PY
