@@ -1,12 +1,17 @@
-# Small real crawl to measure index size and speed. Runs outside Iran, so it
+# Each run adds to the data of the previous run (artifact "paida-data"), then
+# measures the result. Runs outside Iran, so it
 # says nothing about reachability from Iran.
 name: Measure
 on:
   push:
-    paths: ["seeds/**", "queries/**", ".github/workflows/measure.yml"]
+    paths: ["seeds/**", "queries/**", "src/**", "Cargo.lock", ".github/workflows/measure.yml"]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+# One run at a time, so no run overwrites what another collected.
+concurrency:
+  group: paida-data
 jobs:
   measure:
     runs-on: ubuntu-latest
@@ -16,12 +21,36 @@ jobs:
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
+      # A failed download stops the job rather than starting over from nothing.
+      - name: restore data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" -n paida-data -D data
+            echo "::notice::restored $(./target/release/paida stats | head -1)"
+          else
+            echo "::notice::no previous data, starting fresh"
+          fi
       - run: ./target/release/paida seed seeds/seeds.txt
+      - run: ./target/release/paida expand --limit 20
       - name: crawl
         shell: bash
         run: |
           /usr/bin/time -v ./target/release/paida crawl --max-pages 500 --max-depth 2 2>&1 | tee crawl.log
           grep -E 'attempted|sitemap phase|Elapsed|Maximum resident|Percent of CPU' crawl.log | sed -E 's/^[[:space:]]*/::notice::/'
+      # Apply the current normalizer to everything collected so far.
+      - run: ./target/release/paida reindex
+      - name: save data
+        uses: actions/upload-artifact@v4
+        with:
+          name: paida-data
+          path: data/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
       - name: stats
         shell: bash
         run: |

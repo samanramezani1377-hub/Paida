@@ -16,3 +16,5 @@ cargo run --release -- eval queries/sample.tsv   # هر خط: عبارت<TAB>ب�
 صفحه جست‌وجو بعد از `serve` روی `http://127.0.0.1:8080/` است.
 
 هر push تست‌ها، clippy و قالب‌بندی را در GitHub Actions اجرا می‌کند.
+
+داده‌های خزیده‌شده در artifact با نام `paida-data` جمع می‌شوند (نگهداری ۹۰ روز). هر اجرای Measure آن را بازیابی، تکمیل و دوباره ذخیره می‌کند.
