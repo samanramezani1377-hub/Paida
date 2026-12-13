@@ -4,7 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::extract::{Query, State};
-use axum::http::StatusCode;
+use axum::http::{StatusCode, header};
+use axum::response::{Html, IntoResponse};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::Deserialize;
@@ -45,12 +46,25 @@ async fn search(
     }
 }
 
+/// The search page is self-contained: it loads nothing from other hosts.
+async fn home() -> impl IntoResponse {
+    (
+        [(
+            header::CONTENT_SECURITY_POLICY,
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; \
+             connect-src 'self'; form-action 'self'; base-uri 'none'",
+        )],
+        Html(include_str!("search.html")),
+    )
+}
+
 pub fn router(data: PathBuf) -> anyhow::Result<Router> {
     let app = Arc::new(App {
         index: SearchIndex::open(&data)?,
         data,
     });
     Ok(Router::new()
+        .route("/", get(home))
         .route("/health", get(|| async { "ok" }))
         .route("/search", get(search))
         .with_state(app))

@@ -3,7 +3,7 @@
 name: Measure
 on:
   push:
-    paths: ["seeds/**", ".github/workflows/measure.yml"]
+    paths: ["seeds/**", "queries/**", ".github/workflows/measure.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,20 @@ jobs:
         run: |
           ./target/release/paida stats | tee stats.log
           sed 's/^/::notice::/' stats.log
+      - name: search quality
+        shell: bash
+        run: |
+          ./target/release/paida eval queries/sample.tsv | tee eval.log
+          echo "::notice::$(paste -sd ';' eval.log)"
+      - name: duplicates
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("data/paida.db")
+          rows = db.execute("SELECT host, COUNT(*), MIN(url) FROM urls WHERE error = 'duplicate content' "
+                            "GROUP BY host ORDER BY 2 DESC LIMIT 6")
+          print("::notice::duplicates " + "; ".join(f"{h}={n} e.g. {u[:90]}" for h, n, u in rows))
+          PY
       - name: sitemaps
         run: |
           python3 - <<'PY'

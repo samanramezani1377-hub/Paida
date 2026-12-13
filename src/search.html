@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پایدا</title>
+<style>
+:root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --link:#0b57d0; --line:#ddd; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#121212; --fg:#eee; --muted:#aaa; --link:#8ab4f8; --line:#333; color-scheme: dark; }
+}
+body { font-family: Tahoma, sans-serif; background:var(--bg); color:var(--fg); max-width:40rem; margin:0 auto; padding:1rem; line-height:1.8; }
+form { display:flex; gap:.5rem; }
+input, button { font:inherit; padding:.5rem .8rem; border:1px solid var(--line); border-radius:.5rem; background:var(--bg); color:var(--fg); }
+input { flex:1; min-width:0; }
+article { border-bottom:1px solid var(--line); padding:.8rem 0; overflow-wrap:anywhere; }
+a { color:var(--link); text-decoration:none; }
+small { color:var(--muted); display:block; }
+p { margin:.2rem 0; }
+</style>
+</head>
+<body>
+<h1>پایدا</h1>
+<form id="f"><input id="q" name="q" maxlength="200" aria-label="عبارت جست‌وجو" required><button>جست‌وجو</button></form>
+<p id="status" role="status"></p>
+<div id="results"></div>
+<button id="more" hidden>نتایج بیشتر</button>
+<script>
+const $ = id => document.getElementById(id);
+let query = "", page = 0, run = 0;
+
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+async function load() {
+  const mine = ++run;
+  $("more").hidden = true;
+  $("status").textContent = "در حال جست‌وجو…";
+  try {
+    const res = await fetch("/search?q=" + encodeURIComponent(query) + "&page=" + page);
+    if (!res.ok) throw new Error(res.status);
+    const hits = await res.json();
+    if (mine !== run) return;
+    for (const h of hits) {
+      const item = add($("results"), "article", "");
+      const link = add(item, "a", h.title || h.url);
+      if (/^https?:\/\//.test(h.url)) link.href = h.url;
+      link.rel = "noreferrer";
+      add(item, "small", h.host).dir = "ltr";
+      add(item, "p", h.snippet);
+    }
+    $("status").textContent = !hits.length && page === 0 ? "نتیجه‌ای پیدا نشد." : "";
+    $("more").hidden = hits.length < 10 || page >= 50;
+  } catch (e) {
+    if (mine === run) $("status").textContent = "جست‌وجو انجام نشد. دوباره تلاش کنید.";
+  }
+}
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  query = $("q").value.trim();
+  if (!query) return;
+  page = 0;
+  $("results").replaceChildren();
+  load();
+});
+$("more").addEventListener("click", () => { page++; load(); });
+</script>
+</body>
+</html>

@@ -49,6 +49,27 @@ pub fn add_seed(store: &Store, line: &str) -> Result<()> {
     store.add_seed(host, url.as_str())
 }
 
+/// Turns up to `limit` discovered `.ir` hosts into seeds, oldest first.
+pub fn expand(store: &Store, limit: usize) -> Result<usize> {
+    let mut added = 0;
+    for host in store.discovered_hosts()? {
+        if added >= limit {
+            break;
+        }
+        // Skip a `www.` or bare twin of a site already being crawled.
+        let twin = match host.strip_prefix("www.") {
+            Some(bare) => bare.to_string(),
+            None => format!("www.{host}"),
+        };
+        if !host.ends_with(".ir") || store.is_seed(&twin)? {
+            continue;
+        }
+        add_seed(store, &host)?;
+        added += 1;
+    }
+    Ok(added)
+}
+
 enum Outcome {
     Page(Box<Page>, u16),
     Redirect(Url),

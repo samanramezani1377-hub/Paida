@@ -109,7 +109,7 @@ impl Store {
     pub fn discovered_hosts(&self) -> Result<Vec<String>> {
         let mut q = self
             .db
-            .prepare("SELECT host FROM hosts WHERE seed = 0 ORDER BY host")?;
+            .prepare("SELECT host FROM hosts WHERE seed = 0 ORDER BY rowid")?;
         let rows = q.query_map([], |r| r.get(0))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }

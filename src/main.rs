@@ -32,6 +32,11 @@ enum Cmd {
         #[arg(long, default_value_t = 1000)]
         delay_ms: u64,
     },
+    /// Seed `.ir` hosts found through links
+    Expand {
+        #[arg(long, default_value_t = 100)]
+        limit: usize,
+    },
     /// Rebuild the index from stored text
     Reindex,
     Search {
@@ -87,6 +92,9 @@ async fn main() -> Result<()> {
             let changed = SearchIndex::open(&cli.data)?.update(&store)?;
             println!("attempted {n} URLs, {changed} index changes");
         }
+        Cmd::Expand { limit } => {
+            println!("added {} seeds", crawl::expand(&store, limit)?);
+        }
         Cmd::Reindex => {
             let n = SearchIndex::open(&cli.data)?.rebuild(&store)?;
             println!("reindexed {n} pages");
@@ -100,6 +108,9 @@ async fn main() -> Result<()> {
             let index = SearchIndex::open(&cli.data)?;
             let (mut total, mut found) = (0, 0);
             for line in std::fs::read_to_string(file)?.lines() {
+                if line.starts_with('#') {
+                    continue;
+                }
                 let Some((query, expected)) = line.split_once('\t') else {
                     continue;
                 };
