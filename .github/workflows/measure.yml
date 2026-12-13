@@ -88,24 +88,3 @@ jobs:
               ]
           print("::notice::" + "%0A".join(lines))
           PY
-      - name: inspect duplicate pages
-        run: |
-          python3 - <<'PY'
-          import hashlib, re, subprocess
-          urls = ["https://www.isna.ir/", "https://www.irna.ir/", "https://ut.ac.ir/",
-                  "https://faradars.org/how-to-learn/acrylic-painting", "https://faradars.org/how-to-learn/python"]
-          for url in urls:
-              p = subprocess.run(["curl", "-s", "-i", "--compressed", "--max-time", "15",
-                                  "-A", "PaidaBot/0.1", url], capture_output=True)
-              head, _, body = p.stdout.decode("utf-8", "replace").partition("\r\n\r\n")
-              status = head.split("\r\n")[0]
-              cookies = re.findall(r"(?im)^set-cookie:\s*([^=]+)=", head)
-              server = re.findall(r"(?im)^server:\s*(.+?)\r?$", head)
-              title = re.findall(r"(?is)<title[^>]*>(.*?)</title>", body)
-              text = re.sub(r"(?is)<(script|style).*?</\1>|<[^>]+>", " ", body)
-              text = " ".join(text.split())[:200]
-              script = " ".join(body.split())[:200]
-              digest = hashlib.sha256(body.encode()).hexdigest()[:10]
-              print(f"::notice::{url} | {status} server={server} cookies={cookies} bytes={len(body)} "
-                    f"hash={digest} title={title[:1]} text={text!r} start={script!r}")
-          PY

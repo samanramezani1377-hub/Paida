@@ -70,7 +70,16 @@ pub fn expand(store: &Store, limit: usize) -> Result<usize> {
     Ok(added)
 }
 
+/// A CDN interstitial served with status 200 in place of the page. It is not
+/// worked around: the site is left alone for a while.
+fn is_challenge(page: &Page) -> bool {
+    page.title.is_empty()
+        && page.text.len() < 1000
+        && page.text.contains("Transferring to the website")
+}
+
 enum Outcome {
+    Challenge(u16),
     Page(Box<Page>, u16),
     Redirect(Url),
     Gone(u16, &'static str),
@@ -142,6 +151,9 @@ async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
                 return Outcome::Gone(200, "not HTML");
             }
             let page = extract(url, &decode(&body, charset.as_deref()));
+            if is_challenge(&page) {
+                return Outcome::Challenge(200);
+            }
             Outcome::Page(Box::new(page), 200)
         }
         Err(e) => Outcome::Failed(format!("{e:#}")),
@@ -181,8 +193,9 @@ async fn crawl_host(
             tokio::time::sleep(r.delay().map_or(delay, |d| d.max(delay))).await;
             outcome
         };
+        let challenged = matches!(outcome, Outcome::Challenge(_));
         out.push((url, depth, outcome));
-        if slow {
+        if slow || challenged {
             break;
         }
     }
@@ -447,6 +460,12 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     follow(store, &next, depth + 1, opts.max_depth)?;
                     store.remove(url.as_str(), 301, "redirect")?;
                 }
+                Outcome::Challenge(status) => {
+                    store.remove(url.as_str(), status, "bot challenge")?;
+                    if let Some(host) = url.host_str() {
+                        store.postpone_host(host)?;
+                    }
+                }
                 Outcome::Gone(status, why) => store.remove(url.as_str(), status, why)?,
                 Outcome::Failed(e) => store.fail(url.as_str(), &e)?,
             }
@@ -457,7 +476,22 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
 
 #[cfg(test)]
 mod tests {
-    use super::same_site;
+    use super::{Url, extract, is_challenge, same_site};
+
+    #[test]
+    fn interstitial_is_recognised() {
+        let url = Url::parse("https://a.ir/").unwrap();
+        let shell = extract(
+            &url,
+            "<title></title><body>Transferring to the website...</body>",
+        );
+        assert!(is_challenge(&shell));
+        let article = extract(
+            &url,
+            "<title>x</title><body>Transferring to the website</body>",
+        );
+        assert!(!is_challenge(&article));
+    }
 
     #[test]
     fn www_is_the_same_site() {
