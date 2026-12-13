@@ -187,18 +187,33 @@ impl Store {
         Ok(())
     }
 
+    /// Saves a page. A copy of an already stored page is dropped.
     pub fn save_page(&self, doc: &Doc, status: u16) -> Result<()> {
+        self.save(doc, status, false)
+    }
+
+    /// Saves a page that names itself as the original: its copies are dropped.
+    pub fn save_canonical(&self, doc: &Doc, status: u16) -> Result<()> {
+        self.save(doc, status, true)
+    }
+
+    fn save(&self, doc: &Doc, status: u16, canonical: bool) -> Result<()> {
         let hash: String = Sha256::digest(format!("{}\n{}", doc.title, doc.text))
             .iter()
             .map(|b| format!("{b:02x}"))
             .collect();
-        let duplicate: bool = self.db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM urls WHERE hash = ?1 AND url <> ?2 AND text_z IS NOT NULL)",
-            params![hash, doc.url],
-            |r| r.get(0),
-        )?;
-        if duplicate {
+        let copies: Vec<String> = {
+            let mut q = self.db.prepare_cached(
+                "SELECT url FROM urls WHERE hash = ?1 AND url <> ?2 AND text_z IS NOT NULL",
+            )?;
+            let rows = q.query_map(params![hash, doc.url], |r| r.get(0))?;
+            rows.collect::<rusqlite::Result<_>>()?
+        };
+        if !canonical && !copies.is_empty() {
             return self.remove(&doc.url, status, "duplicate content");
+        }
+        for copy in copies {
+            self.remove(&copy, status, "duplicate content")?;
         }
         let text_z = zstd::encode_all(doc.text.as_bytes(), 9)?;
         self.db.execute(

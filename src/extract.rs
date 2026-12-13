@@ -19,6 +19,38 @@ pub struct Page {
     pub external_assets: BTreeSet<String>,
     pub noindex: bool,
     pub nofollow: bool,
+    /// The address the page names as its own, when it can be trusted.
+    pub canonical: Option<Url>,
+}
+
+impl Page {
+    fn apply_directives(&mut self, list: &str) {
+        // Whole directives only: "max-image-preview:none" is not "none".
+        for directive in list.to_ascii_lowercase().split(',').map(str::trim) {
+            self.noindex |= matches!(directive, "noindex" | "none");
+            self.nofollow |= matches!(directive, "nofollow" | "none");
+        }
+    }
+
+    /// An `X-Robots-Tag` value, which may be addressed to one crawler.
+    pub fn apply_robots_header(&mut self, value: &str) {
+        let mut list = value.trim();
+        if let Some((name, rest)) = list.split_once(':') {
+            let name = name.trim().to_ascii_lowercase();
+            let directive_with_value =
+                name.contains(',') || name.starts_with("max-") || name == "unavailable_after";
+            if !directive_with_value {
+                if name != "paidabot" {
+                    return;
+                }
+                list = rest;
+            }
+        }
+        self.apply_directives(list);
+        if self.nofollow {
+            self.links.clear();
+        }
+    }
 }
 
 /// Older Persian sites still use windows-1256.
@@ -101,11 +133,7 @@ pub fn extract(base: &Url, html: &str) -> Page {
         if name == "description" {
             page.description = squash(content).chars().take(500).collect();
         } else if name == "robots" || name == "paidabot" {
-            // Whole directives only: "max-image-preview:none" is not "none".
-            for directive in content.to_ascii_lowercase().split(',').map(str::trim) {
-                page.noindex |= matches!(directive, "noindex" | "none");
-                page.nofollow |= matches!(directive, "nofollow" | "none");
-            }
+            page.apply_directives(content);
         }
     }
     if let Some(body) = doc.select(&selector("body")).next() {
@@ -117,6 +145,14 @@ pub fn extract(base: &Url, html: &str) -> Page {
         .next()
         .and_then(|b| base.join(b.value().attr("href")?).ok())
         .unwrap_or_else(|| base.clone());
+
+    page.canonical = doc
+        .select(&selector("link[rel=canonical][href]"))
+        .next()
+        .and_then(|l| base.join(l.value().attr("href")?).ok())
+        .map(normalize_url)
+        // Pointing every page at the home page is a common site mistake.
+        .filter(|c| c.path() != "/" || c.query().is_some() || base.path() == "/");
 
     let mut seen = BTreeSet::new();
     for a in doc.select(&selector("a[href]")) {
@@ -174,6 +210,27 @@ mod tests {
         assert!(!meta("index, max-image-preview:none").noindex);
         assert!(meta("NOINDEX, follow").noindex);
         assert!(meta("none").nofollow);
+    }
+
+    #[test]
+    fn robots_header_and_canonical() {
+        let base = Url::parse("https://a.ir/x?ref=1").unwrap();
+        let page = |header: &str| {
+            let mut p = extract(
+                &base,
+                r#"<link rel="canonical" href="/x"><a href="/y">y</a>"#,
+            );
+            p.apply_robots_header(header);
+            p
+        };
+        assert_eq!(page("all").canonical.unwrap().as_str(), "https://a.ir/x");
+        assert!(page("noindex").noindex);
+        assert!(page("PaidaBot: noindex").noindex);
+        assert!(!page("googlebot: noindex").noindex);
+        assert!(!page("max-snippet: -1").noindex);
+        assert!(page("nofollow").links.is_empty());
+        let home = extract(&base, r#"<link rel="canonical" href="/">"#);
+        assert!(home.canonical.is_none());
     }
 
     #[test]

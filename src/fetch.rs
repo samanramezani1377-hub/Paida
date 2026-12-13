@@ -75,6 +75,8 @@ pub enum Response {
         body: Vec<u8>,
         charset: Option<String>,
         content_type: String,
+        /// Values of the `X-Robots-Tag` headers.
+        robots: Vec<String>,
     },
     Redirect(Url),
     Status(u16),
@@ -148,9 +150,19 @@ impl Fetcher {
             .split("charset=")
             .nth(1)
             .map(|c| c.trim_matches([' ', '"', ';']).to_string());
-        if !(content_type.starts_with("text/") || content_type.contains("xml")) {
+        // Compressed sitemap files.
+        let gzip_file = url.path().ends_with(".gz")
+            && (content_type.contains("gzip") || content_type.contains("octet-stream"));
+        if !(content_type.starts_with("text/") || content_type.contains("xml") || gzip_file) {
             bail!("unsupported content type: {content_type}");
         }
+        let robots = res
+            .headers()
+            .get_all("x-robots-tag")
+            .iter()
+            .filter_map(|v| v.to_str().ok())
+            .map(str::to_string)
+            .collect();
         let mut body = Vec::new();
         let mut stream = res.bytes_stream();
         while let Some(chunk) = stream.next().await {
@@ -163,6 +175,7 @@ impl Fetcher {
             body,
             charset,
             content_type,
+            robots,
         })
     }
 }

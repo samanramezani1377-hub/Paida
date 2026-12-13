@@ -183,11 +183,15 @@ async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
             body,
             charset,
             content_type,
+            robots,
         }) => {
             if !content_type.contains("html") {
                 return Outcome::Gone(200, "not HTML");
             }
-            let page = extract(url, &decode(&body, charset.as_deref()));
+            let mut page = extract(url, &decode(&body, charset.as_deref()));
+            for value in &robots {
+                page.apply_robots_header(value);
+            }
             if is_challenge(&page) {
                 return Outcome::Challenge(200);
             }
@@ -245,12 +249,11 @@ async fn crawl_host(
     (out, rules)
 }
 
-const SITEMAP_FETCHES: usize = 5;
-const SITEMAP_URLS: usize = 500;
+const SITEMAP_FETCHES: usize = 10;
+const SITEMAP_URLS: usize = 2000;
 const SITEMAP_BYTES: usize = 10 * 1024 * 1024;
 
 /// Page URLs listed by the sitemaps of the site at `root`, same site only.
-/// Compressed (.gz) sitemap files are not supported.
 /// `None` means the site could not be asked, so the sitemaps are still unread.
 async fn read_sitemaps(
     mut fetcher: Fetcher,
@@ -286,6 +289,7 @@ async fn read_sitemaps(
         match fetcher.get(&url).await {
             Ok(Response::Redirect(next)) => queue.push(next),
             Ok(Response::Page { body, charset, .. }) => {
+                let body = sitemap::unpack(&body, SITEMAP_BYTES);
                 let found = sitemap::parse(&decode(&body, charset.as_deref()));
                 let urls = found
                     .locations
@@ -488,11 +492,26 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         let from = url.host_str().unwrap_or_default();
                         follow(store, link, depth + 1, opts.max_depth, from)?;
                     }
+                    // Another address of this site named as the original.
+                    let own = url.host_str().unwrap_or_default();
+                    let other = page
+                        .canonical
+                        .as_ref()
+                        .filter(|c| **c != url && c.host_str().is_some_and(|h| same_site(h, own)));
+                    let mut stored_elsewhere = false;
+                    if let Some(c) = other {
+                        follow(store, c, depth, opts.max_depth, own)?;
+                        stored_elsewhere = store.title(c.as_str())?.is_some();
+                    }
+                    let preferred = page.canonical.as_ref() == Some(&url);
                     if page.noindex {
                         store.remove(url.as_str(), status, "noindex")?;
                     } else if page.text.is_empty() {
                         // Script-only shells and bot challenges have nothing to search.
                         store.remove(url.as_str(), status, "no text")?;
+                    } else if stored_elsewhere {
+                        // Only dropped once the original is really held.
+                        store.remove(url.as_str(), status, "not canonical")?;
                     } else {
                         let doc = Doc {
                             url: url.to_string(),
@@ -500,7 +519,11 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                             description: page.description,
                             text: page.text,
                         };
-                        store.save_page(&doc, status)?;
+                        if preferred {
+                            store.save_canonical(&doc, status)?;
+                        } else {
+                            store.save_page(&doc, status)?;
+                        }
                     }
                 }
                 Outcome::Redirect(next) => {
