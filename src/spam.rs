@@ -1,6 +1,8 @@
 //! A small rule list for pages that sell links, SEO placement or betting. It
 //! only lowers their rank, and not when the query asks about these subjects.
 
+use std::sync::LazyLock;
+
 use crate::normalize::for_query;
 
 /// Phrases that mark a doorway page when found in its title.
@@ -16,6 +18,16 @@ const HOST_MARKS: [&str; 3] = ["backlink", "1xbet", "xborobet"];
 /// A query with one of these words is about the subject itself.
 const SUBJECT_WORDS: [&str; 5] = ["بک", "بکلینک", "رپورتاژ", "سئو", "شرط"];
 
+/// `TITLE_PHRASES` normalised once: this runs for every search candidate.
+static PHRASES: LazyLock<Vec<String>> = LazyLock::new(|| {
+    TITLE_PHRASES
+        .iter()
+        .map(|p| format!(" {} ", for_query(p).join(" ")))
+        .collect()
+});
+static SUBJECTS: LazyLock<Vec<String>> =
+    LazyLock::new(|| SUBJECT_WORDS.iter().flat_map(|w| for_query(w)).collect());
+
 pub fn is_spam_host(host: &str) -> bool {
     HOST_MARKS.iter().any(|m| host.contains(m))
 }
@@ -25,14 +37,11 @@ pub fn is_spam(host: &str, title: &str) -> bool {
         return true;
     }
     let title = format!(" {} ", for_query(title).join(" "));
-    TITLE_PHRASES
-        .iter()
-        .any(|p| title.contains(&format!(" {} ", for_query(p).join(" "))))
+    PHRASES.iter().any(|p| title.contains(p.as_str()))
 }
 
 pub fn asks_about_it(terms: &[String]) -> bool {
-    let subject: Vec<String> = SUBJECT_WORDS.iter().flat_map(|w| for_query(w)).collect();
-    terms.iter().any(|t| subject.contains(t))
+    terms.iter().any(|t| SUBJECTS.contains(t))
 }
 
 #[cfg(test)]

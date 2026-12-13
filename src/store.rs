@@ -295,14 +295,10 @@ impl Store {
 
     /// The title of a stored page, without unpacking its text.
     pub fn title(&self, url: &str) -> Result<Option<String>> {
-        Ok(self
+        let mut q = self
             .db
-            .query_row(
-                "SELECT title FROM urls WHERE url = ?1 AND text_z IS NOT NULL",
-                [url],
-                |r| r.get(0),
-            )
-            .optional()?)
+            .prepare_cached("SELECT title FROM urls WHERE url = ?1 AND text_z IS NOT NULL")?;
+        Ok(q.query_row([url], |r| r.get(0)).optional()?)
     }
 
     pub fn doc(&self, url: &str) -> Result<Option<Doc>> {
@@ -352,11 +348,10 @@ impl Store {
 
     /// Number of other sites linking to `site` (given without `www.`).
     pub fn inbound_sites(&self, site: &str) -> Result<i64> {
-        Ok(self.db.query_row(
+        let mut q = self.db.prepare_cached(
             "SELECT COUNT(DISTINCT source) FROM host_links WHERE target IN (?1, ?2)",
-            [site.to_string(), format!("www.{site}")],
-            |r| r.get(0),
-        )?)
+        )?;
+        Ok(q.query_row([site.to_string(), format!("www.{site}")], |r| r.get(0))?)
     }
 
     pub fn set_availability(&self, host: &str, state: &str, detail: &str) -> Result<()> {
