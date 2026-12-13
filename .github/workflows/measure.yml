@@ -51,24 +51,26 @@ jobs:
           from concurrent.futures import ThreadPoolExecutor
           db = sqlite3.connect("data/paida.db")
           empty = db.execute("SELECT host FROM urls GROUP BY host HAVING COUNT(text_z) = 0 ORDER BY host").fetchall()
-          def probe(job):
-              host, errors = job
-              probes = []
-              for path in ("/robots.txt", "/"):
-                  p = subprocess.run(
-                      ["curl", "-s", "-o", "/dev/null", "--max-time", "15", "-A", "PaidaBot/0.1",
-                       "-w", "%{http_code} %{size_download}B %{redirect_url}", f"https://{host}{path}"],
-                      capture_output=True, text=True)
-                  probes.append(f"{path} -> {p.stdout.strip()} exit={p.returncode}")
-              return f"{host}: {errors} | {' | '.join(probes)}"
+          def probe(url):
+              p = subprocess.run(
+                  ["curl", "-s", "-o", "/dev/null", "--max-time", "15", "-A", "PaidaBot/0.1",
+                   "-w", "%{http_code} %{size_download}B %{redirect_url}", url],
+                  capture_output=True, text=True)
+              return f"{p.stdout.strip()} exit={p.returncode}"
 
-          jobs = []
-          for (host,) in empty:
-              rows = db.execute(
-                  "SELECT COALESCE(error, 'not attempted'), status, COUNT(*) FROM urls "
-                  "WHERE host = ? GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 3", (host,)).fetchall()
-              jobs.append((host, "; ".join(f"{e[:120]} [{s}] x{n}" for e, s, n in rows)))
-          with ThreadPoolExecutor(16) as pool:
-              lines = list(pool.map(probe, jobs))
+          paths = ("/robots.txt", "/")
+          with ThreadPoolExecutor(64) as pool:
+              jobs = []
+              for (host,) in empty:
+                  rows = db.execute(
+                      "SELECT COALESCE(error, 'not attempted'), status, COUNT(*) FROM urls "
+                      "WHERE host = ? GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 3", (host,)).fetchall()
+                  errors = "; ".join(f"{e[:120]} [{s}] x{n}" for e, s, n in rows)
+                  probes = [(p, pool.submit(probe, f"https://{host}{p}")) for p in paths]
+                  jobs.append((host, errors, probes))
+              lines = [
+                  f"{host}: {errors} | " + " | ".join(f"{p} -> {f.result()}" for p, f in probes)
+                  for host, errors, probes in jobs
+              ]
           print("::notice::" + "%0A".join(lines))
           PY

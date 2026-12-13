@@ -1,7 +1,7 @@
 //! Polite crawler: one task per site, sequential within a site. A site is
 //! rescheduled as soon as its task ends, so slow sites do not hold up others.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -176,10 +176,10 @@ const SITEMAP_BYTES: usize = 10 * 1024 * 1024;
 
 /// Page URLs listed by the sitemaps of the site at `root`, same site only.
 /// Compressed (.gz) sitemap files are not supported.
-async fn read_sitemaps(mut fetcher: Fetcher, root: Url, delay: Duration) -> Vec<Url> {
+async fn read_sitemaps(mut fetcher: Fetcher, root: Url, delay: Duration) -> (Vec<Url>, RuleCache) {
     let rules = Rules::load(&fetcher, &root).await;
     if matches!(rules, Rules::DenyAll) {
-        return Vec::new();
+        return (Vec::new(), RuleCache::new());
     }
     let host = root.host_str().unwrap_or_default().to_string();
     let mut queue: Vec<Url> = match &rules {
@@ -229,43 +229,38 @@ async fn read_sitemaps(mut fetcher: Fetcher, root: Url, delay: Duration) -> Vec<
             break;
         }
     }
-    pages
+    // Hand the rules on, so robots.txt is not fetched twice.
+    let cache = RuleCache::from([(root.origin().ascii_serialization(), rules)]);
+    (pages, cache)
 }
 
-/// Queues the pages that seed sites list in their sitemaps.
-async fn seed_from_sitemaps(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<()> {
-    if opts.max_depth == 0 {
-        return Ok(());
-    }
-    let mut hosts = store.sitemap_due()?.into_iter();
-    let mut tasks = JoinSet::new();
-    loop {
-        while tasks.len() < opts.concurrency {
-            let Some(host) = hosts.next() else { break };
-            // The seed URL carries the scheme and port to use.
-            let Some(root) = store.root_url(&host)?.and_then(|u| Url::parse(&u).ok()) else {
-                continue;
-            };
-            let (fetcher, delay) = (fetcher.clone(), opts.delay);
-            tasks.spawn(async move { (host, read_sitemaps(fetcher, root, delay).await) });
+/// Queues the pages that a seed site lists in its sitemaps.
+fn queue_sitemap_pages(store: &Store, host: &str, pages: Vec<Url>, max_depth: u32) -> Result<()> {
+    for url in pages {
+        // `www.` and the bare name are one site.
+        if let Some(h) = url.host_str()
+            && h != host
+            && !store.is_seed(h)?
+        {
+            store.add_seed(h, url.join("/")?.as_str())?;
         }
-        let Some(result) = tasks.join_next().await else {
-            break;
-        };
-        let (host, pages) = result?;
-        for url in pages {
-            // `www.` and the bare name are one site.
-            if let Some(h) = url.host_str()
-                && h != host
-                && !store.is_seed(h)?
-            {
-                store.add_seed(h, url.join("/")?.as_str())?;
-            }
-            follow(store, &url, 1, opts.max_depth)?;
-        }
-        store.sitemap_done(&host)?;
+        follow(store, &url, 1, max_depth)?;
     }
-    Ok(())
+    store.sitemap_done(host)
+}
+
+enum Done {
+    Sitemap {
+        host: String,
+        pages: Vec<Url>,
+        rules: RuleCache,
+    },
+    Batch {
+        site: String,
+        sent: usize,
+        results: Vec<(Url, u32, Outcome)>,
+        rules: RuleCache,
+    },
 }
 
 fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32) -> Result<()> {
@@ -292,14 +287,44 @@ fn same_site(a: &str, b: &str) -> bool {
 /// Returns the number of URLs attempted.
 pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
     let started = std::time::Instant::now();
-    seed_from_sitemaps(store, fetcher, opts).await?;
-    eprintln!("sitemap phase: {:.1?}", started.elapsed());
+    // Seed hosts whose sitemaps are still to be read.
+    let mut pending: VecDeque<String> = if opts.max_depth == 0 {
+        VecDeque::new()
+    } else {
+        store.sitemap_due()?.into()
+    };
+    let mut reading = 0;
     // URLs attempted or in flight.
     let mut reserved = 0;
     let mut cache: HashMap<String, RuleCache> = HashMap::new();
     let mut busy: HashSet<String> = HashSet::new();
     let mut tasks = JoinSet::new();
     loop {
+        // A site is busy while its sitemap is read, so it sees one request at a time.
+        for _ in 0..pending.len() {
+            if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
+                break;
+            }
+            let Some(host) = pending.pop_front() else {
+                break;
+            };
+            let site = site_key(&host).to_string();
+            if busy.contains(&site) {
+                pending.push_back(host);
+                continue;
+            }
+            // The seed URL carries the scheme and port to use.
+            let Some(root) = store.root_url(&host)?.and_then(|u| Url::parse(&u).ok()) else {
+                continue;
+            };
+            busy.insert(site);
+            reading += 1;
+            let (fetcher, delay) = (fetcher.clone(), opts.delay);
+            tasks.spawn(async move {
+                let (pages, rules) = read_sitemaps(fetcher, root, delay).await;
+                Done::Sitemap { host, pages, rules }
+            });
+        }
         if tasks.len() < opts.concurrency && reserved < opts.max_pages {
             let mut by_site: HashMap<String, Vec<(Url, u32)>> = HashMap::new();
             let mut order = Vec::new();
@@ -333,15 +358,38 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 let rules = cache.remove(&site).unwrap_or_default();
                 let (fetcher, delay) = (fetcher.clone(), opts.delay);
                 tasks.spawn(async move {
-                    let result = crawl_host(fetcher, jobs, delay, rules).await;
-                    (site, sent, result)
+                    let (results, rules) = crawl_host(fetcher, jobs, delay, rules).await;
+                    Done::Batch {
+                        site,
+                        sent,
+                        results,
+                        rules,
+                    }
                 });
             }
         }
         let Some(finished) = tasks.join_next().await else {
             break;
         };
-        let (site, sent, (results, rules)) = finished?;
+        let (site, sent, results, rules) = match finished? {
+            Done::Sitemap { host, pages, rules } => {
+                let site = site_key(&host).to_string();
+                busy.remove(&site);
+                cache.entry(site).or_default().extend(rules);
+                queue_sitemap_pages(store, &host, pages, opts.max_depth)?;
+                reading -= 1;
+                if reading == 0 && pending.is_empty() {
+                    eprintln!("sitemap phase: done after {:.1?}", started.elapsed());
+                }
+                continue;
+            }
+            Done::Batch {
+                site,
+                sent,
+                results,
+                rules,
+            } => (site, sent, results, rules),
+        };
         // A slow site hands back the URLs it did not fetch.
         reserved -= sent - results.len();
         busy.remove(&site);
