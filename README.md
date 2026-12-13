@@ -18,3 +18,5 @@ cargo run --release -- eval queries/sample.tsv   # هر خط: عبارت<TAB>ب�
 هر push تست‌ها، clippy و قالب‌بندی را در GitHub Actions اجرا می‌کند.
 
 داده‌های خزیده‌شده در artifact با نام `paida-data` جمع می‌شوند (نگهداری ۹۰ روز). هر اجرای Measure آن را بازیابی، تکمیل و دوباره ذخیره می‌کند.
+
+برای فقط جمع‌آوری داده: Actions ← Crawl ← Run workflow (پیش‌فرض ۶۰ دقیقه). Crawl و Measure هم‌زمان اجرا نمی‌شوند.
