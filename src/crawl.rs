@@ -12,6 +12,7 @@ use url::Url;
 use crate::extract::{Page, decode, extract, normalize_url};
 use crate::fetch::{Fetcher, Response};
 use crate::sitemap;
+use crate::spam;
 use crate::store::{Doc, Store};
 
 pub struct Options {
@@ -70,6 +71,9 @@ const GLOBAL_PLATFORMS: [&str; 14] = [
 const COM_MIN_LINKS: i64 = 3;
 
 fn worth_seeding(host: &str, links: i64) -> bool {
+    if spam::is_spam_host(host) {
+        return false;
+    }
     if host.ends_with(".ir") {
         return true;
     }
@@ -247,10 +251,15 @@ const SITEMAP_BYTES: usize = 10 * 1024 * 1024;
 
 /// Page URLs listed by the sitemaps of the site at `root`, same site only.
 /// Compressed (.gz) sitemap files are not supported.
-async fn read_sitemaps(mut fetcher: Fetcher, root: Url, delay: Duration) -> (Vec<Url>, RuleCache) {
+/// `None` means the site could not be asked, so the sitemaps are still unread.
+async fn read_sitemaps(
+    mut fetcher: Fetcher,
+    root: Url,
+    delay: Duration,
+) -> (Option<Vec<Url>>, RuleCache) {
     let rules = Rules::load(&fetcher, &root).await;
     if matches!(rules, Rules::DenyAll(_)) {
-        return (Vec::new(), RuleCache::new());
+        return (None, RuleCache::new());
     }
     let host = root.host_str().unwrap_or_default().to_string();
     let mut queue: Vec<Url> = match &rules {
@@ -302,7 +311,7 @@ async fn read_sitemaps(mut fetcher: Fetcher, root: Url, delay: Duration) -> (Vec
     }
     // Hand the rules on, so robots.txt is not fetched twice.
     let cache = RuleCache::from([(root.origin().ascii_serialization(), rules)]);
-    (pages, cache)
+    (Some(pages), cache)
 }
 
 /// Queues the pages that a seed site lists in its sitemaps.
@@ -323,7 +332,7 @@ fn queue_sitemap_pages(store: &Store, host: &str, pages: Vec<Url>, max_depth: u3
 enum Done {
     Sitemap {
         host: String,
-        pages: Vec<Url>,
+        pages: Option<Vec<Url>>,
         rules: RuleCache,
     },
     Batch {
@@ -338,11 +347,12 @@ fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32, from: &str) -> R
     let Some(host) = url.host_str() else {
         return Ok(());
     };
+    // Links to seeds count too: ranking uses them.
+    if !same_site(host, from) {
+        store.link_hosts(host, site_key(from))?;
+    }
     if !store.is_seed(host)? {
         store.discover_host(host)?;
-        if !same_site(host, from) {
-            store.link_hosts(host, site_key(from))?;
-        }
     } else if depth <= max_depth && url.as_str().len() <= 2000 {
         store.enqueue(url.as_str(), host, depth)?;
     }
@@ -450,7 +460,10 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 let site = site_key(&host).to_string();
                 busy.remove(&site);
                 cache.entry(site).or_default().extend(rules);
-                queue_sitemap_pages(store, &host, pages, opts.max_depth)?;
+                match pages {
+                    Some(pages) => queue_sitemap_pages(store, &host, pages, opts.max_depth)?,
+                    None => store.sitemap_later(&host, 6 * 3600)?,
+                }
                 reading -= 1;
                 if reading == 0 && pending.is_empty() {
                     eprintln!("sitemap phase: done after {:.1?}", started.elapsed());

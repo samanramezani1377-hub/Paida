@@ -101,9 +101,11 @@ pub fn extract(base: &Url, html: &str) -> Page {
         if name == "description" {
             page.description = squash(content).chars().take(500).collect();
         } else if name == "robots" || name == "paidabot" {
-            let c = content.to_ascii_lowercase();
-            page.noindex |= c.contains("noindex") || c.contains("none");
-            page.nofollow |= c.contains("nofollow") || c.contains("none");
+            // Whole directives only: "max-image-preview:none" is not "none".
+            for directive in content.to_ascii_lowercase().split(',').map(str::trim) {
+                page.noindex |= matches!(directive, "noindex" | "none");
+                page.nofollow |= matches!(directive, "nofollow" | "none");
+            }
         }
     }
     if let Some(body) = doc.select(&selector("body")).next() {
@@ -163,6 +165,15 @@ mod tests {
         assert_eq!(p.links.len(), 1);
         assert_eq!(p.links[0].as_str(), "https://a.ir/x/y");
         assert!(p.external_assets.contains("cdn.example.com"));
+    }
+
+    #[test]
+    fn robots_directives_are_matched_whole() {
+        let base = Url::parse("https://a.ir/").unwrap();
+        let meta = |c: &str| extract(&base, &format!(r#"<meta name="robots" content="{c}">"#));
+        assert!(!meta("index, max-image-preview:none").noindex);
+        assert!(meta("NOINDEX, follow").noindex);
+        assert!(meta("none").nofollow);
     }
 
     #[test]

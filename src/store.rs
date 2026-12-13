@@ -30,6 +30,9 @@ CREATE INDEX IF NOT EXISTS urls_dirty ON urls(dirty) WHERE dirty = 1;
 
 pub const REFRESH_SECS: i64 = 7 * 24 * 3600;
 
+/// Consecutive HTTP errors after which the stored copy of a page is dropped.
+const DROP_AFTER: i64 = 6;
+
 pub fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -238,6 +241,14 @@ impl Store {
              WHERE url = ?1",
             params![url, error, now()],
         )?;
+        // A page the server keeps refusing leaves the index. Network errors do
+        // not count: during a blackout the old copy is what we have.
+        self.db.execute(
+            "UPDATE urls SET dirty = 1, title = NULL, description = NULL, text_z = NULL,
+               hash = NULL
+             WHERE url = ?1 AND failures >= ?2 AND error LIKE 'HTTP %' AND hash IS NOT NULL",
+            params![url, DROP_AFTER],
+        )?;
         Ok(())
     }
 
@@ -328,6 +339,24 @@ impl Store {
             params![host, now() + REFRESH_SECS],
         )?;
         Ok(())
+    }
+
+    /// The sitemaps could not be read: try again after `secs` seconds.
+    pub fn sitemap_later(&self, host: &str, secs: i64) -> Result<()> {
+        self.db.execute(
+            "INSERT OR REPLACE INTO sitemap_runs(host, next_fetch) VALUES(?1, ?2)",
+            params![host, now() + secs],
+        )?;
+        Ok(())
+    }
+
+    /// Number of other sites linking to `site` (given without `www.`).
+    pub fn inbound_sites(&self, site: &str) -> Result<i64> {
+        Ok(self.db.query_row(
+            "SELECT COUNT(DISTINCT source) FROM host_links WHERE target IN (?1, ?2)",
+            [site.to_string(), format!("www.{site}")],
+            |r| r.get(0),
+        )?)
     }
 
     pub fn set_availability(&self, host: &str, state: &str, detail: &str) -> Result<()> {

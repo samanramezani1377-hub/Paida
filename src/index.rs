@@ -15,6 +15,7 @@ use tantivy::{Index, TantivyDocument, Term, doc};
 
 use crate::fresh;
 use crate::normalize::{compound_parts, for_index, for_query};
+use crate::spam;
 use crate::store::{Store, now};
 
 struct Fields {
@@ -60,6 +61,11 @@ fn schema() -> (Schema, Fields) {
 
 /// At most this many results from one site on a page while others are waiting.
 const PER_HOST: usize = 2;
+
+/// Score multiplier for a site that `links` other sites point to.
+fn authority(links: i64) -> f32 {
+    (1.0 + 0.15 * (links.max(0) as f32).ln_1p()).min(1.6)
+}
 
 /// Splits ranked `(host, item)` pairs into pages and returns page `page`. A
 /// site over its share is pushed to a later page; if too few other sites are
@@ -250,8 +256,10 @@ impl SearchIndex {
         let today = now() / 86_400;
         let mut seen = HashSet::new();
         let mut titles = HashSet::new();
+        let demote_spam = !spam::asks_about_it(&terms);
+        let mut links: HashMap<String, i64> = HashMap::new();
         let mut ranked = Vec::new();
-        for (tier, mut score, address) in found {
+        for (mut tier, mut score, address) in found {
             if !seen.insert(address) {
                 continue;
             }
@@ -274,6 +282,19 @@ impl SearchIndex {
             }
             if sensitive {
                 score *= fresh::factor(&title, today);
+            }
+            let inbound = match links.get(&site) {
+                Some(n) => *n,
+                None => {
+                    let n = store.inbound_sites(&site)?;
+                    links.insert(site.clone(), n);
+                    n
+                }
+            };
+            score *= authority(inbound);
+            // Below every honest match, but still findable.
+            if demote_spam && spam::is_spam(&host, &title) {
+                tier = 2;
             }
             ranked.push((tier, site, (score, host, url.to_string())));
         }
@@ -309,7 +330,14 @@ impl SearchIndex {
 
 #[cfg(test)]
 mod tests {
-    use super::diverse_page;
+    use super::{authority, diverse_page};
+
+    #[test]
+    fn links_raise_rank_within_a_limit() {
+        assert_eq!(authority(0), 1.0);
+        assert!(authority(5) > authority(1));
+        assert_eq!(authority(1_000_000), 1.6);
+    }
 
     fn ranked(hosts: &[&str]) -> Vec<(String, usize)> {
         hosts

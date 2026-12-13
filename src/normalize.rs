@@ -26,6 +26,23 @@ fn map_char(c: char) -> Option<char> {
     })
 }
 
+/// The singular of a plural written joined ("کتابها"). Stems shorter than three
+/// letters are left alone, so words like "تنها" stay whole.
+fn stem(word: &str) -> Option<&str> {
+    ["هایی", "های", "ها"]
+        .iter()
+        .find_map(|s| word.strip_suffix(s))
+        .map(|rest| rest.trim_end_matches(ZWNJ))
+        .filter(|rest| rest.chars().count() >= 3)
+}
+
+fn stemmed(word: String) -> String {
+    match stem(&word) {
+        Some(s) => s.to_string(),
+        None => word,
+    }
+}
+
 /// Words, with ZWNJ kept inside compounds ("می روم" and "می‌روم" become equal).
 fn words(input: &str) -> Vec<String> {
     let cleaned: String = input
@@ -52,27 +69,37 @@ fn words(input: &str) -> Vec<String> {
     out
 }
 
-/// Text to be indexed: every compound yields its joined form and then its parts.
+/// Text to be indexed: every compound yields its joined form and then its parts,
+/// and a plural also yields its singular.
 pub fn for_index(input: &str) -> String {
     let mut out = Vec::new();
     for word in words(input) {
-        if word.contains(ZWNJ) {
-            out.push(word.replace(ZWNJ, ""));
-            out.extend(
-                word.split(ZWNJ)
-                    .filter(|p| !p.is_empty() && !PREFIXES.contains(p) && !SUFFIXES.contains(p))
-                    .map(str::to_string),
-            );
+        let joined = word.replace(ZWNJ, "");
+        let parts: Vec<&str> = if word.contains(ZWNJ) {
+            word.split(ZWNJ)
+                .filter(|p| !p.is_empty() && !PREFIXES.contains(p) && !SUFFIXES.contains(p))
+                .collect()
         } else {
-            out.push(word);
-        }
+            Vec::new()
+        };
+        let singular = stem(&joined)
+            .filter(|s| parts.as_slice() != [*s])
+            .map(str::to_string);
+        let parts: Vec<String> = parts.into_iter().map(str::to_string).collect();
+        out.push(joined);
+        out.extend(singular);
+        out.extend(parts);
     }
     out.join(" ")
 }
 
-/// Query terms: compounds are searched in their joined form only.
+/// Query terms: compounds are searched in their joined form only, plurals as
+/// their singular.
 pub fn for_query(input: &str) -> Vec<String> {
-    words(input).iter().map(|w| w.replace(ZWNJ, "")).collect()
+    words(input)
+        .iter()
+        .map(|w| stemmed(w.replace(ZWNJ, "")))
+        .collect()
 }
 
 /// Compounds written with a ZWNJ in the query, keyed by their joined form, so
@@ -86,7 +113,7 @@ pub fn compound_parts(input: &str) -> HashMap<String, Vec<String>> {
                 .filter(|p| !p.is_empty() && !PREFIXES.contains(p) && !SUFFIXES.contains(p))
                 .map(str::to_string)
                 .collect();
-            (parts.len() > 1).then(|| (word.replace(ZWNJ, ""), parts))
+            (parts.len() > 1).then(|| (stemmed(word.replace(ZWNJ, "")), parts))
         })
         .collect()
 }
@@ -112,6 +139,15 @@ mod tests {
         for text in ["کتاب‌ها", "کتاب ها"] {
             assert_eq!(for_index(text), "کتابها کتاب", "{text}");
         }
+    }
+
+    #[test]
+    fn joined_plurals_match_the_singular() {
+        assert_eq!(for_index("کتابها"), "کتابها کتاب");
+        for q in ["کتاب", "کتابها", "کتاب‌ها", "کتاب هایی"] {
+            assert_eq!(for_query(q), ["کتاب"], "{q}");
+        }
+        assert_eq!(for_query("تنها رها"), ["تنها", "رها"]);
     }
 
     #[test]

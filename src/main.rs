@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use paida::{api, bench, check, crawl, fetch::Fetcher, index::SearchIndex, store::Store};
+use paida::{api, bench, check, crawl, eval, fetch::Fetcher, index::SearchIndex, store::Store};
 
 #[derive(Parser)]
 #[command(about = "Paida: independent search engine prototype")]
@@ -47,7 +47,7 @@ enum Cmd {
     },
     /// Probe seed hosts (run from inside Iran)
     Check,
-    /// Measure hit@10 on a TSV file: query<TAB>expected URL part
+    /// Measure hit@10 and MRR on a TSV file: query<TAB>accepted URL parts (a|b)
     Eval {
         file: PathBuf,
     },
@@ -122,23 +122,8 @@ async fn main() -> Result<()> {
         Cmd::Check => check::check_all(&store, &Fetcher::new(false)?).await?,
         Cmd::Eval { file } => {
             let index = SearchIndex::open(&cli.data)?;
-            let (mut total, mut found) = (0, 0);
-            for line in std::fs::read_to_string(file)?.lines() {
-                if line.starts_with('#') {
-                    continue;
-                }
-                let Some((query, expected)) = line.split_once('\t') else {
-                    continue;
-                };
-                total += 1;
-                let hits = index.search(&store, query, 0, 10)?;
-                if hits.iter().any(|h| h.url.contains(expected.trim())) {
-                    found += 1;
-                } else {
-                    println!("miss: {query}");
-                }
-            }
-            println!("hit@10: {found}/{total}");
+            let text = std::fs::read_to_string(file)?;
+            println!("{}", eval::run(&index, &store, &text)?);
         }
         Cmd::Discovered => {
             for host in store.discovered_hosts()? {
