@@ -49,3 +49,20 @@ jobs:
               print(text)
               print("::notice::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
           PY
+      - name: weak topics
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("data/paida.db")
+          for site in ("sarashpazpapion.com", "bama.ir", "khodro45.com"):
+              hosts = (site, "www." + site)
+              one = lambda sql: db.execute(sql, hosts).fetchall()
+              where = "FROM urls WHERE host IN (?, ?)"
+              total, pages = one("SELECT COUNT(*), COUNT(text_z) " + where)[0]
+              errors = one("SELECT substr(error,1,60), COUNT(*) " + where +
+                           " AND error IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 4")
+              titles = one("SELECT substr(title,1,60) " + where +
+                           " AND text_z IS NOT NULL ORDER BY fetched_at DESC LIMIT 6")
+              print(f"::notice::{site}: urls={total} pages={pages} errors={errors} "
+                    f"titles={[t for (t,) in titles]}")
+          PY

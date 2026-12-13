@@ -14,7 +14,7 @@ use tantivy::schema::{
 use tantivy::{Index, TantivyDocument, Term, doc};
 
 use crate::fresh;
-use crate::normalize::{for_index, for_query};
+use crate::normalize::{compound_parts, for_index, for_query};
 use crate::store::{Store, now};
 
 struct Fields {
@@ -157,14 +157,19 @@ impl SearchIndex {
         self.update(store)
     }
 
-    fn query(&self, terms: &[String], each: Occur) -> BooleanQuery {
+    fn query(
+        &self,
+        terms: &[String],
+        parts: &HashMap<String, Vec<String>>,
+        each: Occur,
+    ) -> BooleanQuery {
         let clauses = terms.iter().map(|term| {
             let fields = [
                 (self.f.title, 3.0),
                 (self.f.description, 1.5),
                 (self.f.body, 1.0),
             ];
-            let any_field: Vec<(Occur, Box<dyn Query>)> = fields
+            let mut any_field: Vec<(Occur, Box<dyn Query>)> = fields
                 .into_iter()
                 .map(|(field, boost)| {
                     let q = TermQuery::new(
@@ -175,6 +180,17 @@ impl SearchIndex {
                     (Occur::Should, boosted)
                 })
                 .collect();
+            // "دست‌دوم" must also find pages that write "دست دوم".
+            if let Some(words) = parts.get(term) {
+                for (field, boost) in fields {
+                    let words = words
+                        .iter()
+                        .map(|w| Term::from_field_text(field, w))
+                        .collect();
+                    let phrase = Box::new(PhraseQuery::new(words));
+                    any_field.push((Occur::Should, Box::new(BoostQuery::new(phrase, boost))));
+                }
+            }
             let q: Box<dyn Query> = Box::new(BooleanQuery::new(any_field));
             (each, q)
         });
@@ -182,8 +198,8 @@ impl SearchIndex {
     }
 
     /// Every word must match, with a bonus for the exact phrase.
-    fn full_query(&self, terms: &[String]) -> BooleanQuery {
-        let all: Box<dyn Query> = Box::new(self.query(terms, Occur::Must));
+    fn full_query(&self, terms: &[String], parts: &HashMap<String, Vec<String>>) -> BooleanQuery {
+        let all: Box<dyn Query> = Box::new(self.query(terms, parts, Occur::Must));
         let mut clauses = vec![(Occur::Must, all)];
         if terms.len() > 1 {
             for (field, boost) in [(self.f.title, 4.0), (self.f.body, 2.0)] {
@@ -204,24 +220,26 @@ impl SearchIndex {
     pub fn search(&self, store: &Store, raw: &str, page: usize, size: usize) -> Result<Vec<Hit>> {
         let mut terms = for_query(raw);
         terms.truncate(16);
+        let parts = compound_parts(raw);
         if terms.is_empty() || size == 0 {
             return Ok(Vec::new());
         }
         let searcher = self.reader.searcher();
         // Enough candidates to survive duplicate removal and the per-site limit.
         let wanted = page.saturating_add(1).saturating_mul(size);
-        let limit = wanted.saturating_mul(3).saturating_add(30);
+        let limit = wanted.saturating_mul(10).saturating_add(50);
         let collect = |query: &BooleanQuery| {
             searcher.search(query, &TopDocs::with_limit(limit).order_by_score())
         };
         // Tier 0 holds every word, tier 1 only some of them.
-        let mut found: Vec<(u8, f32, tantivy::DocAddress)> = collect(&self.full_query(&terms))?
-            .into_iter()
-            .map(|(score, address)| (0, score, address))
-            .collect();
+        let mut found: Vec<(u8, f32, tantivy::DocAddress)> =
+            collect(&self.full_query(&terms, &parts))?
+                .into_iter()
+                .map(|(score, address)| (0, score, address))
+                .collect();
         // Always collected: duplicate removal can leave few of the full matches.
         if terms.len() > 1 {
-            let partial = collect(&self.query(&terms, Occur::Should))?;
+            let partial = collect(&self.query(&terms, &parts, Occur::Should))?;
             found.extend(
                 partial
                     .into_iter()

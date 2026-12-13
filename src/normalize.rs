@@ -1,5 +1,7 @@
 //! Persian/English normalisation. The same code runs at index and query time.
 
+use std::collections::HashMap;
+
 pub const ZWNJ: char = '\u{200c}';
 
 const PREFIXES: [&str; 2] = ["می", "نمی"];
@@ -73,6 +75,22 @@ pub fn for_query(input: &str) -> Vec<String> {
     words(input).iter().map(|w| w.replace(ZWNJ, "")).collect()
 }
 
+/// Compounds written with a ZWNJ in the query, keyed by their joined form, so
+/// that pages writing the parts with a space can be found too.
+pub fn compound_parts(input: &str) -> HashMap<String, Vec<String>> {
+    words(input)
+        .iter()
+        .filter_map(|word| {
+            let parts: Vec<String> = word
+                .split(ZWNJ)
+                .filter(|p| !p.is_empty() && !PREFIXES.contains(p) && !SUFFIXES.contains(p))
+                .map(str::to_string)
+                .collect();
+            (parts.len() > 1).then(|| (word.replace(ZWNJ, ""), parts))
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -94,6 +112,13 @@ mod tests {
         for text in ["کتاب‌ها", "کتاب ها"] {
             assert_eq!(for_index(text), "کتابها کتاب", "{text}");
         }
+    }
+
+    #[test]
+    fn compounds_keep_their_parts() {
+        let parts = compound_parts("خودرو دست\u{200c}دوم کتاب\u{200c}ها");
+        assert_eq!(parts.len(), 1);
+        assert_eq!(parts["دستدوم"], ["دست", "دوم"]);
     }
 
     #[test]
