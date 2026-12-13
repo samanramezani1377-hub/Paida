@@ -50,6 +50,9 @@ enum Cmd {
     /// Measure hit@10 and MRR on a TSV file: query<TAB>accepted URL parts (a|b)
     Eval {
         file: PathBuf,
+        /// Rank without the bonus for inbound links, for comparison
+        #[arg(long)]
+        no_links: bool,
     },
     /// Hosts found through links, as candidates for new seeds
     Discovered,
@@ -120,8 +123,9 @@ async fn main() -> Result<()> {
             println!("{}", serde_json::to_string_pretty(&hits)?);
         }
         Cmd::Check => check::check_all(&store, &Fetcher::new(false)?).await?,
-        Cmd::Eval { file } => {
-            let index = SearchIndex::open(&cli.data)?;
+        Cmd::Eval { file, no_links } => {
+            let mut index = SearchIndex::open(&cli.data)?;
+            index.use_links = !no_links;
             let text = std::fs::read_to_string(file)?;
             println!("{}", eval::run(&index, &store, &text)?);
         }

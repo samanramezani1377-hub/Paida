@@ -49,6 +49,28 @@ jobs:
               print(text)
               print("::notice::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
           PY
+      # Same data, with and without the link bonus.
+      - name: link bonus comparison
+        shell: bash
+        run: |
+          for flag in "" "--no-links"; do
+            ./target/release/paida eval queries/sample.tsv $flag > eval.log
+            echo "::notice::${flag:-with links}: $(paste -sd ';' eval.log)"
+          done
+      # Accepted sites with no stored page: a gap in data, not in ranking.
+      - name: missing sites
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("data/paida.db")
+          hosts = [h for (h,) in db.execute("SELECT DISTINCT host FROM urls WHERE text_z IS NOT NULL")]
+          wanted = set()
+          for line in open("queries/sample.tsv", encoding="utf-8"):
+              if not line.startswith("#") and "\t" in line:
+                  wanted.update(line.split("\t", 1)[1].strip().split("|"))
+          missing = sorted(w for w in wanted if not any(w in h for h in hosts))
+          print("::notice::accepted sites with no page: " + (", ".join(missing) or "none"))
+          PY
       - name: weak topics
         run: |
           python3 - <<'PY'

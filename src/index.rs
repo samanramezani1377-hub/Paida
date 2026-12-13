@@ -29,6 +29,8 @@ pub struct SearchIndex {
     index: Index,
     reader: tantivy::IndexReader,
     f: Fields,
+    /// Whether links from other sites raise the rank. Off only to measure it.
+    pub use_links: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -120,7 +122,12 @@ impl SearchIndex {
         let (schema, f) = schema();
         let index = Index::open_or_create(tantivy::directory::MmapDirectory::open(path)?, schema)?;
         let reader = index.reader()?;
-        Ok(Self { index, reader, f })
+        Ok(Self {
+            index,
+            reader,
+            f,
+            use_links: true,
+        })
     }
 
     /// Applies pending changes from the store. Safe to repeat after a crash.
@@ -291,7 +298,9 @@ impl SearchIndex {
                     n
                 }
             };
-            score *= authority(inbound);
+            if self.use_links {
+                score *= authority(inbound);
+            }
             // Below every honest match, but still findable.
             if demote_spam && spam::is_spam(&host, &title) {
                 tier = 2;
