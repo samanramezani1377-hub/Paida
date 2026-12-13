@@ -219,7 +219,8 @@ impl SearchIndex {
             .into_iter()
             .map(|(score, address)| (0, score, address))
             .collect();
-        if found.len() < wanted && terms.len() > 1 {
+        // Always collected: duplicate removal can leave few of the full matches.
+        if terms.len() > 1 {
             let partial = collect(&self.query(&terms, Occur::Should))?;
             found.extend(
                 partial
