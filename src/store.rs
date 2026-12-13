@@ -1,0 +1,267 @@
+//! Operational state in SQLite: crawl queue plus compressed page text.
+
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use anyhow::Result;
+use rusqlite::{Connection, OptionalExtension, params};
+use sha2::{Digest, Sha256};
+
+const SCHEMA: &str = "
+PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS hosts(
+  host TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0,
+  availability TEXT NOT NULL DEFAULT 'unchecked', checked_at INTEGER,
+  check_detail TEXT);
+CREATE TABLE IF NOT EXISTS urls(
+  url TEXT PRIMARY KEY, host TEXT NOT NULL, depth INTEGER NOT NULL,
+  next_fetch INTEGER NOT NULL DEFAULT 0, fetched_at INTEGER,
+  status INTEGER, failures INTEGER NOT NULL DEFAULT 0, error TEXT,
+  title TEXT, description TEXT, text_z BLOB, hash TEXT,
+  dirty INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
+CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
+";
+
+pub const REFRESH_SECS: i64 = 7 * 24 * 3600;
+
+pub fn now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64)
+}
+
+pub struct Store {
+    db: Connection,
+}
+
+pub struct Doc {
+    pub url: String,
+    pub title: String,
+    pub description: String,
+    pub text: String,
+}
+
+#[derive(Debug)]
+pub struct Stats {
+    pub known_urls: i64,
+    pub pages: i64,
+    pub compressed_text_bytes: i64,
+}
+
+impl Store {
+    pub fn open(dir: &Path) -> Result<Self> {
+        std::fs::create_dir_all(dir)?;
+        let db = Connection::open(dir.join("paida.db"))?;
+        db.busy_timeout(std::time::Duration::from_secs(5))?;
+        db.execute_batch(SCHEMA)?;
+        Ok(Self { db })
+    }
+
+    pub fn add_seed(&self, host: &str, url: &str) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO hosts(host, seed) VALUES(?1, 1)
+             ON CONFLICT(host) DO UPDATE SET seed = 1",
+            [host],
+        )?;
+        self.enqueue(url, host, 0)
+    }
+
+    pub fn enqueue(&self, url: &str, host: &str, depth: u32) -> Result<()> {
+        self.db.execute(
+            "INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)",
+            params![url, host, depth],
+        )?;
+        Ok(())
+    }
+
+    /// Hosts found through links are recorded but only crawled once seeded.
+    pub fn discover_host(&self, host: &str) -> Result<()> {
+        self.db
+            .execute("INSERT OR IGNORE INTO hosts(host) VALUES(?1)", [host])?;
+        Ok(())
+    }
+
+    pub fn is_seed(&self, host: &str) -> Result<bool> {
+        Ok(self
+            .db
+            .query_row("SELECT seed FROM hosts WHERE host = ?1", [host], |r| {
+                r.get(0)
+            })
+            .optional()?
+            .unwrap_or(false))
+    }
+
+    pub fn discovered_hosts(&self) -> Result<Vec<String>> {
+        let mut q = self
+            .db
+            .prepare("SELECT host FROM hosts WHERE seed = 0 ORDER BY host")?;
+        let rows = q.query_map([], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Due URLs as (url, host, depth), at most `per_host` for each host.
+    pub fn due(&self, per_host: usize, limit: usize) -> Result<Vec<(String, String, u32)>> {
+        let mut q = self.db.prepare(
+            "SELECT url, host, depth FROM (
+               SELECT url, host, depth,
+                      ROW_NUMBER() OVER (PARTITION BY host ORDER BY depth, rowid) AS n
+               FROM urls WHERE next_fetch <= ?1)
+             WHERE n <= ?2 ORDER BY n, depth LIMIT ?3",
+        )?;
+        let rows = q.query_map(params![now(), per_host as i64, limit as i64], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn save_page(&self, doc: &Doc, status: u16) -> Result<()> {
+        let hash: String = Sha256::digest(format!("{}\n{}", doc.title, doc.text))
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let duplicate: bool = self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM urls WHERE hash = ?1 AND url <> ?2 AND text_z IS NOT NULL)",
+            params![hash, doc.url],
+            |r| r.get(0),
+        )?;
+        if duplicate {
+            return self.remove(&doc.url, status, "duplicate content");
+        }
+        let text_z = zstd::encode_all(doc.text.as_bytes(), 9)?;
+        self.db.execute(
+            "UPDATE urls SET fetched_at = ?2, next_fetch = ?3, status = ?4, failures = 0,
+               error = NULL, title = ?5, description = ?6, text_z = ?7,
+               dirty = CASE WHEN hash IS ?8 AND description IS ?6 THEN dirty ELSE 1 END,
+               hash = ?8
+             WHERE url = ?1",
+            params![
+                doc.url,
+                now(),
+                now() + REFRESH_SECS,
+                status,
+                doc.title,
+                doc.description,
+                text_z,
+                hash
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Gone, noindex, redirected or duplicate: drop the content and unindex it.
+    pub fn remove(&self, url: &str, status: u16, reason: &str) -> Result<()> {
+        self.db.execute(
+            "UPDATE urls SET fetched_at = ?2, next_fetch = ?3, status = ?4, error = ?5,
+               failures = 0, dirty = CASE WHEN hash IS NULL THEN dirty ELSE 1 END,
+               title = NULL, description = NULL, text_z = NULL, hash = NULL
+             WHERE url = ?1",
+            params![url, now(), now() + REFRESH_SECS, status, reason],
+        )?;
+        Ok(())
+    }
+
+    /// Temporary failure: keep the old content and back off exponentially.
+    pub fn fail(&self, url: &str, error: &str) -> Result<()> {
+        self.db.execute(
+            "UPDATE urls SET error = ?2, failures = failures + 1,
+               next_fetch = ?3 + 3600 * (1 << MIN(failures, 8))
+             WHERE url = ?1",
+            params![url, error, now()],
+        )?;
+        Ok(())
+    }
+
+    fn doc_from_row(r: &rusqlite::Row) -> rusqlite::Result<(String, Option<Doc>)> {
+        let url: String = r.get(0)?;
+        let Some(blob) = r.get::<_, Option<Vec<u8>>>(3)? else {
+            return Ok((url, None));
+        };
+        let text = zstd::decode_all(blob.as_slice()).map_err(|e| {
+            rusqlite::Error::FromSqlConversionFailure(3, rusqlite::types::Type::Blob, Box::new(e))
+        })?;
+        let doc = Doc {
+            url: url.clone(),
+            title: r.get(1)?,
+            description: r.get(2)?,
+            text: String::from_utf8_lossy(&text).into_owned(),
+        };
+        Ok((url, Some(doc)))
+    }
+
+    /// Changed rows; `None` means the URL must leave the index.
+    pub fn dirty(&self, limit: usize) -> Result<Vec<(String, Option<Doc>)>> {
+        let mut q = self
+            .db
+            .prepare("SELECT url, title, description, text_z FROM urls WHERE dirty = 1 LIMIT ?1")?;
+        let rows = q.query_map([limit as i64], Self::doc_from_row)?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn mark_clean(&self, urls: &[String]) -> Result<()> {
+        let tx = self.db.unchecked_transaction()?;
+        for url in urls {
+            tx.execute("UPDATE urls SET dirty = 0 WHERE url = ?1", [url])?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn mark_all_dirty(&self) -> Result<()> {
+        self.db
+            .execute("UPDATE urls SET dirty = 1 WHERE text_z IS NOT NULL", [])?;
+        Ok(())
+    }
+
+    pub fn doc(&self, url: &str) -> Result<Option<Doc>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT url, title, description, text_z FROM urls WHERE url = ?1",
+                [url],
+                Self::doc_from_row,
+            )
+            .optional()?
+            .and_then(|(_, d)| d))
+    }
+
+    pub fn hosts(&self) -> Result<Vec<String>> {
+        let mut q = self.db.prepare("SELECT host FROM hosts WHERE seed = 1")?;
+        let rows = q.query_map([], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn set_availability(&self, host: &str, state: &str, detail: &str) -> Result<()> {
+        self.db.execute(
+            "UPDATE hosts SET availability = ?2, checked_at = ?3, check_detail = ?4 WHERE host = ?1",
+            params![host, state, now(), detail],
+        )?;
+        Ok(())
+    }
+
+    pub fn availability(&self, host: &str) -> Result<(String, Option<i64>)> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT availability, checked_at FROM hosts WHERE host = ?1",
+                [host],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?
+            .unwrap_or_else(|| ("unchecked".into(), None)))
+    }
+
+    pub fn stats(&self) -> Result<Stats> {
+        Ok(self.db.query_row(
+            "SELECT COUNT(*), COUNT(text_z), COALESCE(SUM(LENGTH(text_z)), 0) FROM urls",
+            [],
+            |r| {
+                Ok(Stats {
+                    known_urls: r.get(0)?,
+                    pages: r.get(1)?,
+                    compressed_text_bytes: r.get(2)?,
+                })
+            },
+        )?)
+    }
+}

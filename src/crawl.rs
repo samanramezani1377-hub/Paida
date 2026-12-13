@@ -1,0 +1,247 @@
+//! Polite crawler: one task per host, sequential within a host.
+
+use std::collections::HashMap;
+use std::time::Duration;
+
+use anyhow::Result;
+use texting_robots::{Robot, get_robots_url};
+use tokio::task::JoinSet;
+use url::Url;
+
+use crate::extract::{Page, decode, extract, normalize_url};
+use crate::fetch::{Fetcher, Response};
+use crate::store::{Doc, Store};
+
+pub struct Options {
+    pub max_pages: usize,
+    pub max_depth: u32,
+    pub concurrency: usize,
+    pub delay: Duration,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            max_pages: 1000,
+            max_depth: 4,
+            concurrency: 8,
+            delay: Duration::from_secs(1),
+        }
+    }
+}
+
+pub fn add_seed(store: &Store, line: &str) -> Result<()> {
+    let line = line.trim();
+    if line.is_empty() || line.starts_with('#') {
+        return Ok(());
+    }
+    let full = if line.contains("://") {
+        line.to_string()
+    } else {
+        format!("https://{line}/")
+    };
+    let url = normalize_url(Url::parse(&full)?);
+    let host = url
+        .host_str()
+        .ok_or_else(|| anyhow::anyhow!("no host: {line}"))?;
+    store.add_seed(host, url.as_str())
+}
+
+enum Outcome {
+    Page(Box<Page>, u16),
+    Redirect(Url),
+    Gone(u16, &'static str),
+    Failed(String),
+}
+
+enum Rules {
+    AllowAll,
+    DenyAll,
+    Parsed(Box<Robot>),
+}
+
+impl Rules {
+    async fn load(fetcher: &Fetcher, page: &Url) -> Self {
+        let Ok(mut url) = get_robots_url(page.as_str())
+            .map_err(|_| ())
+            .and_then(|u| Url::parse(&u).map_err(|_| ()))
+        else {
+            return Self::DenyAll;
+        };
+        for _ in 0..5 {
+            match fetcher.get(&url).await {
+                Ok(Response::Page { body, .. }) => {
+                    return match Robot::new("PaidaBot", &body) {
+                        Ok(r) => Self::Parsed(Box::new(r)),
+                        Err(_) => Self::DenyAll,
+                    };
+                }
+                Ok(Response::Redirect(next)) => url = next,
+                Ok(Response::Status(s)) if (400..500).contains(&s) && s != 429 => {
+                    return Self::AllowAll;
+                }
+                _ => return Self::DenyAll,
+            }
+        }
+        Self::DenyAll
+    }
+
+    fn allowed(&self, url: &Url) -> bool {
+        match self {
+            Self::AllowAll => true,
+            Self::DenyAll => false,
+            Self::Parsed(r) => r.allowed(url.as_str()),
+        }
+    }
+
+    fn delay(&self) -> Option<Duration> {
+        match self {
+            Self::Parsed(r) => r
+                .delay
+                .filter(|d| d.is_finite() && *d > 0.0)
+                .map(|d| Duration::from_secs_f32(d.min(30.0))),
+            _ => None,
+        }
+    }
+}
+
+async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
+    match fetcher.get(url).await {
+        Ok(Response::Redirect(next)) => Outcome::Redirect(normalize_url(next)),
+        Ok(Response::Status(s @ (404 | 410))) => Outcome::Gone(s, "gone"),
+        Ok(Response::Status(s)) => Outcome::Failed(format!("HTTP {s}")),
+        Ok(Response::Page {
+            body,
+            charset,
+            content_type,
+        }) => {
+            if !content_type.contains("html") {
+                return Outcome::Gone(200, "not HTML");
+            }
+            let page = extract(url, &decode(&body, charset.as_deref()));
+            Outcome::Page(Box::new(page), 200)
+        }
+        Err(e) => Outcome::Failed(format!("{e:#}")),
+    }
+}
+
+async fn crawl_host(
+    fetcher: Fetcher,
+    jobs: Vec<(Url, u32)>,
+    delay: Duration,
+) -> Vec<(Url, u32, Outcome)> {
+    // Rules are per origin (scheme + host + port).
+    let mut rules: HashMap<String, Rules> = HashMap::new();
+    let mut out = Vec::new();
+    for (url, depth) in jobs {
+        let origin = url.origin().ascii_serialization();
+        if !rules.contains_key(&origin) {
+            let loaded = Rules::load(&fetcher, &url).await;
+            rules.insert(origin.clone(), loaded);
+            tokio::time::sleep(delay).await;
+        }
+        let r = &rules[&origin];
+        let outcome = if matches!(r, Rules::DenyAll) {
+            Outcome::Failed("robots.txt unavailable".into())
+        } else if !r.allowed(&url) {
+            Outcome::Gone(0, "blocked by robots.txt")
+        } else {
+            let outcome = visit(&fetcher, &url).await;
+            tokio::time::sleep(r.delay().map_or(delay, |d| d.max(delay))).await;
+            outcome
+        };
+        out.push((url, depth, outcome));
+    }
+    out
+}
+
+fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32) -> Result<()> {
+    let Some(host) = url.host_str() else {
+        return Ok(());
+    };
+    if !store.is_seed(host)? {
+        store.discover_host(host)?;
+    } else if depth <= max_depth && url.as_str().len() <= 2000 {
+        store.enqueue(url.as_str(), host, depth)?;
+    }
+    Ok(())
+}
+
+/// `example.ir` and `www.example.ir` are one site.
+fn same_site(a: &str, b: &str) -> bool {
+    a.strip_prefix("www.").unwrap_or(a) == b.strip_prefix("www.").unwrap_or(b)
+}
+
+/// Returns the number of URLs attempted.
+pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
+    let mut done = 0;
+    while done < opts.max_pages {
+        let batch = store.due(10, (opts.max_pages - done).min(opts.concurrency * 10))?;
+        if batch.is_empty() {
+            break;
+        }
+        let mut by_host: HashMap<String, Vec<(Url, u32)>> = HashMap::new();
+        for (url, host, depth) in batch {
+            match Url::parse(&url) {
+                Ok(parsed) => by_host.entry(host).or_default().push((parsed, depth)),
+                Err(e) => store.fail(&url, &e.to_string())?,
+            }
+        }
+        let mut queue = by_host.into_values();
+        let mut tasks = JoinSet::new();
+        loop {
+            while tasks.len() < opts.concurrency {
+                let Some(jobs) = queue.next() else { break };
+                tasks.spawn(crawl_host(fetcher.clone(), jobs, opts.delay));
+            }
+            let Some(result) = tasks.join_next().await else {
+                break;
+            };
+            for (url, depth, outcome) in result? {
+                done += 1;
+                match outcome {
+                    Outcome::Page(page, status) => {
+                        for link in &page.links {
+                            follow(store, link, depth + 1, opts.max_depth)?;
+                        }
+                        if page.noindex {
+                            store.remove(url.as_str(), status, "noindex")?;
+                        } else {
+                            let doc = Doc {
+                                url: url.to_string(),
+                                title: page.title,
+                                description: page.description,
+                                text: page.text,
+                            };
+                            store.save_page(&doc, status)?;
+                        }
+                    }
+                    Outcome::Redirect(next) => {
+                        // Depth grows, so redirect loops and chains end.
+                        if let (Some(from), Some(to)) = (url.host_str(), next.host_str()) {
+                            if from != to && same_site(from, to) {
+                                store.add_seed(to, next.as_str())?;
+                            }
+                        }
+                        follow(store, &next, depth + 1, opts.max_depth)?;
+                        store.remove(url.as_str(), 301, "redirect")?;
+                    }
+                    Outcome::Gone(status, why) => store.remove(url.as_str(), status, why)?,
+                    Outcome::Failed(e) => store.fail(url.as_str(), &e)?,
+                }
+            }
+        }
+    }
+    Ok(done)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::same_site;
+
+    #[test]
+    fn www_is_the_same_site() {
+        assert!(same_site("a.ir", "www.a.ir"));
+        assert!(!same_site("a.ir", "b.a.ir"));
+    }
+}

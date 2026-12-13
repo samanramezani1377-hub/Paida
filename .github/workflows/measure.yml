@@ -1,0 +1,21 @@
+# Small real crawl to measure index size and speed. Runs outside Iran, so it
+# says nothing about reachability from Iran.
+name: Measure
+on:
+  push:
+    paths: ["seeds/**", ".github/workflows/measure.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - run: ./target/release/paida seed seeds/seeds.txt
+      - run: /usr/bin/time -v ./target/release/paida crawl --max-pages 500 --max-depth 2
+      - run: ./target/release/paida stats

@@ -1,0 +1,64 @@
+//! Crawl a local fake site, index it and search it.
+
+use std::time::Duration;
+
+use axum::Router;
+use axum::http::{StatusCode, header};
+use axum::response::IntoResponse;
+use axum::routing::get;
+use paida::{crawl, fetch::Fetcher, index::SearchIndex, store::Store};
+
+fn html(body: &'static str) -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/html; charset=utf-8")], body)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn crawl_index_search() {
+    let site = Router::new()
+        .route("/robots.txt", get(|| async { "User-agent: *\nDisallow: /private" }))
+        .route("/", get(|| async { html(r#"<title>خانه</title><body>
+            <a href="/a">a</a><a href="/private">p</a><a href="/hidden">h</a>
+            <a href="/old">o</a><a href="/missing">m</a><a href="https://other.example/">x</a></body>"#) }))
+        .route("/a", get(|| async { html("<title>خريد كتاب‌ها</title><body>فروشگاه کتاب در شیراز</body>") }))
+        .route("/private", get(|| async { html("<title>محرمانه</title><body>راز</body>") }))
+        .route("/hidden", get(|| async { html(r#"<meta name="robots" content="noindex"><body>پنهان</body>"#) }))
+        .route("/old", get(|| async { (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, "/a")]) }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}/", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
+
+    let dir = std::env::temp_dir().join(format!("paida-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::open(&dir).unwrap();
+    crawl::add_seed(&store, &base).unwrap();
+    let opts = crawl::Options {
+        delay: Duration::ZERO,
+        ..Default::default()
+    };
+    crawl::crawl(&store, &Fetcher::new(true).unwrap(), &opts)
+        .await
+        .unwrap();
+
+    let index = SearchIndex::open(&dir).unwrap();
+    index.update(&store).unwrap();
+    assert_eq!(store.stats().unwrap().pages, 2);
+    assert_eq!(store.discovered_hosts().unwrap(), ["other.example"]);
+
+    let hits = index.search(&store, "کتاب شیراز", 0, 10).unwrap();
+    assert_eq!(hits.len(), 1);
+    assert!(hits[0].url.ends_with("/a"));
+    for blocked in ["راز", "پنهان"] {
+        assert!(
+            index.search(&store, blocked, 0, 10).unwrap().is_empty(),
+            "{blocked}"
+        );
+    }
+
+    assert_eq!(index.rebuild(&store).unwrap(), 2);
+    assert_eq!(index.search(&store, "خرید کتابها", 0, 10).unwrap().len(), 1);
+
+    store.remove(&format!("{base}a"), 404, "gone").unwrap();
+    index.update(&store).unwrap();
+    assert!(index.search(&store, "شیراز", 0, 10).unwrap().is_empty());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
