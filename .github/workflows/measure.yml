@@ -27,6 +27,14 @@ jobs:
         run: |
           ./target/release/paida stats | tee stats.log
           sed 's/^/::notice::/' stats.log
+      - name: sitemaps
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("data/paida.db")
+          hosts = db.execute("SELECT COUNT(*) FROM sitemap_runs").fetchone()[0]
+          print(f"::notice::sitemaps checked for {hosts} hosts")
+          PY
       - name: per host
         run: |
           python3 - <<'PY'

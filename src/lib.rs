@@ -5,4 +5,5 @@ pub mod extract;
 pub mod fetch;
 pub mod index;
 pub mod normalize;
+pub mod sitemap;
 pub mod store;

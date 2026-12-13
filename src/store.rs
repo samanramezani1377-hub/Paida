@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS urls(
   status INTEGER, failures INTEGER NOT NULL DEFAULT 0, error TEXT,
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
   dirty INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS sitemap_runs(
+  host TEXT PRIMARY KEY, next_fetch INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
 ";
@@ -73,6 +75,18 @@ impl Store {
             params![url, host, depth],
         )?;
         Ok(())
+    }
+
+    /// The first URL queued for a host, normally its seed.
+    pub fn root_url(&self, host: &str) -> Result<Option<String>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT url FROM urls WHERE host = ?1 ORDER BY depth, rowid LIMIT 1",
+                [host],
+                |r| r.get(0),
+            )
+            .optional()?)
     }
 
     /// Hosts found through links are recorded but only crawled once seeded.
@@ -229,6 +243,24 @@ impl Store {
         let mut q = self.db.prepare("SELECT host FROM hosts WHERE seed = 1")?;
         let rows = q.query_map([], |r| r.get(0))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Seed hosts whose sitemaps have not been read recently.
+    pub fn sitemap_due(&self) -> Result<Vec<String>> {
+        let mut q = self.db.prepare(
+            "SELECT host FROM hosts WHERE seed = 1 AND host NOT IN
+               (SELECT host FROM sitemap_runs WHERE next_fetch > ?1)",
+        )?;
+        let rows = q.query_map([now()], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn sitemap_done(&self, host: &str) -> Result<()> {
+        self.db.execute(
+            "INSERT OR REPLACE INTO sitemap_runs(host, next_fetch) VALUES(?1, ?2)",
+            params![host, now() + REFRESH_SECS],
+        )?;
+        Ok(())
     }
 
     pub fn set_availability(&self, host: &str, state: &str, detail: &str) -> Result<()> {

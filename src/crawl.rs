@@ -10,6 +10,7 @@ use url::Url;
 
 use crate::extract::{Page, decode, extract, normalize_url};
 use crate::fetch::{Fetcher, Response};
+use crate::sitemap;
 use crate::store::{Doc, Store};
 
 pub struct Options {
@@ -155,6 +156,104 @@ async fn crawl_host(
     out
 }
 
+const SITEMAP_FETCHES: usize = 5;
+const SITEMAP_URLS: usize = 500;
+const SITEMAP_BYTES: usize = 10 * 1024 * 1024;
+
+/// Page URLs listed by the sitemaps of the site at `root`, same site only.
+/// Compressed (.gz) sitemap files are not supported.
+async fn read_sitemaps(mut fetcher: Fetcher, root: Url, delay: Duration) -> Vec<Url> {
+    let rules = Rules::load(&fetcher, &root).await;
+    if matches!(rules, Rules::DenyAll) {
+        return Vec::new();
+    }
+    let host = root.host_str().unwrap_or_default().to_string();
+    let mut queue: Vec<Url> = match &rules {
+        Rules::Parsed(r) => r
+            .sitemaps
+            .iter()
+            .filter_map(|s| root.join(s).ok())
+            .collect(),
+        _ => Vec::new(),
+    };
+    if queue.is_empty() {
+        queue.extend(root.join("/sitemap.xml").ok());
+    }
+    queue.reverse();
+    fetcher.max_bytes = SITEMAP_BYTES;
+    let delay = rules.delay().map_or(delay, |d| d.max(delay));
+    let mut pages = Vec::new();
+    for _ in 0..SITEMAP_FETCHES {
+        let Some(url) = queue.pop() else { break };
+        if !url.host_str().is_some_and(|h| same_site(h, &host)) || !rules.allowed(&url) {
+            continue;
+        }
+        tokio::time::sleep(delay).await;
+        match fetcher.get(&url).await {
+            Ok(Response::Redirect(next)) => queue.push(next),
+            Ok(Response::Page { body, charset, .. }) => {
+                let found = sitemap::parse(&decode(&body, charset.as_deref()));
+                let urls = found
+                    .locations
+                    .iter()
+                    .filter_map(|l| Url::parse(l).ok())
+                    .map(normalize_url);
+                if found.is_index {
+                    let mut children: Vec<Url> = urls.take(SITEMAP_FETCHES).collect();
+                    children.reverse();
+                    queue.extend(children);
+                } else {
+                    pages.extend(
+                        urls.filter(|u| u.host_str().is_some_and(|h| same_site(h, &host)))
+                            .take(SITEMAP_URLS - pages.len()),
+                    );
+                }
+            }
+            _ => {}
+        }
+        if pages.len() >= SITEMAP_URLS {
+            break;
+        }
+    }
+    pages
+}
+
+/// Queues the pages that seed sites list in their sitemaps.
+async fn seed_from_sitemaps(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<()> {
+    if opts.max_depth == 0 {
+        return Ok(());
+    }
+    let mut hosts = store.sitemap_due()?.into_iter();
+    let mut tasks = JoinSet::new();
+    loop {
+        while tasks.len() < opts.concurrency {
+            let Some(host) = hosts.next() else { break };
+            // The seed URL carries the scheme and port to use.
+            let Some(root) = store.root_url(&host)?.and_then(|u| Url::parse(&u).ok()) else {
+                continue;
+            };
+            let (fetcher, delay) = (fetcher.clone(), opts.delay);
+            tasks.spawn(async move { (host, read_sitemaps(fetcher, root, delay).await) });
+        }
+        let Some(result) = tasks.join_next().await else {
+            break;
+        };
+        let (host, pages) = result?;
+        for url in pages {
+            // `www.` and the bare name are one site.
+            if let Some(h) = url.host_str()
+                && h != host
+                && !store.is_seed(h)?
+            {
+                store.add_seed(h, url.join("/")?.as_str())?;
+            }
+            follow(store, &url, 1, opts.max_depth)?;
+        }
+        store.sitemap_done(&host)?;
+    }
+    Ok(())
+}
+
 fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32) -> Result<()> {
     let Some(host) = url.host_str() else {
         return Ok(());
@@ -174,6 +273,7 @@ fn same_site(a: &str, b: &str) -> bool {
 
 /// Returns the number of URLs attempted.
 pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
+    seed_from_sitemaps(store, fetcher, opts).await?;
     let mut done = 0;
     while done < opts.max_pages {
         let batch = store.due(10, (opts.max_pages - done).min(opts.concurrency * 10))?;

@@ -148,7 +148,7 @@ impl Fetcher {
             .split("charset=")
             .nth(1)
             .map(|c| c.trim_matches([' ', '"', ';']).to_string());
-        if !(content_type.starts_with("text/") || content_type.contains("xhtml")) {
+        if !(content_type.starts_with("text/") || content_type.contains("xml")) {
             bail!("unsupported content type: {content_type}");
         }
         let mut body = Vec::new();
