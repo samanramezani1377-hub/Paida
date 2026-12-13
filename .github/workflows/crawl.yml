@@ -65,9 +65,20 @@ jobs:
             ./target/release/paida reindex
             echo "$now" > data/normalizer.sha
           fi
-      # Also after a failed crawl, but never when the old data was not restored.
+      # The next two steps also run after a failure or a cancel, but never when
+      # the old data was not restored. GitHub allows about 5 minutes after a
+      # cancel.
+      # A cancel can leave the crawler running: stop it, then open the database
+      # once so SQLite recovers and folds in its write-ahead log.
+      - name: close data
+        if: ${{ always() && steps.restore.outcome == 'success' }}
+        run: |
+          pkill -TERM -x paida || true
+          sleep 2
+          pkill -KILL -x paida || true
+          ./target/release/paida stats
       - name: save data
-        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        if: ${{ always() && steps.restore.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: paida-data
