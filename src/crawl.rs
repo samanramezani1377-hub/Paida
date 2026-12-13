@@ -1,6 +1,7 @@
-//! Polite crawler: one task per host, sequential within a host.
+//! Polite crawler: one task per site, sequential within a site. A site is
+//! rescheduled as soon as its task ends, so slow sites do not hold up others.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -25,7 +26,7 @@ impl Default for Options {
         Self {
             max_pages: 1000,
             max_depth: 4,
-            concurrency: 8,
+            concurrency: 32,
             delay: Duration::from_secs(1),
         }
     }
@@ -126,13 +127,20 @@ async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
     }
 }
 
+/// URLs handed to one task.
+const BATCH: usize = 10;
+/// With a longer crawl delay than this, a task fetches only one URL.
+const SLOW_DELAY: Duration = Duration::from_secs(2);
+
+/// robots.txt rules per origin (scheme + host + port).
+type RuleCache = HashMap<String, Rules>;
+
 async fn crawl_host(
     fetcher: Fetcher,
     jobs: Vec<(Url, u32)>,
     delay: Duration,
-) -> Vec<(Url, u32, Outcome)> {
-    // Rules are per origin (scheme + host + port).
-    let mut rules: HashMap<String, Rules> = HashMap::new();
+    mut rules: RuleCache,
+) -> (Vec<(Url, u32, Outcome)>, RuleCache) {
     let mut out = Vec::new();
     for (url, depth) in jobs {
         let origin = url.origin().ascii_serialization();
@@ -142,6 +150,7 @@ async fn crawl_host(
             tokio::time::sleep(delay).await;
         }
         let r = &rules[&origin];
+        let slow = r.delay().is_some_and(|d| d > SLOW_DELAY);
         let outcome = if matches!(r, Rules::DenyAll) {
             Outcome::Failed("robots.txt unavailable".into())
         } else if !r.allowed(&url) {
@@ -152,8 +161,13 @@ async fn crawl_host(
             outcome
         };
         out.push((url, depth, outcome));
+        if slow {
+            break;
+        }
     }
-    out
+    // An unreachable robots.txt may be temporary: ask again next time.
+    rules.retain(|_, r| !matches!(r, Rules::DenyAll));
+    (out, rules)
 }
 
 const SITEMAP_FETCHES: usize = 5;
@@ -267,76 +281,109 @@ fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32) -> Result<()> {
 }
 
 /// `example.ir` and `www.example.ir` are one site.
+fn site_key(host: &str) -> &str {
+    host.strip_prefix("www.").unwrap_or(host)
+}
+
 fn same_site(a: &str, b: &str) -> bool {
-    a.strip_prefix("www.").unwrap_or(a) == b.strip_prefix("www.").unwrap_or(b)
+    site_key(a) == site_key(b)
 }
 
 /// Returns the number of URLs attempted.
 pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
+    let started = std::time::Instant::now();
     seed_from_sitemaps(store, fetcher, opts).await?;
-    let mut done = 0;
-    while done < opts.max_pages {
-        let batch = store.due(10, (opts.max_pages - done).min(opts.concurrency * 10))?;
-        if batch.is_empty() {
-            break;
-        }
-        let mut by_host: HashMap<String, Vec<(Url, u32)>> = HashMap::new();
-        for (url, host, depth) in batch {
-            match Url::parse(&url) {
-                Ok(parsed) => by_host.entry(host).or_default().push((parsed, depth)),
-                Err(e) => store.fail(&url, &e.to_string())?,
-            }
-        }
-        let mut queue = by_host.into_values();
-        let mut tasks = JoinSet::new();
-        loop {
-            while tasks.len() < opts.concurrency {
-                let Some(jobs) = queue.next() else { break };
-                tasks.spawn(crawl_host(fetcher.clone(), jobs, opts.delay));
-            }
-            let Some(result) = tasks.join_next().await else {
-                break;
-            };
-            for (url, depth, outcome) in result? {
-                done += 1;
-                match outcome {
-                    Outcome::Page(page, status) => {
-                        for link in &page.links {
-                            follow(store, link, depth + 1, opts.max_depth)?;
-                        }
-                        if page.noindex {
-                            store.remove(url.as_str(), status, "noindex")?;
-                        } else if page.text.is_empty() {
-                            // Script-only shells and bot challenges have nothing to search.
-                            store.remove(url.as_str(), status, "no text")?;
-                        } else {
-                            let doc = Doc {
-                                url: url.to_string(),
-                                title: page.title,
-                                description: page.description,
-                                text: page.text,
-                            };
-                            store.save_page(&doc, status)?;
-                        }
-                    }
-                    Outcome::Redirect(next) => {
-                        // Depth grows, so redirect loops and chains end.
-                        if let (Some(from), Some(to)) = (url.host_str(), next.host_str())
-                            && from != to
-                            && same_site(from, to)
-                        {
-                            store.add_seed(to, next.as_str())?;
-                        }
-                        follow(store, &next, depth + 1, opts.max_depth)?;
-                        store.remove(url.as_str(), 301, "redirect")?;
-                    }
-                    Outcome::Gone(status, why) => store.remove(url.as_str(), status, why)?,
-                    Outcome::Failed(e) => store.fail(url.as_str(), &e)?,
+    eprintln!("sitemap phase: {:.1?}", started.elapsed());
+    // URLs attempted or in flight.
+    let mut reserved = 0;
+    let mut cache: HashMap<String, RuleCache> = HashMap::new();
+    let mut busy: HashSet<String> = HashSet::new();
+    let mut tasks = JoinSet::new();
+    loop {
+        if tasks.len() < opts.concurrency && reserved < opts.max_pages {
+            let mut by_site: HashMap<String, Vec<(Url, u32)>> = HashMap::new();
+            let mut order = Vec::new();
+            for (url, host, depth) in store.due(BATCH, i64::MAX as usize)? {
+                let site = site_key(&host).to_string();
+                if busy.contains(&site) {
+                    continue;
                 }
+                match Url::parse(&url) {
+                    Ok(parsed) => by_site
+                        .entry(site.clone())
+                        .or_insert_with(|| {
+                            order.push(site);
+                            Vec::new()
+                        })
+                        .push((parsed, depth)),
+                    Err(e) => store.fail(&url, &e.to_string())?,
+                }
+            }
+            for site in order {
+                if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
+                    break;
+                }
+                let Some(mut jobs) = by_site.remove(&site) else {
+                    continue;
+                };
+                jobs.truncate(BATCH.min(opts.max_pages - reserved));
+                let sent = jobs.len();
+                reserved += sent;
+                busy.insert(site.clone());
+                let rules = cache.remove(&site).unwrap_or_default();
+                let (fetcher, delay) = (fetcher.clone(), opts.delay);
+                tasks.spawn(async move {
+                    let result = crawl_host(fetcher, jobs, delay, rules).await;
+                    (site, sent, result)
+                });
+            }
+        }
+        let Some(finished) = tasks.join_next().await else {
+            break;
+        };
+        let (site, sent, (results, rules)) = finished?;
+        // A slow site hands back the URLs it did not fetch.
+        reserved -= sent - results.len();
+        busy.remove(&site);
+        cache.insert(site, rules);
+        for (url, depth, outcome) in results {
+            match outcome {
+                Outcome::Page(page, status) => {
+                    for link in &page.links {
+                        follow(store, link, depth + 1, opts.max_depth)?;
+                    }
+                    if page.noindex {
+                        store.remove(url.as_str(), status, "noindex")?;
+                    } else if page.text.is_empty() {
+                        // Script-only shells and bot challenges have nothing to search.
+                        store.remove(url.as_str(), status, "no text")?;
+                    } else {
+                        let doc = Doc {
+                            url: url.to_string(),
+                            title: page.title,
+                            description: page.description,
+                            text: page.text,
+                        };
+                        store.save_page(&doc, status)?;
+                    }
+                }
+                Outcome::Redirect(next) => {
+                    // Depth grows, so redirect loops and chains end.
+                    if let (Some(from), Some(to)) = (url.host_str(), next.host_str())
+                        && from != to
+                        && same_site(from, to)
+                    {
+                        store.add_seed(to, next.as_str())?;
+                    }
+                    follow(store, &next, depth + 1, opts.max_depth)?;
+                    store.remove(url.as_str(), 301, "redirect")?;
+                }
+                Outcome::Gone(status, why) => store.remove(url.as_str(), status, why)?,
+                Outcome::Failed(e) => store.fail(url.as_str(), &e)?,
             }
         }
     }
-    Ok(done)
+    Ok(reserved)
 }
 
 #[cfg(test)]

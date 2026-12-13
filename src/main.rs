@@ -27,7 +27,7 @@ enum Cmd {
         max_pages: usize,
         #[arg(long, default_value_t = 4)]
         max_depth: u32,
-        #[arg(long, default_value_t = 8)]
+        #[arg(long, default_value_t = 32)]
         concurrency: usize,
         #[arg(long, default_value_t = 1000)]
         delay_ms: u64,

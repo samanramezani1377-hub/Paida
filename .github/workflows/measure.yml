@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           /usr/bin/time -v ./target/release/paida crawl --max-pages 500 --max-depth 2 2>&1 | tee crawl.log
-          grep -E 'attempted|Elapsed|Maximum resident' crawl.log | sed -E 's/^[[:space:]]*/::notice::/'
+          grep -E 'attempted|sitemap phase|Elapsed|Maximum resident|Percent of CPU' crawl.log | sed -E 's/^[[:space:]]*/::notice::/'
       - name: stats
         shell: bash
         run: |
@@ -48,14 +48,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import sqlite3, subprocess
+          from concurrent.futures import ThreadPoolExecutor
           db = sqlite3.connect("data/paida.db")
           empty = db.execute("SELECT host FROM urls GROUP BY host HAVING COUNT(text_z) = 0 ORDER BY host").fetchall()
-          lines = []
-          for (host,) in empty:
-              rows = db.execute(
-                  "SELECT COALESCE(error, 'not attempted'), status, COUNT(*) FROM urls "
-                  "WHERE host = ? GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 3", (host,)).fetchall()
-              errors = "; ".join(f"{e[:120]} [{s}] x{n}" for e, s, n in rows)
+          def probe(job):
+              host, errors = job
               probes = []
               for path in ("/robots.txt", "/"):
                   p = subprocess.run(
@@ -63,6 +60,15 @@ jobs:
                        "-w", "%{http_code} %{size_download}B %{redirect_url}", f"https://{host}{path}"],
                       capture_output=True, text=True)
                   probes.append(f"{path} -> {p.stdout.strip()} exit={p.returncode}")
-              lines.append(f"{host}: {errors} | {' | '.join(probes)}")
+              return f"{host}: {errors} | {' | '.join(probes)}"
+
+          jobs = []
+          for (host,) in empty:
+              rows = db.execute(
+                  "SELECT COALESCE(error, 'not attempted'), status, COUNT(*) FROM urls "
+                  "WHERE host = ? GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 3", (host,)).fetchall()
+              jobs.append((host, "; ".join(f"{e[:120]} [{s}] x{n}" for e, s, n in rows)))
+          with ThreadPoolExecutor(16) as pool:
+              lines = list(pool.map(probe, jobs))
           print("::notice::" + "%0A".join(lines))
           PY
