@@ -1,0 +1,56 @@
+# Scores the results of a Search run by their content, with an open reranking
+# model on the runner: no API key and no list of expected sites.
+name: Judge
+on:
+  workflow_run:
+    workflows: ["Search"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: judge
+  cancel-in-progress: false
+jobs:
+  judge:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: restore reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$1&per_page=30" \
+              --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty'
+          }
+          id=$(latest search-report)
+          test -n "$id"
+          gh run download "$id" -n search-report -D report
+          id=$(latest judged-report)
+          if [ -n "$id" ]; then gh run download "$id" -n judged-report -D previous; fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: judge-model-bge-reranker-v2-m3
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers
+      - name: judge
+        run: |
+          python3 tools/judge.py
+          cat judged/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: judged-report
+          path: judged/
+          if-no-files-found: error
+          retention-days: 30
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish.sh judged/judged.md judged.md

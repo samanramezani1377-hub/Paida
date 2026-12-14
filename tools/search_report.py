@@ -24,6 +24,22 @@ def search(query):
     return json.loads(done.stdout), (time.time() - start) * 1000
 
 
+def add_excerpts(db, results):
+    """The start of each returned page, for the judge. Not put in report.md."""
+    done = {}
+    for r in results:
+        for h in r["hits"]:
+            url = h["url"]
+            if url not in done:
+                row = db.execute("SELECT text_z FROM urls WHERE url = ?", (url,)).fetchone()
+                text = ""
+                if row and row[0]:
+                    text = subprocess.run(["zstd", "-dcq"], input=row[0], capture_output=True,
+                                          check=True).stdout.decode("utf-8", "replace")
+                done[url] = text[:700]
+            h["excerpt"] = done[url]
+
+
 def judged_queries():
     category = "other"
     for line in Path("queries/sample.tsv").read_text(encoding="utf-8").splitlines():
@@ -176,6 +192,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     db = sqlite3.connect("data/paida.db")
     results = run_queries()
+    add_excerpts(db, results)
     sections = {
         "Overview": overview(db, results),
         "Categories": categories(results),

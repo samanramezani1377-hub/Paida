@@ -14,7 +14,7 @@ on:
         type: string
         required: false
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   search:
@@ -49,6 +49,10 @@ jobs:
         run: |
           python3 tools/search_report.py
           cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: publish report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish.sh report/report.md search.md
       - name: save report
         uses: actions/upload-artifact@v4
         with:
