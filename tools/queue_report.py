@@ -7,8 +7,11 @@ import subprocess
 db = sqlite3.connect("file:data/paida.db?mode=ro", uri=True)
 
 
+lines = []
+
+
 def notice(text):
-    print(f"::notice::{text}")
+    lines.append(text)
 
 
 counts = sorted(
@@ -66,3 +69,6 @@ database = os.path.getsize("data/paida.db")
 notice(f"MB on disk: all={files / 1e6:.0f} database={database / 1e6:.0f}")
 notice(f"MB compressed: database={size('gzip -1 -c data/paida.db') / 1e6:.0f}")
 notice(f"MB compressed: all={size('tar -c data | gzip -1') / 1e6:.0f}")
+
+# GitHub keeps only 10 notices for a step, so send everything as one.
+print("::notice::" + "%0A".join(lines))
