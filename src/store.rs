@@ -193,9 +193,8 @@ impl Store {
     /// places, or a long queue of new links would mean nothing is ever read
     /// again. Pages that were dropped only fill what is left over.
     fn due_for_host(&self, host: &str, now: i64, limit: usize) -> Result<Vec<(String, u32)>> {
-        let row = |r: &rusqlite::Row| -> rusqlite::Result<(String, u32)> {
-            Ok((r.get(0)?, r.get(1)?))
-        };
+        let row =
+            |r: &rusqlite::Row| -> rusqlite::Result<(String, u32)> { Ok((r.get(0)?, r.get(1)?)) };
         let mut revisit_query = self.db.prepare_cached(
             "SELECT url, depth FROM urls INDEXED BY urls_revisit
              WHERE host = ?1 AND (depth > 0) = ?2 AND next_fetch <= ?3
