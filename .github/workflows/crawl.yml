@@ -52,7 +52,7 @@ jobs:
           while (( SECONDS < end )); do
             # New sites found through links, every few batches.
             if (( batch % 5 == 0 )); then ./target/release/paida expand --limit 100; fi
-            ./target/release/paida crawl --max-pages 2500 --max-depth 2 | tee batch.log
+            ./target/release/paida crawl --max-pages 2500 --max-depth 2 --concurrency 128 | tee batch.log
             batch=$(( batch + 1 ))
             if grep -q '^attempted 0 URLs' batch.log; then break; fi
           done
