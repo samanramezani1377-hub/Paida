@@ -1,6 +1,7 @@
 //! Operational state in SQLite: crawl queue plus compressed page text.
 
-use std::collections::HashMap;
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -91,6 +92,8 @@ pub fn now() -> i64 {
 
 pub struct Store {
     db: Connection,
+    /// Hosts that got new URLs since `take_queued` was last called.
+    queued: RefCell<HashSet<String>>,
 }
 
 pub struct Doc {
@@ -136,7 +139,10 @@ impl Store {
                  COMMIT;",
             )?;
         }
-        Ok(Self { db })
+        Ok(Self {
+            db,
+            queued: RefCell::default(),
+        })
     }
 
     /// Hosts from the seed file are never dropped for their language.
@@ -198,11 +204,33 @@ impl Store {
     }
 
     pub fn enqueue(&self, url: &str, host: &str, depth: u32) -> Result<()> {
-        self.db.execute(
-            "INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)",
-            params![url, host, depth],
-        )?;
+        let mut insert = self
+            .db
+            .prepare_cached("INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)")?;
+        if insert.execute(params![url, host, depth])? > 0 {
+            self.queued.borrow_mut().insert(host.to_string());
+        }
         Ok(())
+    }
+
+    pub fn take_queued(&self) -> HashSet<String> {
+        self.queued.take()
+    }
+
+    /// Due URLs of one site (with and without `www.`), as (url, depth).
+    pub fn due_site(&self, site: &str, limit: usize) -> Result<Vec<(String, u32)>> {
+        let now = now();
+        let mut rows = Vec::new();
+        for host in twins(site) {
+            if !self.is_seed(&host)? {
+                continue;
+            }
+            let found = self.due_for_host(&host, now, limit)?;
+            rows.extend(found.into_iter().enumerate());
+        }
+        rows.sort_by_key(|(n, (_, depth))| (*n, *depth));
+        rows.truncate(limit);
+        Ok(rows.into_iter().map(|(_, row)| row).collect())
     }
 
     /// The first URL queued for a host, normally its seed.

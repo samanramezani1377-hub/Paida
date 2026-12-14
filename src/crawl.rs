@@ -459,6 +459,16 @@ fn same_site(a: &str, b: &str) -> bool {
     site_key(a) == site_key(b)
 }
 
+/// Puts sites that got new URLs in line, unless they are already there.
+fn enqueue_sites(store: &Store, ready: &mut VecDeque<String>, queued: &mut HashSet<String>) {
+    for host in store.take_queued() {
+        let site = site_key(&host).to_string();
+        if queued.insert(site.clone()) {
+            ready.push_back(site);
+        }
+    }
+}
+
 /// Returns the number of URLs attempted.
 pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
     let started = std::time::Instant::now();
@@ -472,7 +482,25 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     let mut reading = 0;
     drop_stored_challenges(store)?;
     // When each site last had a turn, kept between runs.
-    let mut turns = store.turns()?;
+    let turns = store.turns()?;
+    // Sites waiting for a turn. All hosts are scanned once, here; after that
+    // only the site whose turn it is gets queried.
+    let mut scheduling = std::time::Instant::now();
+    let mut ready: VecDeque<String> = VecDeque::new();
+    let mut queued: HashSet<String> = HashSet::new();
+    for (_, host, _) in store.due(1, usize::MAX)? {
+        let site = site_key(&host).to_string();
+        if queued.insert(site.clone()) {
+            ready.push_back(site);
+        }
+    }
+    // Least recently served first, or the sites at the front of the list
+    // take every slot and the others are never reached.
+    ready
+        .make_contiguous()
+        .sort_by_key(|site| turns.get(site).copied().unwrap_or(0));
+    let mut scheduled = scheduling.elapsed();
+    store.take_queued();
     // URLs attempted or in flight.
     let mut reserved = 0;
     let mut cache: HashMap<String, RuleCache> = HashMap::new();
@@ -504,53 +532,47 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 Done::Sitemap { host, pages, rules }
             });
         }
-        if tasks.len() < opts.concurrency && reserved < opts.max_pages {
-            let mut by_site: HashMap<String, Vec<(Url, u32)>> = HashMap::new();
-            let mut order = Vec::new();
-            for (url, host, depth) in store.due(BATCH, i64::MAX as usize)? {
-                let site = site_key(&host).to_string();
-                if busy.contains(&site) {
-                    continue;
-                }
+        scheduling = std::time::Instant::now();
+        for _ in 0..ready.len() {
+            if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
+                break;
+            }
+            let Some(site) = ready.pop_front() else {
+                break;
+            };
+            if busy.contains(&site) {
+                ready.push_back(site);
+                continue;
+            }
+            queued.remove(&site);
+            let mut jobs = Vec::new();
+            for (url, depth) in store.due_site(&site, BATCH.min(opts.max_pages - reserved))? {
                 match Url::parse(&url) {
-                    Ok(parsed) => by_site
-                        .entry(site.clone())
-                        .or_insert_with(|| {
-                            order.push(site);
-                            Vec::new()
-                        })
-                        .push((parsed, depth)),
+                    Ok(parsed) => jobs.push((parsed, depth)),
                     Err(e) => store.fail(&url, &e.to_string())?,
                 }
             }
-            // Least recently served first, or the sites at the front of the
-            // list take every slot and the others are never reached.
-            order.sort_by_key(|site| turns.get(site).copied().unwrap_or(0));
-            for site in order {
-                if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
-                    break;
-                }
-                let Some(mut jobs) = by_site.remove(&site) else {
-                    continue;
-                };
-                jobs.truncate(BATCH.min(opts.max_pages - reserved));
-                let sent = jobs.len();
-                reserved += sent;
-                busy.insert(site.clone());
-                turns.insert(site.clone(), store.take_turn(&site)?);
-                let rules = cache.remove(&site).unwrap_or_default();
-                let (fetcher, delay) = (fetcher.clone(), opts.delay);
-                tasks.spawn(async move {
-                    let (results, rules) = crawl_host(fetcher, jobs, delay, rules).await;
-                    Done::Batch {
-                        site,
-                        sent,
-                        results,
-                        rules,
-                    }
-                });
+            // Nothing due: the site comes back when it gets a new URL.
+            if jobs.is_empty() {
+                continue;
             }
+            let sent = jobs.len();
+            reserved += sent;
+            busy.insert(site.clone());
+            store.take_turn(&site)?;
+            let rules = cache.remove(&site).unwrap_or_default();
+            let (fetcher, delay) = (fetcher.clone(), opts.delay);
+            tasks.spawn(async move {
+                let (results, rules) = crawl_host(fetcher, jobs, delay, rules).await;
+                Done::Batch {
+                    site,
+                    sent,
+                    results,
+                    rules,
+                }
+            });
         }
+        scheduled += scheduling.elapsed();
         let Some(finished) = tasks.join_next().await else {
             break;
         };
@@ -565,6 +587,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         store.begin()?;
                         queue_sitemap_pages(store, &host, pages, opts.max_depth)?;
                         store.commit()?;
+                        enqueue_sites(store, &mut ready, &mut queued);
                     }
                     None => store.sitemap_later(&host, 6 * 3600)?,
                 }
@@ -584,6 +607,10 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         // A slow site hands back the URLs it did not fetch.
         reserved -= sent - results.len();
         busy.remove(&site);
+        // To the back of the line; it is dropped there if nothing is due.
+        if queued.insert(site.clone()) {
+            ready.push_back(site.clone());
+        }
         cache.insert(site, rules);
         // One transaction for the batch instead of one for every link.
         store.begin()?;
@@ -673,7 +700,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             }
         }
         store.commit()?;
+        enqueue_sites(store, &mut ready, &mut queued);
     }
+    eprintln!("scheduler: {scheduled:.1?} of {:.1?}", started.elapsed());
     Ok(reserved)
 }
 
