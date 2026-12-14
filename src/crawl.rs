@@ -102,6 +102,14 @@ fn drop_foreign_sites(store: &Store) -> Result<()> {
     Ok(())
 }
 
+/// Sites checked by hand and found not worth crawling, such as other search
+/// engines. Their stored pages are kept.
+const BLOCKED_SITES: [&str; 1] = ["search.bertina.ir"];
+
+fn is_blocked(host: &str) -> bool {
+    BLOCKED_SITES.contains(&site_key(host))
+}
+
 /// Global platforms that are linked from everywhere and are not Iranian sites.
 const GLOBAL_PLATFORMS: [&str; 14] = [
     "amazon.com",
@@ -123,7 +131,7 @@ const GLOBAL_PLATFORMS: [&str; 14] = [
 const COM_MIN_LINKS: i64 = 3;
 
 fn worth_seeding(host: &str, links: i64) -> bool {
-    if spam::is_spam_host(host) {
+    if is_blocked(host) || spam::is_spam_host(host) {
         return false;
     }
     if host.ends_with(".ir") {
@@ -473,6 +481,9 @@ fn enqueue_sites(store: &Store, ready: &mut VecDeque<String>, queued: &mut HashS
 pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
     let started = std::time::Instant::now();
     drop_foreign_sites(store)?;
+    for host in BLOCKED_SITES {
+        store.reject_host(host)?;
+    }
     // Seed hosts whose sitemaps are still to be read.
     let mut pending: VecDeque<String> = if opts.max_depth == 0 {
         VecDeque::new()
@@ -716,6 +727,8 @@ mod tests {
         assert!(worth_seeding("a.com", 3));
         assert!(!worth_seeding("a.com", 2));
         assert!(!worth_seeding("maps.google.com", 50));
+        assert!(!worth_seeding("search.bertina.ir", 50));
+        assert!(!worth_seeding("www.search.bertina.ir", 50));
         assert!(!worth_seeding("a.org", 50));
     }
 
