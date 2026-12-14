@@ -60,7 +60,7 @@ async fn home() -> impl IntoResponse {
 
 pub fn router(data: PathBuf) -> anyhow::Result<Router> {
     let app = Arc::new(App {
-        index: SearchIndex::open(&data)?,
+        index: SearchIndex::open_current(&data, &Store::open(&data)?)?,
         data,
     });
     Ok(Router::new()

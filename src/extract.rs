@@ -6,8 +6,30 @@ use encoding_rs::{Encoding, UTF_8};
 use scraper::{ElementRef, Html, Node, Selector};
 use url::Url;
 
+use crate::fresh;
+use crate::normalize::for_query;
+use crate::store::now;
+
 pub const MAX_TEXT_CHARS: usize = 100_000;
 const MAX_LINKS: usize = 300;
+const MAX_ANCHOR_CHARS: usize = 100;
+/// A marked main area shorter than this is not trusted to be the content.
+const MIN_MAIN_CHARS: usize = 200;
+/// Link texts that say nothing about the target.
+const GENERIC_ANCHORS: [&str; 12] = [
+    "اینجا",
+    "کلیک کنید",
+    "ادامه مطلب",
+    "ادامه",
+    "بیشتر",
+    "مشاهده",
+    "مشاهده بیشتر",
+    "منبع",
+    "لینک",
+    "سایت",
+    "صفحه اصلی",
+    "click here",
+];
 
 #[derive(Debug, Default)]
 pub struct Page {
@@ -15,6 +37,10 @@ pub struct Page {
     pub description: String,
     pub text: String,
     pub links: Vec<Url>,
+    /// Links to other hosts with the words used for them.
+    pub anchors: Vec<(Url, String)>,
+    /// Publication or last change date, in days since the Unix epoch.
+    pub published: Option<i64>,
     /// Other hosts the page loads scripts, styles, images or frames from.
     pub external_assets: BTreeSet<String>,
     pub noindex: bool,
@@ -49,6 +75,7 @@ impl Page {
         self.apply_directives(list);
         if self.nofollow {
             self.links.clear();
+            self.anchors.clear();
         }
     }
 }
@@ -78,11 +105,125 @@ fn squash(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Menus, sidebars and other parts that repeat on every page of a site.
+fn is_boilerplate(node: ego_tree::NodeRef<Node>) -> bool {
+    let Some(e) = node.value().as_element() else {
+        return false;
+    };
+    match e.name() {
+        "script" | "style" | "noscript" | "template" | "nav" | "footer" | "aside" | "svg"
+        | "select" | "button" => return true,
+        // The header of an article holds its heading; the page header does not.
+        "header" => {
+            return !node.ancestors().any(|a| {
+                a.value()
+                    .as_element()
+                    .is_some_and(|e| matches!(e.name(), "article" | "main"))
+            });
+        }
+        // Wrappers around the whole page carry all sorts of class names.
+        "html" | "body" | "main" | "article" => return false,
+        _ => {}
+    }
+    if matches!(
+        e.attr("role"),
+        Some("navigation" | "banner" | "complementary" | "contentinfo")
+    ) {
+        return true;
+    }
+    // Whole names only: "has-sidebar" wraps the content too.
+    e.attr("class")
+        .into_iter()
+        .chain(e.attr("id"))
+        .flat_map(str::split_whitespace)
+        .any(|name| {
+            matches!(
+                name,
+                "sidebar" | "widget-area" | "breadcrumb" | "breadcrumbs"
+            )
+        })
+}
+
+/// The text of the marked main area if there is a usable one, else of the body
+/// without its repeated parts.
+fn main_text(doc: &Html) -> String {
+    for css in ["[itemprop=articleBody]", "main", "[role=main]", "article"] {
+        let selector = selector(css);
+        let mut found = doc.select(&selector);
+        // Several matches are a listing, not one main area.
+        if let (Some(area), None) = (found.next(), found.next()) {
+            let text = visible_text(area);
+            if text.chars().count() >= MIN_MAIN_CHARS {
+                return text;
+            }
+        }
+    }
+    doc.select(&selector("body"))
+        .next()
+        .map(visible_text)
+        .unwrap_or_default()
+}
+
+/// The words of a link, or else its title or the description of its image.
+fn anchor_text(a: ElementRef) -> Option<String> {
+    let mut text = squash(&a.text().collect::<Vec<_>>().join(" "));
+    if text.is_empty() {
+        let image = selector("img[alt]");
+        let alt = a.select(&image).next().and_then(|i| i.value().attr("alt"));
+        text = squash(a.value().attr("title").or(alt).unwrap_or(""));
+    }
+    let words = for_query(&text).join(" ");
+    let useless = words.chars().count() < 2
+        || text.chars().count() > MAX_ANCHOR_CHARS
+        || text.contains("://")
+        || text.contains("www.")
+        || GENERIC_ANCHORS
+            .iter()
+            .any(|g| for_query(g).join(" ") == words);
+    (!useless).then_some(text)
+}
+
+/// The first quoted value that follows `"key":` in a JSON-LD block.
+fn json_value<'a>(json: &'a str, key: &str) -> Option<&'a str> {
+    let (_, rest) = json.split_once(&format!("\"{key}\""))?;
+    let rest = rest.trim_start().strip_prefix(':')?;
+    rest.trim_start().strip_prefix('"')?.split('"').next()
+}
+
+/// The latest publication or change date the page states about itself.
+fn published_day(doc: &Html) -> Option<i64> {
+    let mut days = Vec::new();
+    let metas = selector(
+        "meta[property='article:published_time'], meta[property='article:modified_time'], \
+         meta[property='og:updated_time'], [itemprop=datePublished], [itemprop=dateModified]",
+    );
+    for el in doc.select(&metas) {
+        let value = el
+            .value()
+            .attr("content")
+            .or_else(|| el.value().attr("datetime"));
+        days.extend(value.and_then(fresh::parse_date));
+    }
+    for script in doc.select(&selector("script[type='application/ld+json']")) {
+        let json: String = script.text().collect();
+        for key in ["datePublished", "dateModified"] {
+            days.extend(json_value(&json, key).and_then(fresh::parse_date));
+        }
+    }
+    // A date in the future is a mistake or an event, not a publication.
+    let tomorrow = now() / 86_400 + 1;
+    days.into_iter().filter(|d| *d <= tomorrow).max()
+}
+
 /// Iterative walk, so deeply nested hostile HTML cannot overflow the stack.
 fn visible_text(root: ElementRef) -> String {
     let mut out = String::new();
     let mut stack: Vec<_> = vec![*root];
     while let Some(node) = stack.pop() {
+        // The chosen root itself is always read.
+        if node.id() != root.id() && is_boilerplate(node) {
+            continue;
+        }
         match node.value() {
             Node::Text(t) => {
                 out.push_str(t);
@@ -91,11 +232,6 @@ fn visible_text(root: ElementRef) -> String {
                     break;
                 }
             }
-            Node::Element(e)
-                if matches!(
-                    e.name(),
-                    "script" | "style" | "noscript" | "template" | "nav" | "footer" | "svg"
-                ) => {}
             _ => {
                 let children: Vec<_> = node.children().collect();
                 stack.extend(children.into_iter().rev());
@@ -136,9 +272,8 @@ pub fn extract(base: &Url, html: &str) -> Page {
             page.apply_directives(content);
         }
     }
-    if let Some(body) = doc.select(&selector("body")).next() {
-        page.text = visible_text(body);
-    }
+    page.text = main_text(&doc);
+    page.published = published_day(&doc);
 
     let base = doc
         .select(&selector("base[href]"))
@@ -163,7 +298,25 @@ pub fn extract(base: &Url, html: &str) -> Page {
             continue;
         };
         let url = normalize_url(url);
-        if matches!(url.scheme(), "http" | "https") && seen.insert(url.to_string()) {
+        if !matches!(url.scheme(), "http" | "https") {
+            continue;
+        }
+        // Paid and user-posted links say nothing trustworthy about the target.
+        let vouched = !a.value().attr("rel").is_some_and(|rel| {
+            rel.split_whitespace().any(|r| {
+                ["nofollow", "sponsored", "ugc"]
+                    .iter()
+                    .any(|v| r.eq_ignore_ascii_case(v))
+            })
+        });
+        if vouched
+            && url.host_str() != base.host_str()
+            && page.anchors.len() < MAX_LINKS
+            && let Some(text) = anchor_text(a)
+        {
+            page.anchors.push((url.clone(), text));
+        }
+        if seen.insert(url.to_string()) {
             page.links.push(url);
         }
     }
@@ -201,6 +354,40 @@ mod tests {
         assert_eq!(p.links.len(), 1);
         assert_eq!(p.links[0].as_str(), "https://a.ir/x/y");
         assert!(p.external_assets.contains("cdn.example.com"));
+    }
+
+    #[test]
+    fn main_content_leaves_out_menus_and_sidebars() {
+        let base = Url::parse("https://a.ir/").unwrap();
+        let p = extract(
+            &base,
+            r#"<body class="has-sidebar"><header>سربرگ</header><aside>کنار</aside>
+            <div class="sidebar">ستون</div><div role="navigation">منو</div><p>متن</p></body>"#,
+        );
+        assert_eq!(p.text, "متن");
+        let long = "کلمه ".repeat(60);
+        let p = extract(
+            &base,
+            &format!("<body><div>تبلیغ</div><main><header>عنوان</header>{long}</main></body>"),
+        );
+        assert!(p.text.starts_with("عنوان"));
+        assert!(!p.text.contains("تبلیغ"));
+    }
+
+    #[test]
+    fn anchors_and_publication_date() {
+        let base = Url::parse("https://a.ir/").unwrap();
+        let p = extract(
+            &base,
+            r#"<meta property="article:published_time" content="2024-01-02T10:00:00Z">
+            <script type="application/ld+json">{"dateModified": "2024-01-05"}</script>
+            <a href="https://b.ir/">فروشگاه کتاب</a><a href="https://c.ir/">اینجا</a>
+            <a href="https://d.ir/" rel="sponsored">تبلیغ کتاب</a><a href="/x">داخلی</a>"#,
+        );
+        assert_eq!(p.anchors.len(), 1);
+        assert_eq!(p.anchors[0].1, "فروشگاه کتاب");
+        assert_eq!(p.links.len(), 4);
+        assert_eq!(p.published, fresh::parse_date("2024-01-05"));
     }
 
     #[test]

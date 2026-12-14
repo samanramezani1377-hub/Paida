@@ -23,6 +23,7 @@ struct Fields {
     title: Field,
     description: Field,
     body: Field,
+    anchor: Field,
 }
 
 pub struct SearchIndex {
@@ -56,10 +57,17 @@ fn schema() -> (Schema, Fields) {
         url: b.add_text_field("url", STRING | STORED),
         title: b.add_text_field("title", text.clone()),
         description: b.add_text_field("description", text.clone()),
-        body: b.add_text_field("body", text),
+        body: b.add_text_field("body", text.clone()),
+        anchor: b.add_text_field("anchor", text),
     };
     (b.build(), fields)
 }
+
+/// Bump the number when the schema changes: the index is then rebuilt from the
+/// stored text.
+pub const INDEX_DIR: &str = "index2";
+const BUILT_MARK: &str = "index2.built";
+const OLD_INDEX_DIRS: [&str; 1] = ["index"];
 
 /// At most this many results from one site on a page while others are waiting.
 const PER_HOST: usize = 2;
@@ -117,7 +125,7 @@ pub fn snippet(text: &str, terms: &[String]) -> String {
 
 impl SearchIndex {
     pub fn open(dir: &Path) -> Result<Self> {
-        let path = dir.join("index");
+        let path = dir.join(INDEX_DIR);
         std::fs::create_dir_all(&path)?;
         let (schema, f) = schema();
         let index = Index::open_or_create(tantivy::directory::MmapDirectory::open(path)?, schema)?;
@@ -128,6 +136,24 @@ impl SearchIndex {
             f,
             use_links: true,
         })
+    }
+
+    /// Opens the index, first filling it if the data was collected with an
+    /// older schema. An interrupted rebuild starts again the next time.
+    pub fn open_current(dir: &Path, store: &Store) -> Result<Self> {
+        let index = Self::open(dir)?;
+        let mark = dir.join(BUILT_MARK);
+        if !mark.exists() {
+            index.rebuild(store)?;
+            std::fs::write(mark, "")?;
+            for old in OLD_INDEX_DIRS {
+                let path = dir.join(old);
+                if path.exists() {
+                    std::fs::remove_dir_all(path)?;
+                }
+            }
+        }
+        Ok(index)
     }
 
     /// Applies pending changes from the store. Safe to repeat after a crash.
@@ -142,12 +168,17 @@ impl SearchIndex {
             for (url, doc) in &batch {
                 writer.delete_term(Term::from_field_text(self.f.url, url));
                 if let Some(d) = doc {
-                    writer.add_document(doc!(
+                    let mut document = doc!(
                         self.f.url => d.url.as_str(),
                         self.f.title => for_index(&d.title),
                         self.f.description => for_index(&d.description),
                         self.f.body => for_index(&d.text),
-                    ))?;
+                    );
+                    // Separate values, so a phrase cannot span two links.
+                    for anchor in store.anchors(url)? {
+                        document.add_text(self.f.anchor, for_index(&anchor));
+                    }
+                    writer.add_document(document)?;
                 }
             }
             writer.commit()?;
@@ -181,6 +212,7 @@ impl SearchIndex {
                 (self.f.title, 3.0),
                 (self.f.description, 1.5),
                 (self.f.body, 1.0),
+                (self.f.anchor, 2.0),
             ];
             let mut any_field: Vec<(Occur, Box<dyn Query>)> = fields
                 .into_iter()
@@ -215,7 +247,12 @@ impl SearchIndex {
         let all: Box<dyn Query> = Box::new(self.query(terms, parts, Occur::Must));
         let mut clauses = vec![(Occur::Must, all)];
         if terms.len() > 1 {
-            for (field, boost) in [(self.f.title, 4.0), (self.f.body, 2.0)] {
+            let phrases = [
+                (self.f.title, 4.0),
+                (self.f.anchor, 3.0),
+                (self.f.body, 2.0),
+            ];
+            for (field, boost) in phrases {
                 let words = terms
                     .iter()
                     .map(|t| Term::from_field_text(field, t))
@@ -274,7 +311,7 @@ impl SearchIndex {
             let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
                 continue;
             };
-            let Some(title) = store.title(url)? else {
+            let Some((title, published)) = store.ranking_info(url)? else {
                 continue;
             };
             let host = url::Url::parse(url)
@@ -288,7 +325,7 @@ impl SearchIndex {
                 continue;
             }
             if sensitive {
-                score *= fresh::factor(&title, today);
+                score *= fresh::factor(&title, published, today);
             }
             let inbound = match links.get(&site) {
                 Some(n) => *n,

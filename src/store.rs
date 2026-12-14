@@ -10,6 +10,10 @@ use sha2::{Digest, Sha256};
 
 const SCHEMA: &str = "
 PRAGMA journal_mode=WAL;
+PRAGMA synchronous=NORMAL;
+CREATE TABLE IF NOT EXISTS anchors(
+  target TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL,
+  PRIMARY KEY(target, source));
 CREATE TABLE IF NOT EXISTS hosts(
   host TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0,
   availability TEXT NOT NULL DEFAULT 'unchecked', checked_at INTEGER,
@@ -19,7 +23,7 @@ CREATE TABLE IF NOT EXISTS urls(
   next_fetch INTEGER NOT NULL DEFAULT 0, fetched_at INTEGER,
   status INTEGER, failures INTEGER NOT NULL DEFAULT 0, error TEXT,
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
-  dirty INTEGER NOT NULL DEFAULT 0);
+  dirty INTEGER NOT NULL DEFAULT 0, published INTEGER);
 CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS turns(
   site TEXT PRIMARY KEY, turn INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sitemap_runs(
@@ -37,6 +41,30 @@ pub const REFRESH_SECS: i64 = 7 * 24 * 3600;
 /// Consecutive HTTP errors after which the stored copy of a page is dropped.
 const DROP_AFTER: i64 = 6;
 
+/// Linking sites whose anchor text is indexed for one page.
+const MAX_ANCHORS: i64 = 20;
+
+/// The addresses that mean the same page for anchor text. Sites link to a home
+/// page with and without `www.` and over both schemes.
+fn address_variants(url: &str) -> [String; 4] {
+    let same = || -> [String; 4] { std::array::from_fn(|_| url.to_string()) };
+    let Some((_, rest)) = url.split_once("://") else {
+        return same();
+    };
+    match rest.split_once('/') {
+        Some((host, "")) => {
+            let bare = host.strip_prefix("www.").unwrap_or(host);
+            [
+                format!("https://{bare}/"),
+                format!("https://www.{bare}/"),
+                format!("http://{bare}/"),
+                format!("http://www.{bare}/"),
+            ]
+        }
+        _ => same(),
+    }
+}
+
 pub fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -52,6 +80,8 @@ pub struct Doc {
     pub title: String,
     pub description: String,
     pub text: String,
+    /// Publication or last change date, in days since the Unix epoch.
+    pub published: Option<i64>,
 }
 
 #[derive(Debug)]
@@ -67,6 +97,15 @@ impl Store {
         let db = Connection::open(dir.join("paida.db"))?;
         db.busy_timeout(std::time::Duration::from_secs(5))?;
         db.execute_batch(SCHEMA)?;
+        // Data collected before publication dates were recorded.
+        let dated: i64 = db.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'published'",
+            [],
+            |r| r.get(0),
+        )?;
+        if dated == 0 {
+            db.execute_batch("ALTER TABLE urls ADD COLUMN published INTEGER")?;
+        }
         Ok(Self { db })
     }
 
@@ -199,7 +238,7 @@ impl Store {
 
     /// Groups many writes into one transaction.
     pub fn begin(&self) -> Result<()> {
-        self.db.execute_batch("BEGIN")?;
+        self.db.execute_batch("BEGIN IMMEDIATE")?;
         Ok(())
     }
 
@@ -250,7 +289,7 @@ impl Store {
             "UPDATE urls SET fetched_at = ?2, next_fetch = ?3, status = ?4, failures = 0,
                error = NULL, title = ?5, description = ?6, text_z = ?7,
                dirty = CASE WHEN hash IS ?8 AND description IS ?6 THEN dirty ELSE 1 END,
-               hash = ?8
+               hash = ?8, published = ?9
              WHERE url = ?1",
             params![
                 doc.url,
@@ -260,7 +299,8 @@ impl Store {
                 doc.title,
                 doc.description,
                 text_z,
-                hash
+                hash,
+                doc.published
             ],
         )?;
         Ok(())
@@ -271,7 +311,8 @@ impl Store {
         self.db.execute(
             "UPDATE urls SET fetched_at = ?2, next_fetch = ?3, status = ?4, error = ?5,
                failures = 0, dirty = CASE WHEN hash IS NULL THEN dirty ELSE 1 END,
-               title = NULL, description = NULL, text_z = NULL, hash = NULL
+               title = NULL, description = NULL, text_z = NULL, hash = NULL,
+               published = NULL
              WHERE url = ?1",
             params![url, now(), now() + REFRESH_SECS, status, reason],
         )?;
@@ -310,15 +351,17 @@ impl Store {
             title: r.get(1)?,
             description: r.get(2)?,
             text: String::from_utf8_lossy(&text).into_owned(),
+            published: r.get(4)?,
         };
         Ok((url, Some(doc)))
     }
 
     /// Changed rows; `None` means the URL must leave the index.
     pub fn dirty(&self, limit: usize) -> Result<Vec<(String, Option<Doc>)>> {
-        let mut q = self
-            .db
-            .prepare("SELECT url, title, description, text_z FROM urls WHERE dirty = 1 LIMIT ?1")?;
+        let mut q = self.db.prepare(
+            "SELECT url, title, description, text_z, published FROM urls
+             WHERE dirty = 1 LIMIT ?1",
+        )?;
         let rows = q.query_map([limit as i64], Self::doc_from_row)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
@@ -346,11 +389,52 @@ impl Store {
         Ok(q.query_row([url], |r| r.get(0)).optional()?)
     }
 
+    /// Title and publication day of a stored page, for ranking.
+    pub fn ranking_info(&self, url: &str) -> Result<Option<(String, Option<i64>)>> {
+        let mut q = self.db.prepare_cached(
+            "SELECT title, published FROM urls WHERE url = ?1 AND text_z IS NOT NULL",
+        )?;
+        Ok(q.query_row([url], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?)
+    }
+
+    /// Records the words the site `source` uses to link to `target`. One text
+    /// per site, so a single site cannot pile words onto a page.
+    pub fn add_anchor(&self, target: &str, source: &str, text: &str) -> Result<()> {
+        let mut insert = self.db.prepare_cached(
+            "INSERT OR IGNORE INTO anchors(target, source, text) VALUES(?1, ?2, ?3)",
+        )?;
+        if insert.execute([target, source, text])? == 0 {
+            return Ok(());
+        }
+        let mut mark = self
+            .db
+            .prepare_cached("UPDATE urls SET dirty = 1 WHERE url = ?1 AND text_z IS NOT NULL")?;
+        let variants = address_variants(target);
+        for (n, url) in variants.iter().enumerate() {
+            if !variants[..n].contains(url) {
+                mark.execute([url])?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Anchor texts of the links that point to `url`.
+    pub fn anchors(&self, url: &str) -> Result<Vec<String>> {
+        let [a, b, c, d] = address_variants(url);
+        let mut q = self.db.prepare_cached(
+            "SELECT text FROM anchors WHERE target IN (?1, ?2, ?3, ?4)
+             ORDER BY source LIMIT ?5",
+        )?;
+        let rows = q.query_map(params![a, b, c, d, MAX_ANCHORS], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     pub fn doc(&self, url: &str) -> Result<Option<Doc>> {
         Ok(self
             .db
             .query_row(
-                "SELECT url, title, description, text_z FROM urls WHERE url = ?1",
+                "SELECT url, title, description, text_z, published FROM urls WHERE url = ?1",
                 [url],
                 Self::doc_from_row,
             )
@@ -437,6 +521,35 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn anchors_are_kept_once_per_site_and_reindex_the_target() {
+        let dir = std::env::temp_dir().join(format!("paida-anchor-{}", std::process::id()));
+        let store = Store::open(&dir).unwrap();
+        store.add_seed("a.ir", "https://a.ir/").unwrap();
+        let doc = Doc {
+            url: "https://a.ir/".into(),
+            title: "t".into(),
+            description: String::new(),
+            text: "x".into(),
+            published: Some(20_000),
+        };
+        store.save_page(&doc, 200).unwrap();
+        store.mark_clean(std::slice::from_ref(&doc.url)).unwrap();
+        store
+            .add_anchor("https://www.a.ir/", "b.ir", "first")
+            .unwrap();
+        store
+            .add_anchor("https://www.a.ir/", "b.ir", "second")
+            .unwrap();
+        assert_eq!(store.anchors(&doc.url).unwrap(), ["first"]);
+        assert_eq!(store.dirty(10).unwrap().len(), 1);
+        assert_eq!(
+            store.ranking_info(&doc.url).unwrap(),
+            Some(("t".to_string(), Some(20_000)))
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn due_takes_turns_between_hosts() {

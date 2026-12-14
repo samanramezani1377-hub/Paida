@@ -96,6 +96,7 @@ pub fn run(data: &Path, pages: usize, queries: usize) -> Result<Report> {
             title: rng.text(8),
             description: String::new(),
             text: rng.text(WORDS_PER_PAGE),
+            published: None,
         };
         store.save_page(&doc, 200)?;
         for p in 0..PENDING_PER_PAGE {

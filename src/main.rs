@@ -4,7 +4,9 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use paida::{api, bench, check, crawl, eval, fetch::Fetcher, index::SearchIndex, store::Store};
+use paida::{
+    api, bench, check, crawl, eval, fetch::Fetcher, index, index::SearchIndex, store::Store,
+};
 
 #[derive(Parser)]
 #[command(about = "Paida: independent search engine prototype")]
@@ -96,7 +98,8 @@ async fn main() -> Result<()> {
             delay_ms,
             max_disk_gb,
         } => {
-            let used = dir_size(&cli.data)? + dir_size(&cli.data.join("index")).unwrap_or(0);
+            let used =
+                dir_size(&cli.data)? + dir_size(&cli.data.join(index::INDEX_DIR)).unwrap_or(0);
             if used >= max_disk_gb.saturating_mul(1_000_000_000) {
                 println!("disk limit reached ({used} bytes): not crawling");
                 return Ok(());
@@ -108,7 +111,7 @@ async fn main() -> Result<()> {
                 delay: Duration::from_millis(delay_ms),
             };
             let n = crawl::crawl(&store, &Fetcher::new(false)?, &opts).await?;
-            let changed = SearchIndex::open(&cli.data)?.update(&store)?;
+            let changed = SearchIndex::open_current(&cli.data, &store)?.update(&store)?;
             println!("attempted {n} URLs, {changed} index changes");
         }
         Cmd::Expand { limit } => {
@@ -119,12 +122,13 @@ async fn main() -> Result<()> {
             println!("reindexed {n} pages");
         }
         Cmd::Search { query } => {
-            let hits = SearchIndex::open(&cli.data)?.search(&store, &query, 0, 10)?;
+            let hits =
+                SearchIndex::open_current(&cli.data, &store)?.search(&store, &query, 0, 10)?;
             println!("{}", serde_json::to_string_pretty(&hits)?);
         }
         Cmd::Check => check::check_all(&store, &Fetcher::new(false)?).await?,
         Cmd::Eval { file, no_links } => {
-            let mut index = SearchIndex::open(&cli.data)?;
+            let mut index = SearchIndex::open_current(&cli.data, &store)?;
             index.use_links = !no_links;
             let text = std::fs::read_to_string(file)?;
             println!("{}", eval::run(&index, &store, &text)?);
@@ -135,9 +139,9 @@ async fn main() -> Result<()> {
             }
         }
         Cmd::Stats => {
-            SearchIndex::open(&cli.data)?;
+            SearchIndex::open_current(&cli.data, &store)?;
             let s = store.stats()?;
-            let index = dir_size(&cli.data.join("index"))?;
+            let index = dir_size(&cli.data.join(index::INDEX_DIR))?;
             println!("{s:?}\nindex_bytes: {index}");
             if s.pages > 0 {
                 let per_page = (index as i64 + s.compressed_text_bytes) / s.pages;

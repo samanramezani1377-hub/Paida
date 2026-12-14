@@ -377,6 +377,26 @@ fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32, from: &str) -> R
     Ok(())
 }
 
+/// Keeps what other sites call the pages they link to.
+fn record_anchors(store: &Store, from: &Url, page: &Page) -> Result<()> {
+    let Some(source) = from.host_str() else {
+        return Ok(());
+    };
+    if spam::is_spam_host(source) {
+        return Ok(());
+    }
+    for (target, text) in &page.anchors {
+        let Some(host) = target.host_str() else {
+            continue;
+        };
+        // Only sites that are crawled, so the table stays small.
+        if !same_site(host, source) && store.is_seed(host)? {
+            store.add_anchor(target.as_str(), site_key(source), text)?;
+        }
+    }
+    Ok(())
+}
+
 /// `example.ir` and `www.example.ir` are one site.
 fn site_key(host: &str) -> &str {
     host.strip_prefix("www.").unwrap_or(host)
@@ -486,7 +506,12 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 busy.remove(&site);
                 cache.entry(site).or_default().extend(rules);
                 match pages {
-                    Some(pages) => queue_sitemap_pages(store, &host, pages, opts.max_depth)?,
+                    Some(pages) => {
+                        // One transaction: a sitemap can list thousands of pages.
+                        store.begin()?;
+                        queue_sitemap_pages(store, &host, pages, opts.max_depth)?;
+                        store.commit()?;
+                    }
                     None => store.sitemap_later(&host, 6 * 3600)?,
                 }
                 reading -= 1;
@@ -506,6 +531,8 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         reserved -= sent - results.len();
         busy.remove(&site);
         cache.insert(site, rules);
+        // One transaction for the batch instead of one for every link.
+        store.begin()?;
         for (url, depth, outcome) in results {
             match outcome {
                 Outcome::Page(page, status) => {
@@ -513,6 +540,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         let from = url.host_str().unwrap_or_default();
                         follow(store, link, depth + 1, opts.max_depth, from)?;
                     }
+                    record_anchors(store, &url, &page)?;
                     // Another address of this site named as the original.
                     let own = url.host_str().unwrap_or_default();
                     let other = page
@@ -539,6 +567,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                             title: page.title,
                             description: page.description,
                             text: page.text,
+                            published: page.published,
                         };
                         if preferred {
                             store.save_canonical(&doc, status)?;
@@ -575,6 +604,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 Outcome::Failed(e) => store.fail(url.as_str(), &e)?,
             }
         }
+        store.commit()?;
     }
     Ok(reserved)
 }
