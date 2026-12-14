@@ -3,11 +3,16 @@
 name: Search
 on:
   push:
-    paths: ["queries/**", "src/**", ".github/workflows/search.yml"]
+    paths: ["queries/**", "src/**", "tools/**", ".github/workflows/search.yml"]
   workflow_run:
     workflows: ["Measure", "Crawl"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      query:
+        description: A query of your own to show in the report
+        type: string
+        required: false
 permissions:
   contents: read
   actions: read
@@ -28,27 +33,29 @@ jobs:
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
           test -n "$id"
           gh run download "$id" -n paida-data -D data
-      - name: search
+      # The last report, to show what got better or worse since then.
+      - name: restore previous report
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'PY'
-          import json, subprocess, time
-          queries = [l.strip() for l in open("queries/three-words.txt", encoding="utf-8") if l.strip()]
-          blocks = []
-          for q in queries:
-              start = time.time()
-              out = subprocess.run(["./target/release/paida", "search", q],
-                                   capture_output=True, text=True, check=True).stdout
-              ms = (time.time() - start) * 1000
-              hits = json.loads(out)
-              lines = [f"Q: {q} ({len(hits)} hits, {ms:.0f} ms)"]
-              lines += [f"  {i}. {h['title'][:80]} | {h['host']}" for i, h in enumerate(hits[:5], 1)]
-              blocks.append("\n".join(lines))
-          # GitHub keeps only 10 notices per step, so group the queries.
-          for i in range(0, len(blocks), 2):
-              text = "\n".join(blocks[i:i + 2])
-              print(text)
-              print("::notice::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
-          PY
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=search-report&per_page=30" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" -n search-report -D previous || echo "::warning::previous report not downloaded"
+          fi
+      - name: report
+        env:
+          QUERY: ${{ inputs.query }}
+        run: |
+          python3 tools/search_report.py
+          cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: save report
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-report
+          path: report/
+          if-no-files-found: error
+          retention-days: 30
       # Same data, with and without the link bonus.
       - name: link bonus comparison
         shell: bash
@@ -57,34 +64,3 @@ jobs:
             ./target/release/paida eval queries/sample.tsv $flag > eval.log
             echo "::notice::${flag:-with links}: $(paste -sd ';' eval.log)"
           done
-      # Accepted sites with no stored page: a gap in data, not in ranking.
-      - name: missing sites
-        run: |
-          python3 - <<'PY'
-          import sqlite3
-          db = sqlite3.connect("data/paida.db")
-          hosts = [h for (h,) in db.execute("SELECT DISTINCT host FROM urls WHERE text_z IS NOT NULL")]
-          wanted = set()
-          for line in open("queries/sample.tsv", encoding="utf-8"):
-              if not line.startswith("#") and "\t" in line:
-                  wanted.update(line.split("\t", 1)[1].strip().split("|"))
-          missing = sorted(w for w in wanted if not any(w in h for h in hosts))
-          print("::notice::accepted sites with no page: " + (", ".join(missing) or "none"))
-          PY
-      - name: weak topics
-        run: |
-          python3 - <<'PY'
-          import sqlite3
-          db = sqlite3.connect("data/paida.db")
-          for site in ("sarashpazpapion.com", "bama.ir", "khodro45.com"):
-              hosts = (site, "www." + site)
-              one = lambda sql: db.execute(sql, hosts).fetchall()
-              where = "FROM urls WHERE host IN (?, ?)"
-              total, pages = one("SELECT COUNT(*), COUNT(text_z) " + where)[0]
-              errors = one("SELECT substr(error,1,60), COUNT(*) " + where +
-                           " AND error IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 4")
-              titles = one("SELECT substr(title,1,60) " + where +
-                           " AND text_z IS NOT NULL ORDER BY fetched_at DESC LIMIT 6")
-              print(f"::notice::{site}: urls={total} pages={pages} errors={errors} "
-                    f"titles={[t for (t,) in titles]}")
-          PY

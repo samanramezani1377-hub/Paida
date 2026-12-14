@@ -1,4 +1,5 @@
 # Draft judgments, by site: correct them by hand. Format: query<TAB>accepted URL parts split by |
+# category: economy
 قیمت دلار امروز	tgju.org|donya-e-eqtesad.com|tejaratnews.com|ecoiran.com|eghtesadnews.com|fararu.com|faradeed.ir|rokna.net
 قیمت سکه طلا	tgju.org|donya-e-eqtesad.com|tejaratnews.com|ecoiran.com|eghtesadnews.com|fararu.com|faradeed.ir|rokna.net
 قیمت طلای ۱۸ عیار	tgju.org|donya-e-eqtesad.com|tejaratnews.com|ecoiran.com|eghtesadnews.com|fararu.com|faradeed.ir|rokna.net
@@ -7,6 +8,7 @@
 شاخص بورس امروز	tgju.org|donya-e-eqtesad.com|tejaratnews.com|ecoiran.com|eghtesadnews.com|fararu.com|faradeed.ir|rokna.net
 نرخ تورم ایران	tgju.org|donya-e-eqtesad.com|tejaratnews.com|ecoiran.com|eghtesadnews.com|fararu.com|faradeed.ir|rokna.net
 قیمت درهم امارات	tgju.org|donya-e-eqtesad.com|tejaratnews.com|ecoiran.com|eghtesadnews.com|fararu.com|faradeed.ir|rokna.net
+# category: shopping
 قیمت گوشی سامسونگ	torob.com|digikala.com|emalls.ir|technolife.com|technolife.ir|mobile.ir|basalam.com
 قیمت گوشی شیائومی	torob.com|digikala.com|emalls.ir|technolife.com|technolife.ir|mobile.ir|basalam.com
 خرید لپ تاپ دانشجویی	torob.com|digikala.com|emalls.ir|technolife.com|technolife.ir|mobile.ir|basalam.com
@@ -16,6 +18,7 @@
 خرید ساعت هوشمند	torob.com|digikala.com|emalls.ir|technolife.com|technolife.ir|mobile.ir|basalam.com
 قیمت تلویزیون ۵۵ اینچ	torob.com|digikala.com|emalls.ir|technolife.com|technolife.ir|mobile.ir|basalam.com
 خرید تشک طبی	torob.com|digikala.com|emalls.ir|technolife.com|technolife.ir|mobile.ir|basalam.com
+# category: cars
 خرید خودرو دست‌دوم	bama.ir|khodro45.com|hamrah-mechanic.com|karnameh.com|divar.ir|sheypoor.com
 قیمت پژو ۲۰۶	bama.ir|khodro45.com|hamrah-mechanic.com|karnameh.com|divar.ir|sheypoor.com
 قیمت خودرو صفر	bama.ir|khodro45.com|hamrah-mechanic.com|karnameh.com|divar.ir|sheypoor.com
@@ -23,6 +26,7 @@
 فروش سمند کارکرده	bama.ir|khodro45.com|hamrah-mechanic.com|karnameh.com|divar.ir|sheypoor.com
 قیمت گذاری خودرو کارکرده	bama.ir|khodro45.com|hamrah-mechanic.com|karnameh.com|divar.ir|sheypoor.com
 خرید پراید	bama.ir|khodro45.com|hamrah-mechanic.com|karnameh.com|divar.ir|sheypoor.com
+# category: jobs
 استخدام برنامه نویس تهران	jobinja.ir|jobvision.ir|irantalent.com|e-estekhdam.com|karboom.io
 استخدام حسابدار	jobinja.ir|jobvision.ir|irantalent.com|e-estekhdam.com|karboom.io
 کار دورکاری	jobinja.ir|jobvision.ir|irantalent.com|e-estekhdam.com|karboom.io
@@ -30,6 +34,7 @@
 استخدام پرستار	jobinja.ir|jobvision.ir|irantalent.com|e-estekhdam.com|karboom.io
 آگهی استخدام اصفهان	jobinja.ir|jobvision.ir|irantalent.com|e-estekhdam.com|karboom.io
 کارآموزی برنامه نویسی	jobinja.ir|jobvision.ir|irantalent.com|e-estekhdam.com|karboom.io
+# category: programming and courses
 آموزش برنامه نویسی پایتون	faradars.org|maktabkhooneh.org|7learn.com|toplearn.com|roocket.ir|sokanacademy.com|quera.org|daneshjooyar.com
 آموزش جاوا اسکریپت	faradars.org|maktabkhooneh.org|7learn.com|toplearn.com|roocket.ir|sokanacademy.com|quera.org|daneshjooyar.com
 دوره طراحی سایت	faradars.org|maktabkhooneh.org|7learn.com|toplearn.com|roocket.ir|sokanacademy.com|quera.org|daneshjooyar.com
@@ -38,6 +43,7 @@
 آموزش هوش مصنوعی	faradars.org|maktabkhooneh.org|7learn.com|toplearn.com|roocket.ir|sokanacademy.com|quera.org|daneshjooyar.com
 آموزش زبان انگلیسی آنلاین	faradars.org|maktabkhooneh.org|7learn.com|toplearn.com|roocket.ir|sokanacademy.com|quera.org|daneshjooyar.com
 آموزش لینوکس	faradars.org|maktabkhooneh.org|7learn.com|toplearn.com|roocket.ir|sokanacademy.com|quera.org|daneshjooyar.com
+# category: health
 درمان سرماخوردگی کودکان	hidoctor.ir|doctoreto.com|darmankade.com|paziresh24.com|drdr.ir|doctor-yab.ir|salamatnews.com|namnak.com|delgarm.com
 علائم دیابت	hidoctor.ir|doctoreto.com|darmankade.com|paziresh24.com|drdr.ir|doctor-yab.ir|salamatnews.com|namnak.com|delgarm.com
 درمان سردرد میگرن	hidoctor.ir|doctoreto.com|darmankade.com|paziresh24.com|drdr.ir|doctor-yab.ir|salamatnews.com|namnak.com|delgarm.com
@@ -47,15 +53,18 @@
 کمبود ویتامین دی	hidoctor.ir|doctoreto.com|darmankade.com|paziresh24.com|drdr.ir|doctor-yab.ir|salamatnews.com|namnak.com|delgarm.com
 درمان گوش درد	hidoctor.ir|doctoreto.com|darmankade.com|paziresh24.com|drdr.ir|doctor-yab.ir|salamatnews.com|namnak.com|delgarm.com
 مشاوره پزشکی آنلاین	hidoctor.ir|doctoreto.com|darmankade.com|paziresh24.com|drdr.ir|doctor-yab.ir|salamatnews.com|namnak.com|delgarm.com
+# category: books
 دانلود کتاب رمان	fidibo.com|taaghche.com|ketabrah.ir|iranketab.ir|30book.com|ketabnak.com
 خرید کتاب آنلاین	fidibo.com|taaghche.com|ketabrah.ir|iranketab.ir|30book.com|ketabnak.com
 کتاب صوتی فارسی	fidibo.com|taaghche.com|ketabrah.ir|iranketab.ir|30book.com|ketabnak.com
 کتاب روانشناسی	fidibo.com|taaghche.com|ketabrah.ir|iranketab.ir|30book.com|ketabnak.com
 دانلود کتاب الکترونیکی	fidibo.com|taaghche.com|ketabrah.ir|iranketab.ir|30book.com|ketabnak.com
+# category: video
 تماشای آنلاین فیلم ایرانی	aparat.com|filimo.com|namava.ir|filmnet.ir
 دانلود سریال ایرانی قانونی	aparat.com|filimo.com|namava.ir|filmnet.ir
 انیمیشن دوبله فارسی	aparat.com|filimo.com|namava.ir|filmnet.ir
 پخش زنده فوتبال	aparat.com|filimo.com|namava.ir|filmnet.ir
+# category: travel
 رزرو هتل مشهد	alibaba.ir|flytoday.ir|jabama.com|otaghak.com|lastsecond.ir|eligasht.com|snapp.ir
 بلیط هواپیما تهران کیش	alibaba.ir|flytoday.ir|jabama.com|otaghak.com|lastsecond.ir|eligasht.com|snapp.ir
 اجاره ویلا در شمال	alibaba.ir|flytoday.ir|jabama.com|otaghak.com|lastsecond.ir|eligasht.com|snapp.ir
@@ -63,18 +72,21 @@
 تور استانبول	alibaba.ir|flytoday.ir|jabama.com|otaghak.com|lastsecond.ir|eligasht.com|snapp.ir
 جاهای دیدنی اصفهان	alibaba.ir|flytoday.ir|jabama.com|otaghak.com|lastsecond.ir|eligasht.com|snapp.ir|kojaro.com
 اقامتگاه بوم گردی	alibaba.ir|flytoday.ir|jabama.com|otaghak.com|lastsecond.ir|eligasht.com|snapp.ir
+# category: sport
 نتایج لیگ برتر	varzesh3.com|tarafdari.com|borna.news|ana.ir|isna.ir|aftabnews.ir
 بازی استقلال پرسپولیس	varzesh3.com|tarafdari.com|borna.news|ana.ir|isna.ir|aftabnews.ir
 جدول لیگ برتر فوتبال	varzesh3.com|tarafdari.com|borna.news|ana.ir|isna.ir|aftabnews.ir
 اخبار تیم ملی والیبال	varzesh3.com|tarafdari.com|borna.news|ana.ir|isna.ir|aftabnews.ir
 نقل و انتقالات فوتبال	varzesh3.com|tarafdari.com|borna.news|ana.ir|isna.ir|aftabnews.ir
 اخبار کشتی	varzesh3.com|tarafdari.com|borna.news|ana.ir|isna.ir|aftabnews.ir
+# category: education
 ثبت نام کنکور	sanjesh.org|kanoon.ir|gaj.ir|medu.ir|isna.ir|ana.ir|iribnews.ir
 نتایج کنکور سراسری	sanjesh.org|kanoon.ir|gaj.ir|medu.ir|isna.ir|ana.ir|iribnews.ir
 انتخاب رشته دانشگاه	sanjesh.org|kanoon.ir|gaj.ir|medu.ir|isna.ir|ana.ir|iribnews.ir
 آزمون استخدامی آموزش و پرورش	sanjesh.org|kanoon.ir|gaj.ir|medu.ir|isna.ir|ana.ir|iribnews.ir
 ثبت نام ارشد	sanjesh.org|kanoon.ir|gaj.ir|medu.ir|isna.ir|ana.ir|iribnews.ir
 منابع کنکور تجربی	sanjesh.org|kanoon.ir|gaj.ir|medu.ir|isna.ir|ana.ir|iribnews.ir
+# category: daily life
 طرز تهیه قورمه سبزی	chetor.com|beytoote.com|namnak.com|ninisite.com|setare.com|delgarm.com|sarashpazpapion.com
 طرز تهیه کیک خانگی	chetor.com|beytoote.com|namnak.com|ninisite.com|setare.com|delgarm.com|sarashpazpapion.com
 طرز تهیه ماکارونی	chetor.com|beytoote.com|namnak.com|ninisite.com|setare.com|delgarm.com|sarashpazpapion.com
@@ -83,12 +95,14 @@
 اسم دختر ایرانی	chetor.com|beytoote.com|namnak.com|ninisite.com|setare.com|delgarm.com|sarashpazpapion.com
 تقویت حافظه	chetor.com|beytoote.com|namnak.com|ninisite.com|setare.com|delgarm.com|sarashpazpapion.com
 روش لکه گیری لباس	chetor.com|beytoote.com|namnak.com|ninisite.com|setare.com|delgarm.com|sarashpazpapion.com
+# category: technology
 اخبار هوش مصنوعی	digiato.com|zoomit.ir|gadgetnews.net|peivast.com|citna.ir|itna.ir
 بررسی آیفون جدید	digiato.com|zoomit.ir|gadgetnews.net|peivast.com|citna.ir|itna.ir
 اخبار فیلترینگ اینترنت	digiato.com|zoomit.ir|gadgetnews.net|peivast.com|citna.ir|itna.ir
 آپدیت اندروید	digiato.com|zoomit.ir|gadgetnews.net|peivast.com|citna.ir|itna.ir
 بررسی لپ تاپ ایسوس	digiato.com|zoomit.ir|gadgetnews.net|peivast.com|citna.ir|itna.ir
 اخبار استارتاپ ایرانی	digiato.com|zoomit.ir|gadgetnews.net|peivast.com|citna.ir|itna.ir
+# category: news
 اخبار امروز ایران	isna.ir|irna.ir|mehrnews.com|tasnimnews.com|borna.news|ana.ir|khabaronline.ir|entekhab.ir|asriran.com|tabnak.ir|fararu.com
 اخبار زلزله	isna.ir|irna.ir|mehrnews.com|tasnimnews.com|borna.news|ana.ir|khabaronline.ir|entekhab.ir|asriran.com|tabnak.ir|fararu.com
 اخبار مجلس	isna.ir|irna.ir|mehrnews.com|tasnimnews.com|borna.news|ana.ir|khabaronline.ir|entekhab.ir|asriran.com|tabnak.ir|fararu.com
@@ -96,6 +110,7 @@
 تعطیلی مدارس فردا	isna.ir|irna.ir|mehrnews.com|tasnimnews.com|borna.news|ana.ir|khabaronline.ir|entekhab.ir|asriran.com|tabnak.ir|fararu.com
 یارانه این ماه	isna.ir|irna.ir|mehrnews.com|tasnimnews.com|borna.news|ana.ir|khabaronline.ir|entekhab.ir|asriran.com|tabnak.ir|fararu.com
 اخبار اقتصادی	isna.ir|irna.ir|mehrnews.com|tasnimnews.com|borna.news|ana.ir|khabaronline.ir|entekhab.ir|asriran.com|tabnak.ir|fararu.com
+# category: services
 وضعیت آب و هوا	irimo.ir|zoomon.ir|isna.ir|irna.ir|mehrnews.com|aftabnews.ir|borna.news
 اینترنت همراه اول	mci.ir|irancell.ir|rightel.ir
 خرید بسته اینترنت ایرانسل	mci.ir|irancell.ir|rightel.ir
