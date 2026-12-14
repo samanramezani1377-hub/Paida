@@ -12,7 +12,7 @@ technology: relevant in top 5 7/7, first result relevant 7/7, share of top 5 rel
 cars: relevant in top 5 6/7, first result relevant 4/7, share of top 5 relevant 0.60, MRR 0.643
 health: relevant in top 5 8/8, first result relevant 5/8, share of top 5 relevant 0.57, MRR 0.792
 books: relevant in top 5 6/6, first result relevant 5/6, share of top 5 relevant 0.80, MRR 0.917
-economy: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.77, MRR 1.000
+economy: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.80, MRR 1.000
 news: relevant in top 5 8/8, first result relevant 7/8, share of top 5 relevant 0.78, MRR 0.938
 shopping: relevant in top 5 9/10, first result relevant 7/10, share of top 5 relevant 0.76, MRR 0.800
 programming and courses: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.85, MRR 1.000
@@ -103,7 +103,7 @@ gained: none
   0.59 قالب شخصی HTML، قالب رزومه فارسی - راست چین | https://www.rtl-theme.com/category/template-html/personal-html/
   0.13 قالب وردپرس نمونه کار و رزومه کرگ، قالب Kerge - راست چین | https://www.rtl-theme.com/kerge-wordpress-theme/
   0.36 سفارش ساخت رزومه - طراحی رزومه شرکت و شخصی حرفه ای | https://www.karlancer.com/hire/resume-writing
-  0.49 ساخت رزومه با رزومه ساز آنلاین | کاربوم | https://karboom.io/cv-builder
+  0.32 رزومه ساز آنلاین | ساخت رزومه رایگان و حرفه ای | ایران تلنت | https://www.irantalent.com/cv
 قیمت موتور هوندا
   0.26 اجاره موتور هوندا CBR۲۵۰RR در تهران | کرایه موتور با قیمت | https://www.saadatrent.com/car/honda-cbr-250rr
   0.07 قیمت هوندا کارکرده و صفر، قیمت محصولات هوندا - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/honda/
@@ -288,8 +288,8 @@ gained: none
   0.72 منابع سؤالات کنکور سراسری 91 اعلام شد | سایت انتخاب | https://www.entekhab.ir/fa/news/39880/%D9%85%D9%86%D8%A7%D8%A8%D8%B9-%D8%B3%D8%A4%D8%A7%D9%84%D8%A7%D8%AA-%DA%
   0.23 بهترین کتاب زیست کنکور 1403 ؛ بهترین ها بر اساس سطح بندی | https://khabarpu.com/rp/1678702606.htm
   0.05 کتاب پرسش‌های چهارگزینه‌ای زمین شناسی - کنکور اثر حمیدرضا بهیاد از نشر | https://ketabrah.com/book/108006-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%BE%D8%B1%D8%B3%D8%B4-%D9%87%D8%A7%DB%8C-%DA%86%D
-  0.11 خرید و دانلود کتاب‌های کنکور کارشناسی + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%DA%A9%D8%A7%D8%B1%D8%B4
   0.04 آموزش کنکور کارشناسی؛ دوره‌های آموزش دروس کنکور | https://maktabkhooneh.org/learn/bachelor-konkur/
+  0.11 خرید و دانلود کتاب‌های کنکور کارشناسی + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%DA%A9%D8%A7%D8%B1%D8%B4
 دیوان حافظ
   0.82 معرفی و دانلود کتاب دیوان حافظ + خلاصه رایگان | https://taaghche.com/book/210/%D8%AF%DB%8C%D9%88%D8%A7%D9%86-%D8%AD%D8%A7%D9%81%D8%B8
   0.98 دیوان حافظ (2جلدی) | https://book.donya-e-eqtesad.com/book/10104/%D8%AF%DB%8C%D9%88%D8%A7%D9%86-%D8%AD%D8%A7%D9%81%D8%B8-2%D8%AC%D9
@@ -569,9 +569,9 @@ gained: none
 قیمت مسکن تهران
   0.95 جدیدترین پیش بینی قیمت مسکن؛ مسکن در آذر 1405 چه خواهد شد؟ | https://taline.ir/latest-housing-price-prediction/
   1.00 قیمت‌های نجومی مسکن در تهران / آخرین نرخ آپارتمان در ۴ منطقه پایتخت | https://eghtesadeirani.ir/%D8%A8%D8%AE%D8%B4-%D9%85%D8%B3%DA%A9%D9%86-9/207790-%D9%82%DB%8C%D9%85%D8%AA-%D9%87
+  0.97 میانگین قیمت ۱۷هزار دلاری هر متر مسکن در خیابان فرشته | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D9%85%D8%B3%DA%A9%D9%86-5/40220-%D9%85%DB%8C%D8%A7%D9%86%DA%AF%DB
   0.99 قیمت روز مسکن تهران | https://www.iranjib.ir/showgroup/70/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B3%DA%A9%D9%86-%D8%AA%D9%87%D8%B1%D8%A7
   0.99 بازار مسکن در محدوده هشدار قرار دارد؟ | کارآمد خبر | https://www.karamadkhabar.ir/news/4779/%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1-%D9%85%D8%B3%DA%A9%D9%86-%D8%AF%D8%B1-%D
-  0.13 لیست قیمت خرید مسکن در منطقه ۵ تهران/ خرید آپارتمان در این منطقه چقدر  | https://www.eghtesadonline.com/fa/news/2181481/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D8%B1%
 قیمت بیت کوین
   0.97 قیمت بیت کوین،تتر و اتریوم امروز یکشنبه ۲۲ آذر ۱۴۰۵ / قیمت بیت کوین چن | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149022-%D9%82%DB
   0.95 قیمت بیت کوین،تتر و اتریوم امروز شنبه ۲۱ آذر ۱۴۰۵ / قیمت تتر چند؟ + جد | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148741-%D9%82%DB
@@ -606,8 +606,8 @@ gained: none
   0.96 بررسی گوشی سامسونگ گلکسی S (وای-فای) | https://www.gooyait.com/1389/11/25/samsung-galaxy-s-wifi.html
   0.99 بررسی A06، آیا گوشی اقتصادی جدید سامسونگ ارزش خرید دارد؟ | اسنپ‌پی | https://snapppay.ir/mag/samsung-a06-review/
   0.97 بررسی گوشی 🆕 نقد و بررسی تخصصی موبایل - تکنولایف | https://www.technolife.com/blog/review-category/mobile-phones/
-  0.17 قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر | https://www.technolife.com/category/mobile/mobile-phone/brand-samsung
   0.62 بررسی موبایل - نقد و بررسی تخصصی انواع گوشی های هوشمند | دیجیاتو | https://digiato.com/topic/dgreview/mobile-review
+  0.17 قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر | https://www.technolife.com/category/mobile/mobile-phone/brand-samsung
 اخبار استقلال
   0.99 آخرین اخبار استقلال تهران - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D8%A7%D8%B3%D8%AA%D9%82%D9%84%D8%A7%D9%84
   0.98 اخبار استقلال, نقل و انتقال, برنامه, نتایج و ویدیو مسابقات استقلال | https://khabarpu.com/cat/tag/sport/esteghlal-news.htm
