@@ -83,6 +83,8 @@ jobs:
         with:
           name: paida-data
           path: data/
+          # Fast compression: most of the size is already compressed.
+          compression-level: 1
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 90
