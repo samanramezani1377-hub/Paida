@@ -3,72 +3,1282 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پایدا</title>
+<meta name="description" content="پیدا؛ موتور جست‌وجوی مستقل برای جست‌وجو در وب فارسی.">
+<meta name="theme-color" content="#f4f7f5">
+<meta name="color-scheme" content="light dark">
+<title>پیدا | جست‌وجوی وب فارسی</title>
+<script>
+(() => {
+  let saved = null;
+  try {
+    saved = localStorage.getItem("paida-theme");
+  } catch (_) {}
+  const preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+  document.documentElement.dataset.theme = saved === "dark" || saved === "light" ? saved : preferred;
+})();
+</script>
 <style>
-:root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --link:#0b57d0; --line:#ddd; color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#121212; --fg:#eee; --muted:#aaa; --link:#8ab4f8; --line:#333; color-scheme: dark; }
+:root {
+  color-scheme: light;
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-soft: #f8fbf9;
+  --surface-hover: #f0f6f2;
+  --fg: #172d28;
+  --muted: #64766f;
+  --subtle: #8b9b94;
+  --line: #e1eae5;
+  --line-strong: #cbd9d1;
+  --accent: #087f68;
+  --accent-strong: #066b58;
+  --accent-soft: #e5f4ee;
+  --accent-ink: #075c4d;
+  --focus: rgba(8, 127, 104, .2);
+  --danger: #b5473f;
+  --danger-soft: #fff0ee;
+  --warning: #98651a;
+  --warning-soft: #fff6e6;
+  --success: #187653;
+  --success-soft: #e8f6ee;
+  --shadow-soft: 0 18px 55px rgba(28, 62, 49, .08);
+  --shadow-focus: 0 0 0 4px var(--focus);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --content-width: 1120px;
 }
-body { font-family: Tahoma, sans-serif; background:var(--bg); color:var(--fg); max-width:40rem; margin:0 auto; padding:1rem; line-height:1.8; }
-form { display:flex; gap:.5rem; }
-input, button { font:inherit; padding:.5rem .8rem; border:1px solid var(--line); border-radius:.5rem; background:var(--bg); color:var(--fg); }
-input { flex:1; min-width:0; }
-article { border-bottom:1px solid var(--line); padding:.8rem 0; overflow-wrap:anywhere; }
-a { color:var(--link); text-decoration:none; }
-small { color:var(--muted); display:block; }
-p { margin:.2rem 0; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101a18;
+  --surface: #172421;
+  --surface-soft: #1b2b26;
+  --surface-hover: #22352e;
+  --fg: #edf5f0;
+  --muted: #a4b7ad;
+  --subtle: #80958a;
+  --line: #2a3c35;
+  --line-strong: #3a5147;
+  --accent: #58c5a5;
+  --accent-strong: #75d8ba;
+  --accent-soft: #1d3b32;
+  --accent-ink: #b0f0d8;
+  --focus: rgba(88, 197, 165, .2);
+  --danger: #ff8e83;
+  --danger-soft: #3c2524;
+  --warning: #e8bb6d;
+  --warning-soft: #3a3020;
+  --success: #75d8a8;
+  --success-soft: #1d382b;
+  --shadow-soft: 0 18px 55px rgba(0, 0, 0, .22);
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; min-height: 100%; background: var(--bg); }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input { font: inherit; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.icon { width: 20px; height: 20px; flex: 0 0 auto; display: block; }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand-mark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(145deg, #0d9277, #076954);
+  box-shadow: 0 7px 18px rgba(8, 127, 104, .2);
+}
+.brand-mark svg { width: 29px; height: 29px; }
+.brand-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+  line-height: 1;
+}
+.brand-caption {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.brand--compact { gap: 9px; }
+.brand--compact .brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.brand--compact .brand-mark svg { width: 24px; height: 24px; }
+.brand--compact .brand-name { font-size: 22px; }
+.theme-toggle {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.theme-toggle:hover { background: var(--surface-hover); border-color: var(--line-strong); color: var(--fg); }
+:root[data-theme="dark"] .theme-icon--sun { display: block; }
+:root[data-theme="dark"] .theme-icon--moon { display: none; }
+:root:not([data-theme="dark"]) .theme-icon--sun { display: none; }
+:root:not([data-theme="dark"]) .theme-icon--moon { display: block; }
+
+.home-page {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(35, 155, 119, .075), transparent 38%),
+    var(--bg);
+}
+.home-topbar, .home-footer {
+  display: flex;
+  width: min(100% - 64px, var(--content-width));
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+}
+.home-topbar { padding-top: 27px; }
+.home-footer {
+  min-height: 76px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.home-footer p { margin: 0; }
+.home-footer strong { color: var(--fg); font-weight: 700; }
+.home-hero {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 24px 82px;
+  text-align: center;
+}
+.hero-brand-mark {
+  display: grid;
+  width: 78px;
+  height: 78px;
+  place-items: center;
+  margin-bottom: 22px;
+  border: 1px solid rgba(8, 127, 104, .12);
+  border-radius: 25px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.hero-brand-mark svg { width: 43px; height: 43px; }
+.hero-kicker {
+  margin: 0 0 9px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1px;
+}
+.hero-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 800;
+  letter-spacing: -1.6px;
+  line-height: 1.45;
+}
+.hero-description {
+  max-width: 470px;
+  margin: 12px 0 31px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 2;
+}
+.search-form {
+  display: flex;
+  direction: rtl;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  padding: 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 19px;
+  background: var(--surface);
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.search-form:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-focus);
+}
+.search-form--home {
+  max-width: 660px;
+  min-height: 68px;
+  padding: 8px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+}
+.search-field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 11px;
+  padding-inline: 12px 8px;
+}
+.search-field-icon { color: var(--subtle); }
+.search-input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font-size: 15px;
+  text-align: start;
+}
+.search-input::placeholder { color: var(--subtle); opacity: 1; }
+.search-input:focus { outline: 0; }
+.search-clear {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.search-clear:hover { background: var(--surface-hover); color: var(--fg); }
+.search-clear .icon { width: 17px; height: 17px; }
+.search-submit {
+  display: inline-flex;
+  min-width: 124px;
+  height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease;
+}
+.search-submit:hover { background: var(--accent-strong); }
+.search-submit:active { transform: translateY(1px); }
+.search-submit .icon { width: 18px; height: 18px; }
+.search-hint {
+  min-height: 27px;
+  margin: 13px 0 0;
+  color: var(--subtle);
+  font-size: 12px;
+}
+.search-hint--error { color: var(--danger); }
+.hero-footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hero-footnote .icon { width: 16px; height: 16px; color: var(--accent); }
+
+.results-page { min-height: 100vh; min-height: 100svh; }
+.results-topbar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+.results-header-inner {
+  display: grid;
+  width: min(100% - 64px, var(--content-width));
+  min-height: 82px;
+  grid-template-columns: auto minmax(240px, 1fr) auto;
+  align-items: center;
+  gap: 34px;
+  margin-inline: auto;
+}
+.results-search { max-width: 680px; }
+.results-search .search-input { height: 42px; font-size: 14px; }
+.results-search .search-submit {
+  min-width: 48px;
+  width: 48px;
+  height: 43px;
+  padding: 0;
+  border-radius: 12px;
+}
+.results-search .search-submit span { display: none; }
+.results-search .search-field { gap: 9px; }
+.results-main {
+  width: min(100% - 64px, 790px);
+  margin: 0 auto;
+  padding: 40px 0 72px;
+}
+.results-heading { margin-bottom: 23px; }
+.results-eyebrow {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.results-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: clamp(19px, 3vw, 24px);
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.results-title-query {
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+.status-line {
+  min-height: 27px;
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.results-list { display: grid; gap: 0; }
+.result-item {
+  padding: 19px 0 21px;
+  border-bottom: 1px solid var(--line);
+  animation: result-in .22s ease both;
+}
+.result-source {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.source-mark {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--subtle);
+}
+.source-mark .icon { width: 13px; height: 13px; }
+.result-host {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  direction: ltr;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.result-title {
+  margin: 0 0 5px;
+  color: var(--accent-strong);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.result-title a {
+  color: var(--accent-strong);
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.result-title a:hover { color: var(--accent); text-decoration: underline; }
+.result-title-text { color: var(--fg); }
+.result-snippet {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2.05;
+  overflow-wrap: anywhere;
+}
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 13px;
+  margin-top: 11px;
+}
+.availability-badge {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.availability-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+.availability--good { background: var(--success-soft); color: var(--success); }
+.availability--warning { background: var(--warning-soft); color: var(--warning); }
+.availability--bad { background: var(--danger-soft); color: var(--danger); }
+.availability--neutral { background: var(--surface-hover); color: var(--muted); }
+.checked-at {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--subtle);
+  font-size: 11px;
+}
+.checked-at .icon { width: 14px; height: 14px; }
+.checked-at time { direction: rtl; }
+.empty-state {
+  padding: 42px 20px 46px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+  text-align: center;
+}
+.empty-illustration {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  margin: 0 auto 13px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.empty-illustration .icon { width: 26px; height: 26px; }
+.empty-state h2 { margin: 0 0 5px; font-size: 16px; }
+.empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
+.error-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--line));
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+}
+.error-copy { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.error-copy .icon { margin-top: 3px; color: var(--danger); }
+.error-copy p { margin: 0; color: var(--danger); font-size: 13px; }
+.retry-button {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, var(--line));
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.retry-button:hover { border-color: var(--danger); }
+.more-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 25px;
+}
+.more-button {
+  display: inline-flex;
+  min-width: 174px;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease;
+}
+.more-button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.more-button:disabled { cursor: wait; opacity: .8; }
+.more-button .icon { width: 17px; height: 17px; color: var(--accent); }
+.end-note { margin: 0; color: var(--subtle); font-size: 12px; text-align: center; }
+.spinner { animation: spin .9s linear infinite; }
+.skeleton-item {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.skeleton {
+  height: 11px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--surface-hover), var(--line), var(--surface-hover));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+.skeleton--small { width: 140px; height: 9px; margin-bottom: 13px; }
+.skeleton--title { width: min(66%, 390px); height: 16px; margin-bottom: 12px; }
+.skeleton--text { width: 94%; margin-bottom: 8px; }
+.skeleton--text-short { width: 59%; }
+.results-footer {
+  display: flex;
+  width: min(100% - 64px, 790px);
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto;
+  padding: 17px 0 26px;
+  border-top: 1px solid var(--line);
+  color: var(--subtle);
+  font-size: 11px;
+}
+.results-footer p { margin: 0; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes result-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 760px) {
+  .home-topbar, .home-footer, .results-header-inner, .results-main, .results-footer {
+    width: min(100% - 40px, var(--content-width));
+  }
+  .results-header-inner {
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 13px 16px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .results-search { grid-column: 1 / -1; max-width: none; }
+  .results-main { padding-top: 30px; }
+  .results-footer { padding-bottom: 20px; }
+}
+@media (max-width: 480px) {
+  body { font-size: 14px; }
+  .home-topbar, .home-footer, .results-header-inner, .results-main, .results-footer {
+    width: min(100% - 32px, var(--content-width));
+  }
+  .home-topbar { padding-top: 18px; }
+  .home-topbar .brand-mark { width: 40px; height: 40px; border-radius: 13px; }
+  .home-topbar .brand-mark svg { width: 25px; height: 25px; }
+  .home-topbar .brand-name { font-size: 22px; }
+  .home-hero { justify-content: flex-start; padding: 17vh 16px 52px; }
+  .hero-brand-mark { width: 68px; height: 68px; margin-bottom: 18px; border-radius: 22px; }
+  .hero-brand-mark svg { width: 37px; height: 37px; }
+  .hero-title { font-size: 32px; letter-spacing: -1px; }
+  .hero-description { max-width: 320px; margin: 8px 0 24px; font-size: 13px; }
+  .search-form--home { min-height: 62px; padding: 6px; gap: 5px; border-radius: 17px; }
+  .search-form--home .search-field { gap: 8px; padding-inline: 8px 5px; }
+  .search-form--home .search-input { height: 45px; font-size: 13px; }
+  .search-form--home .search-submit { min-width: 50px; width: 50px; height: 46px; padding: 0; border-radius: 13px; }
+  .search-form--home .search-submit span { display: none; }
+  .search-hint { margin-top: 10px; font-size: 11px; }
+  .hero-footnote { margin-top: 23px; font-size: 11px; }
+  .home-footer { min-height: 61px; font-size: 11px; }
+  .brand--compact .brand-mark { width: 35px; height: 35px; border-radius: 11px; }
+  .brand--compact .brand-mark svg { width: 22px; height: 22px; }
+  .brand--compact .brand-name { font-size: 20px; }
+  .theme-toggle { width: 39px; height: 39px; border-radius: 12px; }
+  .results-search { padding: 5px; border-radius: 15px; }
+  .results-search .search-field { gap: 7px; padding-inline: 8px 5px; }
+  .results-search .search-input { height: 40px; font-size: 13px; }
+  .results-search .search-submit { width: 43px; min-width: 43px; height: 40px; border-radius: 11px; }
+  .results-main { padding-top: 25px; }
+  .results-heading { margin-bottom: 17px; }
+  .results-title { font-size: 19px; }
+  .result-item { padding: 16px 0 18px; }
+  .result-title { font-size: 16px; }
+  .result-snippet { font-size: 12px; line-height: 2; }
+  .result-meta { gap: 7px 10px; }
+  .error-state { align-items: stretch; flex-direction: column; gap: 11px; padding: 13px; }
+  .retry-button { align-self: flex-start; }
+  .results-footer { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
 </style>
 </head>
 <body>
-<h1>پایدا</h1>
-<form id="f"><input id="q" name="q" maxlength="200" aria-label="عبارت جست‌وجو" required><button>جست‌وجو</button></form>
-<p id="status" role="status"></p>
-<div id="results"></div>
-<button id="more" hidden>نتایج بیشتر</button>
+<div id="homePage" class="home-page">
+  <header class="home-topbar">
+    <a class="brand" href="/" aria-label="صفحه اصلی پیدا">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <circle cx="21" cy="21" r="13.5" stroke="currentColor" stroke-width="3.5"/>
+          <path d="M31.2 31.2 41 41" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="m21 12.5 3.5 8.5-3.5 8.5-3.5-8.5 3.5-8.5Z" fill="#b9f1d8"/>
+          <circle cx="21" cy="21" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">پیدا</span>
+        <span class="brand-caption">جست‌وجوی وب فارسی</span>
+      </span>
+    </a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="تغییر به حالت تاریک" title="تغییر پوسته">
+      <svg class="icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+      <svg class="icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+    </button>
+  </header>
+
+  <main class="home-hero">
+    <div class="hero-brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="21" cy="21" r="13.5" stroke="currentColor" stroke-width="3.5"/>
+        <path d="M31.2 31.2 41 41" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        <path d="m21 12.5 3.5 8.5-3.5 8.5-3.5-8.5 3.5-8.5Z" fill="currentColor"/>
+        <circle cx="21" cy="21" r="2" fill="var(--accent-soft)"/>
+      </svg>
+    </div>
+    <p class="hero-kicker">جست‌وجوی مستقل وب فارسی</p>
+    <h1 class="hero-title">وب فارسی را پیدا کن.</h1>
+    <p class="hero-description">عبارتت را بنویس و در صفحه‌های وب جست‌وجو کن.</p>
+
+    <form id="homeForm" class="search-form search-form--home" role="search" novalidate>
+      <label class="sr-only" for="homeQuery">عبارت جست‌وجو</label>
+      <div class="search-field">
+        <svg class="icon search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="homeQuery" class="search-input" type="text" name="q" maxlength="200" placeholder="دنبال چه چیزی می‌گردی؟" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto">
+        <button class="search-clear" type="button" data-clear="homeQuery" aria-label="پاک کردن عبارت جست‌وجو" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <button class="search-submit" type="submit">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <span>جست‌وجو</span>
+      </button>
+    </form>
+    <p id="homeHint" class="search-hint" aria-live="polite">برای شروع، عبارت موردنظرت را وارد کن.</p>
+    <div class="hero-footnote">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      بدون نیاز به سرویس‌ها و منابع خارجی
+    </div>
+  </main>
+
+  <footer class="home-footer">
+    <p><strong>پیدا</strong> · جست‌وجوی وب فارسی</p>
+    <p>ساده، سریع و در دسترس</p>
+  </footer>
+</div>
+
+<div id="resultsPage" class="results-page" hidden>
+  <header class="results-topbar">
+    <div class="results-header-inner">
+      <a class="brand brand--compact" href="/" aria-label="بازگشت به صفحه اصلی پیدا">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="21" cy="21" r="13.5" stroke="currentColor" stroke-width="3.5"/>
+            <path d="M31.2 31.2 41 41" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="m21 12.5 3.5 8.5-3.5 8.5-3.5-8.5 3.5-8.5Z" fill="#b9f1d8"/>
+            <circle cx="21" cy="21" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">پیدا</span>
+      </a>
+
+      <form id="resultsForm" class="search-form results-search" role="search" novalidate>
+        <label class="sr-only" for="resultsQuery">ویرایش عبارت جست‌وجو</label>
+        <div class="search-field">
+          <svg class="icon search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <input id="resultsQuery" class="search-input" type="text" name="q" maxlength="200" placeholder="دنبال چه چیزی می‌گردی؟" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto">
+          <button class="search-clear" type="button" data-clear="resultsQuery" aria-label="پاک کردن عبارت جست‌وجو" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <button class="search-submit" type="submit" aria-label="جست‌وجو">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <span>جست‌وجو</span>
+        </button>
+      </form>
+
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="تغییر به حالت تاریک" title="تغییر پوسته">
+        <svg class="icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+        <svg class="icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="results-main">
+    <div class="results-heading">
+      <p class="results-eyebrow">جست‌وجوی وب</p>
+      <h1 class="results-title">نتایج برای <span id="queryLabel" class="results-title-query"></span></h1>
+    </div>
+
+    <p id="status" class="status-line" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="results" class="results-list" aria-label="نتایج جست‌وجو" aria-busy="false"></section>
+
+    <section id="emptyState" class="empty-state" aria-live="polite" hidden>
+      <div class="empty-illustration" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6"/></svg>
+      </div>
+      <h2>نتیجه‌ای برای این عبارت پیدا نشد.</h2>
+      <p>عبارت را کوتاه‌تر یا با واژه‌های دیگری امتحان کن.</p>
+    </section>
+
+    <section id="errorState" class="error-state" role="alert" hidden>
+      <div class="error-copy">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.01"/></svg>
+        <p>در حال حاضر امکان انجام جست‌وجو وجود ندارد. لطفاً دوباره تلاش کن.</p>
+      </div>
+      <button id="retry" class="retry-button" type="button">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
+        تلاش دوباره
+      </button>
+    </section>
+
+    <div class="more-wrap">
+      <button id="more" class="more-button" type="button" hidden>
+        <svg id="moreSpinner" class="icon spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><path d="M20 12a8 8 0 1 1-2.34-5.66"/></svg>
+        <svg id="moreArrow" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
+        <span id="moreText">نتایج بیشتر</span>
+      </button>
+      <p id="endNote" class="end-note" hidden></p>
+    </div>
+  </main>
+
+  <footer class="results-footer">
+    <p>پیدا · جست‌وجوی وب فارسی</p>
+    <p>نتایج بر اساس داده‌های ایندکس‌شده</p>
+  </footer>
+</div>
+
 <script>
-const $ = id => document.getElementById(id);
-let query = "", page = 0, run = 0;
+(() => {
+  "use strict";
 
-function add(parent, tag, text) {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  parent.append(el);
-  return el;
-}
+  const $ = id => document.getElementById(id);
+  const homePage = $("homePage");
+  const resultsPage = $("resultsPage");
+  const homeQuery = $("homeQuery");
+  const resultsQuery = $("resultsQuery");
+  const results = $("results");
+  const status = $("status");
+  const emptyState = $("emptyState");
+  const errorState = $("errorState");
+  const more = $("more");
+  const moreText = $("moreText");
+  const moreSpinner = $("moreSpinner");
+  const moreArrow = $("moreArrow");
+  const endNote = $("endNote");
+  const retry = $("retry");
 
-async function load() {
-  const mine = ++run;
-  $("more").hidden = true;
-  $("status").textContent = "در حال جست‌وجو…";
-  try {
-    const res = await fetch("/search?q=" + encodeURIComponent(query) + "&page=" + page);
-    if (!res.ok) throw new Error(res.status);
-    const hits = await res.json();
-    if (mine !== run) return;
-    for (const h of hits) {
-      const item = add($("results"), "article", "");
-      const link = add(item, "a", h.title || h.url);
-      if (/^https?:\/\//.test(h.url)) link.href = h.url;
-      link.rel = "noreferrer";
-      add(item, "small", h.host).dir = "ltr";
-      add(item, "p", h.snippet);
+  let query = "";
+  let currentPage = -1;
+  let hasMore = false;
+  let loading = false;
+  let failedPage = null;
+  let requestVersion = 0;
+  let activeController = null;
+
+  function setTheme(theme, persist) {
+    const next = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    document.querySelectorAll("[data-theme-toggle]").forEach(button => {
+      button.setAttribute("aria-label", next === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تاریک");
+      button.setAttribute("aria-pressed", String(next === "dark"));
+    });
+    if (persist) {
+      try {
+        localStorage.setItem("paida-theme", next);
+      } catch (_) {}
     }
-    $("status").textContent = !hits.length && page === 0 ? "نتیجه‌ای پیدا نشد." : "";
-    $("more").hidden = hits.length < 10 || page >= 50;
-  } catch (e) {
-    if (mine === run) $("status").textContent = "جست‌وجو انجام نشد. دوباره تلاش کنید.";
   }
-}
 
-$("f").addEventListener("submit", e => {
-  e.preventDefault();
-  query = $("q").value.trim();
-  if (!query) return;
-  page = 0;
-  $("results").replaceChildren();
-  load();
-});
-$("more").addEventListener("click", () => { page++; load(); });
+  document.querySelectorAll("[data-theme-toggle]").forEach(button => {
+    button.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(next, true);
+    });
+  });
+  setTheme(document.documentElement.dataset.theme, false);
+
+  function syncInputs(value) {
+    homeQuery.value = value;
+    resultsQuery.value = value;
+    updateClearButtons();
+  }
+
+  function updateClearButtons() {
+    document.querySelectorAll("[data-clear]").forEach(button => {
+      const input = $(button.dataset.clear);
+      button.hidden = !input || input.value.length === 0;
+    });
+  }
+
+  function clearValidation() {
+    $("homeHint").textContent = "برای شروع، عبارت موردنظرت را وارد کن.";
+    $("homeHint").classList.remove("search-hint--error");
+    resultsQuery.removeAttribute("aria-invalid");
+    homeQuery.removeAttribute("aria-invalid");
+  }
+
+  function showHomeValidation(input, hint, message) {
+    input.setAttribute("aria-invalid", "true");
+    hint.textContent = message;
+    hint.classList.add("search-hint--error");
+    input.focus();
+  }
+
+  function byteLength(value) {
+    if (typeof TextEncoder !== "undefined") {
+      return new TextEncoder().encode(value).length;
+    }
+    return unescape(encodeURIComponent(value)).length;
+  }
+
+  function setMode(showResults) {
+    homePage.hidden = showResults;
+    resultsPage.hidden = !showResults;
+    document.title = showResults ? "نتایج جست‌وجو | پیدا" : "پیدا | جست‌وجوی وب فارسی";
+  }
+
+  function updateAddress(value, replace) {
+    const nextUrl = value ? "/?q=" + encodeURIComponent(value) : "/";
+    if (replace) {
+      history.replaceState({ query: value }, "", nextUrl);
+    } else {
+      history.pushState({ query: value }, "", nextUrl);
+    }
+  }
+
+  function setMoreLoading(isLoading) {
+    more.disabled = isLoading;
+    moreText.textContent = isLoading ? "در حال دریافت..." : "نتایج بیشتر";
+    moreSpinner.hidden = !isLoading;
+    moreArrow.hidden = isLoading;
+    more.hidden = !isLoading && !hasMore;
+  }
+
+  function renderSkeletons() {
+    results.replaceChildren();
+    for (let i = 0; i < 3; i += 1) {
+      const item = document.createElement("div");
+      item.className = "skeleton-item";
+      item.setAttribute("aria-hidden", "true");
+      const small = document.createElement("div");
+      small.className = "skeleton skeleton--small";
+      const title = document.createElement("div");
+      title.className = "skeleton skeleton--title";
+      const lineOne = document.createElement("div");
+      lineOne.className = "skeleton skeleton--text";
+      const lineTwo = document.createElement("div");
+      lineTwo.className = "skeleton skeleton--text skeleton--text-short";
+      item.append(small, title, lineOne, lineTwo);
+      results.append(item);
+    }
+  }
+
+  const availabilityLabels = {
+    reachable: { label: "در دسترس", className: "availability--good" },
+    reachable_with_external_assets: { label: "در دسترس با منابع خارجی", className: "availability--warning" },
+    unreachable: { label: "در دسترس نیست", className: "availability--bad" },
+    unchecked: { label: "بررسی‌نشده", className: "availability--neutral" }
+  };
+
+  function safeHttpUrl(value) {
+    if (typeof value !== "string" || value.length === 0) return null;
+    try {
+      const parsed = new URL(value);
+      if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname) return null;
+      return parsed.href;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function formatCheckedAt(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return null;
+    const date = new Date(value * 1000);
+    if (!Number.isFinite(date.getTime())) return null;
+    try {
+      return {
+        label: new Intl.DateTimeFormat("fa-IR", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(date),
+        iso: date.toISOString()
+      };
+    } catch (_) {
+      return { label: date.toLocaleString(), iso: date.toISOString() };
+    }
+  }
+
+  function appendResult(hit) {
+    const item = document.createElement("article");
+    item.className = "result-item";
+
+    const source = document.createElement("div");
+    source.className = "result-source";
+
+    const sourceMark = document.createElement("span");
+    sourceMark.className = "source-mark";
+    sourceMark.setAttribute("aria-hidden", "true");
+    const globe = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    globe.setAttribute("viewBox", "0 0 24 24");
+    globe.setAttribute("fill", "none");
+    globe.setAttribute("stroke", "currentColor");
+    globe.setAttribute("stroke-width", "1.7");
+    globe.setAttribute("stroke-linecap", "round");
+    globe.setAttribute("class", "icon");
+    const globeCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    globeCircle.setAttribute("cx", "12");
+    globeCircle.setAttribute("cy", "12");
+    globeCircle.setAttribute("r", "9");
+    const globePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    globePath.setAttribute("d", "M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18");
+    globe.append(globeCircle, globePath);
+    sourceMark.append(globe);
+
+    const parsedUrl = safeHttpUrl(hit && hit.url);
+    const fallbackHost = parsedUrl ? new URL(parsedUrl).hostname : "";
+    const hostValue = typeof hit.host === "string" && hit.host.trim()
+      ? hit.host.trim()
+      : fallbackHost;
+    const host = document.createElement("span");
+    host.className = "result-host";
+    host.dir = "ltr";
+    host.textContent = hostValue;
+    source.append(sourceMark, host);
+
+    const heading = document.createElement("h2");
+    heading.className = "result-title";
+    const titleText = typeof hit.title === "string" && hit.title.trim()
+      ? hit.title.trim()
+      : (typeof hit.url === "string" ? hit.url : "صفحه بدون عنوان");
+    if (parsedUrl) {
+      const link = document.createElement("a");
+      link.href = parsedUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = titleText;
+      link.setAttribute("aria-label", titleText + "؛ باز شدن در زبانه جدید");
+      heading.append(link);
+    } else {
+      const span = document.createElement("span");
+      span.className = "result-title-text";
+      span.textContent = titleText;
+      heading.append(span);
+    }
+
+    item.append(source, heading);
+
+    if (typeof hit.snippet === "string" && hit.snippet.trim()) {
+      const snippet = document.createElement("p");
+      snippet.className = "result-snippet";
+      snippet.textContent = hit.snippet.trim();
+      item.append(snippet);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "result-meta";
+
+    if (hit && typeof hit.availability === "string") {
+      const availability = availabilityLabels[hit.availability];
+      if (availability) {
+        const badge = document.createElement("span");
+        badge.className = "availability-badge " + availability.className;
+        const dot = document.createElement("span");
+        dot.className = "availability-dot";
+        dot.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = availability.label;
+        badge.append(dot, label);
+        meta.append(badge);
+      }
+    }
+
+    const checkedAt = hit && hit.checked_at !== null && hit.checked_at !== undefined
+      ? formatCheckedAt(hit.checked_at)
+      : null;
+    if (checkedAt) {
+      const checked = document.createElement("span");
+      checked.className = "checked-at";
+      const clock = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      clock.setAttribute("viewBox", "0 0 24 24");
+      clock.setAttribute("fill", "none");
+      clock.setAttribute("stroke", "currentColor");
+      clock.setAttribute("stroke-width", "1.7");
+      clock.setAttribute("stroke-linecap", "round");
+      clock.setAttribute("stroke-linejoin", "round");
+      clock.setAttribute("class", "icon");
+      clock.setAttribute("aria-hidden", "true");
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "12");
+      circle.setAttribute("cy", "12");
+      circle.setAttribute("r", "9");
+      const hands = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      hands.setAttribute("d", "M12 7v5l3 2");
+      clock.append(circle, hands);
+      const timeLabel = document.createElement("span");
+      timeLabel.textContent = "آخرین بررسی:";
+      const time = document.createElement("time");
+      time.dateTime = checkedAt.iso;
+      time.textContent = checkedAt.label;
+      checked.append(clock, timeLabel, time);
+      meta.append(checked);
+    }
+
+    if (meta.childNodes.length) item.append(meta);
+    results.append(item);
+  }
+
+  async function requestPage(targetPage, append) {
+    if (loading || targetPage < 0 || targetPage > 50) return;
+
+    if (activeController) activeController.abort();
+    const controller = new AbortController();
+    activeController = controller;
+    const version = ++requestVersion;
+    const requestedQuery = query;
+    loading = true;
+    failedPage = null;
+    emptyState.hidden = true;
+    errorState.hidden = true;
+    endNote.hidden = true;
+    status.textContent = append ? "در حال دریافت صفحه بعدی نتایج..." : "در حال جست‌وجو در وب...";
+    results.setAttribute("aria-busy", "true");
+
+    if (append) {
+      setMoreLoading(true);
+      more.hidden = false;
+    } else {
+      more.hidden = true;
+      renderSkeletons();
+    }
+
+    try {
+      const endpoint = "/search?q=" + encodeURIComponent(requestedQuery) + "&page=" + targetPage;
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal: controller.signal,
+        credentials: "same-origin"
+      });
+      if (!response.ok) throw new Error("search request failed");
+      const hits = await response.json();
+      if (!Array.isArray(hits)) throw new Error("invalid search response");
+      if (version !== requestVersion) return;
+
+      if (!append) results.replaceChildren();
+      for (const hit of hits) appendResult(hit);
+
+      currentPage = targetPage;
+      hasMore = hits.length === 10 && targetPage < 50;
+      status.textContent = "";
+      emptyState.hidden = !(targetPage === 0 && hits.length === 0);
+
+      if (!hasMore && hits.length > 0) {
+        endNote.textContent = targetPage >= 50
+          ? "به آخرین صفحه قابل دریافت رسیدی."
+          : "نتیجه دیگری برای نمایش باقی نمانده است.";
+        endNote.hidden = false;
+      } else {
+        endNote.hidden = true;
+      }
+    } catch (error) {
+      if (version !== requestVersion || controller.signal.aborted) return;
+      if (!append) results.replaceChildren();
+      status.textContent = "";
+      errorState.hidden = false;
+      failedPage = targetPage;
+    } finally {
+      if (version === requestVersion) {
+        loading = false;
+        activeController = null;
+        results.setAttribute("aria-busy", "false");
+        setMoreLoading(false);
+      }
+    }
+  }
+
+  function beginSearch(value, pushHistory) {
+    const trimmed = value.trim();
+    const input = document.activeElement === resultsQuery ? resultsQuery : homeQuery;
+    const hint = input === resultsQuery ? status : $("homeHint");
+
+    if (!trimmed) {
+      showHomeValidation(input, hint, "عبارت جست‌وجو را وارد کن.");
+      return;
+    }
+    if (byteLength(trimmed) > 500) {
+      showHomeValidation(input, hint, "عبارت جست‌وجو بیش از اندازه طولانی است. آن را کوتاه‌تر کن.");
+      return;
+    }
+
+    if (activeController) activeController.abort();
+    requestVersion += 1;
+    loading = false;
+    query = trimmed;
+    currentPage = -1;
+    hasMore = false;
+    failedPage = null;
+    syncInputs(trimmed);
+    clearValidation();
+    $("queryLabel").textContent = "«" + trimmed + "»";
+    setMode(true);
+    results.replaceChildren();
+    emptyState.hidden = true;
+    errorState.hidden = true;
+    endNote.hidden = true;
+    status.textContent = "";
+    results.setAttribute("aria-busy", "false");
+    more.hidden = true;
+    if (pushHistory) updateAddress(trimmed, false);
+    requestPage(0, false);
+  }
+
+  $("homeForm").addEventListener("submit", event => {
+    event.preventDefault();
+    beginSearch(homeQuery.value, true);
+  });
+  $("resultsForm").addEventListener("submit", event => {
+    event.preventDefault();
+    beginSearch(resultsQuery.value, true);
+  });
+
+  [homeQuery, resultsQuery].forEach(input => {
+    input.addEventListener("input", () => {
+      syncInputs(input.value);
+      clearValidation();
+    });
+  });
+
+  document.querySelectorAll("[data-clear]").forEach(button => {
+    button.addEventListener("click", () => {
+      const input = $(button.dataset.clear);
+      if (!input) return;
+      syncInputs("");
+      clearValidation();
+      input.focus();
+    });
+  });
+
+  more.addEventListener("click", () => {
+    if (loading || !hasMore || currentPage >= 50) return;
+    requestPage(currentPage + 1, true);
+  });
+
+  retry.addEventListener("click", () => {
+    if (loading || failedPage === null) return;
+    const pageToRetry = failedPage;
+    requestPage(pageToRetry, pageToRetry > 0);
+  });
+
+  window.addEventListener("popstate", () => {
+    const value = new URLSearchParams(window.location.search).get("q") || "";
+    if (!value.trim()) {
+      if (activeController) activeController.abort();
+      requestVersion += 1;
+      loading = false;
+      query = "";
+      failedPage = null;
+      hasMore = false;
+      currentPage = -1;
+      syncInputs("");
+      clearValidation();
+      results.replaceChildren();
+      status.textContent = "";
+      emptyState.hidden = true;
+      errorState.hidden = true;
+      endNote.hidden = true;
+      more.hidden = true;
+      setMode(false);
+      return;
+    }
+    syncInputs(value);
+    beginSearch(value, false);
+  });
+
+  const initialQuery = new URLSearchParams(window.location.search).get("q");
+  if (initialQuery && initialQuery.trim()) {
+    syncInputs(initialQuery);
+    beginSearch(initialQuery, false);
+  }
+})();
 </script>
 </body>
 </html>
