@@ -1,10 +1,10 @@
 ## Summary
 
 ```
-relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.898
+relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
 timely queries with an old year in the first title: 1/23
 daily life: relevant in top 5 10/10, first result relevant 9/10, share of top 5 relevant 0.66, MRR 0.950
-jobs: relevant in top 5 9/9, first result relevant 6/9, share of top 5 relevant 0.51, MRR 0.796
+jobs: relevant in top 5 9/9, first result relevant 6/9, share of top 5 relevant 0.49, MRR 0.796
 sport: relevant in top 5 8/8, first result relevant 8/8, share of top 5 relevant 0.72, MRR 1.000
 education: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.65, MRR 1.000
 travel: relevant in top 5 6/6, first result relevant 6/6, share of top 5 relevant 0.87, MRR 1.000
@@ -13,15 +13,15 @@ cars: relevant in top 5 6/7, first result relevant 4/7, share of top 5 relevant 
 health: relevant in top 5 8/8, first result relevant 5/8, share of top 5 relevant 0.57, MRR 0.792
 books: relevant in top 5 6/6, first result relevant 5/6, share of top 5 relevant 0.80, MRR 0.917
 economy: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.77, MRR 1.000
-news: relevant in top 5 8/8, first result relevant 7/8, share of top 5 relevant 0.75, MRR 0.938
+news: relevant in top 5 8/8, first result relevant 7/8, share of top 5 relevant 0.78, MRR 0.938
 shopping: relevant in top 5 9/10, first result relevant 7/10, share of top 5 relevant 0.76, MRR 0.800
 programming and courses: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.85, MRR 1.000
-services: relevant in top 5 2/2, first result relevant 1/2, share of top 5 relevant 0.60, MRR 0.667
+services: relevant in top 5 2/2, first result relevant 1/2, share of top 5 relevant 0.60, MRR 0.625
 video: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.75, MRR 1.000
-same queries now: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.898
-before: relevant in top 5 97/100, first result relevant 83/100, share of top 5 relevant 0.69, MRR 0.889
+same queries now: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
+before: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.898
 lost: none
-gained: طرز تهیه ماکارونی
+gained: none
 ```
 
 ## No relevant result (2)
@@ -63,8 +63,8 @@ gained: طرز تهیه ماکارونی
   0.81 ساعت بازی استقلال و شمس آذر/ برنامه بازی امروز شنبه ۲۱ آذر ماه لیگ برت | https://www.khabarvarzeshi.com/news/566219/%D8%B3%D8%A7%D8%B9%D8%AA-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%D8%B3%D8%A
   0.11 اعلام ویژه‌برنامه‌های هفته دفاع مقدس در کهگیلویه‌وبویراحمد | https://yasouj.iqna.ir/fa/news/4306388/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D9%88%DB%8C%DA%98%D9%87%E2%80%8C%D8%A8%
 سامانه سیدا
-  0.60 فعال سازی برنامه شاد برای کودکستان‌ها | کیدز | https://kids.ir/posts/%D8%B4%D8%A7%D8%AF-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%88%D8%AF%DA%A9%D8%B3%D8%AA%D8%A7%D
   0.69 ورود به سایت پادا pada.medu.ir+راهنما ثبت نام مدارس سامانه پادا | https://khabarpu.com/s/pada.medu.ir.htm
+  0.60 فعال سازی برنامه شاد برای کودکستان‌ها | کیدز | https://kids.ir/posts/%D8%B4%D8%A7%D8%AF-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%88%D8%AF%DA%A9%D8%B3%D8%AA%D8%A7%D
   0.78 ورود به سایت سناد دانش آموزی snd.medu.ir +راهنما سامانه سناد | https://khabarpu.com/s/snd.medu.ir.htm
   0.00 ثبت‌نام کتاب‌های درسی دانش‌آموزان تا ۱۵ خرداد | https://kerman.iqna.ir/fa/news/4355190/%D8%AB%D8%A8%D8%AA%E2%80%8C%D9%86%D8%A7%D9%85-%DA%A9%D8%AA%D8%A7%D8%A8%
   0.00 آمورش ثبت نام کتاب درسی ۱۴۰۵–۱۴۰۶؛ سامانه و مراحل سفارش | https://takhfifan.com/blog/school-textbook-registration/
@@ -223,7 +223,7 @@ gained: طرز تهیه ماکارونی
   0.93 ۶ – استخدام ایران | https://tabletvitrin.ir/tag/%db%b6/
   0.67 ۹۴ پنجشنبه – استخدام ایران | https://tabletvitrin.ir/tag/%db%b9%db%b4-%d9%be%d9%86%d8%ac%d8%b4%d9%86%d8%a8%d9%87/
   0.08 مهمترین اخبار استخدام, آخرین اخبار استخدامی روز و بازارکار | https://khabarpu.com/cat/employment-news.html
-  0.51 بهترین تست شخصیت شناسی برای استخدام کارمند فروش چیست؟ معرفی ۵ آزمون کا | https://karboom.io/mag/articles/%D8%AA%D8%B3%D8%AA-%D8%B4%D8%AE%D8%B5%DB%8C%D8%AA-%D8%B4%D9%86%D8%A7%D8%B3%DB%
+  0.17 آگهی استخدام - آگهی کار - فرصت شغلی - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs
 استخدام منشی
   0.96 استخدام منشی اداری، منشی اجرایی در تهران و سایر شهرها (آذر 1405) | https://www.irantalent.com/jobs/secretary
   0.96 استخدام منشی مجازی| بهبود عملکرد کسب‌وکار با بهره‌گیری از تکنولوژی‌های | https://navatel.ir/blog/%d8%af%d9%84%d8%a7%db%8c%d9%84-%d8%a7%d8%b5%d9%84%db%8c-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af
@@ -259,7 +259,7 @@ gained: طرز تهیه ماکارونی
   0.91 قطعی گاز در شمال کشور؛ آیا زمستان پیش رو هم تکرار می‌شود؟ | https://golvani.ir/1405/06/%d9%82%d8%b7%d8%b9%db%8c-%da%af%d8%a7%d8%b2-%d8%af%d8%b1-%d8%b4%d9%85%d8%a7%d9%84-%
   0.94 نسخه مدیرعامل شرکت ملی گاز برای جلوگیری از قطعی گاز/ با کاهش ۲ درجه‌ای | https://rahenoonline.ir/%d9%86%d8%b3%d8%ae%d9%87-%d9%85%d8%af%db%8c%d8%b1%d8%b9%d8%a7%d9%85%d9%84-%d8%b4%d8%b1
   0.59 پشت‌پرده کمبود شدید گاز در ایران | https://www.shia-news.com/fa/news/329683/%D9%BE%D8%B4%D8%AA-%D9%BE%D8%B1%D8%AF%D9%87-%DA%A9%D9%85%D8%A8%D9%88%
-  0.06 مصرف گاز به ۶۱۴ میلیون مترمکعب رسید | https://www.mojnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/750198-%D9%85%D8%B5%D8
+  0.87 پیشنهاد شما برای کاهش مصرف گاز چیست؟ | سفیر انرژی | https://www.safireenergy.ir/news/14794/%D9%BE%DB%8C%D8%B4%D9%86%D9%87%D8%A7%D8%AF-%D8%B4%D9%85%D8%A7-%D8%A8%D8
 طرز تهیه فسنجان
   0.98 طرز تهیه فسنجان مجلسی با مرغ و گوشت قلقلی | https://www.shahouni-shop.com/fesenjan-recipe/
   0.01 طرز تهیه لیمو فلفلی در خانه 💛 | شاهونی | https://www.shahouni-shop.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%84%db%8c%d9%85%d9%88-%d9%81%d9%8
@@ -431,8 +431,8 @@ gained: طرز تهیه ماکارونی
 متن تبریک عید نوروز
   0.98 ۱۰۰ متن تبریک عید نوروز ۱۴۰۵ | جدیدترین پیام‌های خاص، رسمی و دوستانه | https://farapayamak.ir/news/nowruz-1405-greetings/
   0.98 تبریک عید نوروز؛ بیش از ۱۰۰ پیام تبریک عید و سال نو برای موقعیت‌های مخ | https://www.chetor.com/333826-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2
-  0.97 عکس نوشته های تبریک عید نوروز | https://online-pharmacy-inc.com/photos-of-the-new-year-eve-congratulations.html
   0.99 اس ام اس عید نوروز | https://viagraofferwithoutdoctor.com/category/%d8%a7%d8%b3-%d8%a7%d9%85-%d8%a7%d8%b3-%d8%b9%db%8c%d8%af-%d9%86
+  0.97 عکس نوشته های تبریک عید نوروز | https://online-pharmacy-inc.com/photos-of-the-new-year-eve-congratulations.html
   0.94 عکس نوشته های تبریک عید نوروز (2) | https://online-pharmacy-inc.com/photos-of-the-new-year-eve-congratulations-2.html
 تقویت حافظه
   1.00 تقویت حافظه - چطور | https://www.chetor.com/category/personal-development/memory-improvement/
@@ -493,7 +493,7 @@ gained: طرز تهیه ماکارونی
   0.90 خرید و دانلود کتاب‌های داستان و رمان + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D9%88-%D8%B1%D9%8
   0.66 خرید و دانلود بهترین کتاب‌ داستان و رمان‌های خارجی | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%AE%D8%A7%D8%B1
   0.46 دانلود رمان اجتماعی PDF (خانوادگی و عاشقانه) | https://onlineroman.ir/genre-novel/social-nvel/
-  0.02 دانلود برنامه طاقچه | کتاب صوتی و الکترونیک اندروید | بازار | https://cafebazaar.ir/app/ir.mservices.mybook
+  0.28 دانلود کتاب صوتی رایگان - دانلود فارسی | https://download.ir/topics/book/audiobook/
 قیمت یوان چین
   0.92 قیمت یوان چین (CNY) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/cny
   1.00 قیمت یوان چین | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/price_cny
@@ -629,7 +629,7 @@ gained: طرز تهیه ماکارونی
 اظهارنامه مالیاتی
   0.48 آنچه باید قبل از ارسال اظهارنامه مالیاتی بدانید - فال و فیلم | https://falofilm.ir/shopping-guide/%d8%a2%d9%86%da%86%d9%87-%d8%a8%d8%a7%db%8c%d8%af-%d9%82%d8%a8%d9%84-%d8%a7
   0.03 تمدید مهلت تسلیم اظهارنامه و پرداخت مالیات بر درآمد مشاغل | https://dotic.ir/news/21285/%D8%AA%D9%85%D8%AF%DB%8C%D8%AF-%D9%85%D9%87%D9%84%D8%AA-%D8%AA%D8%B3%D9%84%DB%8C%D
-  0.52 لطفا عین دوران کرونا اظهارنامه مالیاتی‌ شرکت‌ها را سه ماه به تاخیر بین | https://ecoshot.ir/%d9%84%d8%b7%d9%81%d8%a7-%d8%b9%db%8c%d9%86-%d8%af%d9%88%d8%b1%d8%a7%d9%86-%da%a9%d8%b1%d9%
   0.43 ورود به سایت تلتکس www.teletax.ir, سامانه خدمات مالیاتی تلتکس | https://khabarpu.com/s/www.teletax.ir.htm
+  0.52 لطفا عین دوران کرونا اظهارنامه مالیاتی‌ شرکت‌ها را سه ماه به تاخیر بین | https://ecoshot.ir/%d9%84%d8%b7%d9%81%d8%a7-%d8%b9%db%8c%d9%86-%d8%af%d9%88%d8%b1%d8%a7%d9%86-%da%a9%d8%b1%d9%
   0.61 ارائه اظهار‌نامه مالیاتی تا ۳۱ فروردین | https://www.irib-news.ir/fa/news/79503/%D8%A7%D8%B1%D8%A7%D8%A6%D9%87-%D8%A7%D8%B8%D9%87%D8%A7%D8%B1%E2%80%8C%
 ```
