@@ -724,7 +724,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
         </button>
       </div>
-      <button class="search-submit" type="submit">
+      <button class="search-submit" type="submit" aria-label="جست‌وجو">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
         <span>جست‌وجو</span>
       </button>
@@ -1155,7 +1155,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
       status.textContent = "";
       emptyState.hidden = !(targetPage === 0 && hits.length === 0);
 
-      if (!hasMore && hits.length > 0) {
+      if (!hasMore && (hits.length > 0 || append)) {
         endNote.textContent = targetPage >= 50
           ? "به آخرین صفحه قابل دریافت رسیدی."
           : "نتیجه دیگری برای نمایش باقی نمانده است.";
