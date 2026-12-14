@@ -1,24 +1,24 @@
 ## Summary
 
 ```
-relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
+relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.72, MRR 0.897
 timely queries with an old year in the first title: 1/23
 daily life: relevant in top 5 10/10, first result relevant 9/10, share of top 5 relevant 0.68, MRR 0.950
-jobs: relevant in top 5 9/9, first result relevant 6/9, share of top 5 relevant 0.49, MRR 0.796
+jobs: relevant in top 5 9/9, first result relevant 6/9, share of top 5 relevant 0.51, MRR 0.796
 sport: relevant in top 5 8/8, first result relevant 8/8, share of top 5 relevant 0.72, MRR 1.000
 education: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.65, MRR 1.000
 travel: relevant in top 5 6/6, first result relevant 6/6, share of top 5 relevant 0.90, MRR 1.000
-technology: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.83, MRR 1.000
+technology: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.86, MRR 1.000
 cars: relevant in top 5 6/7, first result relevant 4/7, share of top 5 relevant 0.60, MRR 0.643
 health: relevant in top 5 8/8, first result relevant 5/8, share of top 5 relevant 0.57, MRR 0.792
-books: relevant in top 5 6/6, first result relevant 5/6, share of top 5 relevant 0.80, MRR 0.917
-economy: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.80, MRR 1.000
+books: relevant in top 5 6/6, first result relevant 5/6, share of top 5 relevant 0.83, MRR 0.917
+economy: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.83, MRR 1.000
 news: relevant in top 5 8/8, first result relevant 7/8, share of top 5 relevant 0.78, MRR 0.938
 shopping: relevant in top 5 9/10, first result relevant 7/10, share of top 5 relevant 0.76, MRR 0.800
 programming and courses: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.85, MRR 1.000
 services: relevant in top 5 2/2, first result relevant 1/2, share of top 5 relevant 0.60, MRR 0.625
 video: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.75, MRR 1.000
-same queries now: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
+same queries now: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.72, MRR 0.897
 before: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
 lost: none
 gained: none
@@ -38,7 +38,7 @@ gained: none
   0.26 جک S5: مشخصات فنی، امکانات رفاهی ایمنی ماشین JAC S5 | https://bimeh.com/mag/jac-s5/
   0.01 قیمت جک کارکرده و صفر، قیمت محصولات جک - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/jac/
   0.08 JAC / جک - زومیت | https://www.zoomit.ir/jac/
-  0.01 گاز نخوردن جک S5 | https://emdadyar24.com/blog/jac-s5-accelerator-no-response/
+  0.10 ریسپکت فونیکس، چری تیگو 7 یا جک S5؛ کدام خودرو هزینه نگهداری کمتری دار | https://vebeet.com/%d8%b1%db%8c%d8%b3%d9%be%da%a9%d8%aa-%d9%81%d9%88%d9%86%db%8c%da%a9%d8%b3%d8%8c-%da%86%d8%b
 ```
 
 ## Every other query
@@ -87,11 +87,11 @@ gained: none
   0.61 اجاره ویلا و سوئیت روزانه (سراسر ایران با تخفیف ویژه) | https://www.flytoday.ir/stays
   0.78 اجاره ویلا، سوئیت و انواع اقامتگاه به صورت اقساطی در سراسر ایران | https://www.snapptrip.com/villa
 ویندوز ۱۱
+  1.00 دانلود سیستم عامل ویندوز 11 | دانلود فارسی | https://download.ir/topics/software/operating-system/windows-11/
   0.99 فروش لایسنس ویندوز 11 , ویندوز 10 , ویندوز 8.1 - Windows 11 , Windows  | https://keyiran.com/windows-cdkey.html
   0.63 آموزش کامل نصب ویندوز 11 بدون نیاز به اینترنت یا اکانت مایکروسافت | https://vebeet.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%da%a9%d8%a7%d9%85%d9%84-%d9%86%d8%b5%d8%a8-%d9%88%db%8c%d9%
   0.31 چگونه مشخصات کامپیوتر را در ویندوز 11 بفهمیم؟ (آموزش 9 روش) | https://uupload.ir/mag/specifications-computer-windows-11/
   0.33 آموزش پاک کردن کش ویندوز 11 (کامل و تصویری) - مجله یو آپلود | https://uupload.ir/mag/clear-cache-windows-11/
-  0.57 تراشه‌ی TPM چیست؛ مانع بزرگ نصب ویندوز 11 | وبلاگ جانبی | https://janebi.com/mag/what-is-tpm-windows11
 قیمت ساینا
   0.99 قیمت ساینا پنجشنبه ۱۳ دی / با ۳۵۰ میلیون ساینا بخرید | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1336540-%D9%82%DB%8C%D9%8
   0.98 قیمت ساینا اتوماتیک صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/saina/automatic
@@ -149,9 +149,9 @@ gained: none
 قیمت سکه گرمی
   0.83 قیمت سکه گرمی امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/gerami
   1.00 قیمت سکه گرمی | تجارت نیوز | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%da%a9%d9%87-%da%af%d8%b1%d9%85%db%8c
+  0.98 قیمت سکه یک گرمی امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_1g
   0.99 قیمت سکه گرمی | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/gerami
   0.84 قیمت سکه گرمی تک فروشی | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/retail_gerami
-  0.06 قیمت سکه امروز ۲۲ آذر ۱۴۰۵ | قیمت سکه امامی، نیم‌سکه و ربع‌سکه | https://namnak.com/coin-price-december-13-2026.p126447
 قیمت دنا پلاس
   0.97 قیمت خودرو امروز شنبه ۲۱ آذر ۱۴۰۵/ کاهش قیمت دنا پلاس | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148814-%D9%82%DB
   0.99 قیمت دنا پلاس صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/dena/plus
@@ -229,7 +229,7 @@ gained: none
   0.96 استخدام منشی مجازی| بهبود عملکرد کسب‌وکار با بهره‌گیری از تکنولوژی‌های | https://navatel.ir/blog/%d8%af%d9%84%d8%a7%db%8c%d9%84-%d8%a7%d8%b5%d9%84%db%8c-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af
   0.82 استخدام دستیار و منشی مجازی با بهترین هزینه | https://www.karlancer.com/hire/virtual-assistant
   0.91 ۲ – استخدام ایران | https://tabletvitrin.ir/tag/%db%b2/
-  0.40 آخرین اخبار استخدام | https://vista.ir/l/20/0/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85
+  0.89 ۹۴ حسابداری – استخدام ایران | https://tabletvitrin.ir/tag/%db%b9%db%b4-%d8%ad%d8%b3%d8%a7%d8%a8%d8%af%d8%a7%d8%b1%db%8c/
 مدل مو
   0.96 مدل مو - علمی دانش روانشناسی تعبیرخواب موفقیت مدل مو | http://comprarbaclofensinreceta.com/photo-gallery/model/hairstyle/
   0.95 شیک ترین مدل مو ، مدل شینیون مو ، مدل بافت مو دخترانه زنانه 2024 - 140 | https://rouzegareno.com/%d9%85%d8%af%d9%84-%d9%85%d9%88-%d8%8c-%d9%85%d8%af%d9%84-%d8%b4%db%8c%d9%86%db%8c%d9%
@@ -336,8 +336,8 @@ gained: none
   1.00 متاورس چیست؟ | https://khabarpu.com/rp/1645083435.htm
   0.99 متاورس چیست؟2022 | همه چیز در مورد متاورس (metaverse) | هلو مگ | https://holoomag.com/technology/%d9%85%d8%aa%d8%a7%d9%88%d8%b1%d8%b3-%da%86%db%8c%d8%b3%d8%aa%d8%9f-%db%8c%da%
   0.78 وب 3 چیست و چه تفاوت‌هایی با متاورس دارد؟ | https://khabarpu.com/rp/1659414600.htm
+  0.90 ادراک اجتماعی متاورس در میان دانشجویان دانشگاه: تحلیل ساختاری در دانشگ | https://www.jmsp.ir/article_254178.html
   0.97 متاورس ; دنیای جدیدی برای زندگی با بعدهای بیشتر - همیاروردپرس | https://hamyarwp.com/metaverse/
-  0.16 ایجاد "شبکه سیاه" فضای متاورس را تهدید می‌کند | https://technoc.ir/%d8%a7%db%8c%d8%ac%d8%a7%d8%af-%d8%b4%d8%a8%da%a9%d9%87-%d8%b3%db%8c%d8%a7%d9%87-%d9%81%d8%
 سریال ترکی دوبله
   0.88 دانلود منه باخ برای آیفون | فیلم و سریال دوبله ترکی - sibche | https://sibche.com/app/manabakh/
   0.76 دانلود سریال خارجی با دوبله یا زیرنویس فارسی [با تماشا آنلاین] | مایکت | https://myket.ir/video/series
@@ -357,11 +357,11 @@ gained: none
   0.43 عوامل تاثیرگذار بر قیمت آهن آلات و مقاطع فولادی | https://www.fooladiranian.com/post/%D8%B9%D9%88%D8%A7%D9%85%D9%84-%D9%85%D9%88%D8%AB%D8%B1-%D8%A8%D8%B1-%D9%86
   0.97 قیمت آهن - موبایل کمک | فناوران ارتباطات ژینا | https://mobilekomak.com/howto/tag/%D9%82%DB%8C%D9%85%D8%AA-%D8%A2%D9%87%D9%86/
 مستند تاریخی
+  0.95 درخشش همکار سازمان منطقه آزاد ماکو در عرصه هنر/ مستند تاریخی «زری خانم | https://www.makufz.ir/news/35961/
   0.60 سرزمین گمشده؛ سینمای مستند در جست‌ و جوی حافظه تاریخی ایران | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C-9/1272693-%D8%B3%D8%B1%D8%B2%D9%
   0.84 برای حفاظت از آثار تاریخی به مستندهایی، چون «میراث آب و آینه» نیاز دار | https://jamejamonline.ir/fa/news/1578044/%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AD%D9%81%D8%A7%D8%B8%D8%AA-%D8%A7%D8%B2-
   0.88 فیلم مستند - ایبنا | https://www.ibna.ir/tag/%D9%81%DB%8C%D9%84%D9%85+%D9%85%D8%B3%D8%AA%D9%86%D8%AF
   0.66 اکران مستند «جنگ جنگ تا پیروزی»؛ روایتی از حماسه نسل‌ها و گنجینه‌های ت | https://www.yjc.ir/fa/news/9158132/%D8%A7%DA%A9%D8%B1%D8%A7%D9%86-%D9%85%D8%B3%D8%AA%D9%86%D8%AF-%D8%AC%D9%86%
-  0.66 اکران مستند «جنگ جنگ تا پیروزی»؛ روایتی از حماسه نسل‌ها و گنجینه‌های ت | https://www.pana.ir/%D8%A8%D8%AE%D8%B4-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C-32/1769417-%D8%A7%DA%A9%D8%B1%D8%A
 رئال مادرید
   0.78 شورش بازیکنان رئال مادرید علیه وینیسیوس! | https://fararu.com/fa/news/1023478/%D8%B4%D9%88%D8%B1%D8%B4-%D8%A8%D8%A7%D8%B2%DB%8C%DA%A9%D9%86%D8%A7%D9%86-%
   0.39 توصیه اطرافیان وینیسیوس به جدایی از رئال مادرید | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878808-%D8%AA%D9%88%D8%B5%DB%8C%D9%87
@@ -450,8 +450,8 @@ gained: none
   0.81 آزمون تیزهوشان؛ راهنمای جامع والدین برای قبولی در سمپاد | کیدز | https://kids.ir/posts/%D8%A2%D8%B2%D9%85%D9%88%D9%86-%D8%AA%DB%8C%D8%B2%D9%87%D9%88%D8%B4%D8%A7%D9%86/
   0.65 ورود به سایت آزمون azmoon.medu.ir+راهنما ثبت نام آزمون سمپاد تیزهوشان | https://khabarpu.com/s/azmoon.medu.ir.htm
   0.97 ثبت نام مدارس تیز هوشان 1401 | https://khabarpu.com/rp/1648453399.htm
+  0.20 بهترین سامانه آزمون شبیه‌ ساز تیزهوشان چه ویژگی‌هایی دارد؟ - مجله یو آ | https://uupload.ir/mag/behtarin-samaneh-azmoon-tizhooshan/
   0.53 بازسازی مدرسه حجاب سقز، پیوند ریشه‌های ایثار و امید | https://kurdistan.iqna.ir/fa/news/4346765/%D8%A8%D8%A7%D8%B2%D8%B3%D8%A7%D8%B2%DB%8C-%D9%85%D8%AF%D8%B1%D8%B3%
-  0.00 کتاب جیبی هوش ریاضی ششم اثر پریناز محسن خواه از انتشارات خیلی سبز | کت | https://ketabrah.com/book/108032-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AC%DB%8C%D8%A8%DB%8C-%D9%87%D9%88%D8%B4-%D8%B1%D
 فشار خون بالا
   0.07 ۱۱ ماده غذایی قاتل فشار خون بالا | جهان نيوز | https://www.jahannews.com/news/1011976/%DB%B1%DB%B1-%D9%85%D8%A7%D8%AF%D9%87-%D8%BA%D8%B0%D8%A7%DB%8C%DB%8C-%D
   0.33 ارتباط آلاینده‌های غذایی با فشار خون بالا - همشهری آنلاین | https://www.hamshahrionline.ir/news/1093221/%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7-%D8%A2%D9%84%D8%A7%DB%8C%D9%8
@@ -490,10 +490,10 @@ gained: none
   0.99 قیمت روز لاستیک انواع خودرو در ایران | https://www.iranjib.ir/showgroup/51/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9-%D8%AE%D9%88
 دانلود کتاب رمان
   0.92 دانلود کتاب رمان صوتی | دانلود فارسی | https://download.ir/topics/book/roman/
+  0.69 کتاب های داستان و رمان خارجی | دانلود کتاب های داستان و رمان خارجی | https://fidibo.com/ebooks/story-foreign
   0.90 خرید و دانلود کتاب‌های داستان و رمان + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D9%88-%D8%B1%D9%8
   0.66 خرید و دانلود بهترین کتاب‌ داستان و رمان‌های خارجی | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%AE%D8%A7%D8%B1
   0.46 دانلود رمان اجتماعی PDF (خانوادگی و عاشقانه) | https://onlineroman.ir/genre-novel/social-nvel/
-  0.28 دانلود کتاب صوتی رایگان - دانلود فارسی | https://download.ir/topics/book/audiobook/
 قیمت یوان چین
   0.92 قیمت یوان چین (CNY) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/cny
   1.00 قیمت یوان چین | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/price_cny
@@ -517,7 +517,7 @@ gained: none
   0.99 خرید کیف زنانه و دخترانه {کیفیت بالا و قیمت مناسب} | https://parsismode.com/product-category/%da%a9%db%8c%d9%81-%d8%b2%d9%86%d8%a7%d9%86%d9%87/
   0.92 خرید کیف زنانه دیوید جونز (David Jones) | مدل‌های جدید و اصل | https://www.modiseh.com/brand/david-jones/
   0.99 کیف زنانه مجلسی، چرم، دستی و دوشی با بهترین قیمت خرید | https://janebi.com/mod/bags/women-bags
-  0.96 خرید کیف اداری زنانه چرم ، شیک و جادار (پرداخت قسطی) | https://www.banimode.com/738/%DA%A9%DB%8C%D9%81-%D8%A7%D8%AF%D8%A7%D8%B1%DB%8C-%D8%B2%D9%86%D8%A7%D9%86%D9%87
+  0.99 خرید جدیدترین انواع کیف مردانه و زنانه با قیمت مناسب | https://janebi.com/mod/bags
 کتاب علمی تخیلی
   0.68 جایزه ی بهترین کتاب علمی تخیلی گودریدز | ایران کتاب | https://www.iranketab.ir/tag/412-goodreads-choice-award-for-science-fiction
   1.00 دانلود کتاب‌های علمی تخیلی | https://www.ketabnak.com/cat/1048/%D8%B9%D9%84%D9%85%DB%8C-%D8%AA%D8%AE%DB%8C%D9%84%DB%8C
@@ -583,7 +583,7 @@ gained: none
   0.54 دانلود موزیک ویدیو روزبه بمانی بالا بلند | https://rubik-music.com/video-roozbeh-bemani-bala-boland/
   0.68 دانلود موزیک ویدیو رضا بهرام بیمار | با متن و 2 کیفیت اصلی • دلسا موزی | https://delsamusic.com/%d9%85%d9%88%d8%b2%db%8c%da%a9-%d9%88%db%8c%d8%af%db%8c%d9%88-%d8%b1%d8%b6%d8%a7-%d8%a8
   0.99 دانلود موزیک ویدیو رضا بهرام آتش با کیفیت برتر و متن • دلسا موزیک | https://delsamusic.com/%d9%85%d9%88%d8%b2%db%8c%da%a9-%d9%88%db%8c%d8%af%db%8c%d9%88-%d8%b1%d8%b6%d8%a7-%d8%a8
-  0.97 دانلود موزیک ویدیو جدید ایرانی با کیفیت HD - موزیکدل | https://musicdel.ir/music-video/
+  0.60 دسته بندی موزیک ویدیو و کنسرت در برنامه های اناردونی | https://anardoni.com/ios/apps/music/music-videos-and-concerts
 جدول پخش تلویزیون
   0.91 جدول پخش مسابقات ورزشی | https://www.bartarinha.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D9%88%D8%B1%D8%B2%D8%B4-%D9%87%D8%A7-11
   0.83 ورود به سایت شبکه 4 www.tv4.ir, جدول پخش و پخش زنده شبکه 4 چهار | https://khabarpu.com/s/www.tv4.ir.htm
