@@ -14,6 +14,9 @@ from pathlib import Path
 
 MODEL = "BAAI/bge-reranker-v2-m3"
 RELEVANT = 0.5
+# A fixed sample keeps a run short and lets runs be compared.
+SAMPLE = 100
+TOP = 5
 OUT = Path("judged")
 # Queries whose answers go stale, and years that are no longer current.
 TIMELY = ("امروز", "فردا", "امشب", "این ماه", "اخبار", "قیمت", "نتایج", "امسال")
@@ -21,19 +24,34 @@ OLD_YEAR = re.compile(r"(13[5-9]\d|140[0-4]|20[01]\d|202[0-4])")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
 
-def passage(hit):
-    return f"{hit['title']}\n{hit.get('excerpt', '')}"
+def passages(hit):
+    """The title alone, and with the start of the text. The better score wins,
+    so menus at the top of a page cannot hide a title that answers."""
+    return hit["title"], f"{hit['title']}\n{hit.get('excerpt', '')}"
 
 
-def key(query, hit):
-    text = "\0".join((MODEL, query, hit["url"], passage(hit)))
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()
+def key(query, text):
+    joined = "\0".join((MODEL, query, text))
+    return hashlib.sha1(joined.encode("utf-8")).hexdigest()
+
+
+def sample(results):
+    """The same queries every time: ordered by a hash of their text."""
+    chosen = sorted(results, key=lambda r: hashlib.sha1(r["query"].encode()).digest())[:SAMPLE]
+    for r in chosen:
+        r["hits"] = r["hits"][:TOP]
+    return chosen
 
 
 def score_all(results):
     old = Path("previous/scores.json")
     cache = json.loads(old.read_text()) if old.exists() else {}
-    wanted = {key(r["query"], h): (r["query"], passage(h)) for r in results for h in r["hits"]}
+    wanted = {
+        key(r["query"], text): (r["query"], text)
+        for r in results
+        for h in r["hits"]
+        for text in passages(h)
+    }
     todo = [k for k in wanted if k not in cache]
     print(f"{len(wanted)} pairs, {len(todo)} not judged before", flush=True)
     if todo:
@@ -54,7 +72,7 @@ def measure(rows):
     mrr = sum(1 / r["first"] for r in rows if r["first"]) / n
     p5 = sum(sum(s >= RELEVANT for s in r["scores"][:5]) / 5 for r in rows) / n
     top1 = sum(1 for r in rows if r["scores"] and r["scores"][0] >= RELEVANT)
-    return (f"relevant in top 10 {any_relevant}/{len(rows)}, first result relevant "
+    return (f"relevant in top {TOP} {any_relevant}/{len(rows)}, first result relevant "
             f"{top1}/{len(rows)}, share of top 5 relevant {p5:.2f}, MRR {mrr:.3f}")
 
 
@@ -71,7 +89,7 @@ def block(r):
     lines = [r["query"]]
     lines += [
         f"  {s:.2f} {h['title'][:70]} | {h['url'][:110]}"
-        for h, s in zip(r["hits"][:5], r["scores"])
+        for h, s in zip(r["hits"], r["scores"])
     ] or ["  no results"]
     return "\n".join(lines)
 
@@ -79,9 +97,10 @@ def block(r):
 def main():
     OUT.mkdir(exist_ok=True)
     results = json.loads(Path("report/results.json").read_text(encoding="utf-8"))
+    results = sample(results)
     scores = score_all(results)
     for r in results:
-        r["scores"] = [scores[key(r["query"], h)] for h in r["hits"]]
+        r["scores"] = [max(scores[key(r["query"], t)] for t in passages(h)) for h in r["hits"]]
         r["first"] = next((i for i, s in enumerate(r["scores"], 1) if s >= RELEVANT), None)
     groups = defaultdict(list)
     for r in results:
@@ -94,6 +113,9 @@ def main():
         before = json.loads(old.read_text(encoding="utf-8"))
         both = [r for r in results if r["query"] in before]
         was = [before[r["query"]] for r in both]
+        for r in was:
+            r["scores"] = r["scores"][:TOP]
+            r["first"] = next((i for i, s in enumerate(r["scores"], 1) if s >= RELEVANT), None)
         lost = [r["query"] for r in both if before[r["query"]]["first"] and not r["first"]]
         gained = [r["query"] for r in both if r["first"] and not before[r["query"]]["first"]]
         summary += [f"same queries now: {measure(both)}", f"before: {measure(was)}",
