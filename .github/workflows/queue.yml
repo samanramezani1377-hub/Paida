@@ -1,12 +1,12 @@
-# Measures the URL queue in the latest data artifact. It changes nothing.
+# Measures the URL queue in the latest data artifact. It does not change the data.
 name: Queue report
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/queue_report.py", ".github/workflows/queue.yml"]
+    paths: ["tools/queue_report.py", "tools/queue_sample.py", ".github/workflows/queue.yml"]
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   queue:
@@ -23,3 +23,8 @@ jobs:
           test -n "$id"
           gh run download "$id" -n paida-data -D data
       - run: python3 tools/queue_report.py
+      - run: python3 tools/queue_sample.py
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish.sh queue.md queue.md
