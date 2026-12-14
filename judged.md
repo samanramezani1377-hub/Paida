@@ -19,7 +19,7 @@ programming and courses: relevant in top 5 4/4, first result relevant 4/4, share
 services: relevant in top 5 2/2, first result relevant 1/2, share of top 5 relevant 0.60, MRR 0.625
 video: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.75, MRR 1.000
 same queries now: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
-before: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.898
+before: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
 lost: none
 gained: none
 ```
