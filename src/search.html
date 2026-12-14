@@ -464,44 +464,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   line-height: 2.05;
   overflow-wrap: anywhere;
 }
-.result-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px 13px;
-  margin-top: 11px;
-}
-.availability-badge {
-  display: inline-flex;
-  min-height: 25px;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.5;
-}
-.availability-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: currentColor;
-}
-.availability--good { background: var(--success-soft); color: var(--success); }
-.availability--warning { background: var(--warning-soft); color: var(--warning); }
-.availability--bad { background: var(--danger-soft); color: var(--danger); }
-.availability--neutral { background: var(--surface-hover); color: var(--muted); }
-.checked-at {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--subtle);
-  font-size: 11px;
-}
-.checked-at .icon { width: 14px; height: 14px; }
-.checked-at time { direction: rtl; }
 .empty-state {
   padding: 42px 20px 46px;
   border: 1px dashed var(--line-strong);
@@ -664,7 +626,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .result-item { padding: 16px 0 18px; }
   .result-title { font-size: 16px; }
   .result-snippet { font-size: 12px; line-height: 2; }
-  .result-meta { gap: 7px 10px; }
   .error-state { align-items: stretch; flex-direction: column; gap: 11px; padding: 13px; }
   .retry-button { align-self: flex-start; }
   .results-footer { flex-wrap: wrap; }
@@ -953,13 +914,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     }
   }
 
-  const availabilityLabels = {
-    reachable: { label: "در دسترس", className: "availability--good" },
-    reachable_with_external_assets: { label: "در دسترس با منابع خارجی", className: "availability--warning" },
-    unreachable: { label: "در دسترس نیست", className: "availability--bad" },
-    unchecked: { label: "بررسی‌نشده", className: "availability--neutral" }
-  };
-
   function safeHttpUrl(value) {
     if (typeof value !== "string" || value.length === 0) return null;
     try {
@@ -968,26 +922,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
       return parsed.href;
     } catch (_) {
       return null;
-    }
-  }
-
-  function formatCheckedAt(value) {
-    if (typeof value !== "number" || !Number.isFinite(value)) return null;
-    const date = new Date(value * 1000);
-    if (!Number.isFinite(date.getTime())) return null;
-    try {
-      return {
-        label: new Intl.DateTimeFormat("fa-IR", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
-        }).format(date),
-        iso: date.toISOString()
-      };
-    } catch (_) {
-      return { label: date.toLocaleString(), iso: date.toISOString() };
     }
   }
 
@@ -1057,56 +991,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
       item.append(snippet);
     }
 
-    const meta = document.createElement("div");
-    meta.className = "result-meta";
-
-    if (hit && typeof hit.availability === "string") {
-      const availability = availabilityLabels[hit.availability];
-      if (availability) {
-        const badge = document.createElement("span");
-        badge.className = "availability-badge " + availability.className;
-        const dot = document.createElement("span");
-        dot.className = "availability-dot";
-        dot.setAttribute("aria-hidden", "true");
-        const label = document.createElement("span");
-        label.textContent = availability.label;
-        badge.append(dot, label);
-        meta.append(badge);
-      }
-    }
-
-    const checkedAt = hit && hit.checked_at !== null && hit.checked_at !== undefined
-      ? formatCheckedAt(hit.checked_at)
-      : null;
-    if (checkedAt) {
-      const checked = document.createElement("span");
-      checked.className = "checked-at";
-      const clock = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      clock.setAttribute("viewBox", "0 0 24 24");
-      clock.setAttribute("fill", "none");
-      clock.setAttribute("stroke", "currentColor");
-      clock.setAttribute("stroke-width", "1.7");
-      clock.setAttribute("stroke-linecap", "round");
-      clock.setAttribute("stroke-linejoin", "round");
-      clock.setAttribute("class", "icon");
-      clock.setAttribute("aria-hidden", "true");
-      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      circle.setAttribute("cx", "12");
-      circle.setAttribute("cy", "12");
-      circle.setAttribute("r", "9");
-      const hands = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      hands.setAttribute("d", "M12 7v5l3 2");
-      clock.append(circle, hands);
-      const timeLabel = document.createElement("span");
-      timeLabel.textContent = "آخرین بررسی:";
-      const time = document.createElement("time");
-      time.dateTime = checkedAt.iso;
-      time.textContent = checkedAt.label;
-      checked.append(clock, timeLabel, time);
-      meta.append(checked);
-    }
-
-    if (meta.childNodes.length) item.append(meta);
     results.append(item);
   }
 
