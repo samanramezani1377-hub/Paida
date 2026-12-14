@@ -1,5 +1,6 @@
 //! Operational state in SQLite: crawl queue plus compressed page text.
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -19,8 +20,11 @@ CREATE TABLE IF NOT EXISTS urls(
   status INTEGER, failures INTEGER NOT NULL DEFAULT 0, error TEXT,
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
   dirty INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS sitemap_runs(
+CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS turns(
+  site TEXT PRIMARY KEY, turn INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sitemap_runs(
   host TEXT PRIMARY KEY, next_fetch INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS turns_turn ON turns(turn);
 CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
 CREATE INDEX IF NOT EXISTS urls_host_due ON urls(host, next_fetch, depth);
@@ -165,6 +169,32 @@ impl Store {
             .into_iter()
             .map(|(_, depth, url, host)| (url, host, depth))
             .collect())
+    }
+
+    /// The turn number each site last had.
+    pub fn turns(&self) -> Result<HashMap<String, i64>> {
+        let mut q = self.db.prepare("SELECT site, turn FROM turns")?;
+        let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Gives `site` the next turn number and returns it.
+    pub fn take_turn(&self, site: &str) -> Result<i64> {
+        let mut q = self.db.prepare_cached(
+            "INSERT OR REPLACE INTO turns(site, turn)
+             VALUES(?1, (SELECT COALESCE(MAX(turn), 0) + 1 FROM turns))
+             RETURNING turn",
+        )?;
+        Ok(q.query_row([site], |r| r.get(0))?)
+    }
+
+    /// Stored pages without a title.
+    pub fn untitled_pages(&self) -> Result<Vec<String>> {
+        let mut q = self
+            .db
+            .prepare("SELECT url FROM urls WHERE title = '' AND text_z IS NOT NULL")?;
+        let rows = q.query_map([], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     /// Groups many writes into one transaction.

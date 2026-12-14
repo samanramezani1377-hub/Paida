@@ -106,10 +106,24 @@ pub fn expand(store: &Store, limit: usize) -> Result<usize> {
 
 /// A CDN interstitial served with status 200 in place of the page. It is not
 /// worked around: the site is left alone for a while.
-fn is_challenge(page: &Page) -> bool {
-    page.title.is_empty()
-        && page.text.len() < 1000
-        && page.text.contains("Transferring to the website")
+fn is_challenge(title: &str, text: &str) -> bool {
+    const MARKS: [&str; 2] = [
+        "Transferring to the website",
+        "Checking your browser before accessing",
+    ];
+    title.is_empty() && text.len() < 2000 && MARKS.iter().any(|m| text.contains(m))
+}
+
+/// Drops interstitials that were stored as pages before they were recognised.
+fn drop_stored_challenges(store: &Store) -> Result<()> {
+    for url in store.untitled_pages()? {
+        if let Some(doc) = store.doc(&url)?
+            && is_challenge(&doc.title, &doc.text)
+        {
+            store.remove(&url, 200, "bot challenge")?;
+        }
+    }
+    Ok(())
 }
 
 enum Outcome {
@@ -192,7 +206,7 @@ async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
             for value in &robots {
                 page.apply_robots_header(value);
             }
-            if is_challenge(&page) {
+            if is_challenge(&page.title, &page.text) {
                 return Outcome::Challenge(200);
             }
             Outcome::Page(Box::new(page), 200)
@@ -382,6 +396,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         store.sitemap_due()?.into()
     };
     let mut reading = 0;
+    drop_stored_challenges(store)?;
+    // When each site last had a turn, kept between runs.
+    let mut turns = store.turns()?;
     // URLs attempted or in flight.
     let mut reserved = 0;
     let mut cache: HashMap<String, RuleCache> = HashMap::new();
@@ -432,6 +449,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     Err(e) => store.fail(&url, &e.to_string())?,
                 }
             }
+            // Least recently served first, or the sites at the front of the
+            // list take every slot and the others are never reached.
+            order.sort_by_key(|site| turns.get(site).copied().unwrap_or(0));
             for site in order {
                 if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
                     break;
@@ -443,6 +463,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 let sent = jobs.len();
                 reserved += sent;
                 busy.insert(site.clone());
+                turns.insert(site.clone(), store.take_turn(&site)?);
                 let rules = cache.remove(&site).unwrap_or_default();
                 let (fetcher, delay) = (fetcher.clone(), opts.delay);
                 tasks.spawn(async move {
@@ -578,12 +599,15 @@ mod tests {
             &url,
             "<title></title><body>Transferring to the website...</body>",
         );
-        assert!(is_challenge(&shell));
+        assert!(is_challenge(&shell.title, &shell.text));
+        let arvan = "Checking your browser before accessing the website.";
+        assert!(is_challenge("", arvan));
+        assert!(!is_challenge("x", arvan));
         let article = extract(
             &url,
             "<title>x</title><body>Transferring to the website</body>",
         );
-        assert!(!is_challenge(&article));
+        assert!(!is_challenge(&article.title, &article.text));
     }
 
     #[test]
