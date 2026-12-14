@@ -3,11 +3,11 @@
 ```
 relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.71, MRR 0.897
 timely queries with an old year in the first title: 1/23
-daily life: relevant in top 5 10/10, first result relevant 9/10, share of top 5 relevant 0.66, MRR 0.950
+daily life: relevant in top 5 10/10, first result relevant 9/10, share of top 5 relevant 0.68, MRR 0.950
 jobs: relevant in top 5 9/9, first result relevant 6/9, share of top 5 relevant 0.49, MRR 0.796
 sport: relevant in top 5 8/8, first result relevant 8/8, share of top 5 relevant 0.72, MRR 1.000
 education: relevant in top 5 4/4, first result relevant 4/4, share of top 5 relevant 0.65, MRR 1.000
-travel: relevant in top 5 6/6, first result relevant 6/6, share of top 5 relevant 0.87, MRR 1.000
+travel: relevant in top 5 6/6, first result relevant 6/6, share of top 5 relevant 0.90, MRR 1.000
 technology: relevant in top 5 7/7, first result relevant 7/7, share of top 5 relevant 0.83, MRR 1.000
 cars: relevant in top 5 6/7, first result relevant 4/7, share of top 5 relevant 0.60, MRR 0.643
 health: relevant in top 5 8/8, first result relevant 5/8, share of top 5 relevant 0.57, MRR 0.792
@@ -70,10 +70,10 @@ gained: none
   0.00 آمورش ثبت نام کتاب درسی ۱۴۰۵–۱۴۰۶؛ سامانه و مراحل سفارش | https://takhfifan.com/blog/school-textbook-registration/
 جاهای دیدنی رشت
   1.00 جاهای دیدنی رشت | 100 مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/307607-attraction-rasht/
+  1.00 جاهای دیدنی رشت؛ معرفی بهترین جاذبه‌ها برای یک سفر خاطره‌انگیز | https://www.otaghak.com/blog/attractions-of-rasht/
   0.98 جاهای دیدنی رشت در پاییز؛ راهنمای سفر پاییزی به شهر باران - کجارو | https://www.kojaro.com/travel-guide-tips-tricks/311514-autumn-travel-rasht/
   0.03 جاهای دیدنی انزلی | ۱۹ جای تفریحی و روستا دیدنی اطراف انزلی | https://takhfifan.com/blog/anzali-attractions/
   0.03 جاهای دیدنی کلاردشت کجاست | ۱۱ جای دیدنی در تابستان و شب | https://takhfifan.com/blog/%da%a9%d9%84%d8%a7%d8%b1%d8%af%d8%b4%d8%aa-%d9%88-%d8%b7%d8%a8%db%8c%d8%b9%d8%aa-%d
-  0.01 دریاچه ویستان کجاست؟ مسیر دسترسی، تفریحات و جاهای دیدنی | https://safarmarket.com/blog/attractions/iran/gilan/vistan-lake
 کارآموزی برنامه نویسی
   0.31 انجام و سفارش پروژه برنامه نویسی، استخدام برنامه نویس | https://www.karlancer.com/programming
   0.01 درآمد برنامه‌ نویسی در ایران و جهان چقدر است؟ | جاب ویژن | https://jobvision.ir/blog/programming-salary/
@@ -106,8 +106,8 @@ gained: none
   0.49 ساخت رزومه با رزومه ساز آنلاین | کاربوم | https://karboom.io/cv-builder
 قیمت موتور هوندا
   0.26 اجاره موتور هوندا CBR۲۵۰RR در تهران | کرایه موتور با قیمت | https://www.saadatrent.com/car/honda-cbr-250rr
-  0.13 موتورسیکلت هوندا CG و موتور هوندا CDI تفاوت و مشخصات | https://kolahkasket.com/%d9%85%d9%88%d8%aa%d9%88%d8%b1%d8%b3%db%8c%da%a9%d9%84%d8%aa-%d9%87%d9%88%d9%86%d8%af%
   0.07 قیمت هوندا کارکرده و صفر، قیمت محصولات هوندا - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/honda/
+  0.13 موتورسیکلت هوندا CG و موتور هوندا CDI تفاوت و مشخصات | https://kolahkasket.com/%d9%85%d9%88%d8%aa%d9%88%d8%b1%d8%b3%db%8c%da%a9%d9%84%d8%aa-%d9%87%d9%88%d9%86%d8%af%
   0.89 قیمت محصولات هوندا کارخانه و بازار "دوشنبه ۲۳ آذر" - Honda | https://khodro45.com/pricing/brand-honda/
   0.79 اجاره موتورسیکلت هوندا کلیک در تهران | قیمت کرایه روزانه | https://www.saadatrent.com/car/honda-click-abs
 لیگ والیبال ایران
@@ -259,7 +259,7 @@ gained: none
   0.91 قطعی گاز در شمال کشور؛ آیا زمستان پیش رو هم تکرار می‌شود؟ | https://golvani.ir/1405/06/%d9%82%d8%b7%d8%b9%db%8c-%da%af%d8%a7%d8%b2-%d8%af%d8%b1-%d8%b4%d9%85%d8%a7%d9%84-%
   0.94 نسخه مدیرعامل شرکت ملی گاز برای جلوگیری از قطعی گاز/ با کاهش ۲ درجه‌ای | https://rahenoonline.ir/%d9%86%d8%b3%d8%ae%d9%87-%d9%85%d8%af%db%8c%d8%b1%d8%b9%d8%a7%d9%85%d9%84-%d8%b4%d8%b1
   0.59 پشت‌پرده کمبود شدید گاز در ایران | https://www.shia-news.com/fa/news/329683/%D9%BE%D8%B4%D8%AA-%D9%BE%D8%B1%D8%AF%D9%87-%DA%A9%D9%85%D8%A8%D9%88%
-  0.87 پیشنهاد شما برای کاهش مصرف گاز چیست؟ | سفیر انرژی | https://www.safireenergy.ir/news/14794/%D9%BE%DB%8C%D8%B4%D9%86%D9%87%D8%A7%D8%AF-%D8%B4%D9%85%D8%A7-%D8%A8%D8
+  0.68 تعطیلی دانشگاه‌ها و ادارات برای جلوگیری از قطع گاز صنایع در دستور کار  | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%DB%8C%D8%A7%D8%B3%DB%8C-3/1877903-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84
 طرز تهیه فسنجان
   0.98 طرز تهیه فسنجان مجلسی با مرغ و گوشت قلقلی | https://www.shahouni-shop.com/fesenjan-recipe/
   0.01 طرز تهیه لیمو فلفلی در خانه 💛 | شاهونی | https://www.shahouni-shop.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%84%db%8c%d9%85%d9%88-%d9%81%d9%8
@@ -294,8 +294,8 @@ gained: none
   0.82 معرفی و دانلود کتاب دیوان حافظ + خلاصه رایگان | https://taaghche.com/book/210/%D8%AF%DB%8C%D9%88%D8%A7%D9%86-%D8%AD%D8%A7%D9%81%D8%B8
   0.98 دیوان حافظ (2جلدی) | https://book.donya-e-eqtesad.com/book/10104/%D8%AF%DB%8C%D9%88%D8%A7%D9%86-%D8%AD%D8%A7%D9%81%D8%B8-2%D8%AC%D9
   0.87 بانگ جرس -راهنمای مشکلات دیوان حافظ | https://book.donya-e-eqtesad.com/book/10037/%D8%A8%D8%A7%D9%86%DA%AF-%D8%AC%D8%B1%D8%B3-%D8%B1%D8%A7%D9%87%D9%
-  0.26 فال حافظ اصلی آنلاین - فال حافظ با معنی و تفسیر واقعی - ستاره | https://setare.com/fa/news/29249/%D9%81%D8%A7%D9%84-%D8%AD%D8%A7%D9%81%D8%B8-%D8%A8%D8%A7-%D9%85%D8%B9%D9%86%D
   0.93 دیوان اشعار ایرانی | ایران کتاب | https://www.iranketab.ir/tag/376-collected-poems
+  0.26 فال حافظ اصلی آنلاین - فال حافظ با معنی و تفسیر واقعی - ستاره | https://setare.com/fa/news/29249/%D9%81%D8%A7%D9%84-%D8%AD%D8%A7%D9%81%D8%B8-%D8%A8%D8%A7-%D9%85%D8%B9%D9%86%D
 بلیط هواپیما اهواز
   0.99 بلیط هواپیما اهواز تهران✈️[پرواز اهواز تهران+ قیمت لحظه ای] | https://www.snapptrip.com/flights/AWZ_city/THR_city
   0.87 بلیط هواپیما اهواز سراوان - پرواز اهواز سراوان با بهترین قیمت | https://www.snapptrip.com/flights/AWZ_city/SAR_city
@@ -401,9 +401,9 @@ gained: none
 طرز تهیه شله زرد
   1.00 طرز تهیه شله زرد [غذای اصیل ایرانی] | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%B4%D9%84%D9%87-%D8%B2%D8%B1%D8%AF/
   0.87 طرز تهیه شله زرد نذری برای ۳۰ نفر | از مواد لازم تا تزیین | https://takhfifan.com/blog/shole-zard-nazri/
+  1.00 طرز تهیه شله زرد مجلسی + جدول مواد برای تعداد مختلف | https://www.shahouni-shop.com/sholeh-zard-recipe/
   0.43 طرز تهیه آش شله قلمکار (خوش طعم و بی‌نظیر) | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%A2%D8%B4-%D8%B4%D9%84%D9%87-%D9%82%D9%84%D
   1.00 شله زرد - مواد غذایی OAB | https://oab.ir/blog/sholeh-zard/
-  0.03 طرز تهیه آش شله‌قلمکار کش‌دار با گوشت برای ۶ نفر | https://www.shahouni-shop.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%a2%d8%b4-%d8%b4%d9%84%d9%87-%d9%
 قیمت نیسان آبی
   0.03 داستان متفاوت نیسان آبی در ایران و ژاپن - زومان | https://www.zoomon.ir/world-economy/9986-nissan-junior-history-iran-japan/
   0.03 نیسان / Nissan - زومیت | https://www.zoomit.ir/nissan/
@@ -427,7 +427,7 @@ gained: none
   0.97 شاهنامه فردوسی (2جلدی) | https://book.donya-e-eqtesad.com/book/10257/%D8%B4%D8%A7%D9%87%D9%86%D8%A7%D9%85%D9%87-%D9%81%D8%B1%D8%AF%D9%8
   0.94 شاهنامه فردوسی (قابدار) | https://book.donya-e-eqtesad.com/book/10276/%D8%B4%D8%A7%D9%87%D9%86%D8%A7%D9%85%D9%87-%D9%81%D8%B1%D8%AF%D9%8
   0.86 مروری بر روش‌های تربیت حماسی در شاهنامه فردوسی | https://isfahan.iqna.ir/fa/news/4353077/%D9%85%D8%B1%D9%88%D8%B1%DB%8C-%D8%A8%D8%B1-%D8%B1%D9%88%D8%B4%E2%80%8
-  0.91 کتاب برگردان روایت گونه شاهنامه فردوسی به نثر اثر محمد دبیرسیاقی از نش | https://ketabrah.com/book/108717-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%A8%D8%B1%DA%AF%D8%B1%D8%AF%D8%A7%D9%86-%D8%B1%D9
+  0.85 از خدای‌نامه تا شاهنامه فردوسی؛ چرا مقدمه شاهنامه ابومنصوری مهم است؟ | https://golvani.ir/1405/07/%da%86%d8%b1%d8%a7-%d9%85%d9%82%d8%af%d9%85%d9%87-%d8%b4%d8%a7%d9%87%d9%86%d8%a7%d9
 متن تبریک عید نوروز
   0.98 ۱۰۰ متن تبریک عید نوروز ۱۴۰۵ | جدیدترین پیام‌های خاص، رسمی و دوستانه | https://farapayamak.ir/news/nowruz-1405-greetings/
   0.98 تبریک عید نوروز؛ بیش از ۱۰۰ پیام تبریک عید و سال نو برای موقعیت‌های مخ | https://www.chetor.com/333826-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2
