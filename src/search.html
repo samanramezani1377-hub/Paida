@@ -889,6 +889,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   function clearValidation() {
     $("homeHint").textContent = "برای شروع، عبارت موردنظرت را وارد کن.";
     $("homeHint").classList.remove("search-hint--error");
+    if (status.classList.contains("search-hint--error")) {
+      status.textContent = "";
+      status.classList.remove("search-hint--error");
+    }
     resultsQuery.removeAttribute("aria-invalid");
     homeQuery.removeAttribute("aria-invalid");
   }
@@ -1175,9 +1179,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     }
   }
 
-  function beginSearch(value, pushHistory) {
+  function beginSearch(value, pushHistory, sourceInput) {
     const trimmed = value.trim();
-    const input = document.activeElement === resultsQuery ? resultsQuery : homeQuery;
+    const input = sourceInput || (document.activeElement === resultsQuery ? resultsQuery : homeQuery);
     const hint = input === resultsQuery ? status : $("homeHint");
 
     if (!trimmed) {
@@ -1213,11 +1217,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   $("homeForm").addEventListener("submit", event => {
     event.preventDefault();
-    beginSearch(homeQuery.value, true);
+    beginSearch(homeQuery.value, true, homeQuery);
   });
   $("resultsForm").addEventListener("submit", event => {
     event.preventDefault();
-    beginSearch(resultsQuery.value, true);
+    beginSearch(resultsQuery.value, true, resultsQuery);
   });
 
   [homeQuery, resultsQuery].forEach(input => {
