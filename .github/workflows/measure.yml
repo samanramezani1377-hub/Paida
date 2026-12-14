@@ -1,10 +1,13 @@
-# Each run adds to the data of the previous run (artifact "paida-data"), then
+# Each run adds to the latest non-expired repository-wide data artifact
+# (artifact "paida-data"), then
 # measures the result. Runs outside Iran, so it
 # says nothing about reachability from Iran.
 name: Measure
 on:
   push:
-    paths: ["seeds/**", "src/**", "Cargo.lock", ".github/workflows/measure.yml"]
+    # AGENTS.md changes also run Measure on main to re-publish the persistent
+    # repository-wide crawler database from the canonical main branch.
+    paths: ["seeds/**", "src/**", "Cargo.lock", ".github/workflows/measure.yml", "AGENTS.md"]
   workflow_dispatch:
 permissions:
   contents: read
