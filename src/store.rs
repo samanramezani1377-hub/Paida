@@ -34,9 +34,19 @@ CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
 CREATE INDEX IF NOT EXISTS urls_host_due ON urls(host, next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_host_root ON urls(host, depth);
 CREATE INDEX IF NOT EXISTS urls_dirty ON urls(dirty) WHERE dirty = 1;
+CREATE INDEX IF NOT EXISTS urls_new ON urls(host, next_fetch, depth)
+  WHERE fetched_at IS NULL AND failures = 0;
+CREATE INDEX IF NOT EXISTS urls_revisit ON urls(host, (depth > 0), next_fetch)
+  WHERE (hash IS NOT NULL OR failures > 0);
+CREATE INDEX IF NOT EXISTS urls_dropped ON urls(host, next_fetch)
+  WHERE fetched_at IS NOT NULL AND hash IS NULL AND failures = 0;
 ";
 
 pub const REFRESH_SECS: i64 = 7 * 24 * 3600;
+/// Home pages list what is new on a site, so they are read more often.
+const HOME_REFRESH_SECS: i64 = 24 * 3600;
+/// Places in every ten of a host's URLs kept for due revisits.
+const REVISIT_IN_TEN: usize = 3;
 
 /// Consecutive HTTP errors after which the stored copy of a page is dropped.
 const DROP_AFTER: i64 = 6;
@@ -179,25 +189,74 @@ impl Store {
         Ok(self.candidates()?.into_iter().map(|(h, _)| h).collect())
     }
 
+    /// Due URLs of one host. Stored and failed pages keep a share of the
+    /// places, or a long queue of new links would mean nothing is ever read
+    /// again. Pages that were dropped only fill what is left over.
+    fn due_for_host(&self, host: &str, now: i64, limit: usize) -> Result<Vec<(String, u32)>> {
+        let row = |r: &rusqlite::Row| -> rusqlite::Result<(String, u32)> {
+            Ok((r.get(0)?, r.get(1)?))
+        };
+        let mut revisit_query = self.db.prepare_cached(
+            "SELECT url, depth FROM urls INDEXED BY urls_revisit
+             WHERE host = ?1 AND (depth > 0) = ?2 AND next_fetch <= ?3
+               AND (hash IS NOT NULL OR failures > 0)
+             ORDER BY next_fetch LIMIT ?4",
+        )?;
+        let mut revisits = Vec::new();
+        // Home pages first.
+        for deeper in [false, true] {
+            let left = (limit - revisits.len()) as i64;
+            for found in revisit_query.query_map(params![host, deeper, now, left], row)? {
+                revisits.push(found?);
+            }
+        }
+        let mut new_query = self.db.prepare_cached(
+            "SELECT url, depth FROM urls INDEXED BY urls_new
+             WHERE host = ?1 AND next_fetch <= ?2 AND fetched_at IS NULL AND failures = 0
+             ORDER BY next_fetch, depth, rowid LIMIT ?3",
+        )?;
+        let mut new = new_query
+            .query_map(params![host, now, limit as i64], row)?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+
+        let share = (limit * REVISIT_IN_TEN / 10).max(1).min(revisits.len());
+        let spare = revisits.split_off(share);
+        // A due home page leads. Otherwise a new URL does, so a slow site,
+        // which gets one request a turn, still grows.
+        let lead = usize::from(revisits.first().is_none_or(|r| r.1 > 0)).min(new.len());
+        let rest = new.split_off(lead);
+        let mut out = new;
+        out.append(&mut revisits);
+        out.extend(rest.into_iter().take(limit.saturating_sub(out.len())));
+        out.extend(spare.into_iter().take(limit.saturating_sub(out.len())));
+        out.truncate(limit);
+        if out.len() < limit {
+            let mut dropped = self.db.prepare_cached(
+                "SELECT url, depth FROM urls INDEXED BY urls_dropped
+                 WHERE host = ?1 AND next_fetch <= ?2
+                   AND fetched_at IS NOT NULL AND hash IS NULL AND failures = 0
+                 ORDER BY next_fetch LIMIT ?3",
+            )?;
+            let left = (limit - out.len()) as i64;
+            for found in dropped.query_map(params![host, now, left], row)? {
+                out.push(found?);
+            }
+        }
+        Ok(out)
+    }
+
     /// Due URLs as (url, host, depth), at most `per_host` for each host. Reads
-    /// only those rows per host, however long the queue is.
+    /// only a few rows per host, however long the queue is.
     pub fn due(&self, per_host: usize, limit: usize) -> Result<Vec<(String, String, u32)>> {
         let now = now();
         let mut hosts = self
             .db
             .prepare_cached("SELECT host FROM hosts WHERE seed = 1")?;
-        let mut urls = self.db.prepare_cached(
-            "SELECT url, depth FROM urls WHERE host = ?1 AND next_fetch <= ?2
-             ORDER BY next_fetch, depth, rowid LIMIT ?3",
-        )?;
         let mut rows = Vec::new();
         for host in hosts.query_map([], |r| r.get::<_, String>(0))? {
             let host = host?;
-            let found = urls.query_map(params![host, now, per_host as i64], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
-            })?;
-            for (n, row) in found.enumerate() {
-                let (url, depth) = row?;
+            let found = self.due_for_host(&host, now, per_host)?;
+            for (n, (url, depth)) in found.into_iter().enumerate() {
                 rows.push((n, depth, url, host.clone()));
             }
         }
@@ -286,7 +345,8 @@ impl Store {
         }
         let text_z = zstd::encode_all(doc.text.as_bytes(), 9)?;
         self.db.execute(
-            "UPDATE urls SET fetched_at = ?2, next_fetch = ?3, status = ?4, failures = 0,
+            "UPDATE urls SET fetched_at = ?2,
+               next_fetch = CASE WHEN depth = 0 THEN ?10 ELSE ?3 END, status = ?4, failures = 0,
                error = NULL, title = ?5, description = ?6, text_z = ?7,
                dirty = CASE WHEN hash IS ?8 AND description IS ?6 THEN dirty ELSE 1 END,
                hash = ?8, published = ?9
@@ -300,7 +360,8 @@ impl Store {
                 doc.description,
                 text_z,
                 hash,
-                doc.published
+                doc.published,
+                now() + HOME_REFRESH_SECS
             ],
         )?;
         Ok(())
@@ -548,6 +609,44 @@ mod tests {
             store.ranking_info(&doc.url).unwrap(),
             Some(("t".to_string(), Some(20_000)))
         );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_long_queue_does_not_stop_revisits() {
+        let dir = std::env::temp_dir().join(format!("paida-revisit-{}", std::process::id()));
+        let store = Store::open(&dir).unwrap();
+        store.add_seed("a.ir", "https://a.ir/").unwrap();
+        let doc = Doc {
+            url: "https://a.ir/".into(),
+            title: "t".into(),
+            description: String::new(),
+            text: "x".into(),
+            published: None,
+        };
+        store.save_page(&doc, 200).unwrap();
+        for i in 0..20 {
+            store
+                .enqueue(&format!("https://a.ir/{i}"), "a.ir", 1)
+                .unwrap();
+        }
+        let urls = |store: &Store| -> Vec<String> {
+            store
+                .due(10, 10)
+                .unwrap()
+                .into_iter()
+                .map(|d| d.0)
+                .collect()
+        };
+        // Not due yet.
+        assert!(!urls(&store).contains(&doc.url));
+        store
+            .db
+            .execute("UPDATE urls SET next_fetch = 1 WHERE url = ?1", [&doc.url])
+            .unwrap();
+        let due = urls(&store);
+        assert_eq!(due.len(), 10);
+        assert_eq!(due[0], doc.url);
         std::fs::remove_dir_all(dir).unwrap();
     }
 
