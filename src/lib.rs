@@ -7,6 +7,7 @@ pub mod extract;
 pub mod fetch;
 pub mod fresh;
 pub mod index;
+pub mod lang;
 pub mod normalize;
 pub mod sitemap;
 pub mod spam;

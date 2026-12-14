@@ -11,6 +11,7 @@ use url::Url;
 
 use crate::extract::{Page, decode, extract, normalize_url};
 use crate::fetch::{Fetcher, Response};
+use crate::lang;
 use crate::sitemap;
 use crate::spam;
 use crate::store::{Doc, Store};
@@ -48,6 +49,57 @@ pub fn add_seed(store: &Store, line: &str) -> Result<()> {
         .host_str()
         .ok_or_else(|| anyhow::anyhow!("no host: {line}"))?;
     store.add_seed(host, url.as_str())
+}
+
+/// A seed from the seed file: crawled whatever its language looks like.
+pub fn add_trusted_seed(store: &Store, line: &str) -> Result<()> {
+    add_seed(store, line)?;
+    let line = line.trim();
+    if line.is_empty() || line.starts_with('#') {
+        return Ok(());
+    }
+    let full = if line.contains("://") {
+        line.to_string()
+    } else {
+        format!("https://{line}/")
+    };
+    match Url::parse(&full)?.host_str() {
+        Some(host) => store.trust_host(host),
+        None => Ok(()),
+    }
+}
+
+/// Stored pages looked at to judge a site, and how many are needed.
+const LANGUAGE_SAMPLE: usize = 5;
+const LANGUAGE_MIN_PAGES: usize = 3;
+
+/// `.ir` sites and those in the seed file are taken as they are.
+fn needs_language_check(store: &Store, host: &str) -> Result<bool> {
+    Ok(!host.ends_with(".ir") && !store.is_trusted(host)?)
+}
+
+/// Where a site's front page usually is, also after a language redirect.
+fn is_front_page(url: &Url) -> bool {
+    matches!(url.path().trim_end_matches('/'), "" | "/en" | "/en-us")
+}
+
+/// Drops sites seeded before languages were checked.
+fn drop_foreign_sites(store: &Store) -> Result<()> {
+    for host in store.hosts()? {
+        if !needs_language_check(store, &host)? {
+            continue;
+        }
+        let mut judged = Vec::new();
+        for url in store.sample_pages(&host, LANGUAGE_SAMPLE)? {
+            if let Some(d) = store.doc(&url)? {
+                judged.extend(lang::is_persian(&[&d.title, &d.description, &d.text]));
+            }
+        }
+        if judged.len() >= LANGUAGE_MIN_PAGES && !judged.contains(&true) {
+            store.reject_host(&host)?;
+        }
+    }
+    Ok(())
 }
 
 /// Global platforms that are linked from everywhere and are not Iranian sites.
@@ -339,6 +391,7 @@ fn queue_sitemap_pages(store: &Store, host: &str, pages: Vec<Url>, max_depth: u3
         if let Some(h) = url.host_str()
             && h != host
             && !store.is_seed(h)?
+            && !store.is_foreign(h)?
         {
             store.add_seed(h, url.join("/")?.as_str())?;
         }
@@ -409,6 +462,7 @@ fn same_site(a: &str, b: &str) -> bool {
 /// Returns the number of URLs attempted.
 pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
     let started = std::time::Instant::now();
+    drop_foreign_sites(store)?;
     // Seed hosts whose sitemaps are still to be read.
     let mut pending: VecDeque<String> = if opts.max_depth == 0 {
         VecDeque::new()
@@ -536,13 +590,23 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         for (url, depth, outcome) in results {
             match outcome {
                 Outcome::Page(page, status) => {
+                    let own = url.host_str().unwrap_or_default();
+                    if needs_language_check(store, own)?
+                        && lang::is_persian(&[&page.title, &page.description, &page.text])
+                            == Some(false)
+                    {
+                        store.remove(url.as_str(), status, "not Persian")?;
+                        if is_front_page(&url) {
+                            store.reject_host(own)?;
+                        }
+                        continue;
+                    }
                     for link in &page.links {
                         let from = url.host_str().unwrap_or_default();
                         follow(store, link, depth + 1, opts.max_depth, from)?;
                     }
                     record_anchors(store, &url, &page)?;
                     // Another address of this site named as the original.
-                    let own = url.host_str().unwrap_or_default();
                     let other = page
                         .canonical
                         .as_ref()
@@ -555,9 +619,12 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     let preferred = page.canonical.as_ref() == Some(&url);
                     if page.noindex {
                         store.remove(url.as_str(), status, "noindex")?;
-                    } else if page.text.is_empty() {
-                        // Script-only shells and bot challenges have nothing to search.
-                        store.remove(url.as_str(), status, "no text")?;
+                    } else if page.text.is_empty()
+                        && (page.title.is_empty() || page.description.is_empty())
+                    {
+                        // A script-only shell is searchable only by its title
+                        // and description, so it needs both.
+                        store.remove(url.as_str(), status, "no text or description")?;
                     } else if stored_elsewhere {
                         // Only dropped once the original is really held.
                         store.remove(url.as_str(), status, "not canonical")?;
@@ -581,6 +648,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     if let (Some(from), Some(to)) = (url.host_str(), next.host_str())
                         && from != to
                         && same_site(from, to)
+                        && !store.is_foreign(to)?
                     {
                         store.add_seed(to, next.as_str())?;
                     }

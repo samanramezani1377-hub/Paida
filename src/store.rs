@@ -24,7 +24,9 @@ CREATE TABLE IF NOT EXISTS urls(
   status INTEGER, failures INTEGER NOT NULL DEFAULT 0, error TEXT,
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
   dirty INTEGER NOT NULL DEFAULT 0, published INTEGER);
-CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS turns(
+CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS trusted_hosts(host TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS foreign_hosts(host TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS turns(
   site TEXT PRIMARY KEY, turn INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sitemap_runs(
   host TEXT PRIMARY KEY, next_fetch INTEGER NOT NULL);
@@ -75,6 +77,12 @@ fn address_variants(url: &str) -> [String; 4] {
     }
 }
 
+/// A host with and without `www.`.
+fn twins(host: &str) -> [String; 2] {
+    let bare = host.strip_prefix("www.").unwrap_or(host);
+    [bare.to_string(), format!("www.{bare}")]
+}
+
 pub fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -116,7 +124,68 @@ impl Store {
         if dated == 0 {
             db.execute_batch("ALTER TABLE urls ADD COLUMN published INTEGER")?;
         }
+        // Pages once dropped for having no text may have a usable title and
+        // description: read them again, once.
+        let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        if version < 1 {
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 UPDATE urls SET fetched_at = NULL, next_fetch = 0, error = NULL
+                   WHERE error = 'no text';
+                 PRAGMA user_version = 1;
+                 COMMIT;",
+            )?;
+        }
         Ok(Self { db })
+    }
+
+    /// Hosts from the seed file are never dropped for their language.
+    pub fn trust_host(&self, host: &str) -> Result<()> {
+        for name in twins(host) {
+            self.db.execute(
+                "INSERT OR IGNORE INTO trusted_hosts(host) VALUES(?1)",
+                [&name],
+            )?;
+            self.db
+                .execute("DELETE FROM foreign_hosts WHERE host = ?1", [&name])?;
+        }
+        Ok(())
+    }
+
+    pub fn is_trusted(&self, host: &str) -> Result<bool> {
+        let mut q = self
+            .db
+            .prepare_cached("SELECT 1 FROM trusted_hosts WHERE host = ?1")?;
+        Ok(q.exists([host])?)
+    }
+
+    pub fn is_foreign(&self, host: &str) -> Result<bool> {
+        let mut q = self
+            .db
+            .prepare_cached("SELECT 1 FROM foreign_hosts WHERE host = ?1")?;
+        Ok(q.exists([host])?)
+    }
+
+    /// Stops crawling a site that is not in Persian. Its stored pages stay.
+    pub fn reject_host(&self, host: &str) -> Result<()> {
+        for name in twins(host) {
+            self.db.execute(
+                "INSERT OR IGNORE INTO foreign_hosts(host) VALUES(?1)",
+                [&name],
+            )?;
+            self.db
+                .execute("UPDATE hosts SET seed = 0 WHERE host = ?1", [&name])?;
+        }
+        Ok(())
+    }
+
+    /// A few stored pages of a host.
+    pub fn sample_pages(&self, host: &str, limit: usize) -> Result<Vec<String>> {
+        let mut q = self.db.prepare_cached(
+            "SELECT url FROM urls WHERE host = ?1 AND text_z IS NOT NULL LIMIT ?2",
+        )?;
+        let rows = q.query_map(params![host, limit as i64], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     pub fn add_seed(&self, host: &str, url: &str) -> Result<()> {
@@ -179,7 +248,8 @@ impl Store {
         let mut q = self.db.prepare(
             "SELECT h.host, COUNT(l.source) AS n FROM hosts h
                LEFT JOIN host_links l ON l.target = h.host
-             WHERE h.seed = 0 GROUP BY h.host ORDER BY n DESC, h.rowid",
+             WHERE h.seed = 0 AND h.host NOT IN (SELECT host FROM foreign_hosts)
+             GROUP BY h.host ORDER BY n DESC, h.rowid",
         )?;
         let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -325,7 +395,13 @@ impl Store {
     }
 
     fn save(&self, doc: &Doc, status: u16, canonical: bool) -> Result<()> {
-        let hash: String = Sha256::digest(format!("{}\n{}", doc.title, doc.text))
+        // Without text, the description is what tells pages apart.
+        let body = if doc.text.is_empty() {
+            &doc.description
+        } else {
+            &doc.text
+        };
+        let hash: String = Sha256::digest(format!("{}\n{body}", doc.title))
             .iter()
             .map(|b| format!("{b:02x}"))
             .collect();

@@ -86,7 +86,7 @@ async fn main() -> Result<()> {
         Cmd::Seed { file } => {
             let text = std::fs::read_to_string(&file).context("reading seed file")?;
             for line in text.lines() {
-                if let Err(e) = crawl::add_seed(&store, line) {
+                if let Err(e) = crawl::add_trusted_seed(&store, line) {
                     eprintln!("skipped {line}: {e}");
                 }
             }
