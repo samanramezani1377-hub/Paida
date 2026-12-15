@@ -6,7 +6,12 @@ use axum::Router;
 use axum::http::{StatusCode, header};
 use axum::response::IntoResponse;
 use axum::routing::get;
-use paida::{crawl, fetch::Fetcher, index::SearchIndex, store::Store};
+use paida::{
+    crawl,
+    fetch::Fetcher,
+    index::SearchIndex,
+    store::{Doc, Store},
+};
 
 fn html(body: &'static str) -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "text/html; charset=utf-8")], body)
@@ -195,4 +200,71 @@ async fn robots_txt_is_kept_between_runs() {
         .unwrap();
     assert_eq!(asked.load(Ordering::SeqCst), 1);
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+
+#[test]
+fn search_improves_domain_matching_partial_precision_and_snippets() {
+    let dir = std::env::temp_dir().join(format!("paida-search-quality-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::open(&dir).unwrap();
+    let docs = [
+        Doc {
+            url: "https://example.ir/".into(),
+            title: "صفحه اصلی".into(),
+            description: "توضیح عمومی و نامرتبط".into(),
+            text: "محتوای عمومی وب‌سایت و اطلاعات پایه".into(),
+            published: None,
+        },
+        Doc {
+            url: "https://other.ir/".into(),
+            title: "example ir راهنمای عمومی".into(),
+            description: "توضیح عمومی دیگر".into(),
+            text: "محتوای راهنمای دیگر".into(),
+            published: None,
+        },
+        Doc {
+            url: "https://partial.ir/".into(),
+            title: "کتاب شیراز".into(),
+            description: "این توضیح درباره موضوع دیگری است".into(),
+            text: "مقدمه‌ای طولانی و نامرتبط برای صفحه. سپس راهنمای خرید کتاب و معرفی فروشگاه‌های شیراز در این بخش آمده است. ادامه محتوای صفحه نیز اطلاعات تکمیلی دارد.".into(),
+            published: None,
+        },
+        Doc {
+            url: "https://single.ir/".into(),
+            title: "کتاب".into(),
+            description: "کتاب و مطالب عمومی".into(),
+            text: "این صفحه فقط درباره کتاب است و اطلاعات دیگری ندارد.".into(),
+            published: None,
+        },
+    ];
+
+    for doc in &docs {
+        let host = url::Url::parse(&doc.url)
+            .unwrap()
+            .host_str()
+            .unwrap()
+            .to_string();
+        store.add_seed(&host, &doc.url).unwrap();
+        store.save_page(doc, 200).unwrap();
+    }
+
+    let index = SearchIndex::open(&dir).unwrap();
+    index.update(&store).unwrap();
+
+    let domain_hits = index.search(&store, "example.ir", 0, 10).unwrap();
+    assert_eq!(domain_hits.first().unwrap().url, "https://example.ir/");
+
+    let partial_hits = index.search(&store, "کتاب شیراز آموزش", 0, 10).unwrap();
+    assert!(partial_hits.iter().any(|hit| hit.url == "https://partial.ir/"));
+    assert!(!partial_hits.iter().any(|hit| hit.url == "https://single.ir/"));
+    let partial = partial_hits
+        .iter()
+        .find(|hit| hit.url == "https://partial.ir/")
+        .unwrap();
+    assert!(partial.snippet.contains("کتاب"));
+    assert!(partial.snippet.contains("شیراز"));
+    assert!(!partial.snippet.contains("این توضیح درباره موضوع دیگری"));
+
+    std::fs::remove_dir_all(dir).unwrap();
 }
