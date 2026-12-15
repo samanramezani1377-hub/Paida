@@ -73,3 +73,38 @@ async fn crawl_index_search() {
     assert!(index.search(&store, "شیراز", 0, 10).unwrap().is_empty());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn redirect_at_the_depth_limit_is_followed() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}/", listener.local_addr().unwrap());
+    let site = Router::new()
+        .route(
+            "/",
+            get(|| async { html(r#"<title>خانه</title><body><a href="/old">o</a></body>"#) }),
+        )
+        .route(
+            "/old",
+            get(|| async { (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, "/new")]) }),
+        )
+        .route(
+            "/new",
+            get(|| async { html("<title>تازه</title><body>مقصد انتقال</body>") }),
+        );
+    tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
+
+    let dir = std::env::temp_dir().join(format!("paida-redirect-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::open(&dir).unwrap();
+    crawl::add_seed(&store, &base).unwrap();
+    let opts = crawl::Options {
+        delay: Duration::ZERO,
+        max_depth: 1,
+        ..Default::default()
+    };
+    crawl::crawl(&store, &Fetcher::new(true).unwrap(), &opts)
+        .await
+        .unwrap();
+    assert_eq!(store.stats().unwrap().pages, 2);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

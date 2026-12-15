@@ -9,6 +9,7 @@ pub mod fresh;
 pub mod index;
 pub mod lang;
 pub mod normalize;
+pub mod priority;
 pub mod sitemap;
 pub mod spam;
 pub mod store;

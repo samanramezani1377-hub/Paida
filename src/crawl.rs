@@ -12,6 +12,7 @@ use url::Url;
 use crate::extract::{Page, decode, extract, normalize_url};
 use crate::fetch::{Fetcher, Response};
 use crate::lang;
+use crate::priority::{self, Line};
 use crate::sitemap;
 use crate::spam;
 use crate::store::{Doc, Store};
@@ -280,6 +281,11 @@ const BATCH: usize = 10;
 /// With a longer crawl delay than this, a task fetches only one URL.
 const SLOW_DELAY: Duration = Duration::from_secs(2);
 
+/// Redirects followed in a row before the chain is given up.
+const MAX_REDIRECTS: u32 = 5;
+/// Turns after which a site's weight is worked out again.
+const WEIGHT_TURNS: u32 = 20;
+
 /// robots.txt rules per origin (scheme + host + port).
 type RuleCache = HashMap<String, Rules>;
 
@@ -468,13 +474,27 @@ fn same_site(a: &str, b: &str) -> bool {
 }
 
 /// Puts sites that got new URLs in line, unless they are already there.
-fn enqueue_sites(store: &Store, ready: &mut VecDeque<String>, queued: &mut HashSet<String>) {
+fn enqueue_sites(store: &Store, line: &mut Line) {
     for host in store.take_queued() {
-        let site = site_key(&host).to_string();
-        if queued.insert(site.clone()) {
-            ready.push_back(site);
-        }
+        line.push(site_key(&host).to_string());
     }
+}
+
+/// A site's weight, remembered for some turns.
+fn site_weight(
+    store: &Store,
+    weights: &mut HashMap<String, (f64, u32)>,
+    site: &str,
+) -> Result<f64> {
+    if let Some((weight, left)) = weights.get_mut(site)
+        && *left > 0
+    {
+        *left -= 1;
+        return Ok(*weight);
+    }
+    let weight = priority::weight(&store.site_stats(site)?);
+    weights.insert(site.to_string(), (weight, WEIGHT_TURNS));
+    Ok(weight)
 }
 
 /// Returns the number of URLs attempted.
@@ -492,24 +512,21 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     };
     let mut reading = 0;
     drop_stored_challenges(store)?;
-    // When each site last had a turn, kept between runs.
-    let turns = store.turns()?;
     // Sites waiting for a turn. All hosts are scanned once, here; after that
     // only the site whose turn it is gets queried.
     let mut scheduling = std::time::Instant::now();
-    let mut ready: VecDeque<String> = VecDeque::new();
-    let mut queued: HashSet<String> = HashSet::new();
+    // Positions are kept between runs, so no run starts from the same sites.
+    let mut line = Line::new(store.turns()?);
+    let mut sites: Vec<String> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
     for (_, host, _) in store.due(1, usize::MAX)? {
         let site = site_key(&host).to_string();
-        if queued.insert(site.clone()) {
-            ready.push_back(site);
+        if seen.insert(site.clone()) {
+            sites.push(site);
         }
     }
-    // Least recently served first, or the sites at the front of the list
-    // take every slot and the others are never reached.
-    ready
-        .make_contiguous()
-        .sort_by_key(|site| turns.get(site).copied().unwrap_or(0));
+    line.start(sites);
+    let mut weights: HashMap<String, (f64, u32)> = HashMap::new();
     let mut scheduled = scheduling.elapsed();
     store.take_queued();
     // URLs attempted or in flight.
@@ -544,18 +561,19 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             });
         }
         scheduling = std::time::Instant::now();
-        for _ in 0..ready.len() {
+        // Sites busy with their sitemap go back in line after this round.
+        let mut held = Vec::new();
+        for _ in 0..line.len() {
             if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
                 break;
             }
-            let Some(site) = ready.pop_front() else {
+            let Some((at, site)) = line.pop() else {
                 break;
             };
             if busy.contains(&site) {
-                ready.push_back(site);
+                held.push(site);
                 continue;
             }
-            queued.remove(&site);
             let mut jobs = Vec::new();
             for (url, depth) in store.due_site(&site, BATCH.min(opts.max_pages - reserved))? {
                 match Url::parse(&url) {
@@ -570,7 +588,8 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             let sent = jobs.len();
             reserved += sent;
             busy.insert(site.clone());
-            store.take_turn(&site)?;
+            let weight = site_weight(store, &mut weights, &site)?;
+            store.save_turn(&site, line.served(&site, at, weight))?;
             let rules = cache.remove(&site).unwrap_or_default();
             let (fetcher, delay) = (fetcher.clone(), opts.delay);
             tasks.spawn(async move {
@@ -582,6 +601,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     rules,
                 }
             });
+        }
+        for site in held {
+            line.push(site);
         }
         scheduled += scheduling.elapsed();
         let Some(finished) = tasks.join_next().await else {
@@ -598,7 +620,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         store.begin()?;
                         queue_sitemap_pages(store, &host, pages, opts.max_depth)?;
                         store.commit()?;
-                        enqueue_sites(store, &mut ready, &mut queued);
+                        enqueue_sites(store, &mut line);
                     }
                     None => store.sitemap_later(&host, 6 * 3600)?,
                 }
@@ -618,16 +640,15 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         // A slow site hands back the URLs it did not fetch.
         reserved -= sent - results.len();
         busy.remove(&site);
-        // To the back of the line; it is dropped there if nothing is due.
-        if queued.insert(site.clone()) {
-            ready.push_back(site.clone());
-        }
+        // Back in line; it is dropped there if nothing is due.
+        line.push(site.clone());
         cache.insert(site, rules);
         // One transaction for the batch instead of one for every link.
         store.begin()?;
         for (url, depth, outcome) in results {
             match outcome {
                 Outcome::Page(page, status) => {
+                    store.clear_redirect_hops(url.as_str())?;
                     let own = url.host_str().unwrap_or_default();
                     if needs_language_check(store, own)?
                         && lang::is_persian(&[&page.title, &page.description, &page.text])
@@ -682,7 +703,6 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     }
                 }
                 Outcome::Redirect(next) => {
-                    // Depth grows, so redirect loops and chains end.
                     if let (Some(from), Some(to)) = (url.host_str(), next.host_str())
                         && from != to
                         && same_site(from, to)
@@ -690,8 +710,14 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     {
                         store.add_seed(to, next.as_str())?;
                     }
-                    let from = url.host_str().unwrap_or_default();
-                    follow(store, &next, depth + 1, opts.max_depth, from)?;
+                    // A redirect is not a step deeper into the site. Its own
+                    // count ends loops and endless chains.
+                    let hops = store.redirect_hops(url.as_str())? + 1;
+                    if hops <= MAX_REDIRECTS {
+                        store.set_redirect_hops(next.as_str(), hops)?;
+                        let from = url.host_str().unwrap_or_default();
+                        follow(store, &next, depth, opts.max_depth, from)?;
+                    }
                     store.remove(url.as_str(), 301, "redirect")?;
                 }
                 Outcome::Unreachable(why) => {
@@ -711,7 +737,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             }
         }
         store.commit()?;
-        enqueue_sites(store, &mut ready, &mut queued);
+        enqueue_sites(store, &mut line);
     }
     eprintln!("scheduler: {scheduled:.1?} of {:.1?}", started.elapsed());
     Ok(reserved)

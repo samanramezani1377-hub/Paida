@@ -9,6 +9,8 @@ use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
 
+use crate::priority::SiteStats;
+
 const SCHEMA: &str = "
 PRAGMA journal_mode=WAL;
 PRAGMA synchronous=NORMAL;
@@ -31,7 +33,10 @@ CREATE TABLE IF NOT EXISTS turns(
   site TEXT PRIMARY KEY, turn INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sitemap_runs(
   host TEXT PRIMARY KEY, next_fetch INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS turns_turn ON turns(turn);
+CREATE TABLE IF NOT EXISTS redirect_hops(
+  url TEXT PRIMARY KEY, hops INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS urls_fetched ON urls(host, hash)
+  WHERE fetched_at IS NOT NULL;
 CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
 CREATE INDEX IF NOT EXISTS urls_host_due ON urls(host, next_fetch, depth);
@@ -136,6 +141,17 @@ impl Store {
                  UPDATE urls SET fetched_at = NULL, next_fetch = 0, error = NULL
                    WHERE error = 'no text';
                  PRAGMA user_version = 1;
+                 COMMIT;",
+            )?;
+        }
+        // Redirect targets past the depth limit used to be lost: read the
+        // redirecting addresses again, once.
+        if version < 2 {
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 UPDATE urls SET fetched_at = NULL, next_fetch = 0, error = NULL
+                   WHERE error = 'redirect';
+                 PRAGMA user_version = 2;
                  COMMIT;",
             )?;
         }
@@ -366,21 +382,76 @@ impl Store {
             .collect())
     }
 
-    /// The turn number each site last had.
+    /// Each site's saved position in the crawl line.
     pub fn turns(&self) -> Result<HashMap<String, i64>> {
         let mut q = self.db.prepare("SELECT site, turn FROM turns")?;
         let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Gives `site` the next turn number and returns it.
-    pub fn take_turn(&self, site: &str) -> Result<i64> {
-        let mut q = self.db.prepare_cached(
-            "INSERT OR REPLACE INTO turns(site, turn)
-             VALUES(?1, (SELECT COALESCE(MAX(turn), 0) + 1 FROM turns))
-             RETURNING turn",
+    pub fn save_turn(&self, site: &str, turn: i64) -> Result<()> {
+        let mut q = self
+            .db
+            .prepare_cached("INSERT OR REPLACE INTO turns(site, turn) VALUES(?1, ?2)")?;
+        q.execute(params![site, turn])?;
+        Ok(())
+    }
+
+    /// What decides a site's share of the crawl (with and without `www.`).
+    pub fn site_stats(&self, site: &str) -> Result<SiteStats> {
+        let mut stats = SiteStats {
+            inbound: self.inbound_sites(site)?,
+            ..SiteStats::default()
+        };
+        let mut counts = self.db.prepare_cached(
+            "SELECT COUNT(*), COUNT(hash) FROM urls INDEXED BY urls_fetched
+             WHERE host = ?1 AND fetched_at IS NOT NULL",
         )?;
-        Ok(q.query_row([site], |r| r.get(0))?)
+        // A sample is enough, and the queue of a host can be very long.
+        let mut unread = self.db.prepare_cached(
+            "SELECT COUNT(*), COALESCE(SUM(instr(url, '?') > 0), 0) FROM (
+               SELECT url FROM urls INDEXED BY urls_new
+               WHERE host = ?1 AND fetched_at IS NULL AND failures = 0 LIMIT 200)",
+        )?;
+        let (mut sampled, mut with_query) = (0_i64, 0_i64);
+        for host in twins(site) {
+            let (fetched, stored): (i64, i64) =
+                counts.query_row([&host], |r| Ok((r.get(0)?, r.get(1)?)))?;
+            stats.fetched += fetched;
+            stats.stored += stored;
+            let (n, q): (i64, i64) = unread.query_row([&host], |r| Ok((r.get(0)?, r.get(1)?)))?;
+            sampled += n;
+            with_query += q;
+            stats.trusted |= self.is_trusted(&host)?;
+        }
+        if sampled > 0 {
+            stats.query_share = with_query as f64 / sampled as f64;
+        }
+        Ok(stats)
+    }
+
+    /// Redirects followed to reach `url`.
+    pub fn redirect_hops(&self, url: &str) -> Result<u32> {
+        let mut q = self
+            .db
+            .prepare_cached("SELECT hops FROM redirect_hops WHERE url = ?1")?;
+        Ok(q.query_row([url], |r| r.get(0)).optional()?.unwrap_or(0))
+    }
+
+    pub fn set_redirect_hops(&self, url: &str, hops: u32) -> Result<()> {
+        let mut q = self
+            .db
+            .prepare_cached("INSERT OR REPLACE INTO redirect_hops(url, hops) VALUES(?1, ?2)")?;
+        q.execute(params![url, hops])?;
+        Ok(())
+    }
+
+    pub fn clear_redirect_hops(&self, url: &str) -> Result<()> {
+        let mut q = self
+            .db
+            .prepare_cached("DELETE FROM redirect_hops WHERE url = ?1")?;
+        q.execute([url])?;
+        Ok(())
     }
 
     /// Stored pages without a title.
