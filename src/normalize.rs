@@ -6,8 +6,13 @@ pub const ZWNJ: char = '\u{200c}';
 
 const PREFIXES: [&str; 2] = ["می", "نمی"];
 const SUFFIXES: [&str; 5] = ["ها", "های", "هایی", "تر", "ترین"];
-const STEM_SUFFIXES: [&str; 16] = ["هایی", "های", "ترین", "ها", "تر", "اند", "ان", "ات", "ند", "یم", "ید", "ام", "ای", "م", "ی", "د"];
-const STEM_EXCEPTIONS: [&str; 12] = ["ایران", "ایرانی", "تنها", "رها", "خیلی", "یعنی", "برای", "روی", "یکی", "حتی", "ولی", "موسیقی"];
+const STEM_SUFFIXES: [&str; 16] = [
+    "هایی", "های", "ترین", "ها", "تر", "اند", "ان", "ات", "ند", "یم", "ید", "ام", "ای", "م", "ی",
+    "د",
+];
+const STEM_EXCEPTIONS: [&str; 12] = [
+    "ایران", "ایرانی", "تنها", "رها", "خیلی", "یعنی", "برای", "روی", "یکی", "حتی", "ولی", "موسیقی",
+];
 
 fn map_char(c: char) -> Option<char> {
     Some(match c {
@@ -30,8 +35,12 @@ fn map_char(c: char) -> Option<char> {
 
 /// Conservative Persian suffix stripping shared by indexing and querying.
 fn stem(word: &str) -> Option<&str> {
-    if STEM_EXCEPTIONS.contains(&word) { return None; }
-    STEM_SUFFIXES.iter().find_map(|suffix| word.strip_suffix(suffix))
+    if STEM_EXCEPTIONS.contains(&word) {
+        return None;
+    }
+    STEM_SUFFIXES
+        .iter()
+        .find_map(|suffix| word.strip_suffix(suffix))
         .map(|rest| rest.trim_end_matches(ZWNJ))
         .filter(|rest| rest.chars().count() >= 3)
 }
