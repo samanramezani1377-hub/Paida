@@ -2,6 +2,9 @@
 
 use std::collections::HashMap;
 
+/// Increment only when indexed text produced by normalization changes semantically.
+pub const NORMALIZER_VERSION: &str = "1";
+
 pub const ZWNJ: char = '\u{200c}';
 
 const PREFIXES: [&str; 2] = ["می", "نمی"];
