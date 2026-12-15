@@ -497,7 +497,7 @@ mod tests {
         assert_eq!(partial_minimum(3), 2);
         assert_eq!(partial_minimum(4), 2);
         assert_eq!(partial_minimum(5), 3);
-        assert_eq!(partial_minimum(16), 15);
+        assert_eq!(partial_minimum(16), 8);
     }
 
     #[test]
