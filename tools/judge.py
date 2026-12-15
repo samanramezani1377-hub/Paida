@@ -10,16 +10,93 @@ import hashlib
 import json
 import re
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 MODEL = "BAAI/bge-reranker-v2-m3"
 RELEVANT = 0.5
 TOP = 5
 OUT = Path("judged")
-# Queries whose answers go stale, and years that are no longer current.
-TIMELY = ("امروز", "فردا", "امشب", "این ماه", "اخبار", "قیمت", "نتایج", "امسال")
-OLD_YEAR = re.compile(r"(13[5-9]\d|140[0-4]|20[01]\d|202[0-4])")
+# Queries likely to need current information. Freshness is audited separately
+# from semantic relevance so the two signals are never conflated.
+TIMELY = (
+    "امروز", "فردا", "امشب", "دیشب", "این ماه", "ماه جاری", "اخبار",
+    "قیمت", "نتایج", "نتیجه", "امسال", "جدید", "آخرین", "به‌روز", "به روز",
+    "نرخ", "تقویم", "تعطیلی", "زنده", "پخش زنده", "ثبت نام", "ثبت‌نام",
+    "مهلت", "کارنامه", "جدول",
+)
+YEAR_PATTERN = re.compile(r"(?<!\\d)(13\\d{2}|14\\d{2}|19\\d{2}|20\\d{2})(?!\\d)")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+
+def current_persian_year(today=None):
+    today = today or date.today()
+    # Approximate Nowruz boundary; sufficient for year-level freshness auditing.
+    return today.year - (621 if (today.month, today.day) >= (3, 21) else 622)
+
+
+def is_time_sensitive(query):
+    return any(term in query for term in TIMELY)
+
+
+def freshness_evidence(hit, today=None):
+    title_years = [int(value) for value in YEAR_PATTERN.findall(hit.get("title", "").translate(DIGITS))]
+    excerpt_years = [int(value) for value in YEAR_PATTERN.findall(hit.get("excerpt", "").translate(DIGITS))]
+    years = title_years or excerpt_years
+    source = "title" if title_years else "excerpt" if excerpt_years else None
+    if not years:
+        return {"status": "undated", "year": None, "source": None}
+
+    def to_persian_year(year):
+        if 1300 <= year <= 1499:
+            return year
+        if 1900 <= year <= 2099:
+            return year - 621
+        return None
+
+    dated = [(year, to_persian_year(year)) for year in years]
+    dated = [(year, py) for year, py in dated if py is not None]
+    if not dated:
+        return {"status": "undated", "year": None, "source": source}
+    year, persian_year = max(dated, key=lambda item: item[1])
+    status = "current" if persian_year >= current_persian_year(today) else "old"
+    return {"status": status, "year": year, "source": source}
+
+
+def freshness_audit(rows):
+    timely = [r for r in rows if r.get("time_sensitive", is_time_sensitive(r["query"]))]
+    if not timely:
+        return ["time-sensitive queries 0; no freshness audit applicable"]
+
+    states = []
+    for row in timely:
+        states.append(row.get("freshness", [{}])[0].get(
+            "status", "no_result" if not row["hits"] else "undated"
+        ))
+    current = states.count("current")
+    old = states.count("old")
+    undated = states.count("undated")
+    no_result = states.count("no_result")
+    top5_current = sum(
+        any(item.get("status") == "current" for item in r.get("freshness", [])[:5])
+        for r in timely
+    )
+    lines = [
+        f"time-sensitive queries {len(timely)}; first result: current-year evidence "
+        f"{current}, older-year evidence {old}, undated {undated}, no result {no_result}",
+        f"top five contain at least one current-year date: {top5_current}/{len(timely)}",
+    ]
+    for row, state in zip(timely, states):
+        if state in ("old", "undated", "no_result"):
+            evidence = row.get("freshness", [{}])[0]
+            year = evidence.get("year")
+            source = evidence.get("source") or "-"
+            title = row["hits"][0]["title"][:100] if row["hits"] else "no results"
+            lines.append(
+                f"{state}: {row['query']} | year={year if year is not None else '-'} "
+                f"source={source} | {title}"
+            )
+    return lines
 
 
 def passages(hit):
@@ -107,14 +184,6 @@ def measure(rows):
             f"{top1}/{len(rows)}, share of top 5 relevant {p5:.2f}, MRR {mrr:.3f}")
 
 
-def stale(rows):
-    timely = [r for r in rows if any(w in r["query"] for w in TIMELY)]
-    old = [
-        r for r in timely
-        if r["hits"] and OLD_YEAR.search(r["hits"][0]["title"].translate(DIGITS))
-    ]
-    return f"timely queries with an old year in the first title: {len(old)}/{len(timely)}"
-
 
 def block(r):
     lines = [r["query"]]
@@ -130,15 +199,27 @@ def main():
     results = json.loads(Path("report/results.json").read_text(encoding="utf-8"))
     # Judge every query in the evaluation set; only the top TOP hits per query.
     results = [{**r, "hits": r["hits"][:TOP]} for r in results]
+    query_texts = [r["query"] for r in results]
+    if len(query_texts) != len(set(query_texts)):
+        raise ValueError("Duplicate query texts found in report/results.json")
     scores = score_all(results)
     for r in results:
         r["scores"] = [max(scores[key(r["query"], t)] for t in passages(h)) for h in r["hits"]]
         r["first"] = next((i for i, s in enumerate(r["scores"], 1) if s >= RELEVANT), None)
+        r["time_sensitive"] = is_time_sensitive(r["query"])
+        r["freshness"] = [freshness_evidence(h) for h in r["hits"]]
     groups = defaultdict(list)
     for r in results:
         groups[r["category"]].append(r)
-    summary = [measure(results), stale(results)]
+    summary = [measure(results), freshness_audit(results)[0]]
     summary += [f"{name}: {measure(rows)}" for name, rows in groups.items()]
+    summary += [
+        f"freshness {name}: " + ", ".join(
+            f"{state} {sum(1 for r in rows if r.get('time_sensitive') and r.get('freshness', [{}])[0].get('status', 'no_result' if not r['hits'] else 'undated') == state)}"
+            for state in ("current", "old", "undated", "no_result")
+        )
+        for name, rows in groups.items() if any(r.get("time_sensitive") for r in rows)
+    ]
 
     old = Path("previous/judged.json")
     if old.exists():
@@ -155,7 +236,10 @@ def main():
                     "gained: " + ("; ".join(gained) or "none")]
 
     weak = [r for r in results if not r["first"]]
-    report = "## Summary\n\n```\n" + "\n".join(summary) + "\n```\n\n"
+    freshness_lines = freshness_audit(results)
+    report = "## Summary\\n\\n```\\n" + "\\n".join(summary) + "\\n```\\n\\n"
+    report += "## Freshness audit (explicit year evidence)\\n\\n```\\n"
+    report += "\\n".join(freshness_lines) + "\\n```\\n\\n"
     report += f"## No relevant result ({len(weak)})\n\n```\n"
     report += "\n".join(block(r) for r in weak) + "\n```\n\n"
     report += "## Every other query\n\n```\n"
