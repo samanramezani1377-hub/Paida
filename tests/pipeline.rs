@@ -118,8 +118,10 @@ async fn failing_site_is_left_alone_after_three_failures() {
         .route(
             "/",
             get(|| async {
-                html(r#"<title>خانه</title><body><a href="/a">a</a><a href="/b">b</a>
-                <a href="/c">c</a><a href="/d">d</a></body>"#)
+                html(
+                    r#"<title>خانه</title><body><a href="/a">a</a><a href="/b">b</a>
+                <a href="/c">c</a><a href="/d">d</a></body>"#,
+                )
             }),
         )
         .route("/a", get(broken))
