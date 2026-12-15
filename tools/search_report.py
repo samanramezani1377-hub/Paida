@@ -28,7 +28,8 @@ def add_excerpts(db, results):
     """The start of each returned page, for the judge. Not put in report.md."""
     done = {}
     for r in results:
-        for h in r["hits"]:
+        # The judge evaluates only the top five hits; avoid decompressing 6-10.
+        for h in r["hits"][:5]:
             url = h["url"]
             if url not in done:
                 row = db.execute("SELECT text_z FROM urls WHERE url = ?", (url,)).fetchone()
