@@ -6,7 +6,6 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use anyhow::Result;
 use serde::Serialize;
-use sha2::{Digest, Sha256};
 use tantivy::collector::TopDocs;
 use tantivy::query::{BooleanQuery, BoostQuery, Occur, PhraseQuery, Query, TermQuery};
 use tantivy::schema::{
@@ -15,7 +14,7 @@ use tantivy::schema::{
 use tantivy::{Index, TantivyDocument, Term, doc};
 
 use crate::fresh;
-use crate::normalize::{compound_parts, for_index, for_query};
+use crate::normalize::{NORMALIZER_VERSION, compound_parts, for_index, for_query};
 use crate::spam;
 use crate::store::{Store, now};
 
@@ -324,13 +323,11 @@ impl SearchIndex {
     /// keeps already completed batches clean and continues with the remaining
     /// rows. A new normalizer version starts a fresh pass.
     pub fn rebuild(&self, store: &Store) -> Result<usize> {
-        let digest = Sha256::digest(include_bytes!("normalize.rs"));
-        let version: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
-        if !store.begin_reindex(&version)? {
+        if !store.begin_reindex(NORMALIZER_VERSION)? {
             return Ok(0);
         }
         let total = self.update(store)?;
-        if !store.finish_reindex(&version)? {
+        if !store.finish_reindex(NORMALIZER_VERSION)? {
             anyhow::bail!("reindex did not finish: dirty pages remain");
         }
         Ok(total)
