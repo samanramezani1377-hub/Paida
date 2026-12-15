@@ -49,6 +49,20 @@ class FreshnessTests(unittest.TestCase):
         )
         self.assertEqual(result, {"status": "current", "year": 1405, "source": "excerpt"})
 
+    def test_month_day_without_year_is_inferred(self):
+        hit = {"title": "قیمت دلار امروز ۲۳ آذر"}
+        self.assertEqual(freshness_evidence(hit, self.today),
+            {"status": "current", "year": 1405, "source": "title"})
+
+    def test_unanchored_number_is_not_a_date(self):
+        hit = {"title": "اخبار پرسپولیس: 1342"}
+        self.assertEqual(freshness_evidence(hit, self.today),
+            {"status": "undated", "year": None, "source": None})
+
+    def test_future_month_day_uses_previous_plausible_year(self):
+        hit = {"title": "خبر ۱۲ دی"}
+        self.assertEqual(freshness_evidence(hit, self.today)["status"], "old")
+
     def test_undated_result(self):
         self.assertEqual(
             freshness_evidence({"title": "صفحه اصلی"}, self.today)["status"],
