@@ -950,6 +950,10 @@ mod tests {
         assert_eq!(store.dirty(10).unwrap().len(), 1);
         store.mark_clean(std::slice::from_ref(&doc.url)).unwrap();
 
+        // Simulate a process restart: the checkpoint lives in SQLite.
+        drop(store);
+        let store = Store::open(&dir).unwrap();
+
         // A retry must preserve completed batches instead of dirtying them again.
         assert!(store.begin_reindex("v1").unwrap());
         assert!(store.dirty(10).unwrap().is_empty());
