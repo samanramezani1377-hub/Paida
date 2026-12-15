@@ -65,10 +65,27 @@ jobs:
       # A full rebuild is only needed when the normalizer itself changed.
       - name: reindex if the normalizer changed
         run: |
-          now=$(sha256sum src/normalize.rs | cut -d' ' -f1)
-          if [ "$(cat data/normalizer.sha 2>/dev/null)" != "$now" ]; then
+          set -euo pipefail
+          version=$(sed -n 's/^pub const NORMALIZER_VERSION: &str = "\([^"]*\)";$/\1/p' src/normalize.rs)
+          if [ -z "$version" ]; then
+            echo "::error::NORMALIZER_VERSION is missing from src/normalize.rs"
+            exit 1
+          fi
+          marker=data/normalizer.version
+          stored=$(cat "$marker" 2>/dev/null || true)
+          # Migrate the old source-hash marker without forcing a one-time full
+          # rebuild when it proves the current normalizer was already indexed.
+          if [ -z "$stored" ] && [ -f data/normalizer.sha ]; then
+            legacy=$(cat data/normalizer.sha)
+            current_hash=$(sha256sum src/normalize.rs | cut -d' ' -f1)
+            if [ "$legacy" = "$current_hash" ]; then
+              stored="$version"
+              printf '%s\n' "$version" > "$marker"
+            fi
+          fi
+          if [ "$stored" != "$version" ]; then
             ./target/release/paida reindex
-            echo "$now" > data/normalizer.sha
+            printf '%s\n' "$version" > "$marker"
           fi
       # Preserve the SQLite reindex checkpoint even when the rebuild fails.
       - name: nothing lost
