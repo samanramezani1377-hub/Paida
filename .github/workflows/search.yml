@@ -1,12 +1,6 @@
-# Runs the queries against the accumulated data, without crawling, and reports
-# the top results so they can be judged by eye.
+# Manual search inspection only. Automatic quality evaluation is handled by Judge.
 name: Search
 on:
-  push:
-    paths: ["queries/**", "src/**", "tools/**", ".github/workflows/search.yml"]
-  workflow_run:
-    workflows: ["Measure", "Crawl"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       query:
@@ -29,16 +23,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
           test -n "$id"
           gh run download "$id" -n paida-data -D data
-      # The last report, to show what got better or worse since then.
+      # Restore the previous report for a manual side-by-side comparison.
       - name: restore previous report
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=search-report&per_page=30" \
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=search-report&per_page=100" \
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
           if [ -n "$id" ]; then
             gh run download "$id" -n search-report -D previous || echo "::warning::previous report not downloaded"
