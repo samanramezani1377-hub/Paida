@@ -2,7 +2,7 @@
 
 ```
 relevant in top 5 465/471, first result relevant 421/471, share of top 5 relevant 0.84, MRR 0.934
-time-sensitive queries 137; first result: current-year evidence 84, older-year evidence 15, undated 38, no result 0
+time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 15, undated 37, no result 0
 economy: relevant in top 5 45/46, first result relevant 42/46, share of top 5 relevant 0.87, MRR 0.946
 shopping: relevant in top 5 43/44, first result relevant 32/44, share of top 5 relevant 0.70, MRR 0.830
 cars: relevant in top 5 33/33, first result relevant 26/33, share of top 5 relevant 0.76, MRR 0.865
@@ -23,19 +23,19 @@ freshness shopping: current 15, old 0, undated 9, no_result 0
 freshness cars: current 12, old 1, undated 5, no_result 0
 freshness video: current 3, old 1, undated 0, no_result 0
 freshness sport: current 2, old 3, undated 4, no_result 0
-freshness education: current 7, old 4, undated 7, no_result 0
+freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 2, old 2, undated 2, no_result 0
 freshness news: current 9, old 2, undated 7, no_result 0
 same queries now: relevant in top 5 465/471, first result relevant 421/471, share of top 5 relevant 0.84, MRR 0.934
-before: relevant in top 5 461/471, first result relevant 421/471, share of top 5 relevant 0.83, MRR 0.931
+before: relevant in top 5 465/471, first result relevant 421/471, share of top 5 relevant 0.84, MRR 0.934
 lost: none
-gained: قیمت فرش ماشینی; قیمت تخت خواب; خرید چادر مسافرتی; قیمت نیسان آبی
+gained: none
 ```
 
 ## Freshness audit (explicit or inferred Jalali date evidence)
 
 ```
-time-sensitive queries 137; first result: current-year evidence 84, older-year evidence 15, undated 38, no result 0
+time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 15, undated 37, no result 0
 top five contain at least one current-year date: 130/137
 undated: شاخص بورس امروز | year=- source=- | شاخص بورس امروز از ۱۰ میلیون واحد عبور کرد - ایمنا
 old: نرخ تورم ایران | year=1399 source=excerpt | نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه
@@ -63,7 +63,6 @@ old: اخبار پرسپولیس | year=1404 source=excerpt | آخرین اخب�
 old: اخبار استقلال | year=1404 source=excerpt | آخرین اخبار - استقلال
 old: جدول لالیگا | year=1398 source=title | صدر جدول لالیگا در انحصار بارسلونا در سال 2019
 undated: نمونه سوال امتحان نهایی | year=- source=- | دوره آموزش ریاضیات گسسته | درسنامه کامل + حل سؤالات امتحان نهایی - دانشجویار
-undated: ثبت نام دانشگاه آزاد | year=- source=- | ورود به سایت آزمون دانشگاه آزاد azmoon.iau.ac.ir +راهنما ثبت نام
 undated: اخبار بازنشستگان | year=- source=- | آخرین اخبار - بازنشستگان تامین اجتماعی
 old: اخبار خودرو | year=1404 source=excerpt | آخرین اخبار - خودرو
 undated: قیمت دوج کوین | year=- source=- | قیمت دوج کوین DOGE | نوبیتکس
@@ -237,7 +236,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.97 تشک رویال اصل | مرجع خرید تشک طبی از کارخانه در ایران | https://www.royaloriginal.ir/
   0.99 خرید تشک طبی رویال با قیمت مناسب - انتخابی مطمئن | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B1%D9%88%DB%8C%D8%A7%D9%84
   1.00 تشک طبی | خرید بهترین تشک طبی و ارتوپدی با قیمت مناسب | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B7%D8%A8%DB%8C
-  0.93 تشک طبی بهتره یا طبی فنری؟ - MaMaGram | ماماگرام | http://mamagram.ir/6623/
+  0.98 تشک طبی ، با سال ها سابقه ، با کیفیتی بی همتا | https://khabaloo.com/
 خرید خودرو دست‌دوم
   0.97 خرید خودرو کارکرده | خرید خودرو دست دوم | خودرو۴۵ | https://khodro45.com/buy-car/?km=gt500
   0.01 قیمت طلا دست‌دوم امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023559/%D9%82%DB%8C%D9%85%D8%AA-%D8%B7%D9%84%D8%A7-%D8%AF%D8%B3%D8%AA-%D8%AF%D9%88
@@ -428,8 +427,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 خرید کتاب آنلاین با تخفیف | دانلود کتاب الکترونیکی و صوتی | https://taaghche.com/
   0.98 بهترین سایت های خرید کتاب در ایران به صورت آنلاین | تخفیفان | https://takhfifan.com/blog/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%b3%d8%a7%db%8c%d8%aa-%d9%87%d8%a7%db%8c-%d
   0.99 خرید آنلاین کتاب جهت تسهیل فرآیند کتاب خوانی و افزایش سرانه‌ی مطالعه | https://isic.ir/news/electronic-book/
+  0.82 آموزش خرید کتاب از سایت پایتخت کتاب | {ویدئو آموزش خرید} | https://www.paytakhteketab.com/how-to-buy/
   0.74 کتاب | خرید انواع کتاب داستانی و تخصصی با مناسب ترین قیمت | https://www.technolife.com/book
-  0.19 نمایشگاه کتاب - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%86%D9%85%D8%A7%DB%8C%D8%B4%DA%AF%D8%A7%D9%87+%DA%A9%D8%AA%D8%A7%D8%A8
 کتاب صوتی فارسی
   0.99 کتاب صوتی شعر فارسی | دانلود کتاب های صوتی شعر فارسی | https://fidibo.com/audiobooks/literature-poetry-persian
   0.97 کتاب صوتی داستان کوتاه فارسی | دانلود کتاب های صوتی داستان کوتاه فارسی | https://fidibo.com/audiobooks/story-persian-short-story
@@ -494,8 +493,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   1.00 بلیط قطار – خرید بلیط قطار | https://yazdatlashotel.ir/category/%d8%a8%d9%84%db%8c%d8%b7-%d9%82%d8%b7%d8%a7%d8%b1/
   0.67 بلیط قطار اندیمشک – ارزان‌ترین قیمت | https://www.flytoday.ir/train/andimeshk
-  0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
   0.88 خرید بلیط قطار تبریز با بهترین قیمت | https://www.flytoday.ir/train/tabriz
+  0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
 تور استانبول
   0.99 تور ارزان استانبول - ارزان ترین تور استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-inexpensive
   0.95 تور استانبول نوروز 1404 - تور عید استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-nowruz
@@ -672,8 +671,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.78 اکوموتیو - رسانه تخصصی اکوسیستم استارتاپی ایران | https://ecomotive.ir/
 اخبار امروز ایران
   0.01 اخبار بیت کوین امروز؛ آخرین اخبار BTC - آکادمی بیت پین | https://bitpin.ir/academy/news/btc/
-  0.96 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
   0.98 آخرین اخبار روز ایران و جهان ؛ خبرهای امروز | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/
+  0.96 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
   0.19 اخبار بورس امروز - ایمنا | https://www.imna.ir/tag/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D8%A8%D9%88%D8%B1%D8%B3+%D8%A7%D9%85%D8%B1%D9%88%D8%B2
   0.01 قیمت خودرو‌های ایران خودرو امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول قیمت‌ها | https://www.etemadonline.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-22/804133-%D9%82%DB
 اخبار زلزله
@@ -1337,8 +1336,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.05 راهنمای درس هشتم کتاب کار زبان هفتم | https://jalebfa.ir/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%af%d8%b1%d8%b3-%d9%87%d8%b4%d8%aa%d9%85-%da%
   0.65 خرید و دانلود کتاب‌های کمک درسی متوسطه اول + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D9%87-%D8%A7%D9%88%D9%84
 ثبت نام دانشگاه آزاد
-  0.95 ورود به سایت آزمون دانشگاه آزاد azmoon.iau.ac.ir +راهنما ثبت نام | https://khabarpu.com/s/azmoon.iau.ac.ir.htm
   0.86 آموزش ثبت نام در سامانه معیار دانشگاه آزاد - نماشا | https://www.namasha.com/v/eZegUPe8
+  0.95 ورود به سایت آزمون دانشگاه آزاد azmoon.iau.ac.ir +راهنما ثبت نام | https://khabarpu.com/s/azmoon.iau.ac.ir.htm
   0.81 آخرین اخبار دانشگاه آزاد اسلامی, پذیرش, ثبت‌نام, اطلاعیه‌ها | https://khabarpu.com/tags/education/universities/islamic-azad-university.html
   0.92 مهلت مجدد ثبت نام رشته‌های علوم پزشکی دانشگاه آزاد - سامانه دانشگاهیان | https://isic.ir/news/%d9%85%d9%87%d9%84%d8%aa-%d9%85%d8%ac%d8%af%d8%af-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%
   1.00 شروع ثبت‌نام جذب هیات علمی دانشگاه آزاد - سامانه دانشگاهیان | https://isic.ir/news/%d8%ab%d8%a8%d8%aa%e2%80%8c%d9%86%d8%a7%d9%85-%d8%ac%d8%b0%d8%a8-%d9%87%db%8c%d8%a7%d8%aa
@@ -1779,7 +1778,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.95 خرید اسباب بازی لگو و پازل رونزبرگر در فروشگاه فرابازی | farabazi.com | https://cymbaltarx.com/farabazicom/
   0.47 تعمیر اسباب بازی با کمترین قیمت - تعمیر اسباب بازی کنترلی | https://www.komakkar.com/repair-toy
   0.20 مقالات اسباب بازی - زومجی | https://www.zoomg.ir/toy-articles/
-  0.92 ماشین اسباب بازی، خرید انواع اسباب بازی ماشین | https://gooshishop.com/category/toy_car
+  0.90 خرید قسطی اسباب بازی بدون پیش پرداخت و ضامن | https://azkivam.com/category/art-culture/toys/
 خرید عسل طبیعی
   0.98 عسل طبیعی چگونه است؟ راهنمای تشخیص عسل اصل و خرید مطمئن | https://bahalmag.ir/natural-honey-guide/
   0.72 خواص عسل طبیعی را بهتر بشناسید | https://arga-mag.com/91367/%d8%ae%d9%88%d8%a7%d8%b5-%d8%b9%d8%b3%d9%84
@@ -2209,9 +2208,9 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 علائم افسردگی
   0.66 افسردگی در زنان چه علائمی دارد؟ | رویداد24 | https://www.rouydad24.ir/fa/news/468898/%D8%A7%D9%81%D8%B3%D8%B1%D8%AF%DA%AF%DB%8C-%D8%AF%D8%B1-%D8%B2%D9%86%D
   0.67 افسردگی در مردان چه علائمی دارد؟ | رویداد24 | https://www.rouydad24.ir/fa/news/468897/%D8%A7%D9%81%D8%B3%D8%B1%D8%AF%DA%AF%DB%8C-%D8%AF%D8%B1-%D9%85%D8%B1%D
-  0.94 علائم افسردگی را این ویتامین‌ها از ببرید! | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%84%D8%A7%D9%85%D8%AA-9/613242-%D8%B9%D9%84%D8%A7%D8%A6
   0.93 علائم افسردگی زنان متاهل چیست؟ دلایل بروز افسردگی - روان‌درمان | https://ravandarman.com/blog/married-women-and-depressive/
-  0.99 علائم افسردگی چیست؟ | مجله هومکا | https://www.homeca.ir/mag/healthy-life/mental-health/depression-symptoms
+  0.94 علائم افسردگی را این ویتامین‌ها از ببرید! | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%84%D8%A7%D9%85%D8%AA-9/613242-%D8%B9%D9%84%D8%A7%D8%A6
+  0.89 علائم افسردگی در مردان چیست؟ نشانه های مهم - روان‌درمان | https://ravandarman.com/blog/male-depression-symptoms/
 علائم کم کاری تیروئید
   0.99 علائم کم کاری تیروئید و نشانه های بروز این بیماری | https://arga-mag.com/117149/%d8%b9%d9%84%d8%a7%d8%a6%d9%85-%da%a9%d9%85-%da%a9%d8%a7%d8%b1%db%8c-%d8%aa%db%8c%
   1.00 تیروئید کم کار و علائم آن - مواد غذایی OAB | https://oab.ir/blog/hypothyroid-signs/
@@ -2418,7 +2417,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 رزرو هتل رشت با بهترین قیمت تا ۷۹٪ تخفیف - مِستربلیط | https://mrbilit.com/hotel/rasht
 بلیط هواپیما مشهد
   0.94 خرید بلیط هواپیما مشهد کیش | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D9%85%D8%B
-  0.93 خرید بلیط هواپیما مشهد دبی- بلیط دبی مشهد | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D9%85%D8%B
+  1.00 بلیط هواپیما تهران مشهد - بلیط هواپیما مشهد با ارزان ترین قیمت | فلای  | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D9%85%D8%B
   1.00 بلیط هواپیما مشهد؛ ارزانترین قیمت بلیط هواپیما مشهد رفت و برگشت | https://utravs.com/flight/Mashhad
   0.94 خرید اینترنتی بلیط هواپیما مشهد تبریز | اسنپ تریپ | https://www.snapptrip.com/flights/MHD_city/TBZ_city
   0.95 خرید اینترنتی بلیط هواپیما مشهد رشت | اسنپ تریپ | https://www.snapptrip.com/flights/MHD_city/RAS_city
