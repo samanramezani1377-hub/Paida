@@ -94,14 +94,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash tools/publish.sh report/report.md search.md
       - name: judge all queries
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
         run: |
           python3 tools/judge.py
           cat judged/summary.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - name: save judged report and resumable checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: judged-report
           path: judged/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
       - name: publish judged report
         env:
