@@ -58,6 +58,8 @@ class FreshnessTests(unittest.TestCase):
     def test_query_intent_detection(self):
         self.assertTrue(is_time_sensitive("نتایج کنکور سراسری"))
         self.assertTrue(is_time_sensitive("قیمت گوشی امروز"))
+        self.assertTrue(is_time_sensitive("منابع کنکور تجربی"))
+        self.assertTrue(is_time_sensitive("نمونه سوال امتحان نهایی"))
         self.assertFalse(is_time_sensitive("کارتون کودکانه"))
 
     def test_no_result_is_counted_without_index_error(self):
