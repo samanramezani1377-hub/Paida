@@ -9,12 +9,50 @@ const SUFFIXES: [&str; 5] = ["ها", "های", "هایی", "تر", "ترین"];
 const NOMINAL_SUFFIXES: [&str; 8] = ["هایی", "های", "ترین", "ها", "تر", "ان", "ات", "ی"];
 const VERB_SUFFIXES: [&str; 9] = ["اند", "ند", "یم", "ید", "ام", "ای", "م", "ی", "د"];
 const VERB_ROOTS: [&str; 22] = [
-    "رفت", "کرد", "گفت", "شد", "آمد", "دید", "داشت", "بود", "برد", "خوان", "نوشت",
-    "گذاشت", "خواست", "توان", "دان", "دار", "گیر", "کن", "گو", "رو", "آور", "ساز",
+    "رفت",
+    "کرد",
+    "گفت",
+    "شد",
+    "آمد",
+    "دید",
+    "داشت",
+    "بود",
+    "برد",
+    "خوان",
+    "نوشت",
+    "گذاشت",
+    "خواست",
+    "توان",
+    "دان",
+    "دار",
+    "گیر",
+    "کن",
+    "گو",
+    "رو",
+    "آور",
+    "ساز",
 ];
 const STEM_EXCEPTIONS: [&str; 20] = [
-    "ایران", "ایرانی", "تنها", "رها", "خیلی", "یعنی", "برای", "روی", "یکی", "حتی",
-    "ولی", "موسیقی", "فارسی", "عربی", "انگلیسی", "روسی", "ترکی", "فرانسوی", "آلمانی", "ایتالیایی",
+    "ایران",
+    "ایرانی",
+    "تنها",
+    "رها",
+    "خیلی",
+    "یعنی",
+    "برای",
+    "روی",
+    "یکی",
+    "حتی",
+    "ولی",
+    "موسیقی",
+    "فارسی",
+    "عربی",
+    "انگلیسی",
+    "روسی",
+    "ترکی",
+    "فرانسوی",
+    "آلمانی",
+    "ایتالیایی",
 ];
 
 fn map_char(c: char) -> Option<char> {
@@ -44,15 +82,26 @@ fn stem(word: &str) -> Option<&str> {
         return None;
     }
     let prefixed_verb = word.starts_with("می") || word.starts_with("نمی");
-    if prefixed_verb {
-        if let Some(root) = VERB_SUFFIXES.iter().find_map(|suffix| word.strip_suffix(suffix)) {
-            let root = root.trim_end_matches(ZWNJ);
-            if root.chars().count() >= 3 {
-                return Some(root);
-            }
-        }
-    } else if let Some(root) = VERB_SUFFIXES.iter().find_map(|suffix| word.strip_suffix(suffix)) {
-        if VERB_ROOTS.contains(&root) {
+    let prefixed_root = if prefixed_verb {
+        VERB_SUFFIXES.iter().find_map(|suffix| {
+            let root = word.strip_suffix(suffix)?.trim_end_matches(ZWNJ);
+            let base = root
+                .strip_prefix("نمی")
+                .or_else(|| root.strip_prefix("می"))?;
+            VERB_ROOTS.contains(&base).then_some(root)
+        })
+    } else {
+        None
+    };
+    if let Some(root) = prefixed_root {
+        return Some(root);
+    }
+    if !prefixed_verb {
+        if let Some(root) = VERB_SUFFIXES
+            .iter()
+            .find_map(|suffix| word.strip_suffix(suffix))
+            .filter(|root| VERB_ROOTS.contains(root))
+        {
             return Some(root);
         }
     }
