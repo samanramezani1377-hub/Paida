@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           latest() {
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$1&per_page=100" \
-              --jq '[.artifacts[] | select(.name == $1 and (.expired | not))] | sort_by(.created_at) | last | .workflow_run.id // empty' --arg name "$1"
+              --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty'
           }
           id=$(latest search-report)
           if [[ -n "$id" ]]; then
