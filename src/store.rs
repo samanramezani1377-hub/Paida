@@ -81,8 +81,6 @@ const ROBOTS_MAX_BYTES: usize = 512 * 1024;
 
 /// Linking sites whose anchor text is indexed for one page.
 const MAX_ANCHORS: i64 = 20;
-const MAX_PENDING_PER_HOST: i64 = 10_000;
-const MAX_PENDING_GLOBAL: i64 = 1_000_000;
 
 /// The addresses that mean the same page for anchor text. Sites link to a home
 /// page with and without `www.` and over both schemes.
@@ -280,23 +278,6 @@ impl Store {
             |r| r.get(0),
         )?;
         if exists {
-            return Ok(());
-        }
-        let host_full: bool = self.db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM urls INDEXED BY urls_new
-             WHERE host = ?1 AND fetched_at IS NULL AND failures = 0 LIMIT 1 OFFSET ?2)",
-            params![host, MAX_PENDING_PER_HOST - 1],
-            |r| r.get(0),
-        )?;
-        if host_full {
-            return Ok(());
-        }
-        let pending: i64 =
-            self.db
-                .query_row("SELECT pending FROM frontier_state WHERE id = 1", [], |r| {
-                    r.get(0)
-                })?;
-        if pending >= MAX_PENDING_GLOBAL {
             return Ok(());
         }
         let mut insert = self
