@@ -26,7 +26,57 @@ TIMELY = (
     "مهلت", "کارنامه", "جدول", "کنکور", "آزمون", "امتحان", "انتخاب رشته",
 )
 YEAR_PATTERN = re.compile(r"(?<!\d)(13\d{2}|14\d{2}|19\d{2}|20\d{2})(?!\d)")
+YEAR_CONTEXT = re.compile(r"(?:سال|سالِ)\s*(13\d{2}|14\d{2}|19\d{2}|20\d{2})")
+MONTHS = {"فروردین": 1, "اردیبهشت": 2, "خرداد": 3, "تیر": 4, "مرداد": 5, "شهریور": 6,
+          "مهر": 7, "آبان": 8, "آذر": 9, "دی": 10, "بهمن": 11, "اسفند": 12}
+MONTH_PATTERN = "|".join(MONTHS)
+MONTH_DAY = re.compile(rf"(?<!\d)(\d{{1,2}})\s*({MONTH_PATTERN})(?:\s*(13\d{{2}}|14\d{{2}}))?(?!\d)")
+DAY_MONTH = re.compile(rf"(?<!\d)({MONTH_PATTERN})\s*(\d{{1,2}})(?:\s*(13\d{{2}}|14\d{{2}}))?(?!\d)")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+FARVARDIN_1405 = 20533
+
+
+def jalali_epoch_day(year, month, day):
+    before_month = (month - 1) * 31 - max(month - 7, 0)
+    return FARVARDIN_1405 + (year - 1405) * 1461 // 4 + before_month + day - 1
+
+
+def explicit_year(value):
+    year = int(value)
+    if 1300 <= year <= 1499:
+        return year
+    if 1990 <= year <= 2099:
+        return year - 621
+    return None
+
+
+def date_evidence(text, today):
+    text = text.translate(DIGITS)
+    current_year = current_persian_year(today)
+    for pattern, reverse in ((MONTH_DAY, False), (DAY_MONTH, True)):
+        match = pattern.search(text)
+        if not match:
+            continue
+        if reverse:
+            month, day, year = match.groups()
+            month, day = MONTHS[month], int(day)
+        else:
+            day, month, year = match.groups()
+            day, month = int(day), MONTHS[month]
+        if not 1 <= day <= (31 if month <= 6 else 30):
+            continue
+        if year:
+            py = explicit_year(year)
+            if py is None: continue
+        else:
+            today_epoch = (today - date(1970, 1, 1)).days
+            candidates = [y for y in (current_year, current_year - 1)
+                if jalali_epoch_day(y, month, day) <= today_epoch + 1]
+            if not candidates: continue
+            py = max(candidates)
+        return py
+    match = YEAR_CONTEXT.search(text)
+    return explicit_year(match.group(1)) if match else None
 
 
 def current_persian_year(today=None):
@@ -40,27 +90,16 @@ def is_time_sensitive(query):
 
 
 def freshness_evidence(hit, today=None):
-    title_years = [int(value) for value in YEAR_PATTERN.findall(hit.get("title", "").translate(DIGITS))]
-    excerpt_years = [int(value) for value in YEAR_PATTERN.findall(hit.get("excerpt", "").translate(DIGITS))]
-    years = title_years or excerpt_years
-    source = "title" if title_years else "excerpt" if excerpt_years else None
-    if not years:
+    today = today or date.today()
+    evidence = date_evidence(hit.get("title", ""), today)
+    source = "title"
+    if evidence is None:
+        evidence = date_evidence(hit.get("excerpt", ""), today)
+        source = "excerpt"
+    if evidence is None:
         return {"status": "undated", "year": None, "source": None}
-
-    def to_persian_year(year):
-        if 1300 <= year <= 1499:
-            return year
-        if 1900 <= year <= 2099:
-            return year - 621
-        return None
-
-    dated = [(year, to_persian_year(year)) for year in years]
-    dated = [(year, py) for year, py in dated if py is not None]
-    if not dated:
-        return {"status": "undated", "year": None, "source": source}
-    year, persian_year = max(dated, key=lambda item: item[1])
-    status = "current" if persian_year >= current_persian_year(today) else "old"
-    return {"status": status, "year": year, "source": source}
+    status = "current" if evidence >= current_persian_year(today) else "old"
+    return {"status": status, "year": evidence, "source": source}
 
 
 def first_freshness_state(row):
@@ -242,7 +281,7 @@ def main():
     weak = [r for r in results if not r["first"]]
     freshness_lines = freshness_audit(results)
     report = "## Summary\n\n```\n" + "\n".join(summary) + "\n```\n\n"
-    report += "## Freshness audit (explicit year evidence)\n\n```\n"
+    report += "## Freshness audit (explicit or inferred Jalali date evidence)\n\n```\n"
     report += "\n".join(freshness_lines) + "\n```\n\n"
     report += f"## No relevant result ({len(weak)})\n\n```\n"
     report += "\n".join(block(r) for r in weak) + "\n```\n\n"
