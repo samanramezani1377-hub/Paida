@@ -136,10 +136,44 @@ pub fn title_day(title: &str) -> Option<i64> {
     written.or_else(numeric).or_else(month_only)
 }
 
+/// Gregorian year/month/day for a Unix-epoch day.
+fn gregorian_date(day: i64) -> (i64, i64, i64) {
+    let z = day + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let mut year = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let date = doy - (153 * mp + 2) / 5 + 1;
+    let month = mp + if mp < 10 { 3 } else { -9 };
+    year += if month <= 2 { 1 } else { 0 };
+    (year, month, date)
+}
+fn title_day_without_year(title: &str, today: i64) -> Option<i64> {
+    let words = split_digits(title);
+    let (gy, gm, gd) = gregorian_date(today);
+    let current_year = gy - if (gm, gd) >= (3, 21) { 621 } else { 622 };
+    let date = words.windows(2).find_map(|w| {
+        let day = w[0].parse().ok().filter(|d| (1..=31).contains(d))?;
+        Some((month_number(&w[1])?, day))
+    }).or_else(|| words.windows(2).find_map(|w| {
+        let day = w[1].parse().ok().filter(|d| (1..=31).contains(d))?;
+        Some((month_number(&w[0])?, day))
+    }))?;
+    let (month, day) = date;
+    if day > if month <= 6 { 31 } else { 30 } { return None; }
+    [current_year, current_year - 1].into_iter()
+        .map(|year| jalali_day(year, month, day))
+        .filter(|candidate| *candidate <= today + 1).max()
+}
 /// Score multiplier. Undated pages are left as they are.
 pub fn factor(title: &str, published: Option<i64>, today: i64) -> f32 {
-    // The date in the title is about the content; page dates are the fallback.
-    match title_day(title).or(published).map(|d| today - d) {
+    match title_day(title)
+        .or_else(|| title_day_without_year(title, today))
+        .or(published)
+        .map(|d| today - d)
+    {
         None => 1.0,
         Some(age) if age <= 2 => 1.5,
         Some(age) if age <= 14 => 1.2,
@@ -167,6 +201,14 @@ mod tests {
         assert_eq!(parse_date("2026-12-13T10:00:00+03:30"), Some(20800));
         assert_eq!(parse_date("1405-09-22"), Some(20800));
         assert_eq!(parse_date("yesterday"), None);
+    }
+
+    #[test]
+    fn month_day_without_year_uses_a_plausible_jalali_year() {
+        assert_eq!(title_day_without_year("خبر امروز ۲۳ آذر", 20_800), Some(20_801));
+        assert!(title_day_without_year("خبر ۱۲ دی", 20_800).unwrap() < 20_800);
+        assert!(title_day_without_year("خبر ۳۲ آذر", 20_800).is_none());
+        assert_eq!(factor("خبر ۲۳ آذر", None, 20_800), 1.5);
     }
 
     #[test]
