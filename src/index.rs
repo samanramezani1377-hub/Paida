@@ -324,7 +324,8 @@ impl SearchIndex {
     /// keeps already completed batches clean and continues with the remaining
     /// rows. A new normalizer version starts a fresh pass.
     pub fn rebuild(&self, store: &Store) -> Result<usize> {
-        let version = format!("{:x}", Sha256::digest(include_bytes!("normalize.rs")));
+        let digest = Sha256::digest(include_bytes!("normalize.rs"));
+        let version: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
         if !store.begin_reindex(&version)? {
             return Ok(0);
         }
