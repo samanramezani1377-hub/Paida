@@ -202,7 +202,6 @@ async fn robots_txt_is_kept_between_runs() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-
 #[test]
 fn search_improves_domain_matching_partial_precision_and_snippets() {
     let dir = std::env::temp_dir().join(format!("paida-search-quality-{}", std::process::id()));
@@ -256,8 +255,16 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
     assert_eq!(domain_hits.first().unwrap().url, "https://example.ir/");
 
     let partial_hits = index.search(&store, "کتاب شیراز آموزش", 0, 10).unwrap();
-    assert!(partial_hits.iter().any(|hit| hit.url == "https://partial.ir/"));
-    assert!(!partial_hits.iter().any(|hit| hit.url == "https://single.ir/"));
+    assert!(
+        partial_hits
+            .iter()
+            .any(|hit| hit.url == "https://partial.ir/")
+    );
+    assert!(
+        !partial_hits
+            .iter()
+            .any(|hit| hit.url == "https://single.ir/")
+    );
     let partial = partial_hits
         .iter()
         .find(|hit| hit.url == "https://partial.ir/")
