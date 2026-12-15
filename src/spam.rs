@@ -33,11 +33,17 @@ pub fn is_spam_host(host: &str) -> bool {
 }
 
 pub fn is_spam(host: &str, title: &str) -> bool {
-    if is_spam_host(host) {
-        return true;
-    }
+    if is_spam_host(host) { return true; }
     let title = format!(" {} ", for_query(title).join(" "));
     PHRASES.iter().any(|p| title.contains(p.as_str()))
+}
+pub fn is_spam_signals(host: &str, title: &str, text_chars: usize, outbound_links: usize) -> bool {
+    if is_spam(host, title) { return true; }
+    let thin_link_farm = outbound_links >= 45 && text_chars < 1_500;
+    let dense_links = outbound_links >= 25 && text_chars > 0
+        && outbound_links.saturating_mul(1_000) / text_chars.max(1) >= 25;
+    let very_thin = outbound_links >= 12 && text_chars < 250;
+    thin_link_farm || dense_links || very_thin
 }
 
 pub fn asks_about_it(terms: &[String]) -> bool {
@@ -56,6 +62,9 @@ mod tests {
         ));
         assert!(is_spam("behtarinbacklink.com", "قیمت گوشی"));
         assert!(!is_spam("digiato.com", "قیمت گوشی سامسونگ"));
+        assert!(is_spam_signals("a.ir", "صفحه", 100, 50));
+        assert!(is_spam_signals("a.ir", "فهرست", 500, 25));
+        assert!(!is_spam_signals("a.ir", "مقاله آموزشی", 8_000, 30));
         assert!(asks_about_it(&for_query("خرید بک لینک")));
         assert!(!asks_about_it(&for_query("قیمت گوشی")));
     }
