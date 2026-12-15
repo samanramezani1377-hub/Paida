@@ -284,6 +284,7 @@ async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
     match fetcher.get(url).await {
         Ok(Response::Redirect(next)) => Outcome::Redirect(normalize_url(next)),
         Ok(Response::Status(s @ (404 | 410))) => Outcome::Gone(s, "gone"),
+        Ok(Response::Status(403)) => Outcome::Challenge(403),
         Ok(Response::Status(s)) => Outcome::Failed(format!("HTTP {s}")),
         Ok(Response::Throttled(wait)) => Outcome::Throttled(wait),
         Ok(Response::Page {
@@ -873,7 +874,12 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     }
                 }
                 Outcome::Challenge(status) => {
-                    store.remove(url.as_str(), status, "bot challenge")?;
+                    let reason = if status == 403 {
+                        "HTTP 403; possible bot challenge"
+                    } else {
+                        "bot challenge"
+                    };
+                    store.remove(url.as_str(), status, reason)?;
                     if let Some(host) = url.host_str() {
                         store.postpone_host(host, 24 * 3600)?;
                     }
