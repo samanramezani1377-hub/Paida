@@ -96,14 +96,16 @@ fn stem(word: &str) -> Option<&str> {
     if let Some(root) = prefixed_root {
         return Some(root);
     }
-    if !prefixed_verb {
-        if let Some(root) = VERB_SUFFIXES
+    let unprefixed_root = if prefixed_verb {
+        None
+    } else {
+        VERB_SUFFIXES
             .iter()
             .find_map(|suffix| word.strip_suffix(suffix))
             .filter(|root| VERB_ROOTS.contains(root))
-        {
-            return Some(root);
-        }
+    };
+    if let Some(root) = unprefixed_root {
+        return Some(root);
     }
     NOMINAL_SUFFIXES
         .iter()
