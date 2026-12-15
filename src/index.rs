@@ -6,6 +6,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use anyhow::Result;
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use tantivy::collector::TopDocs;
 use tantivy::query::{BooleanQuery, BoostQuery, Occur, PhraseQuery, Query, TermQuery};
 use tantivy::schema::{
@@ -258,7 +259,7 @@ impl SearchIndex {
     }
 
     /// Opens the index, first filling it if the data was collected with an
-    /// older schema. An interrupted rebuild starts again the next time.
+    /// older schema. An interrupted rebuild resumes from its stored checkpoint.
     pub fn open_current(dir: &Path, store: &Store) -> Result<Self> {
         let index = Self::open(dir)?;
         let mark = dir.join(BUILT_MARK);
@@ -319,12 +320,19 @@ impl SearchIndex {
 
     /// Rebuilds documents from stored text without clearing the existing index.
     ///
-    /// Each document is replaced in the normal update batches, so the previous
-    /// index remains searchable while the rebuild progresses. If interrupted,
-    /// a later rebuild marks every stored page dirty again and safely retries.
+    /// Progress is persisted in SQLite. Retrying the same normalizer version
+    /// keeps already completed batches clean and continues with the remaining
+    /// rows. A new normalizer version starts a fresh pass.
     pub fn rebuild(&self, store: &Store) -> Result<usize> {
-        store.mark_all_dirty()?;
-        self.update(store)
+        let version = format!("{:x}", Sha256::digest(include_bytes!("normalize.rs")));
+        if !store.begin_reindex(&version)? {
+            return Ok(0);
+        }
+        let total = self.update(store)?;
+        if !store.finish_reindex(&version)? {
+            anyhow::bail!("reindex did not finish: dirty pages remain");
+        }
+        Ok(total)
     }
 
     fn query(
