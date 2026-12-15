@@ -214,6 +214,8 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             description: "توضیح عمومی و نامرتبط".into(),
             text: "محتوای عمومی وب‌سایت و اطلاعات پایه".into(),
             published: None,
+            outbound_links: 0,
+            text_chars: 0,
         },
         Doc {
             url: "https://other.ir/".into(),
@@ -221,6 +223,8 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             description: "توضیح عمومی دیگر".into(),
             text: "محتوای راهنمای دیگر".into(),
             published: None,
+            outbound_links: 0,
+            text_chars: 0,
         },
         Doc {
             url: "https://partial.ir/".into(),
@@ -228,6 +232,8 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             description: "این توضیح درباره موضوع دیگری است".into(),
             text: "مقدمه‌ای طولانی و نامرتبط برای صفحه. سپس راهنمای خرید کتاب و معرفی فروشگاه‌های شیراز در این بخش آمده است. ادامه محتوای صفحه نیز اطلاعات تکمیلی دارد.".into(),
             published: None,
+            outbound_links: 0,
+            text_chars: 0,
         },
         Doc {
             url: "https://single.ir/".into(),
@@ -235,6 +241,8 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             description: "کتاب و مطالب عمومی".into(),
             text: "این صفحه فقط درباره کتاب است و اطلاعات دیگری ندارد.".into(),
             published: None,
+            outbound_links: 0,
+            text_chars: 0,
         },
     ];
 
@@ -262,6 +270,8 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
                 description: "وب‌سایت نمونه".into(),
                 text: "محتوای نمونه برای دامنه فارسی".into(),
                 published: None,
+            outbound_links: 0,
+            text_chars: 0,
             },
             200,
         )
