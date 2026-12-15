@@ -967,6 +967,15 @@ mod tests {
         store.mark_clean(std::slice::from_ref(&doc.url)).unwrap();
         assert!(store.finish_reindex("v2").unwrap());
 
+        // A stale completed version must not skip when a newer version is
+        // currently being rebuilt.
+        assert!(store.begin_reindex("v3").unwrap());
+        assert_eq!(store.dirty(10).unwrap().len(), 1);
+        assert!(store.begin_reindex("v2").unwrap());
+        assert_eq!(store.dirty(10).unwrap().len(), 1);
+        store.mark_clean(std::slice::from_ref(&doc.url)).unwrap();
+        assert!(store.finish_reindex("v2").unwrap());
+
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();
     }
