@@ -168,14 +168,14 @@ pub fn expand(store: &Store, limit: usize) -> Result<usize> {
     Ok(added)
 }
 
-/// A CDN interstitial served with status 200 in place of the page. It is not
-/// worked around: the site is left alone for a while.
+/// Detect common anti-bot interstitials without attempting to bypass them.
 fn is_challenge(title: &str, text: &str) -> bool {
-    const MARKS: [&str; 2] = [
-        "Transferring to the website",
-        "Checking your browser before accessing",
-    ];
-    title.is_empty() && text.len() < 2000 && MARKS.iter().any(|m| text.contains(m))
+    const BODY_MARKS: [&str; 8] = ["Transferring to the website", "Checking your browser before accessing",
+        "Checking if the site connection is secure", "Enable JavaScript and cookies to continue",
+        "Verify you are human", "Incapsula incident ID", "Pardon Our Interruption", "Attention Required! | Cloudflare"];
+    const TITLE_MARKS: [&str; 3] = ["Just a moment", "Access denied", "Attention Required"];
+    text.len() < 4_000 && (BODY_MARKS.iter().any(|m| text.contains(m))
+        || TITLE_MARKS.iter().any(|m| title.contains(m)))
 }
 
 /// Drops interstitials that were stored as pages before they were recognised.
@@ -808,22 +808,21 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     let preferred = page.canonical.as_ref() == Some(&url);
                     if page.noindex {
                         store.remove(url.as_str(), status, "noindex")?;
+                    } else if page.js_rendered {
+                        store.remove(url.as_str(), status, "javascript-rendered; browser execution unavailable")?;
                     } else if page.text.is_empty()
                         && (page.title.is_empty() || page.description.is_empty())
                     {
-                        // A script-only shell is searchable only by its title
-                        // and description, so it needs both.
                         store.remove(url.as_str(), status, "no text or description")?;
                     } else if stored_elsewhere {
                         // Only dropped once the original is really held.
                         store.remove(url.as_str(), status, "not canonical")?;
                     } else {
+                        let outbound_links = page.links.len();
+                        let text_chars = page.text.chars().count();
                         let doc = Doc {
-                            url: url.to_string(),
-                            title: page.title,
-                            description: page.description,
-                            text: page.text,
-                            published: page.published,
+                            url: url.to_string(), title: page.title, description: page.description,
+                            text: page.text, published: page.published, outbound_links, text_chars,
                         };
                         if preferred {
                             store.save_canonical(&doc, status)?;
@@ -835,7 +834,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 Outcome::Redirect(next) => {
                     if let (Some(from), Some(to)) = (url.host_str(), next.host_str())
                         && from != to
-                        && same_site(from, to)
+                        && (same_site(from, to) || to.ends_with(".ir"))
                         && !store.is_foreign(to)?
                     {
                         store.add_seed(to, next.as_str())?;
@@ -894,6 +893,13 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
+
+    #[test]
+    fn challenge_detection_covers_common_interstitials() {
+        assert!(is_challenge("", "Checking if the site connection is secure"));
+        assert!(is_challenge("Just a moment...", "Please wait"));
+        assert!(!is_challenge("خبر", "متن عادی صفحه"));
+    }
 
     #[test]
     fn which_discovered_hosts_are_crawled() {
