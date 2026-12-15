@@ -380,7 +380,6 @@ impl SearchIndex {
         &self,
         terms: &[String],
         parts: &HashMap<String, Vec<String>>,
-        domain: Option<&str>,
     ) -> BooleanQuery {
         let all: Box<dyn Query> = Box::new(self.query(terms, parts, Occur::Must, 0));
         let mut clauses = vec![(Occur::Must, all)];
@@ -400,17 +399,20 @@ impl SearchIndex {
                 clauses.push((Occur::Should, boosted));
             }
         }
-        if let Some(domain) = domain {
-            let exact = TermQuery::new(
-                Term::from_field_text(self.f.domain_exact, domain),
-                IndexRecordOption::Basic,
-            );
-            clauses.push((
-                Occur::Should,
-                Box::new(BoostQuery::new(Box::new(exact), 12.0)),
-            ));
-        }
         BooleanQuery::new(clauses)
+    }
+
+    /// An exact hostname is a navigational match in its own right. Keeping
+    /// this separate also lets Unicode hostnames match their punycode index.
+    fn domain_query(&self, domain: &str) -> BooleanQuery {
+        let exact = TermQuery::new(
+            Term::from_field_text(self.f.domain_exact, domain),
+            IndexRecordOption::Basic,
+        );
+        BooleanQuery::new(vec![(
+            Occur::Must,
+            Box::new(BoostQuery::new(Box::new(exact), 12.0)),
+        )])
     }
 
     /// Pages with every word come first; if they do not fill the requested
@@ -431,11 +433,21 @@ impl SearchIndex {
             searcher.search(query, &TopDocs::with_limit(limit).order_by_score())
         };
         // Tier 0 holds every word, tier 1 only some of them.
-        let mut found: Vec<(u8, f32, tantivy::DocAddress)> =
-            collect(&self.full_query(&terms, &parts, exact_domain.as_deref()))?
+        let mut found: Vec<(u8, f32, tantivy::DocAddress)> = Vec::new();
+        // Exact hostname matches are inserted first so their navigational
+        // boost is retained when the same document also matches all terms.
+        if let Some(domain) = exact_domain.as_deref() {
+            found.extend(
+                collect(&self.domain_query(domain))?
+                    .into_iter()
+                    .map(|(score, address)| (0, score, address)),
+            );
+        }
+        found.extend(
+            collect(&self.full_query(&terms, &parts))?
                 .into_iter()
-                .map(|(score, address)| (0, score, address))
-                .collect();
+                .map(|(score, address)| (0, score, address)),
+        );
         // Always collected: duplicate removal can leave few of the full matches.
         if terms.len() > 1 {
             let partial =
