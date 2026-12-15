@@ -724,11 +724,12 @@ impl Store {
             )
             .optional()?;
 
-        if state
-            .as_ref()
-            .and_then(|(_, completed)| completed.as_deref())
-            == Some(version)
-        {
+        // Skip only when this exact version is fully completed and no
+        // different version is currently in progress. A stale completed
+        // version must not suppress a rebuild after switching versions.
+        if state.as_ref().is_some_and(|(target, completed)| {
+            target.is_none() && completed.as_deref() == Some(version)
+        }) {
             tx.commit()?;
             return Ok(false);
         }
