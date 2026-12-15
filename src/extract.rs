@@ -253,9 +253,25 @@ pub fn normalize_url(mut url: Url) -> Url {
         key.starts_with("utm_")
             || matches!(
                 key.as_str(),
-                "fbclid" | "gclid" | "yclid" | "mc_cid" | "mc_eid" | "ref_src"
-                    | "sessionid" | "session_id" | "sid" | "phpsessid" | "orderby" | "sort"
-                    | "sort_by" | "filter" | "facet" | "facets" | "min_price" | "max_price" | "view"
+                "fbclid"
+                    | "gclid"
+                    | "yclid"
+                    | "mc_cid"
+                    | "mc_eid"
+                    | "ref_src"
+                    | "sessionid"
+                    | "session_id"
+                    | "sid"
+                    | "phpsessid"
+                    | "orderby"
+                    | "sort"
+                    | "sort_by"
+                    | "filter"
+                    | "facet"
+                    | "facets"
+                    | "min_price"
+                    | "max_price"
+                    | "view"
             )
             || key.starts_with("filter_")
             || key.starts_with("attribute_")
