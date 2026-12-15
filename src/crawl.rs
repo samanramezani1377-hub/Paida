@@ -415,7 +415,7 @@ const SITEMAP_URLS: usize = 2000;
 const SITEMAP_BYTES: usize = 10 * 1024 * 1024;
 
 /// Page URLs listed by the sitemaps of the site at `root`, same site only.
-/// `None` means the site could not be asked, so the sitemaps are still unread.
+/// The retry flag keeps temporary failures from being marked as a completed pass.
 async fn read_sitemaps(
     mut fetcher: Fetcher,
     root: Url,
@@ -490,9 +490,6 @@ async fn read_sitemaps(
             break;
         }
     }
-    // If a redirect or sitemap index left work in the queue, do not mark the
-    // sitemap pass complete. The next pass starts from the site's sitemap.
-    retry |= !queue.is_empty();
     // Hand the rules on, so robots.txt is not fetched twice.
     let cache = RuleCache::from([(origin, rules)]);
     (pages, retry, retry_after, cache, robots)
@@ -882,7 +879,19 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
 
 #[cfg(test)]
 mod tests {
-    use super::{Url, extract, is_challenge, same_site, worth_seeding};
+    use super::{
+        RuleCache, Url, crawl_host, extract, is_challenge, read_sitemaps, same_site,
+        worth_seeding,
+    };
+    use crate::fetch::Fetcher;
+    use axum::http::{StatusCode, header};
+    use axum::response::IntoResponse;
+    use axum::routing::get;
+    use axum::Router;
+    use std::collections::HashMap;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::Duration;
 
     #[test]
     fn which_discovered_hosts_are_crawled() {
@@ -917,5 +926,89 @@ mod tests {
     fn www_is_the_same_site() {
         assert!(same_site("a.ir", "www.a.ir"));
         assert!(!same_site("a.ir", "b.a.ir"));
+    }
+
+    #[tokio::test]
+    async fn sitemap_429_is_retryable_and_retry_after_is_kept() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let root = Url::parse(&format!("http://{}/", listener.local_addr().unwrap())).unwrap();
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = calls.clone();
+        let sitemap = format!(
+            "<urlset><url><loc>{}found</loc></url></urlset>",
+            root
+        );
+        let site = Router::new()
+            .route("/robots.txt", get(|| async { StatusCode::NOT_FOUND }))
+            .route(
+                "/sitemap.xml",
+                get(move || {
+                    let counter = counter.clone();
+                    let sitemap = sitemap.clone();
+                    async move {
+                        if counter.fetch_add(1, Ordering::SeqCst) == 0 {
+                            (StatusCode::TOO_MANY_REQUESTS, [(header::RETRY_AFTER, "120")])
+                                .into_response()
+                        } else {
+                            (
+                                StatusCode::OK,
+                                [(header::CONTENT_TYPE, "application/xml")],
+                                sitemap,
+                            )
+                                .into_response()
+                        }
+                    }
+                }),
+            );
+        tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
+
+        let first = read_sitemaps(
+            Fetcher::new(true).unwrap(),
+            root.clone(),
+            Duration::ZERO,
+            RuleCache::new(),
+        )
+        .await;
+        assert!(first.1);
+        assert_eq!(first.2, Some(120));
+        assert!(first.0.is_empty());
+
+        let second = read_sitemaps(
+            Fetcher::new(true).unwrap(),
+            root,
+            Duration::ZERO,
+            RuleCache::new(),
+        )
+        .await;
+        assert!(!second.1);
+        assert_eq!(second.0.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn throttled_page_requests_consume_their_crawl_slots() {
+        for status in [StatusCode::TOO_MANY_REQUESTS, StatusCode::SERVICE_UNAVAILABLE] {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let root = format!("http://{}/", listener.local_addr().unwrap());
+            let site = Router::new()
+                .route("/robots.txt", get(|| async { StatusCode::NOT_FOUND }))
+                .route("/a", get(move || async move { status }))
+                .route("/b", get(|| async { StatusCode::OK }));
+            tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
+
+            let jobs = vec![
+                (Url::parse(&format!("{root}a")).unwrap(), 1),
+                (Url::parse(&format!("{root}b")).unwrap(), 1),
+            ];
+            let run = crawl_host(
+                Fetcher::new(true).unwrap(),
+                jobs,
+                Duration::ZERO,
+                HashMap::new(),
+            )
+            .await;
+            assert_eq!(run.attempted, 1);
+            assert!(run.pause.is_some());
+            assert!(run.results.is_empty());
+        }
     }
 }
