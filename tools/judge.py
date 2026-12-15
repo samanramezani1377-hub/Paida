@@ -63,16 +63,19 @@ def freshness_evidence(hit, today=None):
     return {"status": status, "year": year, "source": source}
 
 
+def first_freshness_state(row):
+    if not row["hits"]:
+        return "no_result"
+    evidence = row.get("freshness", [])
+    return evidence[0].get("status", "undated") if evidence else "undated"
+
+
 def freshness_audit(rows):
     timely = [r for r in rows if r.get("time_sensitive", is_time_sensitive(r["query"]))]
     if not timely:
         return ["time-sensitive queries 0; no freshness audit applicable"]
 
-    states = []
-    for row in timely:
-        states.append(row.get("freshness", [{}])[0].get(
-            "status", "no_result" if not row["hits"] else "undated"
-        ))
+    states = [first_freshness_state(row) for row in timely]
     current = states.count("current")
     old = states.count("old")
     undated = states.count("undated")
@@ -88,7 +91,8 @@ def freshness_audit(rows):
     ]
     for row, state in zip(timely, states):
         if state in ("old", "undated", "no_result"):
-            evidence = row.get("freshness", [{}])[0]
+            evidence_list = row.get("freshness", [])
+            evidence = evidence_list[0] if evidence_list else {}
             year = evidence.get("year")
             source = evidence.get("source") or "-"
             title = row["hits"][0]["title"][:100] if row["hits"] else "no results"
@@ -215,7 +219,7 @@ def main():
     summary += [f"{name}: {measure(rows)}" for name, rows in groups.items()]
     summary += [
         f"freshness {name}: " + ", ".join(
-            f"{state} {sum(1 for r in rows if r.get('time_sensitive') and r.get('freshness', [{}])[0].get('status', 'no_result' if not r['hits'] else 'undated') == state)}"
+            f"{state} {sum(1 for r in rows if r.get('time_sensitive') and first_freshness_state(r) == state)}"
             for state in ("current", "old", "undated", "no_result")
         )
         for name, rows in groups.items() if any(r.get("time_sensitive") for r in rows)
@@ -237,9 +241,9 @@ def main():
 
     weak = [r for r in results if not r["first"]]
     freshness_lines = freshness_audit(results)
-    report = "## Summary\\n\\n```\\n" + "\\n".join(summary) + "\\n```\\n\\n"
-    report += "## Freshness audit (explicit year evidence)\\n\\n```\\n"
-    report += "\\n".join(freshness_lines) + "\\n```\\n\\n"
+    report = "## Summary\n\n```\n" + "\n".join(summary) + "\n```\n\n"
+    report += "## Freshness audit (explicit year evidence)\n\n```\n"
+    report += "\n".join(freshness_lines) + "\n```\n\n"
     report += f"## No relevant result ({len(weak)})\n\n```\n"
     report += "\n".join(block(r) for r in weak) + "\n```\n\n"
     report += "## Every other query\n\n```\n"
@@ -248,8 +252,10 @@ def main():
     (OUT / "summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
     (OUT / "scores.json").write_text(json.dumps(scores))
     (OUT / "judged.json").write_text(
-        json.dumps({r["query"]: {"first": r["first"], "scores": r["scores"], "hits": r["hits"]}
-                    for r in results}, ensure_ascii=False),
+        json.dumps({r["query"]: {
+            "first": r["first"], "scores": r["scores"], "hits": r["hits"],
+            "time_sensitive": r["time_sensitive"], "freshness": r["freshness"],
+        } for r in results}, ensure_ascii=False),
         encoding="utf-8",
     )
     text = "\n".join(summary)
