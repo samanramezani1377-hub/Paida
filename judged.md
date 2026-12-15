@@ -1,11 +1,11 @@
 ## Summary
 
 ```
-relevant in top 5 465/471, first result relevant 421/471, share of top 5 relevant 0.84, MRR 0.934
-time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 15, undated 37, no result 0
+relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
+time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 8, undated 44, no result 0
 economy: relevant in top 5 45/46, first result relevant 42/46, share of top 5 relevant 0.87, MRR 0.946
 shopping: relevant in top 5 43/44, first result relevant 32/44, share of top 5 relevant 0.70, MRR 0.830
-cars: relevant in top 5 33/33, first result relevant 26/33, share of top 5 relevant 0.76, MRR 0.865
+cars: relevant in top 5 33/33, first result relevant 27/33, share of top 5 relevant 0.76, MRR 0.880
 jobs: relevant in top 5 31/32, first result relevant 29/32, share of top 5 relevant 0.81, MRR 0.938
 programming and courses: relevant in top 5 41/42, first result relevant 40/42, share of top 5 relevant 0.80, MRR 0.958
 health: relevant in top 5 43/43, first result relevant 42/43, share of top 5 relevant 0.93, MRR 0.988
@@ -18,15 +18,15 @@ daily life: relevant in top 5 36/36, first result relevant 36/36, share of top 5
 technology: relevant in top 5 28/28, first result relevant 25/28, share of top 5 relevant 0.84, MRR 0.935
 news: relevant in top 5 29/29, first result relevant 24/29, share of top 5 relevant 0.89, MRR 0.914
 services: relevant in top 5 5/5, first result relevant 4/5, share of top 5 relevant 0.92, MRR 0.900
-freshness economy: current 34, old 2, undated 4, no_result 0
+freshness economy: current 33, old 2, undated 5, no_result 0
 freshness shopping: current 15, old 0, undated 9, no_result 0
-freshness cars: current 12, old 1, undated 5, no_result 0
-freshness video: current 3, old 1, undated 0, no_result 0
-freshness sport: current 2, old 3, undated 4, no_result 0
-freshness education: current 8, old 4, undated 6, no_result 0
-freshness technology: current 2, old 2, undated 2, no_result 0
-freshness news: current 9, old 2, undated 7, no_result 0
-same queries now: relevant in top 5 465/471, first result relevant 421/471, share of top 5 relevant 0.84, MRR 0.934
+freshness cars: current 13, old 2, undated 3, no_result 0
+freshness video: current 3, old 0, undated 1, no_result 0
+freshness sport: current 1, old 1, undated 7, no_result 0
+freshness education: current 10, old 1, undated 7, no_result 0
+freshness technology: current 2, old 1, undated 3, no_result 0
+freshness news: current 8, old 1, undated 9, no_result 0
+same queries now: relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
 before: relevant in top 5 465/471, first result relevant 421/471, share of top 5 relevant 0.84, MRR 0.934
 lost: none
 gained: none
@@ -35,36 +35,39 @@ gained: none
 ## Freshness audit (explicit or inferred Jalali date evidence)
 
 ```
-time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 15, undated 37, no result 0
-top five contain at least one current-year date: 130/137
+time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 8, undated 44, no result 0
+top five contain at least one current-year date: 131/137
 undated: شاخص بورس امروز | year=- source=- | شاخص بورس امروز از ۱۰ میلیون واحد عبور کرد - ایمنا
 old: نرخ تورم ایران | year=1399 source=excerpt | نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه
-undated: قیمت پژو ۲۰۶ | year=- source=- | قیمت پژو 206 تیپ 3 1402 - همراه مکانیک
-old: پخش زنده فوتبال | year=1404 source=excerpt | معرفی 20 سایت پخش زنده فوتبال رایگان
+undated: قیمت پژو ۲۰۶ | year=- source=- | قیمت پژو 206 تیپ 5 99 - همراه مکانیک
+undated: پخش زنده فوتبال | year=- source=- | معرفی 20 سایت پخش زنده فوتبال رایگان
 undated: نتایج لیگ برتر | year=- source=- | نتایج لیگ برتر - جدیدترین و آخرین اخبار نتایج لیگ برتر | شهر خبر
 undated: جدول لیگ برتر فوتبال | year=- source=- | یک ابزار - جدول لیگ برتر فوتبال ایران و جهان
 undated: اخبار تیم ملی والیبال | year=- source=- | انتخابی دور از هیاهو؛ وقتی فدراسیون والیبال اجازه نداد نیمکت تیم ملی به میدان دلالی تبدیل شود - پارس
-old: ثبت نام کنکور | year=1404 source=excerpt | تاریخ ثبت نام کنکور 98
-old: انتخاب رشته دانشگاه | year=1361 source=excerpt | انتخاب رشته دانشگاه آزاد
+undated: اخبار کشتی | year=- source=- | آخرین اخبار - کشتی آزاد
+undated: ثبت نام کنکور | year=- source=- | تاریخ ثبت نام کنکور 98
+undated: انتخاب رشته دانشگاه | year=- source=- | انتخاب رشته دانشگاه آزاد
 undated: اخبار هوش مصنوعی | year=- source=- | آخرین اخبار - هوش مصنوعی
 undated: اخبار فیلترینگ اینترنت | year=- source=- | اخبار اینترنت و شبکه | ارتباطات، فیلترینگ و زیرساخت - تجارت نیوز
-old: اخبار استارتاپ ایرانی | year=1404 source=excerpt | ایرانیان استارتاپ - فناوری و نرم افزار در تهران | یون
+undated: اخبار استارتاپ ایرانی | year=- source=- | ایرانیان استارتاپ - فناوری و نرم افزار در تهران | یون
+undated: اخبار امروز ایران | year=- source=- | اخبار بیت کوین امروز؛ آخرین اخبار BTC - آکادمی بیت پین
 undated: اخبار زلزله | year=- source=- | زلزله - جدیدترین و آخرین اخبار زلزله | شهر خبر
 undated: اخبار مجلس | year=- source=- | آخرین اخبار - مجلس دوازدهم
 old: یارانه این ماه | year=1403 source=excerpt | خبر فوری اول صبح در مورد یارانه این ماه |طرح جدید وزارت رفاه برای بازتعریف پرداخت یارانه‌ها | اطلاعی
 undated: اخبار اقتصادی | year=- source=- | آخرین اخبار - اقتصاد
+undated: قیمت لیر ترکیه | year=- source=- | 🇹🇷 قیمت لیر ترکیه امروز به تومان | نرخ لحظه‌ای لیر
 undated: حقوق و دستمزد سال جدید | year=- source=- | خبر جدید وزیر کار درباره دستمزد کارگران و حقوق بازنشستگان
 undated: قیمت دوچرخه | year=- source=- | دوچرخه ارزان و بررسی عوامل موثر بر قیمت دوچرخه- شرکت دنرو
 undated: قیمت کولر گازی | year=- source=- | شارژ کولر گازی افسریه - شارژ گاز کولر گازی با کمترین قیمت
-undated: قیمت تیبا | year=- source=- | لیست قیمت تیبا کارکرده/ ارزان‌ترین تیبا در بازار چند؟+ جدول آذر ۱۴۰۵
-old: ثبت نام ایران خودرو | year=1391 source=excerpt | شرایط ثبت نام ایران خودرو 1404 – اتومبیل
+old: ثبت نام ایران خودرو | year=1404 source=title | شرایط ثبت نام ایران خودرو 1404 – اتومبیل
 undated: قیمت موتورسیکلت | year=- source=- | آخرین اخبار موتورسیکلت, قیمت موتورسیکلت, مشخصات انواع موتورسیکلت
-old: اخبار پرسپولیس | year=1404 source=excerpt | آخرین اخبار - پرسپولیس
-old: اخبار استقلال | year=1404 source=excerpt | آخرین اخبار - استقلال
+undated: اخبار پرسپولیس | year=- source=- | آخرین اخبار - پرسپولیس
+undated: اخبار استقلال | year=- source=- | آخرین اخبار - استقلال
 old: جدول لالیگا | year=1398 source=title | صدر جدول لالیگا در انحصار بارسلونا در سال 2019
 undated: نمونه سوال امتحان نهایی | year=- source=- | دوره آموزش ریاضیات گسسته | درسنامه کامل + حل سؤالات امتحان نهایی - دانشجویار
+undated: کارنامه کنکور | year=- source=- | انتشار کارنامه کنکور دکتری - سامانه دانشگاهیان
 undated: اخبار بازنشستگان | year=- source=- | آخرین اخبار - بازنشستگان تامین اجتماعی
-old: اخبار خودرو | year=1404 source=excerpt | آخرین اخبار - خودرو
+undated: اخبار خودرو | year=- source=- | آخرین اخبار - خودرو
 undated: قیمت دوج کوین | year=- source=- | قیمت دوج کوین DOGE | نوبیتکس
 undated: قیمت گوشت گوسفندی | year=- source=- | قیمت گوشت گوسفند، گوساله و مرغ + جدول | اقتصاد24
 old: ثبت نام سهام | year=1403 source=excerpt | ثبت نام سهام عدالت
@@ -76,15 +79,12 @@ undated: قیمت سرخ کن بدون روغن | year=- source=- | قیمت س�
 undated: قیمت فرش ماشینی | year=- source=- | از فرش ماشینی تا فرش چاپی؛ چرا فرشینه حسن نیا انتخابی متفاوت برای خانه های امروزی است؟
 undated: قیمت تخت خواب | year=- source=- | قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی
 undated: قیمت هایما | year=- source=- | قیمت هایما کارکرده و صفر، قیمت محصولات هایما - همراه مکانیک
-undated: قیمت جک S5 | year=- source=- | قیمت جک S5 اتوماتیک 1400 - همراه مکانیک
+old: قیمت جک S5 | year=1400 source=title | قیمت جک S5 اتوماتیک 1400 - همراه مکانیک
 undated: نتایج فوتبال دیشب | year=- source=- | اخبار فوتبال ساحلی, برنامه, نتایج و ویدیو مسابقات فوتبال ساحلی
-undated: ثبت نام مدارس | year=- source=- | ثبت نام مدارس تیز هوشان 1401
-undated: منابع آزمون دکتری | year=- source=- | منابع آزمون وکالت ۱۴۰۵ اسکودا
+old: ثبت نام مدارس | year=1401 source=title | ثبت نام مدارس تیز هوشان 1401
 undated: نتایج ارشد | year=- source=- | تغییر زمان اعلام نتایج دانشگاه شاهد آزمون ارشد علوم پزشکی
 undated: ثبت نام فنی و حرفه ای | year=- source=- | ورود به سایت پورتال فنی حرفه ای portaltvto.com +راهنما ثبت نام
-undated: آزمون وکالت | year=- source=- | منابع آزمون وکالت ۱۴۰۵ اسکودا
-old: آزمون نظام مهندسی | year=1404 source=excerpt | تاریخ آزمون نظام مهندسی بهمن 97
-old: سوالات کنکور سال قبل | year=1404 source=excerpt | تعداد سؤالات کنکور 1405؛ کنکور چند سؤال دارد؟
+undated: آزمون نظام مهندسی | year=- source=- | تاریخ آزمون نظام مهندسی بهمن 97
 old: پردازنده جدید | year=1393 source=excerpt | پردازنده های جدید اینتل آمدند (مشخصات کامل+ قیمت) - سخت افزار مگ
 undated: اخبار دانشگاه | year=- source=- | دانشگاه لرستان فهرست اخبار دانشگاه
 undated: اخبار سلامت | year=- source=- | آخرین اخبار - سلامت
@@ -244,11 +244,11 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.64 پشت پرده یک ادعای جنجالی؛ خودرو‌های وارداتی با قطعات دست‌دوم به مشتری  | https://www.rouydad24.ir/fa/news/480988/%D9%BE%D8%B4%D8%AA-%D9%BE%D8%B1%D8%AF%D9%87-%DB%8C%DA%A9-%D8%A7%D8%AF%
   0.28 زنگ خطر برای واردات خودرو دست‌دوم | آکادمی فارکس ایرانیان | آکادمی فار | https://iranianforexacademy.com/car-market/58127/
 قیمت پژو ۲۰۶
-  0.12 قیمت پژو 206 تیپ 3 1402 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeot206/1402/163/
   0.53 قیمت پژو 206 تیپ 5 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeot206/1399/165/
   0.99 قیمت پژو ۲۰۶ کارکرده در آذر ۱۴۰۵؛ تیپ ۵ به یک میلیارد و ۴۵۰ میلیون توم | https://vananews.com/fa/news/671961/%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D9%88-206-%DA%A9%D8%A7%D8%B1%DA%A9%D
+  0.12 قیمت پژو 206 تیپ 3 1402 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeot206/1402/163/
   0.03 پژو 206 - جدیدترین و آخرین اخبار پژو 206 | شهر خبر | https://www.shahrekhabar.com/tag/%D9%BE%DA%98%D9%88-206
-  0.58 مقایسه قیمت پژو، 206 مدل 1400 با بازار؛ خرید این خودرو منطقی است؟ | https://khodroshop.ir/available-cars/26052-%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%B
+  0.01 تصادف مرگبار پژو ۲۰۶ با عابر پیاده در بزرگراه همت | https://borna.news/fa/news/2426704/%D8%AA%D8%B5%D8%A7%D8%AF%D9%81-%D9%85%D8%B1%DA%AF%D8%A8%D8%A7%D8%B1-%D9%BE%
 قیمت خودرو صفر
   0.05 قیمت روز خودرو «یکشنبه ۲۲ آذر» قیمت ماشین کارخانه و بازار | https://khodro45.com/pricing/
   0.77 خرید و فروش و قیمت خودرو صفر و کارکرده در ایران | شیپور | https://www.sheypoor.com/s/iran/car
@@ -487,8 +487,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 اجاره ویلا در شمال؛ رزرو ویلا شمال استخردار، جنگلی و ساحلی | فلای تودی | https://www.flytoday.ir/stays/north
   0.98 شب | اجاره ویلا در شمال، رزرو سوئیت و اقامتگاه در سراسر ایران | https://www.shab.ir/
   0.87 نکات مهم هنگام اجاره ویلا در شمال ایران | https://nabzebourse.com/fa/news/94226/%D9%86%DA%A9%D8%A7%D8%AA-%D9%85%D9%87%D9%85-%D9%87%D9%86%DA%AF%D8%A7%D9%
+  0.99 اجاره ویلا در شمال | ارزان تا لوکس | میهمان شو | https://www.mihmansho.com/property/tag/%D8%B4%D9%85%D8%A7%D9%84
   0.76 خبر " ویلای ارزان، سفر گران؟ محاسبه هزینه‌ها قبل از اجاره ویلا در شمال | https://eghtesadafarin.com/iran-economic-news/tourism-economics-news/674388/
-  0.91 هزینه اجاره ویلا در شمال به چه مواردی بستگی دارد؟ | https://nabzebourse.com/fa/news/39896/%D9%87%D8%B2%DB%8C%D9%86%D9%87-%D8%A7%D8%AC%D8%A7%D8%B1%D9%87-%D9%88%DB%
 بلیط قطار
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   1.00 بلیط قطار – خرید بلیط قطار | https://yazdatlashotel.ir/category/%d8%a8%d9%84%db%8c%d8%b7-%d9%82%d8%b7%d8%a7%d8%b1/
@@ -563,10 +563,10 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.55 آخرین اخبار کنکور سراسری و آزاد, اخبار سازمان سنجش, اخبار آزمونها | https://khabarpu.com/tag/uni/sanjesh-news.htm
 انتخاب رشته دانشگاه
   0.96 انتخاب رشته دانشگاه آزاد | https://isic.ir/entekhbat-reshteh/%d8%a7%d9%86%d8%aa%d8%ae%d8%a7%d8%a8-%d8%b1%d8%b4%d8%aa%d9%87-%d8%af%d8%a7%d
+  0.86 انتخاب رشته دانشگاه آزاد | https://www.heyvagroup.com/news/55/505/%D9%85%D8%B4%D8%A7%D9%88%D8%B1%D9%87-%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%
   0.99 33 نکته طلایی برای انتخاب رشته دانشگاه - سامانه دانشگاهیان | https://isic.ir/entekhbat-reshteh/33-%d9%86%da%a9%d8%aa%d9%87-%d8%b7%d9%84%d8%a7%db%8c%db%8c-%d8%a7%d9%86%d8%a
   0.95 فرآیند انتخاب رشته رشته‌های با آزمون دانشگاه آزاد 1404 شروع شد | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-117/939636-%D9%81%D8%B1%
   0.44 انتخاب رشته کنکور ۱۴۰۵ شروع شد؛ داوطلبان چند انتخاب می‌توانند ثبت کنند | https://namnak.com/konkur-1405-selection-process-started.p122287
-  0.99 انتخاب رشته | علوی | https://alavi.ir/%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8-%D8%B1%D8%B4%D8%AA%D9%87
 آزمون استخدامی آموزش و پرورش
   0.96 آزمون استخدامی آموزش و پرورش ۱۴۰۵ | زمان ثبت‌‌نام ماده ۲۸ + شرایط | https://iranestekhdam.ir/%d8%b2%d9%85%d8%a7%d9%86-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d8%a2%d9%85%d9%8
   0.93 اصلاح دفترچه آزمون استخدامی آموزش و پرورش ۱۴۰۴ | https://shenasname.ir/news/72949-%d8%a7%d8%b5%d9%84%d8%a7%d8%ad-%d8%af%d9%81%d8%aa%d8%b1%da%86%d9%87-%d8%a2%d8
@@ -877,8 +877,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.98 قیمت اسپرسوساز و قهوه ساز دلونگی EC685 (۲۴ آذر) | https://emalls.ir/%D9%85%D8%B4%D8%AE%D8%B5%D8%A7%D8%AA_%D8%A7%D8%B3%D9%BE%D8%B1%D8%B3%D9%88-%D8%B3%D8%A7%D8%B2
   0.96 قیمت اسپرسوساز ایکافیلاس مدل YJ04+خرید | https://lipak.com/categories/espresso-maker/lp-icafilas-yj04-espresso-maker/
   0.71 خرید و قیمت قهوه ساز و اسپرسوساز حرفه ای و خانگی (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%82%D9%87%D9%88%D9%87-%D8%B3%D8%A7%D8%B
-  0.98 قیمت اسپرسوساز شیائومی میجیا CME003-GB | خرید اقساطی لیپک | https://lipak.com/categories/espresso-maker/lp-mi-mijia-cme003-semi-automatic-espresso-machine/
   0.94 خرید و قیمت قهوه‌ ساز و اسپرسوساز بوش(23 آذر 1405 ) | https://khanebosch.com/product-category/all-products/smallappliances/bosch-coffee-maker/
+  0.98 قیمت اسپرسوساز شیائومی میجیا CME003-GB | خرید اقساطی لیپک | https://lipak.com/categories/espresso-maker/lp-mi-mijia-cme003-semi-automatic-espresso-machine/
 خرید دوربین عکاسی
   0.96 خرید دوربین | لیست قیمت انواع دوربین عکاسی و فیلمبرداری | https://www.technolife.com/category/multimedia/camera
   0.99 دوربین عکاسی، خرید انواع دوربین عکاسی حرفه ای | https://gooshishop.com/category/camera
@@ -889,19 +889,19 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.89 قیمت سمند - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%B3%D9%85%D9%86%D8%AF
   0.98 قیمت سمند کارکرده در آذر ۱۴۰۵؛ از سمند ۴۷۰ میلیون تومانی تا مدل‌های می | https://vananews.com/fa/news/672147/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%D9%85%D9%86%D8%AF-%DA%A9%D8%A7%D8%B1%DA%A9
   0.21 قیمت سمند سورن Elx 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/soren/1399/160/
-  0.16 قیمت سمند سورن پلاس 1404 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/soren/1404/2562/
+  0.17 قیمت سمند سورن پلاسTU5P 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/soren/1405/2988/?kilometer=0
   0.92 قیمت روز سمند سورن کارخانه و بازار "دوشنبه ۲۳ آذر" | https://khodro45.com/pricing/model-samand-soren/
 قیمت تیبا
   0.96 لیست قیمت تیبا کارکرده/ ارزان‌ترین تیبا در بازار چند؟+ جدول آذر ۱۴۰۵ | https://www.eghtesadonline.com/fa/news/2181075/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%DB%8C%
-  0.32 قیمت تیبا SX 1401 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1401/209/
-  0.91 قیمت تیبا پلاس 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1400/2566/
   0.99 قیمت تیبا کارکرده در آذر ۱۴۰۵؛ از تیبا ۸۰۰ میلیون تومانی تا هاچ‌بک یک  | https://vananews.com/fa/news/672236/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%DB%8C%D8%A8%D8%A7-%DA%A9%D8%A7%D8%B1%DA%A9
   0.99 قیمت تیبا کارکرده در آذر ۱۴۰۵؛ از ۸۰۰ میلیون تا یک میلیارد و ۵۵۰ میلیو | https://vananews.com/fa/news/672023/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%DB%8C%D8%A8%D8%A7-%DA%A9%D8%A7%D8%B1%DA%A9
+  0.32 قیمت تیبا SX 1401 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1401/209/
+  0.91 قیمت تیبا پلاس 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1400/2566/
 قیمت دنا پلاس
   0.97 قیمت خودرو امروز شنبه ۲۱ آذر ۱۴۰۵/ کاهش قیمت دنا پلاس | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148814-%D9%82%DB
   0.99 ریزش قیمت دنا پلاس امروز چهارشنبه ۱۸ آذر ۱۴۰۵؛ دنا اتوماتیک ۶۰ میلیون  | https://vananews.com/fa/news/672149/%D8%B1%DB%8C%D8%B2%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%86%D8%A7-%D9%B
   0.39 قیمت دنا پلاس 6 دنده 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/denaplus/1405/2726/?kilometer=0
-  0.26 قیمت دنا پلاس لو آپشن 1404 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/denaplus/1404/2646/?kilometer=0
+  0.34 قیمت دنا پلاس لو آپشن 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/denaplus/1405/2646/
   1.00 ریزش سنگین قیمت دنا پلاس در بازار آزاد؛ کاهش ۲۴۳ میلیون تومانی در یک ر | https://vananews.com/fa/news/672026/%D8%B1%DB%8C%D8%B2%D8%B4-%D8%B3%D9%86%DA%AF%DB%8C%D9%86-%D9%82%DB%8C%D9%85
 ثبت نام ایران خودرو
   0.94 شرایط ثبت نام ایران خودرو 1404 – اتومبیل | https://lgledshop.ir/%d8%b4%d8%b1%d8%a7%db%8c%d8%b7-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%d8%a7%db%8c%d8%b1%d
@@ -1226,7 +1226,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 بلیط اتوبوس | خرید اینترنتی و رزرو آنلاین بلیت اتوبوس | https://www.snapptrip.com/bus
   0.88 خرید بلیط اتوبوس ایران پیما | https://www.flytoday.ir/bus/iranpeyma
   0.77 خرید بلیط اتوبوس رشت با ارزان ترین قیمت | فلای تودی | https://www.flytoday.ir/bus/rasht
-  0.64 بلیط اتوبوس خوی به وان ترکیه | بلیط اتوبوس ارزان | https://utravs.com/bus/khoy-to-vanturkey
+  0.95 خرید بلیط اتوبوس همه شهرها: رزرو سریع+مقایسه قیمت | علی‌بابا | https://www.alibaba.ir/bus-ticket
 رزرو هتل کیش
   1.00 رزرو هتل کیش قسطی - هتل های کیش تا ۸۹٪ تخفیف! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%DA%A9%DB%8C%D8%B4
   1.00 رزرو هتل کیش - تا 92% تخفیف هتل های کیش همراه با استرداد بدون جریمه |  | https://www.alibaba.ir/hotel/ir-kish
@@ -1429,8 +1429,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.63 روش‌های تشخیص کشور سازنده گوشی شیائومی | پلازا | https://www.plaza.ir/627706/how-to-identify-country-manufacture-xiaomi-phone
   0.31 قیمت گوشی شیائومی امروز 23 آذر - خرید جدیدترین مدل های گوشی شیائومی | https://www.technolife.com/category/mobile/mobile-phone/brand-xiaomi
   0.54 لیست سیاه گوشی شیائومی کجاست؟ - زومجی | https://www.zoomg.ir/pr/419306-avaneed-reportage-october-2026/
-  0.07 قیمت گوشی پوکو شیائومی امروز 23 آذر ؛ خرید گوشی poco | https://www.technolife.com/category/mobile/mobile-phone/brand-poco
   0.14 چرا تاچ گوشی شیائومی کار نمیکند؟ رفع مشکل تاچ گوشی شیائومی | https://janebi.com/mag/xiaomi-screen-not-working
+  0.07 قیمت گوشی پوکو شیائومی امروز 23 آذر ؛ خرید گوشی poco | https://www.technolife.com/category/mobile/mobile-phone/brand-poco
 هوش مصنوعی چیست
   0.67 chatgpt چیست؟ + نحوه استفاده از هوش مصنوعی OpenAI | https://digiato.com/tech/what-is-ai-chatbot-phenomenon-chatgpt-and-could-it-replace-humans
   1.00 هوش مصنوعی چیست؟ | کاربردها و مشاغل مرتبط با هوش مصنوعی | https://bazarganisib.com/mag/artificial-intelligence-a-step-towards-the-future-or-a-threat-to-humanity/
@@ -1644,7 +1644,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 مالیات بر ارزش افزوده
   0.99 قانون مالیات بر ارزش افزوده | https://dotic.ir/news/9684/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D
   0.82 هزینه کفن و دفن از مالیات بر ارزش افزوده معاف است/ مالیات بر ارزش افزو | https://tejaratnews.com/%D9%87%D8%B2%DB%8C%D9%86%D9%87-%DA%A9%D9%81%D9%86-%D9%88-%D8%AF%D9%81%D9%86-%D8%A7%D8%
-  0.99 نرخ مالیات بر ارزش افزوده از امروز ۸ درصد شد | https://tejaratnews.com/%D9%86%D8%B1%D8%AE-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D8%A7%D8%B1%D8%B
+  0.99 نرخ مالیات بر ارزش افزوده از امروز ۸ درصد شد | https://tejaratnews.com/%d9%86%d8%b1%d8%ae-%d9%85%d8%a7%d9%84%db%8c%d8%a7%d8%aa-%d8%a8%d8%b1-%d8%a7%d8%b1%d8%b
   1.00 مالیات بر ارزش افزوده | https://ecoiran.com/tags/%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA_%D8%A8%D8%B1_%D8%A7%D8%B1%D8%B2%D8%B4_%D8%A7%D9%
   0.95 افزایش نرخ مالیات بر ارزش افزوده در سال 1406 | https://fararu.com/fa/news/1022894/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%86%D8%B1%D8%AE-%D9%85%D8%A7%D9%84%
 بیمه تامین اجتماعی
@@ -1721,8 +1721,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.05 نصب اجاق گاز رومیزی، برقی و فردار در افسریه - سریع و ارزان | https://www.komakkar.com/install-gas-stove/afsariyeh
 قیمت ماشین ظرفشویی
   0.99 خرید انواع ماشین ظرفشویی💥 قیمت روز ظرفشویی 23 آذر | https://www.technolife.com/category/home-app/electric/cleaning/dishwasher
-  0.04 نصب ماشین ظرفشویی در افسریه - فوری با کمترین قیمت | https://www.komakkar.com/dishwasher-installation/afsariyeh
   0.92 قیمت انواع ماشین ظرفشویی توکار بوش (22 آذر 1405 ) | https://khanebosch.com/product-category/all-products/bosch-built-in-products/underbench-dishwasher/
+  0.04 نصب ماشین ظرفشویی در افسریه - فوری با کمترین قیمت | https://www.komakkar.com/dishwasher-installation/afsariyeh
   0.89 قیمت ماشین ظرفشویی مبله بوش (22 آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/dishwasher/freestanding-dishwasher/
   0.01 تعمیر ماشین ظرفشویی در افسریه - در منزل و محل شما | https://www.komakkar.com/washing-machine-repair/afsariyeh
 قیمت سرخ کن بدون روغن
@@ -1778,7 +1778,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.95 خرید اسباب بازی لگو و پازل رونزبرگر در فروشگاه فرابازی | farabazi.com | https://cymbaltarx.com/farabazicom/
   0.47 تعمیر اسباب بازی با کمترین قیمت - تعمیر اسباب بازی کنترلی | https://www.komakkar.com/repair-toy
   0.20 مقالات اسباب بازی - زومجی | https://www.zoomg.ir/toy-articles/
-  0.90 خرید قسطی اسباب بازی بدون پیش پرداخت و ضامن | https://azkivam.com/category/art-culture/toys/
+  0.92 ماشین اسباب بازی، خرید انواع اسباب بازی ماشین | https://gooshishop.com/category/toy_car
 خرید عسل طبیعی
   0.98 عسل طبیعی چگونه است؟ راهنمای تشخیص عسل اصل و خرید مطمئن | https://bahalmag.ir/natural-honey-guide/
   0.72 خواص عسل طبیعی را بهتر بشناسید | https://arga-mag.com/91367/%d8%ae%d9%88%d8%a7%d8%b5-%d8%b9%d8%b3%d9%84
@@ -1806,9 +1806,9 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 قیمت پژو پارس
   0.98 قیمت پژو پارس کارکرده ۱۴۰۵؛ پارس، پرشیا یا ELX کدام ارزش خرید دارد؟ | https://www.beytoote.com/news/economy-news/used-peugeot-pars-price-buying-guide-1405.html
   0.49 قیمت پژو پارس اتوماتیک 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1399/183/
-  0.71 قیمت پژو پارس LX 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1400/182/
   0.65 لیست قیمت پژو پارس کارکرده/ ارزان‌ترین پژو پارس در بازار چند؟+ جدول آذ | https://www.eghtesadonline.com/fa/news/2181484/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%
   0.82 مظنه قیمت پژو پارس کارکرده در بازار+ جدول آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414842/%D9%85%D8%B8%D9%86%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D
+  0.71 قیمت پژو پارس LX 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1400/182/
 قیمت کوییک
   0.99 قیمت کوییک امروز یکشنبه ۲۲ آذر ۱۴۰۵؛ کاهش ۳۵ میلیون تومانی کوییک RS در | https://vananews.com/fa/news/672354/%D9%82%DB%8C%D9%85%D8%AA-%DA%A9%D9%88%DB%8C%DB%8C%DA%A9-%D8%A7%D9%85%D8%B1
   0.96 کاهش قیمت کوییک در بازار آزاد؛ رکود خریداران به بازار خودرو رسید | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-19/613536-%DA%A9%D8%A7%D9%87%D8%B
@@ -1818,15 +1818,15 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 قیمت ساینا
   0.86 قیمت ساینا - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%B3%D8%A7%DB%8C%D9%86%D8%A7
   0.81 ریزش ناگهانی قیمت ساینا در بازار آزاد/ ساینا چقدر ارزان شد؟+ جدول آذر  | https://www.eghtesadonline.com/fa/news/2181231/%D8%B1%DB%8C%D8%B2%D8%B4-%D9%86%D8%A7%DA%AF%D9%87%D8%A7%D9%86%D
-  0.41 قیمت ساینا S 1402 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/saina/1402/2571/
-  0.27 قیمت ساینا EX 1401 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/saina/1401/1029/
+  0.30 قیمت ساینا S - ESP 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/saina/1405/2691/?kilometer=0
+  0.38 قیمت ساینا GX دوگانه سوز 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/saina/1405/2792/?kilometer=0
   0.97 قیمت روز ساینا GX کارخانه و بازار "دوشنبه ۲۳ آذر" | https://khodro45.com/pricing/model-saina-gx/
 قیمت تارا
   0.93 قیمت تارا - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%AA%D8%A7%D8%B1%D8%A7
-  0.33 قیمت تارا اتوماتیک 1403 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/tara/1403/2610/
   0.74 کورس قیمتی تارا و ۲۰۷ + جدول قیمت | همیار آی‌تی | https://hamyarit.com/blog/%da%a9%d9%88%d8%b1%d8%b3-%d9%82%db%8c%d9%85%d8%aa%db%8c-%d8%aa%d8%a7%d8%b1%d8%a7-%d9
-  0.31 قیمت تارا دنده - ESP 1403 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/tara/1403/2692/
   0.93 قیمت محصولات تارا کارخانه و بازار "دوشنبه ۲۳ آذر" - Tara | https://khodro45.com/pricing/brand-tara/
+  0.24 قیمت تارا اتومات V4 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/tara/1405/2669/?kilometer=0
+  0.99 قیمت تارا | https://www.tinn.ir/tags/%D9%82%DB%8C%D9%85%D8%AA_%D8%AA%D8%A7%D8%B1%D8%A7
 قیمت هایما
   0.74 قیمت هایما کارکرده و صفر، قیمت محصولات هایما - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/haima/
   0.94 قیمت روز هایما S7 کارخانه و بازار "دوشنبه ۲۳ آذر" | https://khodro45.com/pricing/model-haima-s7/
@@ -1835,8 +1835,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.97 قیمت هایما 7X صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/haima/7x
 قیمت جک S5
   1.00 قیمت جک S5 اتوماتیک 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/jac/s5kermanmotor/1400/995/
-  0.36 قیمت جک S5 اتوماتیک - فیس جدید 1403 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/jac/s5kermanmotor/1403/2578/
   0.58 جک S5؛ بررسی جامع و مشخصات فنی Jac S5 | https://khodro45.com/mag/jac-s5/
+  0.36 قیمت جک S5 اتوماتیک - فیس جدید 1403 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/jac/s5kermanmotor/1403/2578/
   0.26 بیمه شخص ثالث جک S5: استعلام قیمت و خرید | https://bimeh.com/thirdparty/jacs5
   1.00 خرید و فروش جک S5 اتوماتیک صفر و کارکرده در ایران | شیپور | https://www.sheypoor.com/s/iran/car/jac/s5/automatic
 قیمت ام وی ام ایکس ۲۲
@@ -2434,9 +2434,9 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.97 بلیط هواپیما دبی تهران 4 قسطه پرواز دبی به تهران بهترین قیمت | https://www.snapptrip.com/inter-flights/DXB_city/THR_city
   0.97 خرید بلیط هواپیما دبی کیش (پرواز کیش به دبی) | https://utravs.com/flight/Dubai-to-Kish
 بلیط هواپیما اهواز
-  1.00 بلیط هواپیما اهواز – خرید بلیط هواپیما اهواز ارزان قیمت | یوتراوز | https://utravs.com/flight/Ahvaz
   0.86 بلیط هواپیما اهواز یزد - پرواز اهواز یزد با بهترین قیمت | https://www.snapptrip.com/flights/AWZ_city/AZD_city
   0.87 بلیط هواپیما اهواز کرمانشاه - پرواز اهواز کرمانشاه با بهترین قیمت | https://www.snapptrip.com/flights/AWZ_city/KSH_city
+  1.00 بلیط هواپیما اهواز – خرید بلیط هواپیما اهواز ارزان قیمت | یوتراوز | https://utravs.com/flight/Ahvaz
   1.00 بلیط هواپیما اهواز | قیمت بلیط چارتر پرواز اهواز | https://www.trip.ir/flight/ahvaz
   0.99 بلیط هواپیما اهواز مشهد (پرواز اهواز مشهد) با ارزان ترین قیمت | فلای ت | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D8%A7%D9%8
 بلیط هواپیما بندرعباس
