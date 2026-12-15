@@ -959,6 +959,7 @@ mod tests {
         // A new version starts a fresh pass and marks stored pages again.
         assert!(store.begin_reindex("v2").unwrap());
         assert_eq!(store.dirty(10).unwrap().len(), 1);
+        store.mark_clean(std::slice::from_ref(&doc.url)).unwrap();
         assert!(store.finish_reindex("v2").unwrap());
 
         drop(store);
