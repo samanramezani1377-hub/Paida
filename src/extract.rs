@@ -41,6 +41,7 @@ pub struct Page {
     pub anchors: Vec<(Url, String)>,
     /// Publication or last change date, in days since the Unix epoch.
     pub published: Option<i64>,
+    pub js_rendered: bool,
     /// Other hosts the page loads scripts, styles, images or frames from.
     pub external_assets: BTreeSet<String>,
     pub noindex: bool,
@@ -243,16 +244,19 @@ fn visible_text(root: ElementRef) -> String {
 
 pub fn normalize_url(mut url: Url) -> Url {
     url.set_fragment(None);
-    let kept: Vec<(String, String)> = url
-        .query_pairs()
-        .filter(|(k, _)| !(k.starts_with("utm_") || k == "fbclid" || k == "gclid"))
-        .map(|(k, v)| (k.into_owned(), v.into_owned()))
-        .collect();
-    if kept.is_empty() {
-        url.set_query(None);
-    } else {
-        url.query_pairs_mut().clear().extend_pairs(kept);
-    }
+    let pairs: Vec<(String, String)> = url.query_pairs().map(|(k, v)| (k.into_owned(), v.into_owned())).collect();
+    let noisy = |key: &str| {
+        let key = key.to_ascii_lowercase();
+        key.starts_with("utm_")
+            || matches!(key.as_str(), "fbclid" | "gclid" | "yclid" | "mc_cid" | "mc_eid" | "ref_src"
+                | "sessionid" | "session_id" | "sid" | "phpsessid" | "orderby" | "sort" | "sort_by"
+                | "filter" | "facet" | "facets" | "min_price" | "max_price" | "view")
+            || key.starts_with("filter_") || key.starts_with("attribute_") || key.starts_with("facet_")
+    };
+    let kept: Vec<(String, String)> = if pairs.len() > 12 { Vec::new() }
+        else { pairs.into_iter().filter(|(k, _)| !noisy(k)).collect() };
+    if kept.is_empty() { url.set_query(None); }
+    else { url.query_pairs_mut().clear().extend_pairs(kept); }
     url
 }
 
@@ -274,6 +278,9 @@ pub fn extract(base: &Url, html: &str) -> Page {
     }
     page.text = main_text(&doc);
     page.published = published_day(&doc);
+    let script_count = doc.select(&selector("script[src], script[type='module']")).count();
+    let app_mount = doc.select(&selector("#app, #root, #__next, #__nuxt, [data-reactroot], [ng-version]")).next().is_some();
+    page.js_rendered = page.text.chars().count() < 80 && script_count > 0 && (app_mount || script_count >= 3);
 
     let base = doc
         .select(&selector("base[href]"))
@@ -340,6 +347,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn strips_tracking_and_faceted_query_parameters() {
+        let url = Url::parse("https://shop.ir/item/1?utm_source=x&filter_color=red&size=xl&gclid=y").unwrap();
+        assert_eq!(normalize_url(url).as_str(), "https://shop.ir/item/1?size=xl");
+        let url = Url::parse("https://shop.ir/item/1?a=1&b=2&c=3&d=4&e=5&f=6&g=7&h=8&i=9&j=10&k=11&l=12&m=13").unwrap();
+        assert_eq!(normalize_url(url).as_str(), "https://shop.ir/item/1");
+    }
+
+    #[test]
     fn extracts_fields_and_skips_scripts() {
         let base = Url::parse("https://a.ir/x/").unwrap();
         let p = extract(
@@ -372,6 +387,16 @@ mod tests {
         );
         assert!(p.text.starts_with("عنوان"));
         assert!(!p.text.contains("تبلیغ"));
+    }
+
+    #[test]
+    fn detects_javascript_application_shell_without_claiming_to_render_it() {
+        let base = Url::parse("https://a.ir/").unwrap();
+        let shell = extract(&base, r#"<title>Video</title><div id="app"></div>
+            <script src="/runtime.js"></script><script src="/app.js"></script>"#);
+        assert!(shell.js_rendered);
+        let ordinary = extract(&base, "<title>خبر</title><p>متن کوتاه</p>");
+        assert!(!ordinary.js_rendered);
     }
 
     #[test]
