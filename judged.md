@@ -1,12 +1,12 @@
 ## Summary
 
 ```
-relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
-time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 8, undated 44, no result 0
+relevant in top 5 465/471, first result relevant 423/471, share of top 5 relevant 0.84, MRR 0.936
+time-sensitive queries 137; first result: current-year evidence 86, older-year evidence 8, undated 43, no result 0
 economy: relevant in top 5 45/46, first result relevant 42/46, share of top 5 relevant 0.87, MRR 0.946
-shopping: relevant in top 5 43/44, first result relevant 32/44, share of top 5 relevant 0.70, MRR 0.830
+shopping: relevant in top 5 43/44, first result relevant 33/44, share of top 5 relevant 0.71, MRR 0.841
 cars: relevant in top 5 33/33, first result relevant 27/33, share of top 5 relevant 0.76, MRR 0.880
-jobs: relevant in top 5 31/32, first result relevant 29/32, share of top 5 relevant 0.81, MRR 0.938
+jobs: relevant in top 5 31/32, first result relevant 29/32, share of top 5 relevant 0.82, MRR 0.938
 programming and courses: relevant in top 5 41/42, first result relevant 40/42, share of top 5 relevant 0.80, MRR 0.958
 health: relevant in top 5 43/43, first result relevant 42/43, share of top 5 relevant 0.93, MRR 0.988
 books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.92, MRR 0.972
@@ -19,14 +19,14 @@ technology: relevant in top 5 28/28, first result relevant 25/28, share of top 5
 news: relevant in top 5 29/29, first result relevant 24/29, share of top 5 relevant 0.89, MRR 0.914
 services: relevant in top 5 5/5, first result relevant 4/5, share of top 5 relevant 0.92, MRR 0.900
 freshness economy: current 33, old 2, undated 5, no_result 0
-freshness shopping: current 15, old 0, undated 9, no_result 0
+freshness shopping: current 16, old 0, undated 8, no_result 0
 freshness cars: current 13, old 2, undated 3, no_result 0
 freshness video: current 3, old 0, undated 1, no_result 0
 freshness sport: current 1, old 1, undated 7, no_result 0
 freshness education: current 10, old 1, undated 7, no_result 0
 freshness technology: current 2, old 1, undated 3, no_result 0
 freshness news: current 8, old 1, undated 9, no_result 0
-same queries now: relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
+same queries now: relevant in top 5 465/471, first result relevant 423/471, share of top 5 relevant 0.84, MRR 0.936
 before: relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
 lost: none
 gained: none
@@ -35,7 +35,7 @@ gained: none
 ## Freshness audit (explicit or inferred Jalali date evidence)
 
 ```
-time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 8, undated 44, no result 0
+time-sensitive queries 137; first result: current-year evidence 86, older-year evidence 8, undated 43, no result 0
 top five contain at least one current-year date: 131/137
 undated: شاخص بورس امروز | year=- source=- | شاخص بورس امروز از ۱۰ میلیون واحد عبور کرد - ایمنا
 old: نرخ تورم ایران | year=1399 source=excerpt | نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه
@@ -76,7 +76,6 @@ undated: قیمت بخاری گازی | year=- source=- | نصب بخاری گا
 undated: قیمت آبگرمکن | year=- source=- | نصب آبگرمکن در افسریه با کمترین قیمت
 undated: قیمت اجاق گاز | year=- source=- | اجاق گاز صنعتی چیست؟ | قیمت اجاق گاز صنعتی استیل
 undated: قیمت سرخ کن بدون روغن | year=- source=- | قیمت سرخ کن بدون روغن الکترولوکس مدل E5AF1-710S مشخصات
-undated: قیمت فرش ماشینی | year=- source=- | از فرش ماشینی تا فرش چاپی؛ چرا فرشینه حسن نیا انتخابی متفاوت برای خانه های امروزی است؟
 undated: قیمت تخت خواب | year=- source=- | قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی
 undated: قیمت هایما | year=- source=- | قیمت هایما کارکرده و صفر، قیمت محصولات هایما - همراه مکانیک
 old: قیمت جک S5 | year=1400 source=title | قیمت جک S5 اتوماتیک 1400 - همراه مکانیک
@@ -232,17 +231,17 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 قیمت و خرید تلویزیون هوشمند 55 اینچ شیائومی مدل Xiaomi TV S Mini LED 5 | https://emalls.ir/%D9%85%D8%B4%D8%AE%D8%B5%D8%A7%D8%AA_%D8%AA%D9%84%D9%88%DB%8C%D8%B2%DB%8C%D9%88%D9%86-%D9%87
   0.02 تلویزیون 55 چی بخرم ؟ - دانلود فارسی | https://download.ir/%d8%aa%d9%84%d9%88%db%8c%d8%b2%db%8c%d9%88%d9%86-55-%da%86%db%8c-%d8%a8%d8%ae%d8%b1%d9%85-
 خرید تشک طبی
+  0.99 تشک طبی ورسای - تشک طبی خوابالو خرید تشک طبی و انواع کالای خواب | https://khabaloo.com/product/mattress-verssai/
   0.93 راهنمای خرید تشک طبی برای دیسک کمر+معرفی مدل ها | https://zoomlife.ir/health/3839-medical-mattress-disc-herniation.html
   0.97 تشک رویال اصل | مرجع خرید تشک طبی از کارخانه در ایران | https://www.royaloriginal.ir/
   0.99 خرید تشک طبی رویال با قیمت مناسب - انتخابی مطمئن | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B1%D9%88%DB%8C%D8%A7%D9%84
   1.00 تشک طبی | خرید بهترین تشک طبی و ارتوپدی با قیمت مناسب | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B7%D8%A8%DB%8C
-  0.98 تشک طبی ، با سال ها سابقه ، با کیفیتی بی همتا | https://khabaloo.com/
 خرید خودرو دست‌دوم
   0.97 خرید خودرو کارکرده | خرید خودرو دست دوم | خودرو۴۵ | https://khodro45.com/buy-car/?km=gt500
   0.01 قیمت طلا دست‌دوم امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023559/%D9%82%DB%8C%D9%85%D8%AA-%D8%B7%D9%84%D8%A7-%D8%AF%D8%B3%D8%AA-%D8%AF%D9%88
   0.99 راهنمای خرید خودروی دست دوم - چطور | https://www.chetor.com/86030-%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d8%ae%d9%88%
   0.64 پشت پرده یک ادعای جنجالی؛ خودرو‌های وارداتی با قطعات دست‌دوم به مشتری  | https://www.rouydad24.ir/fa/news/480988/%D9%BE%D8%B4%D8%AA-%D9%BE%D8%B1%D8%AF%D9%87-%DB%8C%DA%A9-%D8%A7%D8%AF%
-  0.28 زنگ خطر برای واردات خودرو دست‌دوم | آکادمی فارکس ایرانیان | آکادمی فار | https://iranianforexacademy.com/car-market/58127/
+  0.01 چگونه از انتقال مالکیت گوشی دست‌دوم اطمینان حاصل کنیم؟ | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D9%81%D9%86%D8%A7%D9%88%D8%B1%DB%8C-75/614042-%DA%86%DA%AF%D9%8
 قیمت پژو ۲۰۶
   0.53 قیمت پژو 206 تیپ 5 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeot206/1399/165/
   0.99 قیمت پژو ۲۰۶ کارکرده در آذر ۱۴۰۵؛ تیپ ۵ به یک میلیارد و ۴۵۰ میلیون توم | https://vananews.com/fa/news/671961/%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D9%88-206-%DA%A9%D8%A7%D8%B1%DA%A9%D
@@ -284,7 +283,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.97 استخدام برنامه نویس پایتون در تهران (آذر 1405) | https://www.irantalent.com/jobs/python-developer-jobs-in-tehran
   0.31 استخدام برنامه نویس دات نت | https://www.karlancer.com/hire/net-framework
   0.96 استخدام برنامه‌نویس PHP در تهران (آذر 1405) | https://www.irantalent.com/jobs/php-developer-jobs-in-tehran
-  0.24 استخدام برنامه نویس پایتون (Python) | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9
+  0.66 استخدام برنامه‌نویس جاوا | https://karboom.io/jobs/java
 استخدام حسابدار
   0.98 استخدام حسابدار - آگهی های استخدام حسابداری - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/category/accounting
   0.99 استخدام حسابدار – استخدام ایران | https://tabletvitrin.ir/tag/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d8%ad%d8%b3%d8%a7%d8%a8%d8%af%d8%a7%d8
@@ -320,7 +319,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 اموزش برنامه نویسی پایتون | https://ptc.khu.ac.ir/land/python
   0.80 زبان برنامه نویسی پایتون چیست؟ از یادگیری تا درآمد | گیمفا | https://gamefa.com/1059096/%d8%b2%d8%a8%d8%a7%d9%86-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%86%d9%88%db%8c%d8
   0.20 استخدام برنامه نویس پایتون (Python) (آذر 1405) | https://www.irantalent.com/jobs/python-developer
-  1.00 آموزش برنامه نویسی با پایتون برای دانش آموزان | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%86
+  0.31 استخدام برنامه‌نویس پایتون | https://karboom.io/jobs/python
 آموزش جاوا اسکریپت
   0.98 آموزش جاوا اسکریپت متوسط | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%88%D8%A7_%D8%A7%D8%B3%DA%A9
   1.00 دوره آموزشی جاوا اسکریپت - سامانه دانشگاهیان | https://isic.ir/courses/javascript/
@@ -481,8 +480,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 بلیط هواپیما تهران کیش - ارزان ترین پرواز تهران کیش | https://www.snapptrip.com/flights/THR_city/KIH_city
   1.00 بلیط کیش - بلیط تهران کیش با ارزان ترین قیمت | فلای تودی | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%DA%A9%DB%8
   1.00 بلیط هواپیما کیش تهران【قسطی】+ پرواز کیش به تهران لحظه آخری⏳ | https://www.snapptrip.com/flights/KIH_city/THR_city
-  0.97 بلیط هواپیما کیش، بلیط چارتر کیش، بلیط ارزان کیش | علی بابا | https://www.alibaba.ir/flights-to-kish
   1.00 بلیط هواپیما تهران به کیش (پرواز تهران کیش) | علی‌بابا | https://www.alibaba.ir/flights/THR-KIH
+  0.97 بلیط هواپیما کیش، بلیط چارتر کیش، بلیط ارزان کیش | علی بابا | https://www.alibaba.ir/flights-to-kish
 اجاره ویلا در شمال
   1.00 اجاره ویلا در شمال؛ رزرو ویلا شمال استخردار، جنگلی و ساحلی | فلای تودی | https://www.flytoday.ir/stays/north
   0.98 شب | اجاره ویلا در شمال، رزرو سوئیت و اقامتگاه در سراسر ایران | https://www.shab.ir/
@@ -577,8 +576,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 ثبت‌نام ارشد ۱۴۰۵ آغاز شد؛ بی‌توجهی به این نکته یعنی انصراف | https://namnak.com/masters-registration-1405.p123350
   0.99 ثبت‌نام ارشد؛ شرایط، مدارک و مراحل ثبت‌نام اینترنتی | درس هاب | https://darshub.ir/fa/3317/%D8%AB%D8%A8%D8%AA%E2%80%8C%D9%86%D8%A7%D9%85-%D8%A7%D8%B1%D8%B4%D8%AF%D8%9B-%D8%B4
   0.98 جزئیات ثبت‌نام ارشد ناپیوسته سال 1397 پیام‌نور - سامانه دانشگاهیان | https://isic.ir/news/universities/%d8%ab%d8%a8%d8%aa%e2%80%8c%d9%86%d8%a7%d9%85-%d8%a7%d8%b1%d8%b4%d8%af-%d9%8
-  0.90 نحوه ثبت نام کارشناسی ارشد فراگیر پیام نور | sanjesh.org | https://khabarpu.com/rp/1661667686.htm
   0.93 اطلاعیه (شماره 2) ثبت نام دانشجویان جدیدالورود کارشناسی ارشد | https://sku.ac.ir/Announcement/7178/%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%DB%8C%D9%87-(%D8%B4%D9%85%D8%A7%D8%B1%D9%87
+  0.90 نحوه ثبت نام کارشناسی ارشد فراگیر پیام نور | sanjesh.org | https://khabarpu.com/rp/1661667686.htm
 منابع کنکور تجربی
   0.61 موفقیت در کنکور تجربی؛ راز موفقیت کنکور تجربی چیست؟ | https://www.paytakhteketab.com/blog/%d9%85%d9%88%d9%81%d9%82%db%8c%d8%aa-%d8%af%d8%b1-%da%a9%d9%86%da%a9%d9%88
   0.43 روش مطالعه کنکور تجربی؛ چگونه کنکور تجربی را شبیه سازی کنیم؟ | https://www.paytakhteketab.com/blog/%d8%b1%d9%88%d8%b4-%d9%85%d8%b7%d8%a7%d9%84%d8%b9%d9%87-%da%a9%d9%86%da%a9
@@ -740,7 +739,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 راهنمای کامل پیگیری مرسوله پستی با کد رهگیری و آموزش رهگیری بسته پستی  | https://www.portal.ir/how-to-track-the-order
   0.95 ورود به سایت رهگیری مرسوله سازمانی پست najatracking.post.ir +راهنما | https://khabarpu.com/s/najatracking.post.ir.htm
   0.99 پیگیری مرسوله پستی از طریق کد رهگیری به راحت ترین روش | اسنپ‌پی | https://snapppay.ir/mag/track-postal-package/
-  0.99 آموزش پیگیری مرسوله پستی؛ تمام روش های تحویل در ۱۴۰۵ | https://bazarganisib.com/mag/tracking-of-postal-items-all-methods-of-tracking-postal-packages/
+  1.00 پیگیری مرسوله پستی کد رهگیری ۲۴ رقمی tracking.post.ir - پیشتاز | https://www.samanehha.com/web/191/%D8%B3%D8%A7%D9%85%D8%A7%D9%86%D9%87-%D9%BE%DB%8C%DA%AF%DB%8C%D8%B1%DB%8C-%D
 قیمت دینار عراق
   0.99 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-6/613376-%D9%82%DB%8C
   1.00 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%af%db%8c%d9%86%d8%a7%d8%b1-%d8%b9%d8%b1%d8%a7%d9%82-%d8%a
@@ -974,13 +973,13 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 آگهی استخدام گرافیست خلاق در تهران – استخدام ایران | https://tabletvitrin.ir/%d8%a2%da%af%d9%87%db%8c-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%da%af%d8%b1%d8%a7
   0.97 استخدام گرافیست و طراح گرافیک | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%DA%AF%D8%B1%D8%A7%D9%81%DB%8C%D8
   0.95 آگهی های استخدام گرافیست و فرصت های شغلی طراح گرافیک (آذر 1405) | https://www.irantalent.com/jobs/graphic-artist
-  0.94 استخدام گرافیست و کارشناس فروش در هیراد هونامیک البرز در تهران – آزمون | https://arenawatch.ir/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%da%a9%d8%a7%d8%b1%d9%85%d9%86%d8%af-%d9%81%d
+  0.99 استخدام گرافیست وب سایت دورکاری و استخدام متخصص ui تمام وقت داده ورزان | https://www.dadevarzan.com/jobs-career-opportunities/hire-a-teleworking-remote-website-graphic-designer-and-jo
 نمونه سوالات مصاحبه شغلی
   1.00 نمونه سوالات مصاحبه‌های شغلی و پاسخ‌هایی که باید به آنها داد - چطور | https://www.chetor.com/12134-%d8%b3%d8%a4%d8%a7%d9%84%d8%a7%d8%aa-%d9%85%d8%b5%d8%a7%d8%ad%d8%a8%d9%87%e2%80%8
   0.99 سوالات مصاحبه شغلی؛ نمونه پاسخ و راهنمای آمادگی – استخدام ایران | https://tabletvitrin.ir/%d8%b3%d9%88%d8%a7%d9%84%d8%a7%d8%aa-%d9%85%d8%b5%d8%a7%d8%ad%d8%a8%d9%87-%d8%b4%d8%ba
   0.58 نظرسنجی تجربه داوطلب بعد از مصاحبه؛ نمونه آنلاین | پرس‌لاین | https://porsline.ir/survey-templates/%D9%86%D9%85%D9%88%D9%86%D9%87-%D9%86%D8%B8%D8%B1%D8%B3%D9%86%D8%AC%DB%8C
   0.16 سوالات مصاحبه مدیر مالی | کاربوم | https://karboom.io/mag/articles/%D8%B3%D9%88%D8%A7%D9%84%D8%A7%D8%AA-%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%D9%
-  0.02 اهمیت زبان بدن در مصاحبه‌ شغلی - چطور | https://www.chetor.com/5244-%d8%a7%d9%87%d9%85%db%8c%d8%aa-%d8%b2%d8%a8%d8%a7%d9%86-%d8%a8%d8%af%d9%86-%d8%af%
+  0.16 سوالات مصاحبه کارشناس فروش بیمه | کاربوم | https://karboom.io/mag/articles/%D8%B3%D9%88%D8%A7%D9%84%D8%A7%D8%AA-%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%DA%
 استخدام بانک
   0.97 استخدام بانک – استخدام ایران | https://tabletvitrin.ir/tag/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d8%a8%d8%a7%d9%86%da%a9/
   0.94 استخدام بانک تجارت | جاب‌ویژن | https://jobvision.ir/government-jobs/company/62977/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%A8%D8%A7%D9%
@@ -1019,8 +1018,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.77 آموزش نصب داکر روی اوبونتو 22.04 - لیارا | https://liara.ir/blog/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d9%86%d8%b5%d8%a8-%d8%af%d8%a7%da%a9%d8%b1-%d8%b1%d9%88%
 آموزش گیت
   1.00 دوره آموزش گیت Git و گیت هاب GitHub | https://sabzlearn.ir/course/git-github/
-  0.94 آموزش گیت و گیت هاب مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/git/
   0.98 دوره آموزشی آشنایی و آموزش گیت هاب | https://webinar.sku.ac.ir/TD-2683/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DB%8C-%D8%A2%D8%B4%D
+  0.94 آموزش گیت و گیت هاب مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/git/
   0.85 دانلود دوره آموزشی گیت هاب | Learn GitHub Basics Practical Guide For D | https://download.ir/learn-github-basics-practical-guide-for-developers/
   0.97 آموزش گیت با تمرین‌های عملی و برگرفته از صنعت ‏| Quera | https://quera.org/college/landpage/8241/git
 آموزش پایگاه داده SQL
@@ -1448,7 +1447,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.97 بهترین لپ تاپ تا 15 میلیون کدام است؟ - تکنولایف | https://www.technolife.com/blog/%d9%84%d9%be-%d8%aa%d8%a7%d9%be-%d8%aa%d8%a7-15-%d9%85%db%8c%d9%84%db%8c%d9%88
   1.00 بهترین لپ تاپ | https://www.parsnaz.com/tag/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%84%d9%be-%d8%aa%d8%a7%d9%be
   0.85 5 ویژگی بهترین لپ تاپ برای ترید | https://www.ompfinex.com/blog/features-buy-laptop
-  0.95 بهترین لپ تاپ برای برنامه نویسی | انتخاب بهترین لپ تاپ | همیار وردپرس | https://hamyarwp.com/toptarin/
+  0.94 بهترین لپ تاپ تا 50 میلیون | اسنپ‌پی | https://snapppay.ir/mag/best-laptops-under-50-million/
 امنیت سایبری
   1.00 امنیت سایبری - مشرق نیوز | https://www.mashreghnews.ir/tag/%D8%A7%D9%85%D9%86%DB%8C%D8%AA+%D8%B3%D8%A7%DB%8C%D8%A8%D8%B1%DB%8C
   1.00 امنیت سایبری - قدس آنلاین | https://www.qudsonline.ir/tag/%D8%A7%D9%85%D9%86%DB%8C%D8%AA+%D8%B3%D8%A7%DB%8C%D8%A8%D8%B1%DB%8C
@@ -1643,7 +1642,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.61 ثبت نام سهام عدالت نوزادان ۱۴۰۵ | شرایط، مدارک، نحوه استعلام | https://namnak.com/newborn-justice-shares-1405.p118599
 مالیات بر ارزش افزوده
   0.99 قانون مالیات بر ارزش افزوده | https://dotic.ir/news/9684/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D
-  0.82 هزینه کفن و دفن از مالیات بر ارزش افزوده معاف است/ مالیات بر ارزش افزو | https://tejaratnews.com/%d9%87%d8%b2%db%8c%d9%86%d9%87-%da%a9%d9%81%d9%86-%d9%88-%d8%af%d9%81%d9%86-%d8%a7%d8%
+  0.82 هزینه کفن و دفن از مالیات بر ارزش افزوده معاف است/ مالیات بر ارزش افزو | https://tejaratnews.com/%D9%87%D8%B2%DB%8C%D9%86%D9%87-%DA%A9%D9%81%D9%86-%D9%88-%D8%AF%D9%81%D9%86-%D8%A7%D8%
   0.99 نرخ مالیات بر ارزش افزوده از امروز ۸ درصد شد | https://tejaratnews.com/%D9%86%D8%B1%D8%AE-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D8%A7%D8%B1%D8%B
   1.00 مالیات بر ارزش افزوده | https://ecoiran.com/tags/%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA_%D8%A8%D8%B1_%D8%A7%D8%B1%D8%B2%D8%B4_%D8%A7%D9%
   0.95 افزایش نرخ مالیات بر ارزش افزوده در سال 1406 | https://fararu.com/fa/news/1022894/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%86%D8%B1%D8%AE-%D9%85%D8%A7%D9%84%
@@ -1732,11 +1731,11 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.93 سرخ کن گوسونیک، قیمت ایرافرایر و سرخ کن بدون روغن Gosonic | https://gooshishop.com/category/fryer/brand-gosonic
   0.00 بهترین روش سرخ کردن ناگت مرغ؛ چطوری سرخ کنیم که سفت و روغنی نشود؟ | https://shayanews.com/fa/news/504564/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B1%D9%88%D8%B4-%D8%B3%D8%B1%D8%A
 قیمت فرش ماشینی
+  0.98 قیمت فرش ماشینی 6 متری قسطی و ارسال رایگان (25 آذر) | https://mohtashamcarpet.com/category/six-meter-carpet
   0.08 از فرش ماشینی تا فرش چاپی؛ چرا فرشینه حسن نیا انتخابی متفاوت برای خانه | https://parsfootball.com/na/2523164/%d8%a7%d8%b2-%d9%81%d8%b1%d8%b4-%d9%85%d8%a7%d8%b4%db%8c%d9%86%db%8c-%d8%a
   0.93 قیمت روز فرش ماشینی ۱۲۰۰ شانه و ۷۰۰ شانه درب کارخانه کاشان | https://www.alef.ir/news/4050902022.html
+  0.94 قیمت فرش افشان کاشان | ارسال رایگان + قسطی (25 آذر) | https://mohtashamcarpet.com/category/afashan-carpet-design
   0.03 رفوگری فرش در محل با بهترین قیمت | https://www.komakkar.com/carpet-repair
-  0.01 رفوگری فرش افسریه - هزینه خدمات رفو فرش سوخته یا پاره افسریه | https://www.komakkar.com/carpet-repair/afsariyeh
-  0.01 ریزبافت ترین فرش ماشینی جهان | https://khabarpu.com/rp/1681984215.htm
 قیمت تخت خواب
   0.97 قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی | https://sofamobl.com/product-category/double-bed/
   0.15 مونتاژ تخت خواب کودک، یک نفره و دونفره در افسریه با کمترین قیمت | https://www.komakkar.com/bed-assembly/afsariyeh
@@ -1871,8 +1870,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.98 شرایط فروش خودرو؛ فروش نقد، اقساطی و پیش‌فروش - پدال | https://www.pedal.ir/sales-plans/
 خلافی خودرو
   0.87 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://khabarpu.com/rp/1691316738.htm
-  0.93 استعلام خلافی خودرو با پلاک و کد ملی رایگان | https://khodro45.com/mag/free-car-fines-inquiry/
   0.84 استعلام خلافی خودرو - مشاهده آنلاین خلافی راهور 120 | https://ghabzino.com/blog/driving-offense/%D8%B1%D9%88%D8%B4-%D9%87%D8%A7%DB%8C-%D8%A7%D8%B3%D8%AA%D8%B9%D9%84
+  0.93 استعلام خلافی خودرو با پلاک و کد ملی رایگان | https://khodro45.com/mag/free-car-fines-inquiry/
   0.99 استعلام خلافی خودرو با پلاک + گرفتن خلافی خودرو (رایگان)! | https://khodroshop.ir/khalafikhodro1.html
   0.69 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://borna.news/fa/news/1506388/%D9%86%D8%AD%D9%88%D9%87-%D9%BE%D8%B1%D8%AF%D8%A7%D8%AE%D8%AA-%D8%AE%D9%84%
 معاینه فنی
@@ -1951,8 +1950,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.96 استخدام مدیر منابع انسانی و استخدام کارشناس منابع انسانی | https://karboom.io/jobs/hr-training
   0.98 استخدام کارشناس منابع انسانی (HR) به صورت دورکاری | https://www.karlancer.com/hire/human-resources
   0.96 جدیدترین آگهی های استخدام کارشناس منابع انسانی HR (آذر 1405) | https://www.irantalent.com/jobs/hr-specialist
-  0.97 استخدام کارشناس آموزش و توسعه منابع انسانی در سراسر ایران (آذر 1405) | https://www.irantalent.com/jobs/hr-training
   0.99 استخدام کارشناس منابع انسانی در بوئین زهرا به صورت تمام وقت | https://karboom.io/jobs/wmjgjk/%DA%A9%D8%A7%D8%B1%D8%B4%D9%86%D8%A7%D8%B3-%D9%85%D9%86%D8%A7%D8%A8%D8%B9-%D8%A
+  0.97 استخدام کارشناس آموزش و توسعه منابع انسانی در سراسر ایران (آذر 1405) | https://www.irantalent.com/jobs/hr-training
 استخدام داروساز
   0.99 استخدام داروساز | دوشنبه ۲۶ بهمن ۹۴ – استخدام ایران | https://tabletvitrin.ir/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2-
   0.99 آگهی استخدام داروساز - سراسر کشور | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%AF%D8%A7%D8%B1%D9%88%D8%B3%D8
@@ -1969,8 +1968,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 کار در منزل - چطور | https://www.chetor.com/category/career-study-success/freelancing/
   0.95 کار در منزل؛ 12 ایده پولساز و مزایا و معایب این مدل اشتغال | جاب ویژن | https://jobvision.ir/blog/home-working-ideas/
   0.97 جدیدترین آگهی‌های استخدامی کار در منزل سال 1405 | شیپور | https://www.sheypoor.com/l/%DA%A9%D8%A7%D8%B1_%D8%AF%D8%B1_%D9%85%D9%86%D8%B2%D9%84
-  0.74 استخدام دورکاری و کار در منزل - مهر 1405 - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/type/remote
   0.95 ایده کار در منزل؛ ۱۱ ایده‌ جدید برای کار در خانه | کاربوم | https://karboom.io/mag/articles/%D8%A7%DB%8C%D8%AF%D9%87-%DA%A9%D8%A7%D8%B1-%D8%AF%D8%B1-%D9%85%D9%86%D8%B2%D9
+  0.74 استخدام دورکاری و کار در منزل - مهر 1405 - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/type/remote
 آگهی استخدام مشهد
   1.00 استخدام مشهد و کاریابی مشهد | https://karboom.io/jobs/mashhad
   0.16 آگهی استخدام - آگهی کار - فرصت شغلی - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs
@@ -1986,8 +1985,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 رزومه انگلیسی
   0.82 نحوه نگارش رزومه حرفه ای حسابداری به انگلیسی+نمونه روزمه انگلیسی - | https://www.parmisit.com/support/training-center/articles/item/2487-%D9%86%D8%AD%D9%88%D9%87-%D9%86%DA%AF%D8%A
   0.92 رزومه ساز آنلاین - ساخت رزومه حرفه ای و رایگان | جاب‌ویژن | https://jobvision.ir/landing/cv-maker
-  0.28 سفارش ساخت رزومه - طراحی رزومه شرکت و شخصی حرفه ای | https://www.karlancer.com/hire/resume-writing
   0.04 ساخت رزومه با رزومه ساز آنلاین | کاربوم | https://karboom.io/cv-builder
+  0.28 سفارش ساخت رزومه - طراحی رزومه شرکت و شخصی حرفه ای | https://www.karlancer.com/hire/resume-writing
   0.67 راهنمای ساخت رزومه حرفه ای با رزومه ساز دوزبانه و رایگان جاب ویژن | جا | https://jobvision.ir/blog/resume-builder/
 حقوق برنامه نویس در ایران
   0.55 حقوق برنامه‌ نویس فرانت اند | https://khabarpu.com/rp/1736602141-frontend-developer-rights.htm
@@ -2712,7 +2711,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 متن تبریک عید نوروز
   0.99 متن تبریک عید نوروز به انگلیسی – متن رو | https://textro.ir/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%8
   0.98 ۱۰۰ متن تبریک عید نوروز ۱۴۰۵ | جدیدترین پیام‌های خاص، رسمی و دوستانه | https://farapayamak.ir/news/nowruz-1405-greetings/
-  0.97 تبریک عید نوروز 1403 متن جملات تبریک سال نو 1403 پیام تبریک عید نوروز  | https://rouzegareno.com/%D8%AA%D8%A8%D8%B1%DB%8C%DA%A9-%D8%B9%DB%8C%D8%AF-%D9%86%D9%88%D8%B1%D9%88%D8%B2-1403-
+  0.97 تبریک عید نوروز 1403 متن جملات تبریک سال نو 1403 پیام تبریک عید نوروز  | https://rouzegareno.com/%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2-1403-
   0.96 تبریک عید نوروز به خواهر – متن رو | https://textro.ir/%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2-%d8%a8%d9%8
   0.99 بهترین متن و پیام تبریک عید نوروز (سال ۱۴۰۱) SMS.ir | https://sms.ir/blog/holidays/happy-new-year-message/
 متن تسلیت
