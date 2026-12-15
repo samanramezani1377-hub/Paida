@@ -1,12 +1,12 @@
 ## Summary
 
 ```
-relevant in top 5 465/471, first result relevant 423/471, share of top 5 relevant 0.84, MRR 0.936
+relevant in top 5 465/471, first result relevant 424/471, share of top 5 relevant 0.84, MRR 0.937
 time-sensitive queries 137; first result: current-year evidence 86, older-year evidence 8, undated 43, no result 0
 economy: relevant in top 5 45/46, first result relevant 42/46, share of top 5 relevant 0.87, MRR 0.946
 shopping: relevant in top 5 43/44, first result relevant 33/44, share of top 5 relevant 0.71, MRR 0.841
 cars: relevant in top 5 33/33, first result relevant 27/33, share of top 5 relevant 0.76, MRR 0.880
-jobs: relevant in top 5 31/32, first result relevant 29/32, share of top 5 relevant 0.82, MRR 0.938
+jobs: relevant in top 5 31/32, first result relevant 30/32, share of top 5 relevant 0.82, MRR 0.953
 programming and courses: relevant in top 5 41/42, first result relevant 40/42, share of top 5 relevant 0.80, MRR 0.958
 health: relevant in top 5 43/43, first result relevant 42/43, share of top 5 relevant 0.93, MRR 0.988
 books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.92, MRR 0.972
@@ -26,8 +26,8 @@ freshness sport: current 1, old 1, undated 7, no_result 0
 freshness education: current 10, old 1, undated 7, no_result 0
 freshness technology: current 2, old 1, undated 3, no_result 0
 freshness news: current 8, old 1, undated 9, no_result 0
-same queries now: relevant in top 5 465/471, first result relevant 423/471, share of top 5 relevant 0.84, MRR 0.936
-before: relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
+same queries now: relevant in top 5 465/471, first result relevant 424/471, share of top 5 relevant 0.84, MRR 0.937
+before: relevant in top 5 465/471, first result relevant 423/471, share of top 5 relevant 0.84, MRR 0.936
 lost: none
 gained: none
 ```
@@ -186,8 +186,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.49 قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر | https://www.technolife.com/category/mobile/mobile-phone/brand-samsung
   0.92 قیمت گوشی سامسونگ 24 آذر ⚡️ خرید جدیدترین موبایل samsung | https://gooshishop.com/category/mobile/brand-samsung
   0.37 قیمت گوشی موبایل سامسونگ | خرید انواع گوشی موبایل سامسونگ Samsung 📱 (آ | https://farnaa.com/category/mobile/samsung
-  0.92 لیست قیمت گوشی سامسونگ سری A در 24 آذر | https://gooshishop.com/category/mobile/brand-samsung/%DA%AF%D9%88%D8%B4%DB%8C-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D
   0.13 کاور گوشی سامسونگ | خرید و قیمت انواع قاب گوشی سامسونگ (آذر 24) | https://farnaa.com/category/accessories/cover/samsung
+  0.99 قیمت گوشی سامسونگ - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
 قیمت گوشی شیائومی
   0.24 قیمت گوشی پوکو شیائومی امروز 23 آذر ؛ خرید گوشی poco | https://www.technolife.com/category/mobile/mobile-phone/brand-poco
   0.49 قیمت گوشی شیائومی امروز 23 آذر - خرید جدیدترین مدل های گوشی شیائومی | https://www.technolife.com/category/mobile/mobile-phone/brand-xiaomi
@@ -231,17 +231,17 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 قیمت و خرید تلویزیون هوشمند 55 اینچ شیائومی مدل Xiaomi TV S Mini LED 5 | https://emalls.ir/%D9%85%D8%B4%D8%AE%D8%B5%D8%A7%D8%AA_%D8%AA%D9%84%D9%88%DB%8C%D8%B2%DB%8C%D9%88%D9%86-%D9%87
   0.02 تلویزیون 55 چی بخرم ؟ - دانلود فارسی | https://download.ir/%d8%aa%d9%84%d9%88%db%8c%d8%b2%db%8c%d9%88%d9%86-55-%da%86%db%8c-%d8%a8%d8%ae%d8%b1%d9%85-
 خرید تشک طبی
+  0.97 تشک طبی فنری فرانو پلاس - تشک طبی خوابالو خرید تشک طبی فنری مرغوب | https://khabaloo.com/product/mattress-farano-plus/
   0.99 تشک طبی ورسای - تشک طبی خوابالو خرید تشک طبی و انواع کالای خواب | https://khabaloo.com/product/mattress-verssai/
   0.93 راهنمای خرید تشک طبی برای دیسک کمر+معرفی مدل ها | https://zoomlife.ir/health/3839-medical-mattress-disc-herniation.html
   0.97 تشک رویال اصل | مرجع خرید تشک طبی از کارخانه در ایران | https://www.royaloriginal.ir/
   0.99 خرید تشک طبی رویال با قیمت مناسب - انتخابی مطمئن | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B1%D9%88%DB%8C%D8%A7%D9%84
-  1.00 تشک طبی | خرید بهترین تشک طبی و ارتوپدی با قیمت مناسب | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B7%D8%A8%DB%8C
 خرید خودرو دست‌دوم
   0.97 خرید خودرو کارکرده | خرید خودرو دست دوم | خودرو۴۵ | https://khodro45.com/buy-car/?km=gt500
   0.01 قیمت طلا دست‌دوم امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023559/%D9%82%DB%8C%D9%85%D8%AA-%D8%B7%D9%84%D8%A7-%D8%AF%D8%B3%D8%AA-%D8%AF%D9%88
   0.99 راهنمای خرید خودروی دست دوم - چطور | https://www.chetor.com/86030-%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d8%ae%d9%88%
+  0.28 زنگ خطر برای واردات خودرو دست‌دوم | آکادمی فارکس ایرانیان | آکادمی فار | https://iranianforexacademy.com/car-market/58127/
   0.64 پشت پرده یک ادعای جنجالی؛ خودرو‌های وارداتی با قطعات دست‌دوم به مشتری  | https://www.rouydad24.ir/fa/news/480988/%D9%BE%D8%B4%D8%AA-%D9%BE%D8%B1%D8%AF%D9%87-%DB%8C%DA%A9-%D8%A7%D8%AF%
-  0.01 چگونه از انتقال مالکیت گوشی دست‌دوم اطمینان حاصل کنیم؟ | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D9%81%D9%86%D8%A7%D9%88%D8%B1%DB%8C-75/614042-%DA%86%DA%AF%D9%8
 قیمت پژو ۲۰۶
   0.53 قیمت پژو 206 تیپ 5 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeot206/1399/165/
   0.99 قیمت پژو ۲۰۶ کارکرده در آذر ۱۴۰۵؛ تیپ ۵ به یک میلیارد و ۴۵۰ میلیون توم | https://vananews.com/fa/news/671961/%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D9%88-206-%DA%A9%D8%A7%D8%B1%DA%A9%D
@@ -325,7 +325,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 دوره آموزشی جاوا اسکریپت - سامانه دانشگاهیان | https://isic.ir/courses/javascript/
   1.00 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
   0.98 بهترین سایت آموزش جاوا اسکریپت | https://sabzlearn.ir/blog/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B3%D8%A7%DB%
-  0.97 مقالات جاوا اسکریپت مرجع آموزش جاوا اسکریپت | https://javascript.ir/blog?Search=%D8%AC%D8%A7%D9%88%D8%A7+%D8%A7%D8%B3%DA%A9%D8%B1%DB%8C%D9%BE%D8%AA
+  0.98 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
 دوره طراحی سایت
   0.97 آموزش طراحی سایت - دوره سیزدهم | https://hamyarwp.com/web-design-course/
   0.98 دوره آموزش طراحی سایت پروژه محور | https://toplearn.com/courses/web-design/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B7%D8%B1%D
@@ -490,8 +490,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.76 خبر " ویلای ارزان، سفر گران؟ محاسبه هزینه‌ها قبل از اجاره ویلا در شمال | https://eghtesadafarin.com/iran-economic-news/tourism-economics-news/674388/
 بلیط قطار
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
-  1.00 بلیط قطار – خرید بلیط قطار | https://yazdatlashotel.ir/category/%d8%a8%d9%84%db%8c%d8%b7-%d9%82%d8%b7%d8%a7%d8%b1/
   0.67 بلیط قطار اندیمشک – ارزان‌ترین قیمت | https://www.flytoday.ir/train/andimeshk
+  1.00 بلیط قطار – خرید بلیط قطار | https://yazdatlashotel.ir/category/%d8%a8%d9%84%db%8c%d8%b7-%d9%82%d8%b7%d8%a7%d8%b1/
   0.88 خرید بلیط قطار تبریز با بهترین قیمت | https://www.flytoday.ir/train/tabriz
   0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
 تور استانبول
@@ -672,8 +672,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.01 اخبار بیت کوین امروز؛ آخرین اخبار BTC - آکادمی بیت پین | https://bitpin.ir/academy/news/btc/
   0.98 آخرین اخبار روز ایران و جهان ؛ خبرهای امروز | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/
   0.96 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
-  0.19 اخبار بورس امروز - ایمنا | https://www.imna.ir/tag/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D8%A8%D9%88%D8%B1%D8%B3+%D8%A7%D9%85%D8%B1%D9%88%D8%B2
   0.01 قیمت خودرو‌های ایران خودرو امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول قیمت‌ها | https://www.etemadonline.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-22/804133-%D9%82%DB
+  0.19 اخبار بورس امروز - ایمنا | https://www.imna.ir/tag/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D8%A8%D9%88%D8%B1%D8%B3+%D8%A7%D9%85%D8%B1%D9%88%D8%B2
 اخبار زلزله
   1.00 زلزله - جدیدترین و آخرین اخبار زلزله | شهر خبر | https://www.shahrekhabar.com/tag/%D8%B2%D9%84%D8%B2%D9%84%D9%87
   0.61 آخرین آمار از تلفات زلزله چین | https://hammihanonline.ir/%D8%A8%D8%AE%D8%B4-%D8%AC%D8%A7%D9%85%D8%B9%D9%87-23/80829-%D8%A2%D8%AE%D8%B1%DB%8C%
@@ -957,8 +957,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.98 استخدام منشی – استخدام ایران | https://tabletvitrin.ir/tag/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d9%85%d9%86%d8%b4%db%8c/
   0.82 استخدام دستیار و منشی مجازی با بهترین هزینه | https://www.karlancer.com/hire/virtual-assistant
 کار پاره وقت دانشجویی
-  0.41 آگهی‌های کار و استخدام پاره وقت | کار نیمه وقت | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%86%DB%8C%D9%85%D9%87-%D9%88%D
   0.93 لیست 10 کار پاره وقت اینترنتی واقعی در ایران | پرتال | https://www.portal.ir/part-time-business-ideas
+  0.41 آگهی‌های کار و استخدام پاره وقت | کار نیمه وقت | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%86%DB%8C%D9%85%D9%87-%D9%88%D
   0.96 استخدام دانشجو | پاره وقت، دورکار، تمام وقت و حضوری | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%AF%D8%A7%D9%86%D8%B4%D8%AC%D9
   0.96 آگهی استخدام پاره وقت | https://karboom.io/jobs/part-time
   0.96 استخدام نیرو کار پاره‌وقت در سازمان بین‌المللی دانشگاهیان - سامانه دان | https://isic.ir/news/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d9%86%db%8c%d8%b1%d9%88-%d9%be%d8%a7%d8%b1%d9
@@ -1224,8 +1224,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 بلیط اتوبوس - خرید اینترنتی بلیط اتوبوس - پایانه ها | https://www.payaneha.com/
   1.00 بلیط اتوبوس | خرید اینترنتی و رزرو آنلاین بلیت اتوبوس | https://www.snapptrip.com/bus
   0.88 خرید بلیط اتوبوس ایران پیما | https://www.flytoday.ir/bus/iranpeyma
-  0.77 خرید بلیط اتوبوس رشت با ارزان ترین قیمت | فلای تودی | https://www.flytoday.ir/bus/rasht
   0.95 خرید بلیط اتوبوس همه شهرها: رزرو سریع+مقایسه قیمت | علی‌بابا | https://www.alibaba.ir/bus-ticket
+  0.77 خرید بلیط اتوبوس رشت با ارزان ترین قیمت | فلای تودی | https://www.flytoday.ir/bus/rasht
 رزرو هتل کیش
   1.00 رزرو هتل کیش قسطی - هتل های کیش تا ۸۹٪ تخفیف! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%DA%A9%DB%8C%D8%B4
   1.00 رزرو هتل کیش - تا 92% تخفیف هتل های کیش همراه با استرداد بدون جریمه |  | https://www.alibaba.ir/hotel/ir-kish
@@ -1673,9 +1673,9 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 قیمت مانیتور
   0.80 خرید و قیمت مانیتور کامپیوتر و گیمینگ 4k امروز (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D8%A7%D9%86%DB%8C%D8%AA%D9%88%D8%B1
   0.43 قیمت مانیتور گیمینگ و اداری؛ فروشندگان + پیشنهاد خرید - زوبین | https://www.zoomit.ir/product/list/monitor/
+  0.97 مانیتور | لیست قیمت مانیتور تمامی برند ها (اقساطی) 25 آذر | https://itmall.ir/product-category/monitor/
   0.40 قیمت مانیتور سامسونگ Samsung در اینچ های مختلف | https://gooshishop.com/category/monitor/brand-samsung
   0.99 قیمت مانیتور ال جی {مدل های روز بازار} خرید مانیتور الجی | https://mehreganit.com/product-category/janebi/monitor/%d8%a7%d9%84-%d8%ac%db%8c-%d9%85%d8%a7%d9%86%db%8c%d8%a
-  0.51 بررسی خوش‌قیمت‌ترین مانیتور خمیده 34 اینچی بازار؟ | Redragon GMQ3418RV | https://www.namasha.com/v/8mfXhUN2
 قیمت کیبورد گیمینگ
   0.99 قیمت کیبورد گیمینگ اونیکوما G67 | مکانیکال با سوئیچ مغناطیسی | https://mehreganit.com/product/onikuma-g67-gaming-keyboard/
   0.99 قیمت کیبورد گیمینگ اونیکوما G69 مشکی | ارسال سریع | https://mehreganit.com/product/onikuma-g69-black-gaming-keyboard/
@@ -1881,8 +1881,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.98 همه مراکز معاینه فنی تعطیل شدند! | https://www.titrekootah.ir/fa/news/36952/%D9%87%D9%85%D9%87-%D9%85%D8%B1%D8%A7%DA%A9%D8%B2-%D9%85%D8%B9%D8%A7%
   0.26 نمونه کار معاینه فنی تبریز | https://www.karlancer.com/worksample/%D9%85%D8%B9%D8%A7%DB%8C%D9%86%D9%87-%D9%81%D9%86%DB%8C-%D8%AA%D8%A8%D8%B
 تعویض پلاک
-  0.70 ساعت کاری تعویض پلاک؛ تعویض پلاک تا چه ساعتی باز است؟ | https://khabarpu.com/rp/1724756487-working-hours-license-plate-replacement.htm
   0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
+  0.70 ساعت کاری تعویض پلاک؛ تعویض پلاک تا چه ساعتی باز است؟ | https://khabarpu.com/rp/1724756487-working-hours-license-plate-replacement.htm
   0.93 هزینه تعویض پلاک ماشین و موتور ۱۴۰۵ + لیست هزینه‌ها | https://khodro45.com/mag/vehicle-license-plate-change-cost/
   0.92 نوبت دهی تعویض پلاک خودرو از سامانه Epolice - روش جدید آذر 1405 | https://khodro45.com/mag/changing-license-plate/
   0.96 چگونگی تعویض پلاک و انتقال سند خودرو | https://khabarpu.com/rp/1629803242.htm
@@ -1999,7 +1999,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.97 دوره آموزشی جاوا اسکریپت - سامانه دانشگاهیان | https://isic.ir/courses/javascript/
   0.97 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
   0.99 آموزش جاوا از مقدماتی تا پیشرفته کاربردی؛ برنامه‌نویسی Java | https://maktabkhooneh.org/learn/java/
-  0.90 بهترین سایت آموزش جاوا اسکریپت | https://sabzlearn.ir/blog/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B3%D8%A7%DB%
+  0.93 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
 آموزش سی پلاس پلاس
   0.99 آموزش C++ | دوره‌های سی پلاس پلاس از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/c-plus-plus/
   0.05 لیست پروژه‌های برنامه نویسی سی پلاس پلاس (C++) | https://ponisha.ir/search/projects/cpp-programming
@@ -2711,7 +2711,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 متن تبریک عید نوروز
   0.99 متن تبریک عید نوروز به انگلیسی – متن رو | https://textro.ir/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%8
   0.98 ۱۰۰ متن تبریک عید نوروز ۱۴۰۵ | جدیدترین پیام‌های خاص، رسمی و دوستانه | https://farapayamak.ir/news/nowruz-1405-greetings/
-  0.97 تبریک عید نوروز 1403 متن جملات تبریک سال نو 1403 پیام تبریک عید نوروز  | https://rouzegareno.com/%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2-1403-
+  0.97 تبریک عید نوروز 1403 متن جملات تبریک سال نو 1403 پیام تبریک عید نوروز  | https://rouzegareno.com/%D8%AA%D8%A8%D8%B1%DB%8C%DA%A9-%D8%B9%DB%8C%D8%AF-%D9%86%D9%88%D8%B1%D9%88%D8%B2-1403-
   0.96 تبریک عید نوروز به خواهر – متن رو | https://textro.ir/%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2-%d8%a8%d9%8
   0.99 بهترین متن و پیام تبریک عید نوروز (سال ۱۴۰۱) SMS.ir | https://sms.ir/blog/holidays/happy-new-year-message/
 متن تسلیت
