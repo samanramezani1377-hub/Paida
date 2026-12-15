@@ -1,7 +1,7 @@
 ## Summary
 
 ```
-relevant in top 5 446/471, first result relevant 390/471, share of top 5 relevant 0.70, MRR 0.879
+relevant in top 5 447/471, first result relevant 391/471, share of top 5 relevant 0.70, MRR 0.881
 timely queries with an old year in the first title: 2/107
 economy: relevant in top 5 45/46, first result relevant 36/46, share of top 5 relevant 0.81, MRR 0.862
 shopping: relevant in top 5 41/44, first result relevant 31/44, share of top 5 relevant 0.64, MRR 0.818
@@ -14,17 +14,17 @@ video: relevant in top 5 18/20, first result relevant 15/20, share of top 5 rele
 travel: relevant in top 5 34/35, first result relevant 34/35, share of top 5 relevant 0.82, MRR 0.971
 sport: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.79, MRR 0.966
 education: relevant in top 5 19/25, first result relevant 18/25, share of top 5 relevant 0.55, MRR 0.740
-daily life: relevant in top 5 35/36, first result relevant 31/36, share of top 5 relevant 0.57, MRR 0.894
+daily life: relevant in top 5 36/36, first result relevant 31/36, share of top 5 relevant 0.58, MRR 0.908
 technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5 relevant 0.76, MRR 0.905
-news: relevant in top 5 29/29, first result relevant 26/29, share of top 5 relevant 0.82, MRR 0.948
+news: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.82, MRR 0.966
 services: relevant in top 5 5/5, first result relevant 4/5, share of top 5 relevant 0.72, MRR 0.850
-same queries now: relevant in top 5 446/471, first result relevant 390/471, share of top 5 relevant 0.70, MRR 0.879
+same queries now: relevant in top 5 447/471, first result relevant 391/471, share of top 5 relevant 0.70, MRR 0.881
 before: relevant in top 5 446/471, first result relevant 390/471, share of top 5 relevant 0.70, MRR 0.879
 lost: none
-gained: none
+gained: چیدمان اتاق خواب
 ```
 
-## No relevant result (25)
+## No relevant result (24)
 
 ```
 دانلود سریال ایرانی قانونی
@@ -43,8 +43,8 @@ gained: none
   0.01 آمایش سرزمین موسسات آموزش عالی آزاد تدوین شد | https://borna.news/fa/news/385/%D8%A2%D9%85%D8%A7%DB%8C%D8%B4-%D8%B3%D8%B1%D8%B2%D9%85%DB%8C%D9%86-%D9%85%D9%8
   0.49 تدوین و ادیت ویدئو - استخدام تدوینگر دورکاری و ادیتور یوتیوب | https://www.karlancer.com/hire/video
   0.42 تدوین و ادیت فیلم با اینشات با بهترین هزینه | https://www.karlancer.com/hire/inshot
-  0.00 تدوین متون درسی حوزه - خبرگزاری حوزه | https://www.hawzahnews.com/service/%D9%85%D8%B1%DA%A9%D8%B2%20%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA%20%D8%AD%D9
   0.00 فیلم آموزش روانشناسی بورس از دکتر احمدرضا فتوت | | https://chartiran.com/ravanshenasi-fotovat/
+  0.00 تدوین متون درسی حوزه - خبرگزاری حوزه | https://www.hawzahnews.com/service/%D9%85%D8%B1%DA%A9%D8%B2%20%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA%20%D8%AD%D9
 علائم کرونا
   0.30 کرونای دلتا را بهتر بشناسید+علائم کرونا دلتا و روش های درمان | https://bimeh.com/mag/full-reference-of-corona-virus-delta-variant/
   0.50 راهنمای جامع و معرفی انواع کرونا ویروس و علائم آنها | https://bimeh.com/mag/corona-virus-types/
@@ -125,8 +125,8 @@ gained: none
   0.04 مهمترین اخبار استخدام, آخرین اخبار استخدامی روز و بازارکار | https://khabarpu.com/cat/employment-news.html
 آموزش راست
   0.20 قالب Ledu پوسته html آموزش آنلاین - راست چین | https://www.rtl-theme.com/ledu-html-template/
-  0.17 قالب Eduon، قالب HTML آموزش آنلاین ادوون - راست چین | https://www.rtl-theme.com/eduon-html-template/
   0.36 راست چین آکادمی؛ مرجع آموزش های وردپرس و مارکتینگ | https://academy.rtl-theme.com/
+  0.17 قالب Eduon، قالب HTML آموزش آنلاین ادوون - راست چین | https://www.rtl-theme.com/eduon-html-template/
   0.02 آموزش بکاپ‌ گیری کامل در سی‌پنل - راست چین کلود | https://cloud.rtl-theme.com/blog/full-backup-cpanel/
   0.01 اضافه نمودن قابلیت چیدمان راست به چپ به جیمیل(RTL) | https://www.gooyait.com/1390/03/11/right-to-left.html
 آموزش سویفت
@@ -165,12 +165,6 @@ gained: none
   0.01 آموزش کنکور کارشناسی؛ دوره‌های آموزش دروس کنکور | https://maktabkhooneh.org/learn/bachelor-konkur/
   0.01 بهترین کتاب زیست کنکور 1403 ؛ بهترین ها بر اساس سطح بندی | https://khabarpu.com/rp/1678702606.htm
   0.01 جمع بندی کنکور در 10 و 20 روز آخر؛ ایام نزدیک کنکور چیکار کنیم؟ | https://www.paytakhteketab.com/blog/%d8%ac%d9%85%d8%b9-%d8%a8%d9%86%d8%af%db%8c-%da%a9%d9%86%da%a9%d9%88%d8%b1
-چیدمان اتاق خواب
-  0.40 اشتباهات رایجی که والدین هنگام چیدمان اتاق خواب نوزاد مرتکب می شوند | https://khabarpu.com/rp/1660812276.htm
-  0.06 عکس های دکوراسیون اتاق خواب دخترانه جدید و مدرن | https://arga-mag.com/3410/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
-  0.17 عکس های جدید دکوراسیون اتاق خواب مدرن و شیک | https://arga-mag.com/4747/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
-  0.20 درب اتاق خواب، عنصر مهم دکوراسیون | https://khabarpu.com/rp/1726438324-bedroom-door-important-element-decoration.htm
-  0.40 گلچین تصاویر دکوراسیون اتاق خواب - سری اول | https://bahalmag.ir/%DA%AF%D9%84%DA%86%DB%8C%D9%86-%D8%AA%D8%B5%D8%A7%D9%88%DB%8C%D8%B1-%D8%AF%DA%A9%D9%88%D8%
 فیلترشکن و قانون
   0.02 قانون‌گذاری در سایه ابهام | https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D
   0.00 سخنگوی دولت: قانون اساسی میثاق رئیس‌جمهور با مردم است - عصر خبر | https://asrkhabar.com/fa/news/816457/%d8%b3%d8%ae%d9%86%da%af%d9%88%db%8c-%d8%af%d9%88%d9%84%d8%aa-%d9%82%d8%a
@@ -245,8 +239,8 @@ gained: none
 خرید لپ تاپ دانشجویی
   1.00 بهترین لپ تاپ دانشجویی کدام است؟ + راهنمای خرید | https://blog.technopay.ir/buying-student-laptop-guide/
   0.15 تخفیف بلک فرایدی لپ تاپ 💻 خرید قسطی انواع لپ تاپ با تخفیف فوق العاده! | https://www.technolife.com/landings/blackfriday-laptop
-  0.59 نکات مهم در خرید لپ تاپ | راهنمای کامل انتخاب بهترین لپ‌تاپ 2026 | https://vebeet.com/%d9%86%da%a9%d8%a7%d8%aa-%d9%85%d9%87%d9%85-%d8%af%d8%b1-%d8%ae%d8%b1%db%8c%d8%af-%d9%84%d9
   0.04 قیمت لپ‌ تاپ ۲۲ آذر (فروشندگان + مقایسه فنی) - زوبین | https://www.zoomit.ir/product/list/laptop/
+  0.59 نکات مهم در خرید لپ تاپ | راهنمای کامل انتخاب بهترین لپ‌تاپ 2026 | https://vebeet.com/%d9%86%da%a9%d8%a7%d8%aa-%d9%85%d9%87%d9%85-%d8%af%d8%b1-%d8%ae%d8%b1%db%8c%d8%af-%d9%84%d9
   0.98 بهترین لپ تاپ‌های دانشجویی در سال ۲۰۲۵ | اسنپ‌پی | https://snapppay.ir/mag/best-laptop-for-students/
 قیمت یخچال فریزر
   0.88 قیمت یخچال فریزر دوقلو بوش (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/refrigeratorfreezer/pigeon-pair-fridge-and-freezer/
@@ -713,24 +707,24 @@ gained: none
 اخبار استارتاپ ایرانی
   0.99 اخبار استارتاپ و کسب‌وکار نوپا ایران - خبرآنلاین | https://www.khabaronline.ir/service/science/startup
   0.56 انواع مطالب و اخبار استارتاپ ها - Technoc | https://technoc.ir/category/%da%a9%d8%b3%d8%a8-%d9%88-%da%a9%d8%a7%d8%b1/%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%aa%
-  0.73 جامعه از استارتاپ‌های جدید استقبال کرده است - اکوموتیو | https://ecomotive.ir/1396/10/14/%d8%ac%d8%a7%d9%85%d8%b9%d9%87-%d8%a7%d8%b2-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%
   0.07 سایت اقتصاد ایرانی |‌ مرجع اخبار اقتصادی ایران | https://eghtesadeirani.ir/
+  0.73 جامعه از استارتاپ‌های جدید استقبال کرده است - اکوموتیو | https://ecomotive.ir/1396/10/14/%d8%ac%d8%a7%d9%85%d8%b9%d9%87-%d8%a7%d8%b2-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%
   0.37 اخبار فناوری ایران - جدیدترین اخبار فناوری در ایران | دیجیاتو | https://digiato.com/topic/tech/iran-technology-news
 اخبار امروز ایران
   0.98 آخرین اخبار روز ایران و جهان ؛ خبرهای امروز | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/
-  0.96 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
   0.01 قیمت خودروهای ایران خودرو امروز یکشنبه ۲۲ آذر ۱۴۰۵ / قیمت سورن چند؟ +  | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149024-%D9%82%DB
+  0.96 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
   0.06 قیمت خودرو‌های ایران خودرو امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88%D9%87%D8%A7%DB%8C-%D8%A7%DB%8C
   0.39 اخبار اینترنت ایران | وضعیت و قطعی اینترنت امروز - خبرآنلاین | https://www.khabaronline.ir/service/science/internet
 اخبار زلزله
-  0.40 زلزله تویسرکان را تکان داد | https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%AA-%D8%AE%D9%88%D8%A7%D9%86-62/4314152-%D
   0.58 زلزله در چین ۱۴ کشته بر جای گذاشت | https://nournews.ir/fa/news/373170/%D8%B2%D9%84%D8%B2%D9%84%D9%87-%D8%AF%D8%B1-%DA%86%DB%8C%D9%86-%DA%A9%D8%B4
+  0.40 زلزله تویسرکان را تکان داد | https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%AA-%D8%AE%D9%88%D8%A7%D9%86-62/4314152-%D
   0.97 ورود به سایت زلزله نگاری ایران irsc.ut.ac.ir +راهنما مرکز لرزه نگاری | https://khabarpu.com/s/www.irsc.ut.ac.ir.htm
   0.97 زلزله امروز تهران | https://bahalmag.ir/%D8%B2%D9%84%D8%B2%D9%84%D9%87-%D8%A7%D9%85%D8%B1%D9%88%D8%B2-%D8%AA%D9%87%D8%B1%D8%A7%D9%
   0.32 فیلم لحظه وقوع زلزله مرگبار در چین / شمار قربانیان به ۳۹ نفر|رکنا | https://khabarpu.com/b.htm?u=%D9%81%DB%8C%D9%84%D9%85-%D9%84%D8%AD%D8%B8%D9%87-%D9%88%D9%82%D9%88%D8%B9-%D8%B2
 اخبار مجلس
-  1.00 آخرین اخبار مجلس | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%85%D8%AC%D9%84%D8%B3-25
   1.00 اخبار مجلس | https://www.ghatreh.com/news/subcat/parliament-%D9%85%D8%AC%D9%84%D8%B3/0/20
+  1.00 آخرین اخبار مجلس | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%85%D8%AC%D9%84%D8%B3-25
   0.97 اخبار مجلس خبرگان | https://www.ghatreh.com/news/subcat/khobregan-%D9%85%D8%AC%D9%84%D8%B3%20%D8%AE%D8%A8%D8%B1%DA%AF%D8%A7%D9%86/
   1.00 آخرین اخبار مجلس و دولت ایران | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/15/%D9%85%D8%AC%D9%84%D8%B3-%D9%88-%D8%AF%D9%88%D9%84%D8%AA-%D8%A7%DB%8C%
   1.00 اخبار مجلس شورای اسلامی | مصوبات و جلسات - خبرآنلاین - خبرآنلاین | https://www.khabaronline.ir/service/Politics/parliament
@@ -853,7 +847,7 @@ gained: none
   0.99 قیمت روز مسکن تهران | https://www.iranjib.ir/showgroup/70/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B3%DA%A9%D9%86-%D8%AA%D9%87%D8%B1%D8%A7
   0.97 میانگین قیمت ۱۷هزار دلاری هر متر مسکن در خیابان فرشته | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D9%85%D8%B3%DA%A9%D9%86-5/40220-%D9%85%DB%8C%D8%A7%D9%86%DA%AF%DB
   1.00 قیمت مسکن | https://eghtesaad24.ir/fa/tags/1715/1/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B3%DA%A9%D9%86
-  0.99 بازار مسکن در محدوده هشدار قرار دارد؟ | کارآمد خبر | https://www.karamadkhabar.ir/news/4779/%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1-%D9%85%D8%B3%DA%A9%D9%86-%D8%AF%D8%B1-%D
+  0.99 بازار مسکن در محدوده هشدار قرار دارد؟ | کارآمد خبر | https://www.karamadkhabar.ir/news/4779/%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1-%D9%85%D8%B3%DA%A9%D9%86-%D9%85%D8%AD%D8
 حقوق و دستمزد سال جدید
   0.35 دستور رئیس جمهور برای ترمیم حقوق کارمندان در نیمه دوم سال | پیگیری سفت | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1421904-%D8%AF%D8%B3%D8%A
   0.91 خبر جدید وزیر اقتصاد از افزایش حقوق سال بعد | https://www.alef.ir/news/4050915005.html
@@ -1248,8 +1242,8 @@ gained: none
   0.99 بلیط اتوبوس - خرید اینترنتی بلیط اتوبوس - پایانه ها | https://www.payaneha.com/
   0.86 خرید بلیط اتوبوس VIP | فلای تودی | https://www.flytoday.ir/bus/vip
   0.63 بلیط اتوبوس رشت به تهران | https://www.snapptrip.com/bus/Rasht/Tehran
-  0.60 بلیط اتوبوس تهران به تبریز | https://www.snapptrip.com/bus/Tehran/Tabriz
   0.69 بلیط اتوبوس کرمانشاه تهران VIP با قیمت ارزان | فلای تودی | https://www.flytoday.ir/bus/kermanshah-tehran
+  0.60 بلیط اتوبوس تهران به تبریز | https://www.snapptrip.com/bus/Tehran/Tabriz
 رزرو هتل کیش
   1.00 رزرو هتل کیش - هتل های کیش تا 80% تخفیف و پشتیبانی 24ساعته | فلای تودی | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%DA%A9%DB%8C%D8%B4
   1.00 رزرو هتل کیش قسطی - هتل های کیش تا ۸۹٪ تخفیف! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%DA%A9%DB%8C%D8%B4
@@ -1332,8 +1326,8 @@ gained: none
   0.78 شورش بازیکنان رئال مادرید علیه وینیسیوس! | https://fararu.com/fa/news/1023478/%D8%B4%D9%88%D8%B1%D8%B4-%D8%A8%D8%A7%D8%B2%DB%8C%DA%A9%D9%86%D8%A7%D9%86-%
   0.39 توصیه اطرافیان وینیسیوس به جدایی از رئال مادرید | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878808-%D8%AA%D9%88%D8%B5%DB%8C%D9%87
   0.77 وینیسیوس در رئال مادرید می ماند؟ | https://www.mojnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/750223-%D9%88%DB%8C%D9%86%DB%8C%D8
-  0.26 خلاصه بازی آرسنال ۲ - رئال مادرید ۴ | تابناک | https://tabnak.ir/fa/news/4207502/%D8%AE%D9%84%D8%A7%D8%B5%D9%87-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A2%D8%B1%D8%B3%D
   0.84 وینیسیوس دیگر جایگاه سابق را در رئال مادرید ندارد/ اطرافیان وینیسیوس ا | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1149063-%D9%88%DB%8C%D9%86%DB%8C%D8
+  0.26 خلاصه بازی آرسنال ۲ - رئال مادرید ۴ | تابناک | https://tabnak.ir/fa/news/4207502/%D8%AE%D9%84%D8%A7%D8%B5%D9%87-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A2%D8%B1%D8%B3%D
 تیم ملی فوتبال ایران
   0.97 اخبار و نتایج تیم ملی فوتبال ایران - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D8%AA%DB%8C%D9%85+%D9%85%D9%84%DB%8C+%D9%81%D9%88%D8%AA%D8%A8%D8%A7%D9%84+
   0.99 تیم ملی فوتبال ایران - جدیدترین و آخرین اخبار تیم ملی فوتبال ایران | ش | https://www.shahrekhabar.com/tag/%D9%81%D9%88%D8%AA%D8%A8%D8%A7%D9%84
@@ -1383,11 +1377,11 @@ gained: none
   0.00 آموزش کامل جدیدترین دستورهای آشپزی ایرانی + طرز تهیه ساندویچ مرغ – روز | https://rouzegareno.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%b3%d8%a7%d9%86%d8%af%d9%88%db%8c%da%86
   0.12 طرز تهیه آش جو سنتی؛ لعاب‌دار و خوشمزه با حبوبات – خوش کده | https://khoshkadeh.ir/traditional-barley-soup-recipe-with-legumes/
 طرز تهیه حلوا
+  0.99 آموزش و طرز تهیه حلوا دسری خوشمزه و خوش طعم | https://hasti-li.ir/2018/tarz-tahiye-halva.html
   1.00 طرز تهیه حلوا زعفرانی؛ تفت آرد، شهد و فوت‌وفن بافت نرم | https://nezareha.com/3656/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%ad%d9%84%d9%88%d8%a7-%d8%b2%d8%b9%d9
   0.16 رسپی حلوا ارده خانگی؛ ۴ روش فوری و فوت‌وفن‌های طلایی | https://dana.ir/2171256/%D8%B1%D8%B3%D9%BE%DB%8C-%D8%AD%D9%84%D9%88%D8%A7-%D8%A7%D8%B1%D8%AF%D9%87-%D8%AE%D8%A
   0.02 طرز تهیه عدسی؛ نسبت آب و عدس، پیاز و تنظیم غلظت | https://nezareha.com/3654/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%b9%d8%af%d8%b3%db%8c%d8%9b-%d9%86%d8
   0.98 طرز تهیه حلوای شیر و خامه | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%AD%D9%84%D9%88%D8%A7%DB%8C-%D8%B4%DB%8C%D8
-  0.00 طرز تهیه آش شلغم برای سرماخوردگی با گوشت و حبوبات | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D8%A2%D8%B4%D9%BE%D8%B2%DB%8C-110/1274037-%D8%B7%D8%B1%D8%B2-%D8%AA%
 طرز تهیه پیتزا
   0.90 طرز تهیه پیتزا کینوا - مواد غذایی OAB | https://oab.ir/blog/quinoa-pizza-recipe/
   0.98 طرز تهیه پیتزا پپرونی تنوری در منزل - لوازم خانگی دوو | ایران | https://daewoo.ir/how-to-make-pepperoni-pizza/
@@ -1789,7 +1783,7 @@ gained: none
   0.94 خرید زعفران سوپر نگین پنج مثقالی خاتم (23 گرم) | شاهونی | https://www.shahouni-shop.com/product/khatam-super-negin-saffron-5-mithqal/
   0.04 چگونه رنگ زعفران را زیاد کنیم؟ بهترین روش‌های دم‌کردن زعفران | https://chemicenter.com/mag/master-saffron-extraction
   0.05 مضرات زعفران برای مردان | https://khabarpu.com/rp/1715026573-harm-saffron-for-men.htm
-  0.97 خرید رنگ زعفران طبیعی🪻مناسب صنایع غذایی با قیمت رقابتی | https://chemicenter.com/product/natural-saffron-color
+  0.26 فیلم آموزش و وبینار آشنایی با سیستم فوق حرفه ای آتی زعفران در بورس | https://chartiran.com/zafaran-ati/
 خرید پسته
   0.97 خرید پسته | قیمت انواع پسته و مغز پسته | شاهونی | https://www.shahouni-shop.com/product-category/%d8%a2%d8%ac%db%8c%d9%84/%d9%be%d8%b3%d8%aa%d9%87/
   0.93 خرید پسته فندقی خام تازه | پسته خندان، اقتصادی و بدون نمک | https://www.shahouni-shop.com/product/%d8%ae%d8%b1%db%8c%d8%af-%d9%be%d8%b3%d8%aa%d9%87-%d9%81%d9%86%d8%af%d9%
@@ -2201,9 +2195,9 @@ gained: none
 متخصص قلب
   0.84 لیست بهترین متخصص قلب و عروق در اهواز | https://www.darmankade.com/b/Ahvaz/cardiologist/
   0.79 بهترین دکتر متخصص متخصص قلب و عروق در زنجان | رزرو نوبت | https://www.darmankade.com/b/Zanjan/cardiologist/
+  0.89 لیست بهترین دکتر متخصص قلب و عروق (کاردیولوژی) تهران | https://nobat.ir/find/city-1/c-5/
   0.81 دکتر مریم پاکرو متخصص قلب در تهران + آدرس و تلفن | https://roobera.com/dr/46544/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%B1%DB%8C%D9%85-%D9%BE%D8%A7%DA%A9%D8%B1%D9%88/
   0.65 نوبت از دکتر مریم علاسوند، متخصص قلب و عروق اهواز | https://doctor-yab.ir/Search/25202/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%B1%DB%8C%D9%85-%D8%B9%D9%84%D8%A7%D8%B3%
-  0.76 نوبت از دکتر ارسلان بابایی، متخصص قلب و عروق تبریز | https://doctor-yab.ir/Search/25644/%D8%AF%DA%A9%D8%AA%D8%B1-%D8%A7%D8%B1%D8%B3%D9%84%D8%A7%D9%86-%D8%A8%D8%A7%
 دندانپزشک خوب
   0.88 دندانپزشک خوب در تهران | لیست بهترین دندانپزشکان تهران - دکتریاب | https://doctor-yab.ir/Search/City-7/Takhasos-14/
   0.22 لیست بهترین دکتر متخصص دندانپزشک در اهواز | https://www.darmankade.com/b/Ahvaz/dentist/
@@ -2690,12 +2684,18 @@ gained: none
   0.00 تصویر: گربه ای با دو دهان، دوبيني و سه چشم! | سایت انتخاب | https://www.entekhab.ir/fa/news/39670/%D8%AA%D8%B5%D9%88%DB%8C%D8%B1-%DA%AF%D8%B1%D8%A8%D9%87-%D8%A7%DB%8C-%D8
   0.04 زمین گربه‌گی بشرویه؛ وقتی قاجار برای گربه‌ها هم وقف‌نامه نوشت | https://golvani.ir/1405/06/%d8%b2%d9%85%db%8c%d9%86-%da%af%d8%b1%d8%a8%d9%87%da%af%db%8c-%d8%a8%d8%b4%d8%b1%d9
   0.03 کتاب درباره گربه‌ها اثر چارلز بوکوفسکی از نشر افراز | کتابراه | https://ketabrah.com/book/109367-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%B1%D8%A8%D8%A7%D8%B1%D9%87-%DA%AF%D8%B1%D8
+چیدمان اتاق خواب
+  0.40 اشتباهات رایجی که والدین هنگام چیدمان اتاق خواب نوزاد مرتکب می شوند | https://khabarpu.com/rp/1660812276.htm
+  0.98 چیدمان اتاق خواب کوچک؛ مسیر باز، تخت و استفاده از ارتفاع – نایکی | کفش | https://canadianpharmaceuticalsplus.com/%da%86%db%8c%d8%af%d9%85%d8%a7%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%ae%d
+  0.06 عکس های دکوراسیون اتاق خواب دخترانه جدید و مدرن | https://arga-mag.com/3410/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
+  0.17 عکس های جدید دکوراسیون اتاق خواب مدرن و شیک | https://arga-mag.com/4747/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
+  0.20 درب اتاق خواب، عنصر مهم دکوراسیون | https://khabarpu.com/rp/1726438324-bedroom-door-important-element-decoration.htm
 مدل مو
   0.96 مدل مو - علمی دانش روانشناسی تعبیرخواب موفقیت مدل مو | http://comprarbaclofensinreceta.com/photo-gallery/model/hairstyle/
   0.95 شیک ترین مدل مو ، مدل شینیون مو ، مدل بافت مو دخترانه زنانه 2024 - 140 | https://rouzegareno.com/%d9%85%d8%af%d9%84-%d9%85%d9%88-%d8%8c-%d9%85%d8%af%d9%84-%d8%b4%db%8c%d9%86%db%8c%d9%
   0.97 مدل مو ، مدل شینیون مو زنانه و دخترانه و کوتاه و بلند مجلسی 2024 - 140 | https://rouzegareno.com/%d9%85%d8%af%d9%84-%d8%b4%db%8c%d9%86%db%8c%d9%88%d9%86-%d9%85%d9%88-%d8%b2%d9%86%d8%a
-  0.97 مدل مو مردانه برای استایل خاص | اسنپ‌پی | https://snapppay.ir/mag/mens-hairstyle-ideas/
   0.92 گالری - علمی دانش روانشناسی تعبیرخواب موفقیت مدل مو | http://comprarbaclofensinreceta.com/photo-gallery/
+  0.97 مدل مو مردانه برای استایل خاص | اسنپ‌پی | https://snapppay.ir/mag/mens-hairstyle-ideas/
 بررسی گوشی سامسونگ
   0.96 بررسی گوشی سامسونگ گلکسی S (وای-فای) | https://www.gooyait.com/1389/11/25/samsung-galaxy-s-wifi.html
   0.99 بررسی A06، آیا گوشی اقتصادی جدید سامسونگ ارزش خرید دارد؟ | اسنپ‌پی | https://snapppay.ir/mag/samsung-a06-review/
@@ -2790,8 +2790,8 @@ gained: none
   0.99 اخبار ورزشی امروز ایران و جهان | ۵۹۸ | پایگاه خبری 598 | https://598.ir/%d9%88%d8%b1%d8%b2%d8%b4%db%8c/
   0.96 روزنامه‌های ورزشی یکشنبه ۲۲ آذر ۱۴۰۵ - خبرگزاری مهر | اخبار ایران و جه | https://www.mehrnews.com/photo/7040609/%D8%B1%D9%88%D8%B2%D9%86%D8%A7%D9%85%D9%87-%D9%87%D8%A7%DB%8C-%D9%88%D8
   0.79 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
-  0.96 اخبار ورزشی | آخرین و مهمترین اخبار ورزشی | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/3/%D9%88%D8%B1%D8%B2%D8%B4%DB%8C
   0.95 اخبار > ورزشی | https://namnak.com/c31-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C
+  0.96 اخبار ورزشی | آخرین و مهمترین اخبار ورزشی | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/3/%D9%88%D8%B1%D8%B2%D8%B4%DB%8C
 اخبار دانشگاه
   1.00 اخبار > دانشگاه | https://namnak.com/c34-%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87
   0.76 همه اخبار | دانشگاه سمنان | https://www.semnan.ac.ir/%D9%87%D9%85%D9%87-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1
