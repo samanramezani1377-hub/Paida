@@ -6,23 +6,15 @@ pub const ZWNJ: char = '\u{200c}';
 
 const PREFIXES: [&str; 2] = ["می", "نمی"];
 const SUFFIXES: [&str; 5] = ["ها", "های", "هایی", "تر", "ترین"];
-const STEM_SUFFIXES: [&str; 16] = [
-    "هایی", "های", "ترین", "ها", "تر", "اند", "ان", "ات", "ند", "یم", "ید", "ام", "ای", "م", "ی",
-    "د",
+const NOMINAL_SUFFIXES: [&str; 8] = ["هایی", "های", "ترین", "ها", "تر", "ان", "ات", "ی"];
+const VERB_SUFFIXES: [&str; 9] = ["اند", "ند", "یم", "ید", "ام", "ای", "م", "ی", "د"];
+const VERB_ROOTS: [&str; 22] = [
+    "رفت", "کرد", "گفت", "شد", "آمد", "دید", "داشت", "بود", "برد", "خوان", "نوشت",
+    "گذاشت", "خواست", "توان", "دان", "دار", "گیر", "کن", "گو", "رو", "آور", "ساز",
 ];
-const STEM_EXCEPTIONS: [&str; 12] = [
-    "ایران",
-    "ایرانی",
-    "تنها",
-    "رها",
-    "خیلی",
-    "یعنی",
-    "برای",
-    "روی",
-    "یکی",
-    "حتی",
-    "ولی",
-    "موسیقی",
+const STEM_EXCEPTIONS: [&str; 20] = [
+    "ایران", "ایرانی", "تنها", "رها", "خیلی", "یعنی", "برای", "روی", "یکی", "حتی",
+    "ولی", "موسیقی", "فارسی", "عربی", "انگلیسی", "روسی", "ترکی", "فرانسوی", "آلمانی", "ایتالیایی",
 ];
 
 fn map_char(c: char) -> Option<char> {
@@ -45,11 +37,26 @@ fn map_char(c: char) -> Option<char> {
 }
 
 /// Conservative Persian suffix stripping shared by indexing and querying.
+/// Verb endings are stripped only from prefixed verbs or recognised verb roots,
+/// avoiding false stemming of nouns such as "خرید" and compounds such as "دست‌دوم".
 fn stem(word: &str) -> Option<&str> {
     if STEM_EXCEPTIONS.contains(&word) {
         return None;
     }
-    STEM_SUFFIXES
+    let prefixed_verb = word.starts_with("می") || word.starts_with("نمی");
+    if prefixed_verb {
+        if let Some(root) = VERB_SUFFIXES.iter().find_map(|suffix| word.strip_suffix(suffix)) {
+            let root = root.trim_end_matches(ZWNJ);
+            if root.chars().count() >= 3 {
+                return Some(root);
+            }
+        }
+    } else if let Some(root) = VERB_SUFFIXES.iter().find_map(|suffix| word.strip_suffix(suffix)) {
+        if VERB_ROOTS.contains(&root) {
+            return Some(root);
+        }
+    }
+    NOMINAL_SUFFIXES
         .iter()
         .find_map(|suffix| word.strip_suffix(suffix))
         .map(|rest| rest.trim_end_matches(ZWNJ))
@@ -144,13 +151,13 @@ mod tests {
 
     #[test]
     fn arabic_letters_and_digits() {
-        assert_eq!(for_query("كتابي ۱۴۰۵ ٢٠"), ["کتابی", "1405", "20"]);
+        assert_eq!(for_query("كتابي ۱۴۰۵ ٢٠"), ["کتاب", "1405", "20"]);
     }
 
     #[test]
     fn three_spellings_of_a_verb_match() {
         for q in ["می‌روم", "می روم", "میروم"] {
-            assert_eq!(for_query(q), ["میروم"], "{q}");
+            assert_eq!(for_query(q), ["میرو"], "{q}");
         }
     }
 
