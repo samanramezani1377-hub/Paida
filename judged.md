@@ -1,50 +1,44 @@
 ## Summary
 
 ```
-relevant in top 5 447/471, first result relevant 391/471, share of top 5 relevant 0.70, MRR 0.881
+relevant in top 5 448/471, first result relevant 393/471, share of top 5 relevant 0.72, MRR 0.885
 timely queries with an old year in the first title: 2/107
-economy: relevant in top 5 45/46, first result relevant 36/46, share of top 5 relevant 0.81, MRR 0.862
-shopping: relevant in top 5 41/44, first result relevant 31/44, share of top 5 relevant 0.64, MRR 0.818
-cars: relevant in top 5 31/33, first result relevant 25/33, share of top 5 relevant 0.68, MRR 0.824
-jobs: relevant in top 5 29/32, first result relevant 26/32, share of top 5 relevant 0.53, MRR 0.849
-programming and courses: relevant in top 5 38/42, first result relevant 34/42, share of top 5 relevant 0.72, MRR 0.853
-health: relevant in top 5 42/43, first result relevant 36/43, share of top 5 relevant 0.68, MRR 0.893
-books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.87, MRR 0.979
-video: relevant in top 5 18/20, first result relevant 15/20, share of top 5 relevant 0.56, MRR 0.825
-travel: relevant in top 5 34/35, first result relevant 34/35, share of top 5 relevant 0.82, MRR 0.971
-sport: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.79, MRR 0.966
-education: relevant in top 5 19/25, first result relevant 18/25, share of top 5 relevant 0.55, MRR 0.740
-daily life: relevant in top 5 36/36, first result relevant 31/36, share of top 5 relevant 0.58, MRR 0.908
-technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5 relevant 0.76, MRR 0.905
-news: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.82, MRR 0.966
-services: relevant in top 5 5/5, first result relevant 4/5, share of top 5 relevant 0.72, MRR 0.850
-same queries now: relevant in top 5 447/471, first result relevant 391/471, share of top 5 relevant 0.70, MRR 0.881
-before: relevant in top 5 446/471, first result relevant 390/471, share of top 5 relevant 0.70, MRR 0.879
+economy: relevant in top 5 45/46, first result relevant 38/46, share of top 5 relevant 0.81, MRR 0.888
+shopping: relevant in top 5 41/44, first result relevant 31/44, share of top 5 relevant 0.66, MRR 0.818
+cars: relevant in top 5 31/33, first result relevant 26/33, share of top 5 relevant 0.68, MRR 0.839
+jobs: relevant in top 5 29/32, first result relevant 27/32, share of top 5 relevant 0.54, MRR 0.867
+programming and courses: relevant in top 5 39/42, first result relevant 33/42, share of top 5 relevant 0.73, MRR 0.849
+health: relevant in top 5 42/43, first result relevant 36/43, share of top 5 relevant 0.67, MRR 0.890
+books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.90, MRR 0.979
+video: relevant in top 5 18/20, first result relevant 14/20, share of top 5 relevant 0.55, MRR 0.792
+travel: relevant in top 5 34/35, first result relevant 34/35, share of top 5 relevant 0.83, MRR 0.971
+sport: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.83, MRR 0.966
+education: relevant in top 5 19/25, first result relevant 18/25, share of top 5 relevant 0.58, MRR 0.740
+daily life: relevant in top 5 36/36, first result relevant 30/36, share of top 5 relevant 0.61, MRR 0.897
+technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5 relevant 0.79, MRR 0.905
+news: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.83, MRR 0.966
+services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relevant 0.76, MRR 1.000
+same queries now: relevant in top 5 448/471, first result relevant 393/471, share of top 5 relevant 0.72, MRR 0.885
+before: relevant in top 5 447/471, first result relevant 391/471, share of top 5 relevant 0.70, MRR 0.881
 lost: none
-gained: چیدمان اتاق خواب
+gained: آموزش تدوین فیلم
 ```
 
-## No relevant result (24)
+## No relevant result (23)
 
 ```
 دانلود سریال ایرانی قانونی
+  0.11 معرفی و دانلود بهترین سریال های ایرانی در سال 1404 | https://uupload.ir/mag/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%b3%d8%b1%
   0.01 دانلود فیلم سریال جدید - صفحه 20 از 1030 - ام بی فیلم | https://cymbaltarx.com/page/20/
   0.05 دانلود زیرنویس فیلم و سریال | 98 زیرنویس | زیرنویس فارسی | https://98subtitles.com/page/5/
   0.00 تماس با ما - دانلود آهنگ جدید با لینک مستقیم - تک موزیک - دانلود | https://zekr1.ir/%d8%aa%d9%85%d8%a7%d8%b3-%d8%a8%d8%a7-%d9%85%d8%a7/
   0.00 درخواست آهنگ مجاز - دانلود آهنگ جدید با لینک مستقیم - تک موزیک | https://zekr1.ir/%d8%af%d8%b1%d8%ae%d9%88%d8%a7%d8%b3%d8%aa-%d8%a2%d9%87%d9%86%da%af-%d9%85%d8%ac%d8%a7%d8%b2/
-  0.00 بهترین سریال های بر اساس واقعیت ؛ معرفی سریال های با داستان واقعی | پل | https://www.plaza.ir/356256/best-series-based-on-true-stories
 کار پاره وقت دانشجویی
   0.02 از دانشجو تا نیروی کار در بریتانیا: مسیرهای ویزا، کار و توسعه شغلی | https://vebeet.com/%d8%a7%d8%b2-%d8%af%d8%a7%d9%86%d8%b4%d8%ac%d9%88-%d8%aa%d8%a7-%d9%86%db%8c%d8%b1%d9%88%db%
   0.24 ایده کار دانشجویی؛ معرفی ۲۲ شغل مناسب برای دانشجویان | کاربوم | https://karboom.io/mag/articles/%D8%A7%DB%8C%D8%AF%D9%87-%DA%A9%D8%A7%D8%B1-%D8%AF%D8%A7%D9%86%D8%B4%D8%AC%D9%
   0.00 نقش تشكل‌های دانشجویی در میدان مبارزه با فتنه 88 | https://irdc.ir/fa/news/413/%D9%86%D9%82%D8%B4-%D8%AA%D8%B4%D9%83%D9%84%E2%80%8C%D9%87%D8%A7%DB%8C-%D8%AF%D8%A
   0.00 بیمه دانشجویی تامین اجتماعی؛ ثبت نام + بازنشستگی و قوانین ۱۴۰۵ | https://bimeh.com/mag/scholar-insurance/
   0.00 جدول کامل حقوق اداره کار + جزئیات پایه حقوق قانون وزارت کار | https://bimeh.com/mag/work-laws/
-آموزش تدوین فیلم
-  0.01 آمایش سرزمین موسسات آموزش عالی آزاد تدوین شد | https://borna.news/fa/news/385/%D8%A2%D9%85%D8%A7%DB%8C%D8%B4-%D8%B3%D8%B1%D8%B2%D9%85%DB%8C%D9%86-%D9%85%D9%8
-  0.49 تدوین و ادیت ویدئو - استخدام تدوینگر دورکاری و ادیتور یوتیوب | https://www.karlancer.com/hire/video
-  0.42 تدوین و ادیت فیلم با اینشات با بهترین هزینه | https://www.karlancer.com/hire/inshot
-  0.00 فیلم آموزش روانشناسی بورس از دکتر احمدرضا فتوت | | https://chartiran.com/ravanshenasi-fotovat/
-  0.00 تدوین متون درسی حوزه - خبرگزاری حوزه | https://www.hawzahnews.com/service/%D9%85%D8%B1%DA%A9%D8%B2%20%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA%20%D8%AD%D9
 علائم کرونا
   0.30 کرونای دلتا را بهتر بشناسید+علائم کرونا دلتا و روش های درمان | https://bimeh.com/mag/full-reference-of-corona-virus-delta-variant/
   0.50 راهنمای جامع و معرفی انواع کرونا ویروس و علائم آنها | https://bimeh.com/mag/corona-virus-types/
@@ -59,10 +53,10 @@ gained: چیدمان اتاق خواب
   0.01 دانلود مجموعه انیمیشن های تام و جری Tom And Jerry به صورت کامل - دانلو | https://download.ir/tom-and-jerry/
 نمونه سوال امتحان نهایی
   0.09 دوره آموزش ریاضیات گسسته | درسنامه کامل + حل سؤالات امتحان نهایی - دان | https://www.daneshjooyar.com/discrete-mathematics-course/
+  0.03 برای امتحان نهایی فیزیک چی بخونم | پایتخت کتاب | https://www.paytakhteketab.com/blog/%d8%a8%d8%b1%d8%a7%db%8c-%d8%a7%d9%85%d8%aa%d8%ad%d8%a7%d9%86-%d9%86%d9%87
   0.02 دانلود برنامه فیلیمومدرسه | جمع بندی شب امتحان اندروید | بازار | https://cafebazaar.ir/app/com.sabaidea.filimo.school
+  0.05 برای امتحان نهایی عربی چی بخونم؟ عربی 20 شو | پایتخت کتاب | https://www.paytakhteketab.com/blog/%d8%a8%d8%b1%d8%a7%db%8c-%d8%a7%d9%85%d8%aa%d8%ad%d8%a7%d9%86-%d9%86%d9%87
   0.02 آموزش ضرب فرایندی کلاس چهارم با فیلم + نمونه سؤال با جواب و راه حل کام | https://setare.com/fa/news/828509/%d8%b6%d8%b1%d8%a8-%d9%81%d8%b1%d8%a7%db%8c%d9%86%d8%af%db%8c-%da%a9%d9%84%d
-  0.02 ضرب فرایندی کلاس سوم با جواب؛ فیلم آموزش ضرب دورقمی و سه رقمی با نمونه | https://setare.com/fa/news/829147/%d8%b6%d8%b1%d8%a8-%d9%81%d8%b1%d8%a7%db%8c%d9%86%d8%af%db%8c-%da%a9%d9%84%d
-  0.01 نمونه پرسشنامه اطلاعات دموگرافیک | https://porsline.ir/survey-templates/%D9%BE%D8%B1%D8%B3%D8%B4%D9%86%D8%A7%D9%85%D9%87-%D8%A7%D8%B7%D9%84%D8%A7
 کارنامه کنکور
   0.00 داوطلبان کنکور ۱۴۰۵ این هفته منتظر نتایج نهایی باشند | https://snn.ir/fa/news/1489004/%D8%AF%D8%A7%D9%88%D8%B7%D9%84%D8%A8%D8%A7%D9%86-%DA%A9%D9%86%DA%A9%D9%88%D8%B1
   0.00 نتایج نهایی کنکور ۱۴۰۵ ؛ قول وزارت علوم رو به پایان است/آخرین اطلاعیه  | https://snn.ir/fa/news/1488484/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%86%D9%87%D8%A7%DB%8C%DB%8C-%DA%A9%D9%86%DA%A
@@ -78,8 +72,8 @@ gained: چیدمان اتاق خواب
 قیمت لیر سوریه
   0.02 قیمت لیر ترکیه امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://aftabnews.ir/fa/news/1083319/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%DB%8C%D8%B1-%D8%AA%D8%B1%DA%A9%DB%8C%D9%8
   0.12 آخرین اخبار لیر, قیمت لیر ترکیه, نرخ لیر در برابر ریال, دلار و یورو | https://khabarpu.com/tags/eco/markets/lira.html
-  0.13 قیمت لیر ترکیه | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/price_try
   0.04 قیمت لیر ترکیه، امروز شنبه ۲۱ آذر ۱۴۰۵ | سایت انتخاب | https://www.entekhab.ir/fa/news/952144/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%DB%8C%D8%B1-%D8%AA%D8%B1%DA%A9%DB%8C%D9
+  0.13 قیمت لیر ترکیه | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/price_try
   0.09 قیمت لیر ترکیه (بانکی) | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/bank_try
 قیمت آبگرمکن
   0.06 تعمیر آبگرمکن در منزل و محل کار شما با کمترین قیمت | https://www.komakkar.com/waterheater-repair-service
@@ -92,7 +86,7 @@ gained: چیدمان اتاق خواب
   0.34 صنعت فرش ماشینی | https://sanat.ir/article/62796
   0.01 فرش و مبل شوی بیسل + قیمت و خرید مبل شوی از نمایندگی بیسل | https://bissel.ir/product-category/carpet-and-upholstery-cleaners/wash-carpets-sofas/
   0.01 قیمت و خرید فرش‌شوی بیسل و مبل شویی بیسل + 18 ماه گارانتی | https://bissel.ir/product-category/carpet-and-upholstery-cleaners/
-  0.00 نقش‌مایه‌های فرش ایرانی؛ بستر انتقال مفاهیم دینی و فرهنگی | https://khorasan.iqna.ir/fa/news/4355496/%D9%86%D9%82%D8%B4%E2%80%8C%D9%85%D8%A7%DB%8C%D9%87%E2%80%8C%D9%87%D8
+  0.10 راهنمای خرید فرش ماشینی؛ اندازه، شانه و نخ – نایکی | کفش 360درجه| کفش  | https://canadianpharmaceuticalsplus.com/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d
 قیمت تخت خواب
   0.20 خرید تخت خواب نوزاد مدل بهار | خرید تخت نوزاد ارزان قیمت | https://sofamobl.com/product/tkht-nozad-mdl-bhar/
   0.02 تخت خواب کودک مدل تدی + سرویس خواب کامل نوزاد (کمد) | https://sofamobl.com/product/tkhtnozadmdltdy/
@@ -101,8 +95,8 @@ gained: چیدمان اتاق خواب
   0.00 نفوذ بیشتر آب به مغز در هنگام خواب! - بهار نیوز | https://www.baharnews.ir/news/603662/%D9%86%D9%81%D9%88%D8%B0-%D8%A8%DB%8C%D8%B4%D8%AA%D8%B1-%D8%A2%D8%A8-%D9%
 قیمت جک S5
   0.26 بیمه شخص ثالث جک S5: استعلام قیمت و خرید | https://bimeh.com/thirdparty/jacs5
-  0.26 جک S5: مشخصات فنی، امکانات رفاهی ایمنی ماشین JAC S5 | https://bimeh.com/mag/jac-s5/
   0.01 قیمت جک کارکرده و صفر، قیمت محصولات جک - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/jac/
+  0.26 جک S5: مشخصات فنی، امکانات رفاهی ایمنی ماشین JAC S5 | https://bimeh.com/mag/jac-s5/
   0.08 JAC / جک - زومیت | https://www.zoomit.ir/jac/
   0.10 ریسپکت فونیکس، چری تیگو 7 یا جک S5؛ کدام خودرو هزینه نگهداری کمتری دار | https://vebeet.com/%d8%b1%db%8c%d8%b3%d9%be%da%a9%d8%aa-%d9%81%d9%88%d9%86%db%8c%da%a9%d8%b3%d8%8c-%da%86%d8%b
 خرید ماشین دست دوم ارزان
@@ -131,10 +125,10 @@ gained: چیدمان اتاق خواب
   0.01 اضافه نمودن قابلیت چیدمان راست به چپ به جیمیل(RTL) | https://www.gooyait.com/1390/03/11/right-to-left.html
 آموزش سویفت
   0.00 آموزش تصویری افزودن زبان فارسی به ویندوز 7 | https://arga-mag.com/953/%d8%a7%d9%81%d8%b2%d9%88%d8%af%d9%86-%d8%b2%d8%a8%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d8%b
-  0.01 آموزش تصویری نصب ویندوز 8 برای افراد مبتدی و حرفه ای | https://arga-mag.com/2731/%d9%86%d8%b5%d8%a8-%d9%88%db%8c%d9%86%d8%af%d9%88%d8%b2-8
+  0.00 آموزش فعالسازی اینترنت همراه اول در انواع گوشی ها | https://arga-mag.com/9986/%d9%81%d8%b9%d8%a7%d9%84%d8%b3%d8%a7%d8%b2%db%8c-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%8
   0.01 لی لی پوتی های گالیور، عبری می دانستند | انتشارات دنیای اقتصاد | https://book.donya-e-eqtesad.com/node/3848
   0.00 بروکر سوپر فارکس superforex (آموزش ثبت نام+ واریز و برداشت) | | https://chartiran.com/superforex-broker/
-  0.01 دانلود کتاب سفرنامه گالیور اثر جاناتان سوئیفت | https://www.ketabnak.com/book/19973/%D8%B3%D9%81%D8%B1%D9%86%D8%A7%D9%85%D9%87-%DA%AF%D8%A7%D9%84%DB%8C%D9%88%
+  0.05 ساسان صفری، مدرس در مکتب‌خونه | https://maktabkhooneh.org/teacher/sasan-safari/
 آموزش سی اس اس
   0.02 تی اس ام سی / TSMC - زومیت | https://www.zoomit.ir/tsmc/
   0.03 تی اس ای تی ام سی ( آموزش سایت tsetmc + بورس tsetmc) | https://chartiran.com/tsetmc/
@@ -157,8 +151,8 @@ gained: چیدمان اتاق خواب
   0.34 تغییر زمان اعلام نتایج دانشگاه شاهد آزمون ارشد علوم پزشکی | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-5/1878887-%D8%AA%D8%BA%DB%8C
   0.18 استخدام حسابدار ارشد و کارشناس ارشد حسابداری (آذر 1405) | https://www.irantalent.com/jobs/senior-accountant
   0.19 نتایج زنده | https://www.entekhab.ir/fa/live-results
+  0.00 نتایج هفته پنجم لیگ برتر تیراندازی | https://borna.news/fa/news/660/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%87%D9%81%D8%AA%D9%87-%D9%BE%D9%86%D8%AC%D9%8
   0.06 استخدام کارشناس ارشد سئو - استخدام متخصص سئو (SEO Expert) (آذر 1405) | https://www.irantalent.com/jobs/senior-seo-specialist
-  0.00 دانشمند ارشد OpenAI: باید برای پیشرفت هوش مصنوعی نقطه توقف تعیین کنیم | https://digiato.com/artificial-intelligence/openai-ai-development-stopping-point
 سوالات کنکور سال قبل
   0.06 امتحان و کنکور - چطور | https://www.chetor.com/category/career-study-success/tests-and-exams/
   0.01 استرس کنکور چیست؟ 10 راهکار برای کاهش اضطراب کنکور | https://ravandarman.com/blog/exam-stress/
@@ -178,14 +172,14 @@ gained: چیدمان اتاق خواب
 ```
 قیمت دلار امروز
   0.99 قیمت دلار امروز یکشنبه 22 آذر 1405 / دلار امروز چقدر گران شد؟ | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1421990-%D9%82%DB%8C%D9%8
-  0.99 قیمت دلار امروز یکشنبه ۲۲ آذر ۱۴۰۵ +جدول - اطلاعات آنلاین | https://www.ettelaat.com/news/183352/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%A7%D9%85%D8%B1%D9%8
   0.97 قیمت دلار امروز یکشنبه 22 آذر 1405 | https://fararu.com/fa/news/1023750/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%A7%D9%85%D8%B1%D9%88%
+  0.99 قیمت دلار امروز یکشنبه ۲۲ آذر ۱۴۰۵ +جدول - اطلاعات آنلاین | https://www.ettelaat.com/news/183352/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%A7%D9%85%D8%B1%D9%8
   0.71 قیمت دلار امروز یکشنبه ۲۲ آذر ۱۴۰۵ | جهان نيوز | https://www.jahannews.com/news/1012838/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%A7%D9%85%D8%B1%D9
   0.99 آخرین قیمت دلار امروز یکشنبه 22 آذر 1405/ جهش 6 هزار تومانی یورو | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149111-%D8%A2%D8
 قیمت سکه طلا
   0.37 افزایش قیمت سکه، طلا و دلار در بازار | روزنو | https://roozno.com/fa/news/39644/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9
-  0.21 ورود به سایت قیمت طلا و ارز tgju.org+راهنما, قیمت سکه طلا و ارز | https://khabarpu.com/s/www.tgju.org.htm
   0.89 قیمت طلا و سکه امروز یکشنبه ۲۲ آذر ۱۴۰۵ / قیمت سکه چند؟ +جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149023-%D9%82%DB
+  0.21 ورود به سایت قیمت طلا و ارز tgju.org+راهنما, قیمت سکه طلا و ارز | https://khabarpu.com/s/www.tgju.org.htm
   0.98 قیمت سکه و قیمت طلا امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://www.shia-news.com/fa/news/329673/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9%87-%D9%88-%D9%82%DB%8C%D9%85
   0.36 قیمت سکه و طلا امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
 قیمت طلای ۱۸ عیار
@@ -210,14 +204,14 @@ gained: چیدمان اتاق خواب
   0.97 شاخص بورس چیست؟ شاخص کل، هم‌وزن و نمودار | https://midassarmaye.com/%d8%b4%d8%a7%d8%ae%d8%b5-%d8%a8%d9%88%d8%b1%d8%b3-%da%86%db%8c%d8%b3%d8%aa%d8%9f/
   0.98 قدس آنلاین - شاخص کل بورس امروز یکشنبه ۲۲ آذر ۱۴۰۵/ بورس از مرز ۱۰ میل | https://www.qudsonline.ir/news/1180215/%D8%B4%D8%A7%D8%AE%D8%B5-%DA%A9%D9%84-%D8%A8%D9%88%D8%B1%D8%B3-%D8%A7%D
   1.00 پایان معاملات در بازار بورس امروز؛ ۲۲ آذر ۱۴۰۵ | افزایش ۲۰۳ هزار واحدی | https://www.tahlilbazaar.com/news/444369/%D9%BE%D8%A7%DB%8C%D8%A7%D9%86-%D9%85%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D
-  1.00 پایان بورس امروز یکشنبه 22 آذر 1405/ عبور از مرز روانی ۱۰ میلیون واحد | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149122-%D9%BE%D8
-  0.99 قدس آنلاین - شاخص کل بورس امروز شنبه ۲۱ آذر ۱۴۰۵/ شاخص کل افت کرد؛ هم‌ | https://www.qudsonline.ir/news/1180024/%D8%B4%D8%A7%D8%AE%D8%B5-%DA%A9%D9%84-%D8%A8%D9%88%D8%B1%D8%B3-%D8%A7%D
+  0.99 پایان بورس امروز چهارشنبه ۱۸ آذر ۱۴۰۵/ شاخص کل به مرز ۱۰ میلیون واحد ر | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148160-%D9%BE%D8
+  0.98 پایان بورس امروز دوشنبه 16 آذر 1405/ افزایش ۱۹۷ هزار و ۵۸۰ واحدی شاخص  | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1147627-%D9%BE%D8
 نرخ تورم ایران
   1.00 ایران از نظر نرخ تورم دوم جهان شد | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-2/100340-%D8%A7%DB%8C%D8%B1%D8%
+  0.25 شکست رکورد ۸۰ساله تورم در کشور | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%DA%A9%D9%84%D8%A7%D9%86-67/4
   0.89 توجیه تورم ۹۰ درصدی به سبک سخنگوی دولت: دشمنان ایران به دنبال تورم ۸۰۰ | https://aftabnews.ir/fa/news/1082280/%D8%AA%D9%88%D8%AC%DB%8C%D9%87-%D8%AA%D9%88%D8%B1%D9%85-90-%D8%AF%D8%B1%D
   0.30 مدیرعامل بانک ایران زمین: نرخ سود بانکی باید به تورم نزدیک شود. | https://tejaratnews.com/%D9%85%D8%AF%DB%8C%D8%B1%D8%B9%D8%A7%D9%85%D9%84-%D8%A8%D8%A7%D9%86%DA%A9-%D8%A7%DB%8C
   0.62 نرخ تورم - زومان | https://www.zoomon.ir/inflation-rate/
-  0.79 بررسی تورم 12 ماهه سال جاری/ سال 92 دومین نرخ بالای تورم طی سی سال گذش | https://tejaratnews.com/%D8%A8%D8%B1%D8%B1%D8%B3%DB%8C-%D8%AA%D9%88%D8%B1%D9%85-12-%D9%85%D8%A7%D9%87%D9%87-%D
 قیمت درهم امارات
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://aftabnews.ir/fa/news/1083332/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D8%B1%D9%87%D9%85-%D8%A7%D9%85%D8%A7%D8%B
@@ -235,7 +229,7 @@ gained: چیدمان اتاق خواب
   0.93 قیمت گوشی شیائومی - قیمت روز گوشی شیائومی - سخت افزار مگ | https://sakhtafzarmag.com/%d9%82%db%8c%d9%85%d8%aa-%da%af%d9%88%d8%b4%db%8c-%d8%b4%db%8c%d8%a7%d8%a6%d9%88%d9%
   0.41 قیمت گوشی شیائومی 14 ظرفیت 512 گیگ رم 16 | https://farnaa.com/product/32379/mobile/xiaomi-14-5g-512gb-and-16gb-ram-mobile-phone
   0.36 قیمت گوشی شیائومی 14 ظرفیت 1 ترابایت رم 16 | https://farnaa.com/product/32380/mobile/xiaomi-14-5g-1tb-and-16gb-ram-mobile-phone
-  0.99 قیمت گوشی شیائومی امروز پنجشنبه ۱۳ دی/ محبوب‌ترین گوشی شیائومی چند؟ | https://rahnamato.ir/%D8%A8%D8%AE%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%B2-7/432231-%D9%82%DB%8C%D9%8
+  0.96 قیمت گوشی شیائومی Mi Mix - مشخصات گوشی Xiaomi Mi Mix | https://www.19kala.com/%D8%B4%DB%8C%D8%A7%D8%A6%D9%88%D9%85%DB%8C-%D9%85%DB%8C-%D9%85%DB%8C%DA%A9%D8%B3xiaomi-
 خرید لپ تاپ دانشجویی
   1.00 بهترین لپ تاپ دانشجویی کدام است؟ + راهنمای خرید | https://blog.technopay.ir/buying-student-laptop-guide/
   0.15 تخفیف بلک فرایدی لپ تاپ 💻 خرید قسطی انواع لپ تاپ با تخفیف فوق العاده! | https://www.technolife.com/landings/blackfriday-laptop
@@ -243,11 +237,11 @@ gained: چیدمان اتاق خواب
   0.59 نکات مهم در خرید لپ تاپ | راهنمای کامل انتخاب بهترین لپ‌تاپ 2026 | https://vebeet.com/%d9%86%da%a9%d8%a7%d8%aa-%d9%85%d9%87%d9%85-%d8%af%d8%b1-%d8%ae%d8%b1%db%8c%d8%af-%d9%84%d9
   0.98 بهترین لپ تاپ‌های دانشجویی در سال ۲۰۲۵ | اسنپ‌پی | https://snapppay.ir/mag/best-laptop-for-students/
 قیمت یخچال فریزر
+  0.13 بحران در بازار لوازم خانگی / قیمت یخچال فریزر دوو، اسنوا، هیمالیا و... | https://www.eghtesadonline.com/fa/news/2181460/%D8%A8%D8%AD%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%A8%D8%A7%D8%B2%
   0.88 قیمت یخچال فریزر دوقلو بوش (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/refrigeratorfreezer/pigeon-pair-fridge-and-freezer/
   0.93 قیمت یخچال فریزر بوش (بالا و پایین) (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/refrigeratorfreezer/fridge-and-freezer/
-  0.13 بحران در بازار لوازم خانگی / قیمت یخچال فریزر دوو، اسنوا، هیمالیا و... | https://www.eghtesadonline.com/fa/news/2181460/%D8%A8%D8%AD%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%A8%D8%A7%D8%B2%
+  0.62 قیمت یخچال فریزر در بازار+ جدول ۲۲ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414837/%D9%82%DB%8C%D9%85%D8%AA-%DB%8C%D8%AE%DA%86%D8%A7%D9%84-%D9%81%D
   0.88 خرید و قیمت یخچال فریزر دوقلو دیپوینت MAX-SS | https://www.technolife.com/product-33131/%DB%8C%D8%AE%DA%86%D8%A7%D9%84-%D9%81%D8%B1%DB%8C%D8%B2%D8%B1-%D8%AF%
-  0.96 لیست قیمت یخچال فریزر صندوقی کینو | https://everestboroodat.com/category/kino-box-freezer
 خرید هدفون بی سیم
   0.97 کدام هدفون بی‌سیم ارزش خرید دارد؟ مدل‌های موجود در بازار ایران | https://vebeet.com/%da%a9%d8%af%d8%a7%d9%85-%d9%87%d8%af%d9%81%d9%88%d9%86-%d8%a8%db%8c-%d8%b3%db%8c%d9%85-%d8
   0.28 قیمت روز هندزفری و هدفون | انواع هدست گیمینگ و بی سیم - زوبین | https://www.zoomit.ir/product/list/headphone/
@@ -256,10 +250,10 @@ gained: چیدمان اتاق خواب
   0.91 خرید انواع هندزفری، هدفون و هدست | https://www.technolife.com/category/audio-devices
 قیمت ماشین لباسشویی
   0.87 خرید و قیمت ماشین لباسشویی بوش ( 22 آذر 1405 ) | خانه بوش | https://khanebosch.com/product-category/all-products/washingmachine/
+  0.85 قیمت ماشین لباسشویی؛ افزایش شدید قیمت مدل‌های ایرانی - زومان | https://www.zoomon.ir/shopping-guide/10653-iranian-washing-machine-price-surge/
+  0.89 قیمت ماشین لباسشویی 9 کیلویی بوش (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/washingmachine/9-kg-washing-machine/
   0.97 خرید ماشین لباسشویی🫧 قیمت روز لباسشویی‌های جدید 23 آذر | https://www.technolife.com/category/home-app/electric/cleaning/washing-machine
-  0.84 قیمت انواع ماشین لباسشویی مبله بوش (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/washingmachine/freestanding-washing-machine/
-  0.04 تعمیر ماشین لباسشویی با بهترین قیمت - هزینه تعمیر لباسشویی در منزل | https://www.komakkar.com/washing-machine
-  0.18 تایمر لباسشویی | قیمت و خرید تایمر ماشین لباسشویی | مازند پلاست نور | https://www.mpn101.com/%D8%AA%D8%A7%DB%8C%D9%85%D8%B1-2
+  0.94 قیمت و خرید ماشین لباسشویی زانتی 12 کیلوگرم مدل ZSBWMF-12FD14T6AGS | https://zanite.ir/product/zsbwmf-12fd14t6ags/
 خرید ساعت هوشمند
   0.94 راهنمای خرید ساعت هوشمند – دیجیاتو | https://digiato.com/topic/buying-guide/smartwatches
   0.98 قیمت و خرید ساعت هوشمند - تنوع برند و انواع مدل اسمارت واچ | https://www.technolife.com/category/wearable-gadget/smartwatch
@@ -274,13 +268,13 @@ gained: چیدمان اتاق خواب
   0.08 خرید تلویزیون ال سی دی سونی مدل KD-75X80L سایز 75 اینچ + قیمت و مشخصات | https://www.technolife.com/product-36156/%D8%AA%D9%84%D9%88%DB%8C%D8%B2%DB%8C%D9%88%D9%86-%D8%A7%D9%84-%D8%B3%
 خرید تشک طبی
   0.97 تشک رویال اصل | مرجع خرید تشک طبی از کارخانه در ایران | https://www.royaloriginal.ir/
+  0.99 خرید تشک طبی رویال با قیمت مناسب - انتخابی مطمئن | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B1%D9%88%DB%8C%D8%A7%D9%84
+  1.00 تشک طبی | خرید بهترین تشک طبی و ارتوپدی با قیمت مناسب | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D8%B7%D8%A8%DB%8C
   0.94 تشک رویال - مدل طبی کامفورت | https://www.royaloriginal.ir/product/%D9%85%D8%AD%D8%B5%D9%88%D9%84%D8%A7%D8%AA-%D8%B1%D9%88%DB%8C%D8%A7%D9%84
-  0.95 تشک مهمان طبی | راحتی، پشتیبانی و سلامت خواب برای مهمان‌ها | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9/%D8%AA%D8%B4%DA%A9-%D9%85%D9%87%D9%85%D8%A7%D9%86
   0.82 بهترین سایت خرید تشک کدام است | https://www.tahlilbazaar.com/news/442724/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B3%D8%A7%DB%8C%D8%AA-%D8%AE%
-  0.98 خرید انواع تشک با تخفیف ویژه + اقساطی | کالا خواب بالیشما | https://www.balishma.com/product-category/%D8%AA%D8%B4%DA%A9
 خرید خودرو دست‌دوم
-  0.01 قیمت طلا دست‌دوم امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023559/%D9%82%DB%8C%D9%85%D8%AA-%D8%B7%D9%84%D8%A7-%D8%AF%D8%B3%D8%AA-%D8%AF%D9%88
   0.97 خرید خودرو کارکرده | خرید خودرو دست دوم | خودرو۴۵ | https://khodro45.com/buy-car/?km=gt500
+  0.01 قیمت طلا دست‌دوم امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023559/%D9%82%DB%8C%D9%85%D8%AA-%D8%B7%D9%84%D8%A7-%D8%AF%D8%B3%D8%AA-%D8%AF%D9%88
   0.99 خرید و فروش خودرو دست‌دوم سود دارد؟ هزینه‌ها و ریسک‌هایی که اول باید ح | https://khodroshop.ir/blog/27266-%D8%AE%D8%B1%DB%8C%D8%AF-%D9%88-%D9%81%D8%B1%D9%88%D8%B4-%D8%AE%D9%88%D8%AF%D
   0.80 در جست‌وجوی کالای دست‌دوم؛ فرصت اقتصادی یا تغییر الگوی خرید؟ | اقتصاد  | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-149/820182-%D8%AF%D
   0.98 مهمترین نکات خرید خودرو دست دوم | کیان دیجیتال | https://kiandigital.com/blog/%D9%85%D9%87%D9%85%D8%AA%D8%B1%DB%8C%D9%86-%D9%86%DA%A9%D8%A7%D8%AA-%D8%AE%D8%B1%
@@ -289,7 +283,7 @@ gained: چیدمان اتاق خواب
   0.60 مقایسه قیمت پژو، 206 مدل 1399 با بازار؛ خرید این خودرو منطقی است؟ | https://khodroshop.ir/available-cars/26048-%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%B
   0.52 خرید بیمه بدنه پژو 206+ استعلام قیمت | https://bimeh.com/carbody/peugeot206
   0.02 قیمت پژو کارکرده و صفر، قیمت محصولات پژو - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/peugeot/
-  0.96 بیمه بدنه پژو 206 | خرید اقساطی + محاسبه آنلاین قیمت | https://www.azki.com/car-insurance/car/peugeot206-car-body-insurance
+  0.00 تصادف مرگبار پژو ۲۰۶ با عابر پیاده در بزرگراه همت | https://fararu.com/fa/news/1023769/%D8%AA%D8%B5%D8%A7%D8%AF%D9%81-%D9%85%D8%B1%DA%AF%D8%A8%D8%A7%D8%B1-%D9%BE%
 قیمت خودرو صفر
   0.73 قیمت محصولات ایران خودرو کارکرده و صفر 1405/09/23 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/
   0.77 خرید و فروش و قیمت خودرو صفر و کارکرده در ایران | شیپور | https://www.sheypoor.com/s/iran/car
@@ -301,7 +295,7 @@ gained: چیدمان اتاق خواب
   0.99 کارشناسی خودرو در محل با سقف ضمانت 600 میلیونی؛ کارشناسی رنگ خودرو، بد | https://www.hamrah-mechanic.com/car-inspection/
   1.00 کارشناسی خودرو در محل تهران | بررسی بدنه، فنی و دیاگ با ضمانت رسمی | https://khodroshop.ir/expert-services/11-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%DA%A9%D8%A7%D8%B1%D8%B4%D9%86%D8%A7%D
   1.00 کارشناسی خودرو در محل با ضمانت 600 میلیونی، اعزام زیر 30 دقیقه | https://karnameh.com/car-inspection
-  0.47 کارشناسی خودرو فردیس با سقف ضمانت 600 میلیونی، کارشناسی ماشین فردیس –  | https://www.hamrah-mechanic.com/car-inspection/?city=fardis
+  0.99 کارشناسی خودرو در مشهد ✔️ بررسی رنگ، بدنه و فنی خودرو با ضمانت ۶۰۰ میل | https://karnameh.com/car-inspection/mashhad
 فروش سمند کارکرده
   0.98 خرید و فروش و قیمت روز سمند کارکرده | باما | https://bama.ir/car/samand?mileage=1
   0.89 خرید و فروش و قیمت روز سمند | باما | https://bama.ir/car/samand
@@ -313,7 +307,7 @@ gained: چیدمان اتاق خواب
   0.98 تخمین قیمت خودرو کارکرده | قیمت‌ گذاری آنلاین خودرو | خودرو۴۵ | https://khodro45.com/carprice/
   0.79 قیمت خودروهای خارجی 1405/09/23، قیمت خودرو وارداتی کارکرده - همراه مکا | https://www.hamrah-mechanic.com/carprice/khareji/
   0.98 تخمین قیمت خودرو✔️ قیمت خودرو کارکرده | https://karnameh.com/car-price/used-car
-  0.91 معرفی و دانلود برنامه قیمت گذار - قیمت خودرو کارکرده - موبایل کمک | فن | https://mobilekomak.com/howto/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%82%db%8c
+  0.92 تخمین قیمت خودرو کارکرده - قیمت ماشین دست دوم | اتوابزار | https://autoabzar.com/used-car-price
 خرید پراید
   0.96 خرید پراید کارکرده | 111، 131 یا 132 کدام بهتر است؟ | خودروشاپ | https://khodroshop.ir/blog/25509-buy-used-pride-111-131-132-guide.html
   0.97 پیشنهاد امروز برای خرید پراید، 131 مدل 1393؛ قیمت و شرایط پرداخت | https://khodroshop.ir/available-cars/25804-%D9%BE%DB%8C%D8%B4%D9%86%D9%87%D8%A7%D8%AF-%D8%A7%D9%85%D8%B1%D9%88
@@ -337,19 +331,19 @@ gained: چیدمان اتاق خواب
   0.96 موفقیت در دورکاری و 5 تکنیک‌ موثر برای کار از طریق اینترنت و راه دور | https://hamyarwp.com/success-on-remote-work/
   0.29 دورکاری ادارات استان اردبیل در روز شنبه | تابناک | https://tabnak.ir/fa/news/4207659/%D8%AF%D9%88%D8%B1%DA%A9%D8%A7%D8%B1%DB%8C-%D8%A7%D8%AF%D8%A7%D8%B1%D8%A7%D8
   0.88 بانک خاورمیانه | دورکاری در جهان پساپاندمی | https://middleeastbank.ir/MEBMagazineArticles/%d8%af%d9%88%d8%b1%da%a9%d8%a7%d8%b1%db%8c-%d8%af%d8%b1-%d8%ac%d
-  0.65 اعلام آموزش مجازی و دورکاری تابع ضوابط پزشکی است | https://fars.iqna.ir/fa/news/4394676/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%85%D8%A
+  0.83 استخدام فریلنسر و انجام پروژه دورکاری اینترنتی-سایت فریلنسری کارلنسر | https://www.karlancer.com/
 نمونه رزومه فارسی
   0.98 نمونه رزومه کاری مشاغل مختلف (۵۰+ نمونه رزومه) | کاربوم | https://karboom.io/mag/articles/%D9%86%D9%85%D9%88%D9%86%D9%87-%D8%B1%D8%B2%D9%88%D9%85%D9%87-%DA%A9%D8%A7%D8%
   0.59 قالب شخصی HTML، قالب رزومه فارسی - راست چین | https://www.rtl-theme.com/category/template-html/personal-html/
   0.13 قالب وردپرس نمونه کار و رزومه کرگ، قالب Kerge - راست چین | https://www.rtl-theme.com/kerge-wordpress-theme/
+  0.32 رزومه ساز آنلاین - ساخت رزومه حرفه ای و رایگان | جاب‌ویژن | https://jobvision.ir/landing/cv-maker
   0.36 سفارش ساخت رزومه - طراحی رزومه شرکت و شخصی حرفه ای | https://www.karlancer.com/hire/resume-writing
-  0.32 رزومه ساز آنلاین | ساخت رزومه رایگان و حرفه ای | ایران تلنت | https://www.irantalent.com/cv
 استخدام پرستار
   0.81 آگهی های استخدام پرستار سالمند - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/category/aged-and-child-care
   0.99 استخدام پرستار(فیکس صبح ) در تهران به صورت تمام وقت | https://karboom.io/jobs/wkbkma/%D9%BE%D8%B1%D8%B3%D8%AA%D8%A7%D8%B1-%D9%81%DB%8C%DA%A9%D8%B3-%D8%B5%D8%A8%D8%A
   0.68 آخرین اخبار پرستاران, اخبار پرستار و پرستاری, حقوق و استخدام | https://khabarpu.com/tags/health/nurses.html
+  0.89 نجاتیان: پرستار برای استخدام در تهران وجود ندارد - انرژی خودرو | https://energykhodro.com/economic-and-general-news/medicine-and-health/117188/
   0.52 تمام نکاتی که در انتخاب پرستار کودک باید بدانید | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-21/258888-%D8%AA%D9%8
-  0.66 پرستار - سلامت نیوز | https://www.salamatnews.com/tag/%D9%BE%D8%B1%D8%B3%D8%AA%D8%A7%D8%B1
 آگهی استخدام اصفهان
   1.00 آگهی های استخدام اصفهان | کار در اصفهان | ایران تلنت | https://www.irantalent.com/jobs/jobs-in-isfahan
   0.99 استخدام اصفهان و کار پاره وقت در اصفهان | https://karboom.io/jobs/isfahan
@@ -359,33 +353,33 @@ gained: چیدمان اتاق خواب
 کارآموزی برنامه نویسی
   0.31 انجام و سفارش پروژه برنامه نویسی، استخدام برنامه نویس | https://www.karlancer.com/programming
   0.01 درآمد برنامه‌ نویسی در ایران و جهان چقدر است؟ | جاب ویژن | https://jobvision.ir/blog/programming-salary/
-  0.54 آگهی استخدام کارآموزی | https://karboom.io/jobs/intern
   0.03 همراه اول - ثبت نام دوره کارآموزی همراه اول و فرصت استخدام | https://mci.ir/karamuzi
+  0.54 آگهی استخدام کارآموزی | https://karboom.io/jobs/intern
   0.02 دوره کارآموزی را چگونه با موفقیت پشت سر بگذاریم؟ | کاربوم | https://karboom.io/mag/articles/%D8%AF%D9%88%D8%B1%D9%87-%DA%A9%D8%A7%D8%B1%D8%A2%D9%85%D9%88%D8%B2%DB%8C
 آموزش برنامه نویسی پایتون
   0.36 نرم افزار برنامه نویسی | https://vebeet.com/software/programing-software/
+  0.64 پروژه های برنامه نویسی با پایتون دورکاری برای فریلنسرها در کارلنسر | https://www.karlancer.com/jobs/python
   0.96 شروع یادگیری پایتون: مسیر ساده و پردرآمد برای مبتدیان! | https://vebeet.com/%d8%b4%d8%b1%d9%88%d8%b9-%db%8c%d8%a7%d8%af%da%af%db%8c%d8%b1%db%8c-%d9%be%d8%a7%db%8c%d8%a
   0.46 تمام رویدادهای برنامه نویسی - ایوند | https://evand.com/categories/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%86%D9%88%DB%8C%D8%B3%DB%8C
-  0.64 پروژه های برنامه نویسی با پایتون دورکاری برای فریلنسرها در کارلنسر | https://www.karlancer.com/jobs/python
   0.98 آموزش پایتون از صفر تا صد؛ دوره‌های کاربردی Python | https://maktabkhooneh.org/learn/python/
 آموزش جاوا اسکریپت
   0.99 مقالات مرجع آموزش جاوا اسکریپت | https://javascript.ir/blog
-  0.97 معرفی مدرسین مرجع آموزش جاوا اسکریپت | https://javascript.ir/masters
   1.00 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
+  0.97 معرفی مدرسین مرجع آموزش جاوا اسکریپت | https://javascript.ir/masters
   0.97 آموزش جاوا اسکریپت برای برنامه ‌نویسی فرم‌ های وب | https://toplearn.com/courses/web-design/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%AC%D8%A7%D9%88%D8%A7-%D8%A7%D8%B3%D
   1.00 آموزش جاوا اسکریپت JavaScript - از صفر تا پروژه | سکان آکادمی | https://sokanacademy.com/academy/courses/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-javascript
 دوره طراحی سایت
   0.92 بهترین دوره‌ طراحی سایت با وردپرس (معرفی 5 دوره با کیفیت) | https://academy.rtl-theme.com/blog/best-web-design-course-with-wordpress/
   0.96 دوره طراحی سایت تا ورود به بازار کار با وردپرس | https://toplearn.com/courses/web/%D8%AF%D9%88%D8%B1%D9%87-%D8%B7%D8%B1%D8%A7%D8%AD%DB%8C-%D8%B3%D8%A7%DB%8C%D8
   0.98 دوره آموزش طراحی سایت با وردپرس | بدون کدنویسی | https://sabzlearn.ir/course/web-design-with-wp/
-  0.97 آموزش طراحی سایت - دوره سیزدهم | https://hamyarwp.com/web-design-course/
   0.99 آموزش طراحی سایت؛ دوره‌های طراحی وب از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/web-design/
+  0.97 آموزش طراحی سایت - دوره سیزدهم | https://hamyarwp.com/web-design-course/
 آموزش اکسل
   0.99 آموزش اکسل از مبتدی تا حرفه‌ای - زومیت | https://www.zoomit.ir/excel-tutorial/
   0.97 آموزش اکسل از صفر تا صد؛ دوره‌های ویدیویی و کاربردی Excel | https://maktabkhooneh.org/learn/excel/
   0.98 آموزش اکسل برای کارهای اداری؛ فرمول‌نویسی و گزارش‌گیری | https://maktabkhooneh.org/learn/excel-office-work/
   0.97 دوره جامع آموزش اکسل پیشرفته 2021⚡️ویژه مبتدی تا حرفه‌ای آپدیت آذر 140 | https://www.daneshjooyar.com/advanced-excel/
-  0.98 آموزش جامع اکسل Microsoft Office Excel 2021 | https://learnby.ir/courses/%D8%B9%D9%84%D9%88%D9%85-%DA%A9%D8%A7%D9%85%D9%BE%DB%8C%D9%88%D8%AA%D8%B1/%D8%A2%D9
+  0.82 دوره اکسل حرفه ای ویژه بازار کار - پنج‌شنبه ۳ دی ۰۵ | https://evand.com/events/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A7%DA%A9%D8%B3%D9%84-%D9%BE%DB%8C%D8%B4%D8%B1%D9%8
 آموزش فتوشاپ
   1.00 آموزش فتوشاپ ( PhotoShop ) | https://learnby.ir/courses/%DA%AF%D8%B1%D8%A7%D9%81%DB%8C%DA%A9/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%81%D8%AA%D9
   0.99 آموزش فتوشاپ (ورود به بازار چاپ) | https://learnby.ir/courses/%DA%AF%D8%B1%D8%A7%D9%81%DB%8C%DA%A9/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%81%D8%AA%D9
@@ -396,26 +390,26 @@ gained: چیدمان اتاق خواب
   0.98 آموزش هوش مصنوعی، معرفی ابزارها و پرامپت‌‌‌ ها - زومیت | https://www.zoomit.ir/everything-about-artificial-intelligence/
   0.97 بله | کانال آموزشگاه تحلیل داده | آموزش هوش مصنوعی و برنامه نویسی | https://ble.ir/tahlildadehacademy
   0.89 آموزش Claude AI، دوره‌های آموزش هوش مصنوعی کلود | https://maktabkhooneh.org/learn/claude-ai/
-  0.94 آموزش هوش مصنوعی با سی شارپ ( ML.Net ) | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88
   1.00 آموزش هوش مصنوعی به زبان فارسی؛ رایگان و ویدیویی | دانشگاه هوش مصنوعی | https://daneshgahai.com/
+  0.94 آموزش هوش مصنوعی با سی شارپ ( ML.Net ) | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88
 آموزش زبان انگلیسی آنلاین
   1.00 آموزش زبان انگلیسی از مبتدی تا پیشرفته | دوره های آنلاین | مکتب‌خونه | https://maktabkhooneh.org/learn/english-language/
-  0.21 تاثیر تکنولوژی بر یادگیری زبان انگلیسی | https://khabarpu.com/rp/1702944946-impact-technology-learning-english.htm
   0.64 آموزش لغات زبان انگلیسی | یادگیری واژگان کاربردی | https://maktabkhooneh.org/learn/essential-words/
+  0.21 تاثیر تکنولوژی بر یادگیری زبان انگلیسی | https://khabarpu.com/rp/1702944946-impact-technology-learning-english.htm
   0.50 تالار پرسش و پاسخ زبان انگلیس برتر - مرجع آموزش زبان انگلیسی | https://bartarforum.ir/
   0.60 معرفی و دانلود برنامه پک آموزش زبان انگلیسی - موبایل کمک | فناوران ارت | https://mobilekomak.com/howto/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%be%da%a9
 آموزش لینوکس
+  0.96 دوره آموزش لینوکس برای مهندسان دواپس DevOps و SRE | https://sabzlearn.ir/course/linux-for-devops/
   0.96 آموزش لینوکس با حل چالش | https://learnby.ir/courses/%D8%A7%D9%85%D9%86%DB%8C%D8%AA-%D9%88-%D8%B4%D8%A8%DA%A9%D9%87/%D8%A2%D9%85%D9%88%D
   0.99 آموزش لینوکس (Linux) | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/linux/
   0.99 دوره آموزش لینوکس رایگان | یادگیری آسان Linux بدون پیش‌نیاز - دانشجویا | https://www.daneshjooyar.com/free-linux/
-  0.93 آموزش جامع ترمینال لینوکس: از مبتدی تا حرفه ای | https://vebeet.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d8%ac%d8%a7%d9%85%d8%b9-%d8%aa%d8%b1%d9%85%db%8c%d9%86%d8%a
-  0.85 معرفی 5 سایت آموزش تخصصی شبکه ، لینوکس و امنیت - دانلود کده | https://downloadkade.com/archives/36388/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-5-%D8%B3%D8%A7%DB%8C%D8%AA-%D8%A2%D9%85
+  0.98 آموزش لینوکس (LPIC-1) ‏| Quera | https://quera.org/college/landpage/25249/linux-lpic1-free
 درمان سرماخوردگی کودکان
   0.48 چه چیز‌هایی واقعاً برای درمان سرماخوردگی مفید هستند؟ | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-16/903265-%DA%86%
   0.00 فرق آنفلوآنزا و سرماخوردگی چیست؟ - همشهری آنلاین | https://www.hamshahrionline.ir/news/1093589/%D9%81%D8%B1%D9%82-%D8%A2%D9%86%D9%81%D9%84%D9%88%D8%A2%D9%86%D8%B
   0.29 شربت نئوتادین کودکان | ۶ مورد مصرف، دوز مجاز، عوارض و احتیاط‌ها | https://niniban.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D9%88%D8%AF%DA%A9-13/251033-%D8%B4%D8%B1%D8%A8%D8%AA-%D9%86%D8%A
   0.74 راز تشخیص سرماخوردگی از آنفلوآنزا در کودکان | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-16/999891-%D8%B1%
-  0.03 درمان سرماخوردگی در بارداری | لیست داروهای مجاز و ممنوعه + ۷ روش‌ خانگ | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%AA%D9%87%D8%A7%DB%8C-%D8%A8%D8%A7%D8%
+  0.09 آزیترومایسین سرماخوردگی 500؛ چرا این قرص درمان سرماخوردگی نیست – پردنی | https://stromectollife.com/%d8%a2%d8%b2%db%8c%d8%aa%d8%b1%d9%88%d9%85%d8%a7%db%8c%d8%b3%db%8c%d9%86-%d8%b3%d8%
 علائم دیابت
   0.57 مهم ترین علائم دیابت در مردان چیست؟ - فروشگاه اینترنتی پزشک باکس | تجه | https://pezeshkbox.ir/%d9%85%d9%87%d9%85-%d8%aa%d8%b1%db%8c%d9%86-%d8%b9%d9%84%d8%a7%d8%a6%d9%85-%d8%af%db%8c%
   0.88 دیابت نوع دو چیست + علائم دیابت نوع دو - فروشگاه اینترنتی پزشک باکس |  | https://pezeshkbox.ir/%d8%af%db%8c%d8%a7%d8%a8%d8%aa-%d9%86%d9%88%d8%b9-%d8%af%d9%88-%da%86%db%8c%d8%b3%d8%aa-
@@ -429,9 +423,9 @@ gained: چیدمان اتاق خواب
   0.91 بهترین دکتر و متخصص سردرد و میگرن تهران | رزرو نوبت | https://www.darmankade.com/d/Tehran/migraine/
   0.99 روشهای پیشگیری و درمان میگرن و سردرد - مواد غذایی OAB | https://oab.ir/blog/migraine-and-headache-prevention/
 نوبت دکتر آنلاین
+  0.99 دکتریاب | نوبت دهی آنلاین دکتر و رزرو اینترنتی وقت پزشکان | https://doctor-yab.ir/
   0.80 لیست دکتر بلفاروپلاستی با نوبت آنلاین | روبرا | https://roobera.com/fields/services/blepharoplasty/
   0.83 لیست دکتر خارش پوست با نوبت آنلاین | https://roobera.com/fields/disease/itchy-skin-pruritus/
-  0.99 دکتریاب | نوبت دهی آنلاین دکتر و رزرو اینترنتی وقت پزشکان | https://doctor-yab.ir/
   0.42 بهترین دکتر متخصص داخلی در تهران | رزرو نوبت | https://www.darmankade.com/b/Tehran/internal-medicine/
   0.69 نوبت از دکتر محسن کردنژاد، دکترای دندانپزشک اهواز | https://doctor-yab.ir/Search/50353/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%AD%D8%B3%D9%86-%DA%A9%D8%B1%D8%AF%D9%86%
 علت کمردرد
@@ -447,11 +441,11 @@ gained: چیدمان اتاق خواب
   0.96 از کجا بفهمیم فشار خون بالا داریم؟ - روان‌درمان | https://ravandarman.com/blog/hypertension-diagnosis/
   0.93 خوراکی هایی علیه فشار خون بالا و فشار خون پایین - مواد غذایی OAB | https://oab.ir/blog/foods-for-high-and-low-blood-pressure/
 کمبود ویتامین دی
+  0.99 نشانه های کمبود ویتامین دی چه هستند؟ - روزیاتو | https://rooziato.com/201627803/%d9%86%d8%b4%d8%a7%d9%86%d9%87-%d9%87%d8%a7%db%8c-%da%a9%d9%85%d8%a8%d9%88%d8%a
   0.79 کمبود ویتامین دی در بارداری و مشکل تراکم استخوان در جنین | https://www.ninisite.com/article/429/%DA%A9%D9%85%D8%A8%D9%88%D8%AF-%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86
   0.83 ویتامین دی در بارداری - ۱۱ عوارض کمبود، دوز مجاز + منابع غذایی | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-15/181715-%D9%88%DB%8C%D8%AA
   0.97 علائم کمبود ویتامین D در زنان و بدن + خواص، عوارض، انواع آن | https://irchem.ir/alaem-kambod-vitamin-d-khavas-avarez-dose-ghaza/
   0.02 عوارض کمبود ویتامین K و روش‌های پیشگیری | خرید ویتامین K | https://irchem.ir/vitamin-k-deficiency/
-  0.06 علائم اصلی کمبود ویتامین B12 - دکتر شیم | https://drshim.ir/blog/%d8%b9%d9%84%d8%a7%d8%a6%d9%85-%d8%a7%d8%b5%d9%84%db%8c-%da%a9%d9%85%d8%a8%d9%88%d8%af-
 درمان گوش درد
   0.95 علت گوش درد چیست؟ درمان فوری گوش درد در خانه - بهترین دکتر | https://behtarindoctor.ir/blog/what-is-the-cause-of-earache/
   0.38 آبسه لاله گوش چیست؟ علائم، علت و درمان | https://roobera.com/mag/auricular-abscess/
@@ -459,17 +453,17 @@ gained: چیدمان اتاق خواب
   0.73 درمان عفونت گوش با پیاز ـ ۴ روش استفاده + خطرات آن | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%84%D8%A7%D9%85%D8%AA-20/251738-%D8%AF%D8%B1%D9%85%D8%A7%D9%86
   0.05 سوت کشیدن گوش چیست + علت و درمان سوت گوش (چپ یا راست) | https://nicava.ir/article/74/%D8%B3%D9%88%D8%AA-%DA%A9%D8%B4%DB%8C%D8%AF%D9%86-%DA%AF%D9%88%D8%B4
 مشاوره پزشکی آنلاین
+  0.99 مشاوره پزشکی آنلاین | دکتر آنلاین همراه با ویزیت آنلاین | مشاوره با پز | https://doctoreto.com/doctors/telehealth
   0.88 روبرا (دکتردکتر سابق) - رزرو نوبت دکتر و مشاوره پزشکی آنلاین | https://roobera.com/
   0.66 دانلود برنامه ویزیت آنلاین متخصص | پزشکت اندروید | بازار | https://cafebazaar.ir/app/com.pezeshket
   0.92 دانلود برنامه ‏‏‏‏‏‏‏‏پزشکِت | ویزیت آنلاین پزشک و روانشناس برای اندرو | https://myket.ir/app/com.pezeshket
   1.00 مشاوره آنلاین و تلفنی با دکتر پزشکی عمومی | ویزیت آنلاین دکتر پزشکی عم | https://doctor-yab.ir/Moshavereh/t-20/%D9%85%D8%B4%D8%A7%D9%88%D8%B1%D9%87-%D9%BE%D8%B2%D8%B4%DA%A9-%D8%B9%D9%
-  0.98 مشاوره آنلاین تصویری، صوتی و متنی با بهترین دکتر آنلاین | https://www.darmankade.com/online-consultation/
 دانلود کتاب رمان
   0.92 دانلود کتاب رمان صوتی | دانلود فارسی | https://download.ir/topics/book/roman/
   0.69 کتاب های داستان و رمان خارجی | دانلود کتاب های داستان و رمان خارجی | https://fidibo.com/ebooks/story-foreign
+  0.77 کتاب های داستان و رمان فارسی | دانلود کتاب های داستان و رمان فارسی | https://fidibo.com/ebooks/story-persian
   0.90 خرید و دانلود کتاب‌های داستان و رمان + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D9%88-%D8%B1%D9%8
   0.66 خرید و دانلود بهترین کتاب‌ داستان و رمان‌های خارجی | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%AE%D8%A7%D8%B1
-  0.46 دانلود رمان اجتماعی PDF (خانوادگی و عاشقانه) | https://onlineroman.ir/genre-novel/social-nvel/
 خرید کتاب آنلاین
   0.99 خرید کتاب آنلاین با تخفیف | دانلود کتاب الکترونیکی و صوتی | https://taaghche.com/
   0.74 کتاب | خرید انواع کتاب داستانی و تخصصی با مناسب ترین قیمت | https://www.technolife.com/book
@@ -515,8 +509,8 @@ gained: چیدمان اتاق خواب
 رزرو هتل مشهد
   1.00 رزرو هتل مشهد - هتل های مشهد تا 80% تخفیف و پشتیبانی 24ساعته | فلای تو | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%D9%85%D8%B4%D9%87%D8%AF
   1.00 رزرو هتل مشهد قسطی - ۲۴۷ هتل مشهد از ۴۵۵ هزار تومان! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%D9%85%D8%B4%D9%87%D8%AF
-  1.00 هتل های مشهد - رزرو هتل مشهد تا 82% تخفیف | https://www.iranhotelonline.com/mashhad-hotels/
   0.99 رزرو هتل مشهد تا 90٪تخفیف، بهترین قیمت هتل های مشهد | اقامت24 | https://www.eghamat24.com/MashhadHotels.html
+  1.00 هتل های مشهد - رزرو هتل مشهد تا 82% تخفیف | https://www.iranhotelonline.com/mashhad-hotels/
   1.00 رزرو هتل مشهد با بهترین قیمت + تا 92٪ تخفیف هتل‌ها | علی‌بابا | https://www.alibaba.ir/hotel/ir-mashhad
 بلیط هواپیما تهران کیش
   1.00 بلیط هواپیما تهران کیش - ارزان ترین پرواز تهران کیش | https://www.snapptrip.com/flights/THR_city/KIH_city
@@ -533,8 +527,8 @@ gained: چیدمان اتاق خواب
 بلیط قطار
   0.66 بلیط قطار میبد - ارزانترین قیمت | https://www.flytoday.ir/train/meybod
   0.84 بلیط قطار اتباع - بهترین قیمت | https://www.flytoday.ir/train/foreign
-  0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   0.98 خرید بلیط قطار – خدمات فروش بلیط قطار | https://yazdatlashotel.ir/
+  0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
 تور استانبول
   1.00 تور استانبول - ارزانترین قیمت تور لحظه آخری استانبول 1405 | فلای تودی | https://www.flytoday.ir/packagetour/turkey/istanbul
@@ -559,31 +553,31 @@ gained: چیدمان اتاق خواب
   0.21 نتایج هفته پنجم لیگ برتر تیراندازی | https://borna.news/fa/news/660/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%87%D9%81%D8%AA%D9%87-%D9%BE%D9%86%D8%AC%D9%8
   0.96 اخبار لیگ برتر فوتبال ایران | نتایج و جدول - خبرآنلاین | https://www.khabaronline.ir/service/sport/primiere-league
   0.98 نتایج زنده هفته پانزدهم لیگ برتر فوتبال | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-111/1336590-%D9%86%D8%AA%D8%A7%DB%
-  0.88 ليگ برتر (خليج فارس) - 1405 | https://www.iranleague.ir/fa/%D9%84%DB%8C%DA%AF-%D8%A8%D8%B1%D8%AA%D8%B1-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86
+  0.92 لیگ برتر فوتبال ایران - اطلاعات آنلاین | https://www.ettelaat.com/tag/%D9%84%DB%8C%DA%AF+%D8%A8%D8%B1%D8%AA%D8%B1
 بازی استقلال پرسپولیس
-  0.66 همه بازیهای پرسپولیس و استقلال در لیگ 16 | ایپنا | https://www.ipna.ir/%d9%87%d9%85%d9%87-%d8%a8%d8%a7%d8%b2%db%8c%d9%87%d8%a7%db%8c-%d9%be%d8%b1%d8%b3%d9%be%d9%
   0.97 آخرین اخبار دربی استقلال و پرسپولیس - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D8%AF%D8%B1%D8%A8%DB%8C+%28%D8%B4%D9%87%D8%B1%D8%A2%D9%88%D8%B1%D8%AF%29
+  0.66 همه بازیهای پرسپولیس و استقلال در لیگ 16 | ایپنا | https://www.ipna.ir/%d9%87%d9%85%d9%87-%d8%a8%d8%a7%d8%b2%db%8c%d9%87%d8%a7%db%8c-%d9%be%d8%b1%d8%b3%d9%be%d9%
   0.69 پیام استقلال به سپاهان و پرسپولیس با شکست شمس آذر | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878604-%D9%BE%DB%8C%D8%A7%D9%85-%D8%A
   0.74 اخبار فوتبال ایران | استقلال، پرسپولیس و لیگ - خبرآنلاین | https://www.khabaronline.ir/service/sport/iran-soccer
   0.54 سنگ پرسپولیس برای استقلال | ایپنا | https://www.ipna.ir/%d8%b3%d9%86%da%af-%d9%be%d8%b1%d8%b3%d9%be%d9%88%d9%84%db%8c%d8%b3-%d8%a8%d8%b1%d8%a7%db%
 جدول لیگ برتر فوتبال
   0.95 جدول لیگ برتر فوتبال ایران – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/football/iran-premier-league/
+  0.89 یک ابزار - جدول لیگ برتر فوتبال ایران و جهان | https://www.1abzar.com/abzar/lig.php
   1.00 جدیدترین و بروزترین جدول لیگ برتر فوتبال ایران فصل ۱۴۰۵-۱۴۰۶ | اینتین  | https://inteen.ir/%d8%ac%d8%af%db%8c%d8%af%d8%aa%d8%b1%db%8c%d9%86-%d9%88-%d8%a8%d8%b1%d9%88%d8%b2%d8%aa%d8%b1
   0.93 اخبار لیگ برتر فوتبال ایران | نتایج و جدول - خبرآنلاین | https://www.khabaronline.ir/service/sport/primiere-league
-  0.70 جدول لیگ برتر پس از پیروزی استقلال+ عکس | https://snn.ir/fa/news/1504727/%D8%AC%D8%AF%D9%88%D9%84-%D9%84%DB%8C%DA%AF-%D8%A8%D8%B1%D8%AA%D8%B1-%D9%BE%D8%
-  0.82 نتایج لیگ برتر فوتبال ایران – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/ipna-league-results/?status=live
+  0.90 لیگ برتر فوتبال ایران - اطلاعات آنلاین | https://www.ettelaat.com/tag/%D9%84%DB%8C%DA%AF+%D8%A8%D8%B1%D8%AA%D8%B1
 اخبار تیم ملی والیبال
   0.14 آغاز تمرینات تیم ملی والیبال | https://www.irib-news.ir/fa/news/79488/%D8%A2%D8%BA%D8%A7%D8%B2-%D8%AA%D9%85%D8%B1%DB%8C%D9%86%D8%A7%D8%AA-%D8
-  0.61 پیام جولیانی سرمربی جدید تیم‌ملی والیبال به هواداران | https://fararu.com/fa/news/1023412/%D9%BE%DB%8C%D8%A7%D9%85-%D8%AC%D9%88%D9%84%DB%8C%D8%A7%D9%86%DB%8C-%D8%B3%
   0.82 رسمی| آلبرتو جولیانی سرمربی تیم ملی والیبال شد - خبرورزشی | https://www.khabarvarzeshi.com/news/565965/%D8%A2%D9%84%D8%A8%D8%B1%D8%AA%D9%88-%D8%AC%D9%88%D9%84%DB%8C%D8%A7
+  0.61 پیام جولیانی سرمربی جدید تیم‌ملی والیبال به هواداران | https://fararu.com/fa/news/1023412/%D9%BE%DB%8C%D8%A7%D9%85-%D8%AC%D9%88%D9%84%DB%8C%D8%A7%D9%86%DB%8C-%D8%B3%
   0.90 اخبار والیبال ایران و جهان | لیگ ملت‌ها - خبرآنلاین | https://www.khabaronline.ir/service/sport/volleyball
-  0.25 کمپ تیمهای ملی میزبان ملی پوشان تیم ملی والیبال نشسته (ب) | کمیته ملی  | https://www.paralympic.ir/fa/news/8244/%da%a9%d9%85%d9%be-%d8%aa%db%8c%d9%85%d9%87%d8%a7%db%8c-%d9%85%d9%84%db
+  0.66 آلبرتو جولیانی سرمربی تیم ملی والیبال ایران شد | باز انتخابات | https://www.bazentekhabat.com/fa/news/18549/%D8%A2%D9%84%D8%A8%D8%B1%D8%AA%D9%88-%D8%AC%D9%88%D9%84%DB%8C%D8%A
 نقل و انتقالات فوتبال
   0.80 اخبار نقل و انتقالات فوتبال اروپا | ایپنا | https://www.ipna.ir/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1-%d9%86%d9%82%d9%84-%d9%88-%d8%a7%d9%86%d8%aa%d9%82%d8%a7%d9
+  0.94 نقل و انتقالات لیگ برتر - اطلاعات آنلاین | https://www.ettelaat.com/tag/%D9%86%D9%82%D9%84+%D9%88+%D8%A7%D9%86%D8%AA%D9%82%D8%A7%D9%84%D8%A7%D8%AA+%D9%84
   0.99 نقل و انتقالات لیگ برتر - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D9%86%D9%82%D9%84+%D9%88+%D8%A7%D9%86%D8%AA%D9%82%D8%A7%D9%84%D8%A7%D8%AA+
   0.99 اخبار نقل و انتقالات | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D9%86%D9%82%D9%84-%D8%A7%D9%86%D8%AA%D9%82%D8%A7%D9%84%D8%A7%D8%AA-2
   0.55 آخرین اخبار پرسپولیس, نقل و انتقالات, برنامه و نتایج مسابقات پرسپولیس | https://khabarpu.com/cat/tag/sport/perspolis-news.htm
-  0.41 رایزنی های پرسپولیس و فولاد در نقل و انتقالات زمستانی/ مطهری کوتاه می‌ | https://borna.news/fa/news/2425200/%D8%B1%D8%A7%DB%8C%D8%B2%D9%86%DB%8C-%D9%87%D8%A7%DB%8C-%D9%BE%D8%B1%D8%B3%
 اخبار کشتی
   1.00 آخرین اخبار کشتی | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%B4%D8%AA%DB%8C-68
   0.99 آخرین اخبار کشتی و وزنه برداری | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/29/%DA%A9%D8%B4%D8%AA%DB%8C-%D9%88-%D9%88%D8%B2%D9%86%D9%87-%D8%A8%D8%B1%
@@ -607,7 +601,7 @@ gained: چیدمان اتاق خواب
   0.85 اولویت انتخاب رشته با دانشگاه یا رشته ؟ | https://www.roytab.ir/reshte
   0.54 بله | کانال مشاوره و انتخاب رشته دکتر الوندی | https://ble.ir/dralvandi_center
   0.07 امروز آخرین مهلت انتخاب رشته کارشناسی ارشد/ زمان انتخاب رشته تمدید نخو | https://dana.ir/2160022/%D8%A7%D9%85%D8%B1%D9%88%D8%B2-%D8%A2%D8%AE%D8%B1%DB%8C%D9%86-%D9%85%D9%87%D9%84%D8%AA
-  0.11 رشته‌های مورد حمایت بورس دانش دانشگاه شیراز اعلام شد | https://fars.iqna.ir/fa/news/4234812/%D8%B1%D8%B4%D8%AA%D9%87%E2%80%8C%D9%87%D8%A7%DB%8C-%D9%85%D9%88%D8%B1%D8
+  0.91 مهلت انتخاب رشته با آزمون دانشگاه آزاد اسلامی تمدید شد | آبان دیلی | https://abandaily.ir/agriculture-and-food-industry/271312/
 آزمون استخدامی آموزش و پرورش
   0.98 برگزاری آزمون استخدامی سرایداری آموزش و پرورش برای ۱۴۶۶ متقاضی در چهار | https://shahrekord.iqna.ir/fa/news/4323440/%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1%DB%8C-%D8%A2%D8%B2%D9%85%D9%88
   0.98 شرکت بیش از ۱۲ هزار داوطلب کهگیلویه‌وبویراحمدی در آزمون آموزش و پرورش | https://yasouj.iqna.ir/fa/news/4296759/%D8%B4%D8%B1%DA%A9%D8%AA-%D8%A8%DB%8C%D8%B4-%D8%A7%D8%B2-%DB%B1%DB%B2-%
@@ -615,47 +609,47 @@ gained: چیدمان اتاق خواب
   1.00 شرایط استخدام آموزش و پرورش و همه آنچه باید درباره آن بدانید! - جاب وی | https://jobvision.ir/blog/education-employment-conditions/
   0.14 آموزش icdl برای آزمون استخدامی + حل 260 سوال ICDL - دانشجویار | https://www.daneshjooyar.com/icdl-260-test/
 ثبت نام ارشد
+  0.93 اطلاعیه (شماره 2) ثبت نام دانشجویان جدیدالورود کارشناسی ارشد | https://sku.ac.ir/Announcement/7178/%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%DB%8C%D9%87-(%D8%B4%D9%85%D8%A7%D8%B1%D9%87
   0.80 اطلاعيه ثبت‌نام پذیرفته‌شدگان مقطع کارشناسی ارشد سال1405 دانشگاه ميبد  | https://new.meybod.ac.ir/fa/w/%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%D9%8A%D9%87-%D8%AB%D8%A8%D8%AA%E2%80%8C%D9%86%D8%
-  0.90 نحوه ثبت نام کارشناسی ارشد فراگیر پیام نور | sanjesh.org | https://khabarpu.com/rp/1661667686.htm
   0.98 ثبت نام آزمون کارشناسی ارشد ۱۴۰۶ به تعویق افتاد | https://shenasname.ir/phd/86106-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%da%a9%d8
+  0.90 نحوه ثبت نام کارشناسی ارشد فراگیر پیام نور | sanjesh.org | https://khabarpu.com/rp/1661667686.htm
   0.94 آغاز ثبت‌نام آزمون اختصاصی کارشناسی ارشد ویژه طلاب در دانشگاه علوم و م | https://qom.iqna.ir/fa/news/4357871/%D8%A2%D8%BA%D8%A7%D8%B2-%D8%AB%D8%A8%D8%AA%E2%80%8C%D9%86%D8%A7%D9%85-%D8
-  0.93 دانشگاه قرآن و حدیث | اطلاعیه ثبت نام از پذیرفته شدگان مقطع کارشناسی ا | https://qhu.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1/%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%DB%8C%D9%87-%D8%AB%D8%A8%D8%AA
 منابع کنکور تجربی
+  0.52 برنامه ریزی کنکور تجربی 1406؛ برنامه یک ساله رایگان | https://www.paytakhteketab.com/blog/%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d8%b1%db%8c%d8%b2%db%8c-%da%a9%d9%86
   0.72 منابع سؤالات کنکور سراسری 91 اعلام شد | سایت انتخاب | https://www.entekhab.ir/fa/news/39880/%D9%85%D9%86%D8%A7%D8%A8%D8%B9-%D8%B3%D8%A4%D8%A7%D9%84%D8%A7%D8%AA-%DA%
   0.28 بهترین منابع کنکور فرهنگیان برای افراد قوی؛ منابع رتبه برترها! | https://www.paytakhteketab.com/blog/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%d9%86%d8%a7%d8%a8%d8%b9-%da%a9
   0.23 بهترین کتاب زیست کنکور 1403 ؛ بهترین ها بر اساس سطح بندی | https://khabarpu.com/rp/1678702606.htm
   0.05 کتاب پرسش‌های چهارگزینه‌ای زمین شناسی - کنکور اثر حمیدرضا بهیاد از نشر | https://ketabrah.com/book/108006-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%BE%D8%B1%D8%B3%D8%B4-%D9%87%D8%A7%DB%8C-%DA%86%D
-  0.04 جمع بندی کنکور در 10 و 20 روز آخر؛ ایام نزدیک کنکور چیکار کنیم؟ | https://www.paytakhteketab.com/blog/%d8%ac%d9%85%d8%b9-%d8%a8%d9%86%d8%af%db%8c-%da%a9%d9%86%da%a9%d9%88%d8%b1
 طرز تهیه قورمه سبزی
   1.00 طرز تهیه قورمه سبزی غذای خوشمزه ایرانی | https://hasti-li.ir/2017/ghormeh-sabzi.html
+  0.81 خورش قورمه سبزی | تهیه و پخت این خورش خوشمزه | https://hasti-li.ir/2019/%d8%ae%d9%88%d8%b1%d8%b4-%d9%82%d9%88%d8%b1%d9%85%d9%87-%d8%b3%d8%a8%d8%b2%db%8c-%d9%
   0.78 سبزی قورمه‌سبزی شامل چیست؟ نسبت ترکیب سبزی قورمه برای ۵، ۱۰ و ۲۰ کیلو | https://setare.com/fa/news/24791/%d8%b3%d8%a8%d8%b2%db%8c-%d9%82%d9%88%d8%b1%d9%85%d9%87-%d8%b3%d8%a8%d8%b2%db
   0.13 سبزی قورمه چیست؟ + نسبت دقیق سبزی قورمه سبزی اصیل | https://www.shahouni-shop.com/ghormeh-sabzi-herbs/
   0.03 ادویه قورمه سبزی چیست؟ ترکیبات و زمان مصرف | https://www.shahouni-shop.com/%d8%a7%d8%af%d9%88%db%8c%d9%87-%d9%82%d9%88%d8%b1%d9%85%d9%87-%d8%b3%d8%a8%d8%b2
-  0.89 طرز تهیه خورش قورمه سبزی جاافتاده - لوازم خانگی دوو | ایران | https://daewoo.ir/ghormeh-sabzi-recipe/
 طرز تهیه کیک خانگی
   0.47 طرز تهیه کیک کرامبل سیب | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%DA%A9%DB%8C%DA%A9-%DA%A9%D8%B1%D8%A7%D9%85%D8
   0.75 طرز تهیه پن کیک | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D9%BE%D9%86-%DA%A9%DB%8C%DA%A9/
   0.07 طرز تهیه کیک هندوانه‌ای شب یلدا بدون فر در قابلمه + تصویر مراحل | https://namnak.com/homemade-cake-recipe.p113080
-  0.36 طرز تهیه چیزکیک توت‌فرنگی با کیک لیمویی – خوش کده | https://khoshkadeh.ir/strawberry-cheesecake-with-lemon-cake-recipe/
-  0.98 ویدئو: طرز تهیه کیک شکلاتی خانگی؛ ساده و ارزان | https://rahnamato.ir/%D8%A8%D8%AE%D8%B4-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-%D8%B3%D8%B1%DA%AF%D8%B1%D9%85%DB%8C-20
+  0.89 طرز تهیه پنکیک خانگی + طرز تهیه پنکیک رژیمی، کم کالری و گیاهی - چطور | https://www.chetor.com/134806-%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%be%d9%86%da%a9%db%8c%da%a9/
+  0.62 دستور تهیه کیک خیس پرتقالی خوشمزه به روشی آسان | https://www.beytoote.com/cookery/pastry/moist-orange02-cake.html
 طرز تهیه ماکارونی
   0.92 طرز تهیه ماکارونی با سویا؛ تفت سویا، سس رب و فوت‌وفن دم – بهار آنلاین | https://damlak.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%85%d8%a7%da%a9%d8%a7%d8%b1%d9%88%d9%86%db%8c
+  0.77 سالاد ماکارونی | طرز تهیه سالاد خوشمزه و عالی ماکارونی | https://hasti-li.ir/2019/%d8%b3%d8%a7%d9%84%d8%a7%d8%af-%d8%ae%d9%88%d8%b4%d9%85%d8%b2%d9%87-%d9%88-%d8%b9%d8%
+  0.94 طرز تهیه سالاد ماکارونی ساده و خوشمزه – خوش کده | https://khoshkadeh.ir/simple-macaroni-salad-recipe/
   0.03 خرید ادویه ماکارونی معطر و خوش‌رنگ | چاشنی مخصوص ماکارونی | https://www.shahouni-shop.com/product/%d8%ae%d8%b1%db%8c%d8%af-%d8%a7%d8%af%d9%88%db%8c%d9%87-%d9%85%d8%a7%da%
-  0.47 طرز تهیه گراتن مرغ [غذایی جدید و خوشمزه] | https://bahalmag.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%da%af%d8%b1%d8%a7%d8%aa%d9%86-%d9%85%d8%b1%d8
-  0.02 سالاد تن ماهی | طرز تهیه ۸ نوع سالاد خوشمزه و رژیمی | https://takhfifan.com/blog/tuna-salad/
-  0.00 طرز تهیه انواع سوپ مرغ خوشمزه و خانگی با قارچ ،لیمو و برنج | https://peyvandham.ir/106-chicken-soup/
+  0.00 طرز تهیه انواع سوپ سبزیجات خوشمزه بدون گوشت و رژیمی | https://peyvandham.ir/215-vegetable-soup/
 تعبیر خواب
   0.99 تعبیر خواب | https://viagraofferwithoutdoctor.com/category/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8/
-  1.00 تعبیر خواب | تعبیر خواب از زبان معبران ایرانی و خارجی و مسلمان و غیر م | https://www.niksalehi.com/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8
+  0.41 تعبیر خواب ببر-تعبیر خواب جنگیدن با ببر | https://hasti-li.ir/2018/tabir-khab-babr.html
   0.99 تعبیر خواب | https://myalamto.ir/category/fun/tabir-khab
   0.98 تعبیر خواب | تعبیر خواب کامل و دقیق به صورت آنلاین - ستاره | https://setare.com/fa/news/10875/%D8%AA%D8%B9%D8%A8%DB%8C%D8%B1-%D8%AE%D9%88%D8%A7%D8%A8-%D8%AA%D8%B9%D8%A8%DB
-  0.26 تعبیر خواب سگ + دیدن سگ های زرد ، سفید توله و بزرگ | https://peyvandham.ir/490-dream-interpretation-dog/
+  1.00 تعبیر خواب | تعبیر خواب از زبان معبران ایرانی و خارجی و مسلمان و غیر م | https://www.niksalehi.com/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8
 نگهداری از گل آپارتمانی
   0.88 10 فایده نگهداری از گل‌ آپارتمانی - باغ گل رضوان | https://www.rezvangol.ir/the-benefits-of-keeping-flowers-and-houseplants/
   0.89 راهنمای جامع نگهداری از گیاهان آپارتمانی | باغ گل رضوان | https://www.rezvangol.ir/%d8%b4%d8%b1%d8%a7%db%8c%d8%b7-%d9%86%da%af%d9%87%d8%af%d8%a7%d8%b1%db%8c-%da%af%db%8
   0.38 عکس انواع گل آپارتمانی با اسم | لیست ۱۸ گل معروف و مقاوم | https://takhfifan.com/blog/types-partment-flowers/
   0.05 معرفی 20 گل و گیاه آپارتمانی + عکس - شیراز کناف | https://shirazknuaf.ir/%D9%85%D8%AD%D9%88%D8%B7%D9%87-%D8%B3%D8%A7%D8%B2%DB%8C-%D9%88-%D8%A7%D8%B3%D8%AA%D8%AE
-  0.62 راهنمای کامل نگهداری از باکس گل و افزایش طول عمر آن | تک کده | https://tech-kade.ir/commerce-and-customs/96088/
+  0.79 فوت و فن نگهداری از گیاهان آپارتمانی – بیا نی نی | https://bianini.ir/%d9%81%d9%88%d8%aa-%d9%88-%d9%81%d9%86-%d9%86%da%af%d9%87%d8%af%d8%a7%d8%b1%db%8c-%d8%a7%d8
 اسم دختر ایرانی
   0.68 پرطرفدارترین اسامی دخترانه؛ ۱۰۰ اسم دختر امروزی و محبوب – بیا نی نی | https://bianini.ir/%d9%be%d8%b1%d8%b7%d8%b1%d9%81%d8%af%d8%a7%d8%b1%d8%aa%d8%b1%db%8c%d9%86-%d8%a7%d8%b3%d8%a7
   0.48 فهرست کامل اسم پسر اصیل ایرانی با معنی؛ آریایی، لاکچری و خاص - ستاره | https://setare.com/fa/news/8603/%d9%81%d9%87%d8%b1%d8%b3%d8%aa-%da%a9%d8%a7%d9%85%d9%84-%d8%a7%d8%b3%d9%85-%d9
@@ -667,19 +661,19 @@ gained: چیدمان اتاق خواب
   1.00 ۵ راه تقویت حافظه - چطور | https://www.chetor.com/10380-%db%b5-%d8%b1%d8%a7%d9%87-%d8%aa%d9%82%d9%88%db%8c%d8%aa-%d8%ad%d8%a7%d9%81%d8%b8
   0.93 برای تقویت حافظه چه بخوریم؟ 23 خوراکی مفید برای حافظه - روان‌درمان | https://ravandarman.com/blog/foods-for-memory/
   0.88 برای تقویت حافظه چه بخوریم؟ ۱۲ ماده غذایی در دسترس برای تقویت حافظه |  | https://karboom.io/mag/articles/%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AA%D9%82%D9%88%DB%8C%D8%AA-%D8%AD%D8%A7%D9%81%D8%
-  1.00 تقویت حافظه، چگونه؟ - مواد غذایی OAB | https://oab.ir/blog/how-to-improve-memory/
+  0.88 ارتباط مصرف تخم مرغ با سلامت و تقویت حافظه | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%84%D8%A7%D9%85%D8%AA-9/613511-%D8%A7%D8%B1%D8%AA%D8%A8
 روش لکه گیری لباس
   0.86 16 روش آسان برای از بین بردن لکه لباس - آموزشگاه خیاطی مظفر | https://bexa.ir/remove-stain/
   0.18 پاک کردن رنگ گردو از دست _ 10 راهکار سریع و آسان + روش پاک كردن لكه گر | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-21/242305-%D9%BE%D8%A
   0.33 شستشو لباس کار؛ روش از بین بردن روغن، چسب و بوی بد | https://avakatanbusiness.com/mag/washing-work-clothes/
-  0.00 انواع طرح های جدید لباس عروس 2024 - لباس عروس 1403 جدید و شیک – روزگار | https://rouzegareno.com/%d9%84%d8%a8%d8%a7%d8%b3-%d8%b9%d8%b1%d9%88%d8%b3-2024-%d9%84%d8%a8%d8%a7%d8%b3-%d8%b9
   0.00 نگهداری لباس مجلسی - آموزشگاه خیاطی بِکسا | https://bexa.ir/%d9%86%da%af%d9%87%d8%af%d8%a7%d8%b1%db%8c-%d9%84%d8%a8%d8%a7%d8%b3-%d9%85%d8%ac%d9%84%d8%b3%d
+  0.00 انواع طرح های جدید لباس عروس 2024 - لباس عروس 1403 جدید و شیک – روزگار | https://rouzegareno.com/%d9%84%d8%a8%d8%a7%d8%b3-%d8%b9%d8%b1%d9%88%d8%b3-2024-%d9%84%d8%a8%d8%a7%d8%b3-%d8%b9
 اخبار هوش مصنوعی
   0.99 آخرین اخبار هوش مصنوعی, معرفی, آموزش و پرامپت هوش مصنوعی | https://khabarpu.com/tags/technology/artificial-intelligence-news.html
   1.00 اخبار هوش مصنوعی جهان | ابزارها و فناوری AI - خبرآنلاین - خبرآنلاین | https://www.khabaronline.ir/service/science/Ai
-  0.98 اخبار هوش مصنوعی Archives - وبلاگ فروشگاه اینترنتی تکنولایف | https://www.technolife.com/blog/news/ai/
   0.99 جدیدترین اخبار هوش مصنوعی در ایران و جهان | https://technoc.ir/category/%d9%81%d9%86%d8%a7%d9%88%d8%b1%db%8c/%d9%87%d9%88%d8%b4-%d9%85%d8%b5%d9%86%d9%88%d
-  0.88 هوش مصنوعی - زومیت | https://www.zoomit.ir/ai-articles/
+  0.98 اخبار هوش مصنوعی Archives - وبلاگ فروشگاه اینترنتی تکنولایف | https://www.technolife.com/blog/news/ai/
+  0.74 فونت ضد هوش مصنوعی، سلاح جدید نویسندگان علیه سرقت محتوا + ویدیو | https://technoc.ir/sans-ai-font-block-ai-scraping/
 بررسی آیفون جدید
   0.01 آموزش انتقال مخاطبین آیفون قدیمی به آیفون جدید - موبایل کمک | https://mobilekomak.com/howto/%d8%a7%d9%86%d8%aa%d9%82%d8%a7%d9%84-%d9%85%d8%ae%d8%a7%d8%b7%d8%a8%db%8c%d9%86-
   0.89 بررسی گوشی | مرجع تخصصی بررسی موبایل های جدید و محبوب بازار - زومیت | https://www.zoomit.ir/mobile-review/
@@ -693,22 +687,22 @@ gained: چیدمان اتاق خواب
   0.20 اخبار فناوری و علم | وضعیت اینترنت و تکنولوژی روز - خبرآنلاین | https://www.khabaronline.ir/service/science
   0.04 اینترنت و شبکه | تجارت نیوز | https://tejaratnews.com/category/%D8%B9%D9%84%D9%85-%D9%88-%D9%81%D9%86%D8%A7%D9%88%D8%B1%DB%8C/%D8%A7%DB%8C%D
 آپدیت اندروید
+  0.73 سامسونگ آپدیت اندروید ۵٫۰ برای گلکسی نوت ۲ و گلکسی اس ۳ را در بریتانیا | https://toranji.ir/2015/07/06/%d8%b3%d8%a7%d9%85%d8%b3%d9%88%d9%86%da%af-%d8%a2%d9%be%d8%af%db%8c%d8%aa-5-0-%d
   0.94 آپدیت اندروید کیت کت برای سونی Xperia Z Ultra - سخت افزار مگ | https://sakhtafzarmag.com/%D8%A2%D9%BE%D8%AF%DB%8C%D8%AA-%D8%A7%D9%86%D8%AF%D8%B1%D9%88%DB%8C%D8%AF-%DA%A9%DB%
   0.82 وقتی ال جی با آپدیت اندروید شوخی می کند! - سخت افزار مگ | https://sakhtafzarmag.com/%d9%88%d9%82%d8%aa%db%8c-%d8%a7%d9%84-%d8%ac%db%8c-%d8%a8%d8%a7-%d8%a2%d9%be%d8%af%d
   0.92 در مورد به روز رسانی‌ یا آپدیت سیستم عامل اندروید چه می‌دانید؟ - موبای | https://mobilekomak.com/howto/%d8%a2%d9%be%d8%af%db%8c%d8%aa-%d8%b3%db%8c%d8%b3%d8%aa%d9%85-%d8%b9%d8%a7%d9%85
-  0.49 رفع مشکل اجرا نشدن برنامه ها بعد از آپدیت سیستم عامل اندروید - موبایل  | https://mobilekomak.com/howto/%d8%a7%d8%ac%d8%b1%d8%a7-%d9%86%d8%b4%d8%af%d9%86-%d8%a8%d8%b1%d9%86%d8%a7%d9%85
   0.62 گلکسی اس ۶ دو سیم کارته به اندروید ۵٫۱٫۱ آپدیت شد - ترنجی | https://toranji.ir/2015/07/02/%da%af%d9%84%da%a9%d8%b3%db%8c-%d8%a7%d8%b3-6-%d8%af%d9%88-%d8%b3%db%8c%d9%85-%d
 بررسی لپ تاپ ایسوس
   0.96 بررسی لپ تاپ - زومیت | https://www.zoomit.ir/laptop-review/
-  0.97 بررسی لپ تاپ - نقد و بررسی تخصصی انواع لپ تاپ های بازار | دیجیاتو | https://digiato.com/topic/dgreview/laptop-review
   0.56 بررسی لپ تاپ 💻 نقد تخصصی انواع نوت بوک - تکنولایف | https://www.technolife.com/blog/review-category/laptop/
-  0.34 لپ تاپ Laptop | اخبار، مقالات و بررسی - زومیت | https://www.zoomit.ir/laptop/
+  0.97 بررسی لپ تاپ - نقد و بررسی تخصصی انواع لپ تاپ های بازار | دیجیاتو | https://digiato.com/topic/dgreview/laptop-review
   0.12 مشخصات - ویژگی ها و قیمت خرید باتری لپ تاپ 6 سلولی زیگورات برای لپ تاپ | https://digiza.ir/%d9%85%d8%b4%d8%ae%d8%b5%d8%a7%d8%aa-%d9%88%db%8c%da%98%da%af%db%8c-%d9%87%d8%a7-%d9%88-%d9%
+  0.14 مشخصات - ویژگی ها و قیمت خرید باتری لپ تاپ 6 سلولی زیگورات برای لپ تاپ | https://digiza.ir/%d9%85%d8%b4%d8%ae%d8%b5%d8%a7%d8%aa-%d9%88%db%8c%da%98%da%af%db%8c-%d9%87%d8%a7-%d9%88-%d9%
 اخبار استارتاپ ایرانی
   0.99 اخبار استارتاپ و کسب‌وکار نوپا ایران - خبرآنلاین | https://www.khabaronline.ir/service/science/startup
   0.56 انواع مطالب و اخبار استارتاپ ها - Technoc | https://technoc.ir/category/%da%a9%d8%b3%d8%a8-%d9%88-%da%a9%d8%a7%d8%b1/%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%aa%
-  0.07 سایت اقتصاد ایرانی |‌ مرجع اخبار اقتصادی ایران | https://eghtesadeirani.ir/
   0.73 جامعه از استارتاپ‌های جدید استقبال کرده است - اکوموتیو | https://ecomotive.ir/1396/10/14/%d8%ac%d8%a7%d9%85%d8%b9%d9%87-%d8%a7%d8%b2-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%
+  0.07 سایت اقتصاد ایرانی |‌ مرجع اخبار اقتصادی ایران | https://eghtesadeirani.ir/
   0.37 اخبار فناوری ایران - جدیدترین اخبار فناوری در ایران | دیجیاتو | https://digiato.com/topic/tech/iran-technology-news
 اخبار امروز ایران
   0.98 آخرین اخبار روز ایران و جهان ؛ خبرهای امروز | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/
@@ -738,8 +732,8 @@ gained: چیدمان اتاق خواب
   0.99 تعطیلی مدارس فردا سه‌شنبه ۱۷ آذر؛ مدارس کدام استان‌ها غیرحضوری شد؟ | https://jamejamonline.ir/fa/news/1577451/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%
   0.99 قدس آنلاین - تعطیلی مدارس فردا دوشنبه ۱۶ آذر ۱۴۰۵؛ آخرین وضعیت مدارس و | https://www.qudsonline.ir/news/598156/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D9%
   1.00 جزئیات تعطیلی مدارس فردا شنبه ۱۴ آذر - عصر خبر | https://asrkhabar.com/fa/news/816598/%d8%ac%d8%b2%d8%a6%db%8c%d8%a7%d8%aa-%d8%aa%d8%b9%d8%b7%db%8c%d9%84%db%8c
-  1.00 جزئیات تعطیلی مدارس فردا چهارشنبه ۱۱ آذر - عصر خبر | https://asrkhabar.com/fa/news/816166/%d8%ac%d8%b2%d8%a6%db%8c%d8%a7%d8%aa-%d8%aa%d8%b9%d8%b7%db%8c%d9%84%db%8c
   0.99 قدس آنلاین - تعطیلی مدارس فردا سه‌شنبه ۱۷ آذر؛ فهرست استان‌های غیرحضور | https://www.qudsonline.ir/news/734669/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D9%
+  1.00 جزئیات تعطیلی مدارس فردا چهارشنبه ۱۱ آذر - عصر خبر | https://asrkhabar.com/fa/news/816166/%d8%ac%d8%b2%d8%a6%db%8c%d8%a7%d8%aa-%d8%aa%d8%b9%d8%b7%db%8c%d9%84%db%8c
 یارانه این ماه
   0.26 اعلام زمان واریز یارانه نقدی آبان ماه | روزنو | https://roozno.com/fa/news/39879/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%B2%D9%85%D8%A7%D9%86-%D9%88%D8%A7%D8%B1%DB
   0.66 زمان واریز یارانه مهر 1398 | https://bahalmag.ir/%D8%B2%D9%85%D8%A7%D9%86-%D9%88%D8%A7%D8%B1%DB%8C%D8%B2-%DB%8C%D8%A7%D8%B1%D8%A7%D9%86%D9%
@@ -749,21 +743,21 @@ gained: چیدمان اتاق خواب
 اخبار اقتصادی
   1.00 اخبار اقتصادی | آخرین و مهمترین اخبار اقتصادی | خبرگزاری تسنیم | Tasni | https://www.tasnimnews.ir/fa/service/7/%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C
   1.00 آخرین اخبار اقتصادی | https://vista.ir/l/3/0/%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C
-  1.00 همشهری آنلاین - اخبار اقتصادی | https://www.hamshahrionline.ir/service/Economy
   1.00 اخبار اقتصادی | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D
   1.00 اخبار اقتصادی - جدیدترین و آخرین اخبار اقتصادی | https://www.shahrekhabar.com/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C
+  1.00 همشهری آنلاین - اخبار اقتصادی | https://www.hamshahrionline.ir/service/Economy
 وضعیت آب و هوا
   0.93 دانلود وضعیت آب و هوا | اناردونی | https://anardoni.com/ios/app/hosseinghelichweather
   0.47 وضعیت آب و هوا: تهران | https://www.ghatreh.com/weather/
   0.98 وضعیت آب و هوا - خبرگزاری مهر | اخبار ایران و جهان | Mehr News Agency | https://www.mehrnews.com/tag/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA+%D8%A2%D8%A8+%D9%88+%D9%87%D9%88%D8%A7
   0.82 ابزار نمایش وضعیت آب و هوا | https://www.greenskin.ir/statics/%d8%a7%d8%a8%d8%b2%d8%a7%d8%b1-%d9%86%d9%85%d8%a7%db%8c%d8%b4-%d9%88%d8%b6%d8
-  0.84 آخرین اخبار هواشناسی و پیش‌بینی وضعیت آب و هوا و هشدارهای هواشناسی | https://khabarpu.com/page/daily/weather.html
+  0.94 کد نمایش وضعیت آب و هوا | https://chloroquine24.com/cod/weather/
 اینترنت همراه اول
   0.99 دانلود برنامه اینترنت همراه اول (غیررسمی) اندروید | بازار | https://cafebazaar.ir/app/ir.imapay.irmci_internet_pack
+  0.70 آموزش فعالسازی اینترنت همراه اول در انواع گوشی ها | https://arga-mag.com/9986/%d9%81%d8%b9%d8%a7%d9%84%d8%b3%d8%a7%d8%b2%db%8c-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%8
   0.53 تنظیمات اینترنت همراه اول نوترینو (اندروید، آیفون) - موبایل کمک | فناو | https://mobilekomak.com/howto/%d8%aa%d9%86%d8%b8%db%8c%d9%85%d8%a7%d8%aa-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%86%
+  0.96 راهنمای خرید آسان اینترنت همراه اول با 6 روش راحت | https://pishkhan24.com/blog/buy-mci-internet/
   0.83 مقایسه تعرفه اینترنت اپراتورهای، اینترنت همراه اول یا ایرانسل؟ | https://pishkhan24.com/blog/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%86%d8%aa/
-  0.65 معرفی بهترین بسته‌ اینترنت همراه اول سال 1401 + قیمت و راهنمای خرید |  | https://www.shabakeh-mag.com/purchase-guide/internet-quotation/18575/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-%D8%A8%D9%
-  0.26 مقایسه تعرفه‌ بسته‌های اینترنت همراه‌ اول، ایرانسل و رایتل- سال 1401 | | https://www.shabakeh-mag.com/purchase-guide/internet-quotation/20197/%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D8%
 خرید بسته اینترنت ایرانسل
   0.99 خرید بسته‌های اینترنت ایرانسل؛ نبض زندگی دیجیتال | https://irancell.ir/p/10059/packages
   0.97 بسته اینترنت همراه | ایرانسل؛ نبض زندگی دیجیتال | https://irancell.ir/o/1001/mobile-internet-packages
@@ -771,10 +765,10 @@ gained: چیدمان اتاق خواب
   0.55 لیست بسته‌های اینترنت هفتگی ایرانسل سال 1401 + قیمت | شبکه | https://www.shabakeh-mag.com/purchase-guide/internet-quotation/18583/%D9%84%DB%8C%D8%B3%D8%AA-%D8%A8%D8%B3%D8%
   0.49 تنظیمات اینترنت ایرانسل و فعالسازی اینترنت گوشی برای تمامی سیستم‌عامل‌ | https://pishkhan24.com/blog/%d8%aa%d9%86%d8%b8%db%8c%d9%85%d8%a7%d8%aa-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%86%d8
 اظهارنامه مالیاتی
+  0.90 تمدید مهلت کلیه مواعد تسلیم اظهارنامه مالیاتی تا ۳۱ اردیبهشت ماه ۱۴۰۵  | https://tisstsp.ir/tax-declaration-extension-extension/
   0.48 آنچه باید قبل از ارسال اظهارنامه مالیاتی بدانید - فال و فیلم | https://falofilm.ir/shopping-guide/%d8%a2%d9%86%da%86%d9%87-%d8%a8%d8%a7%db%8c%d8%af-%d9%82%d8%a8%d9%84-%d8%a7
   0.03 تمدید مهلت تسلیم اظهارنامه و پرداخت مالیات بر درآمد مشاغل | https://dotic.ir/news/21285/%D8%AA%D9%85%D8%AF%DB%8C%D8%AF-%D9%85%D9%87%D9%84%D8%AA-%D8%AA%D8%B3%D9%84%DB%8C%D
   0.43 ورود به سایت تلتکس www.teletax.ir, سامانه خدمات مالیاتی تلتکس | https://khabarpu.com/s/www.teletax.ir.htm
-  0.52 لطفا عین دوران کرونا اظهارنامه مالیاتی‌ شرکت‌ها را سه ماه به تاخیر بین | https://ecoshot.ir/%d9%84%d8%b7%d9%81%d8%a7-%d8%b9%db%8c%d9%86-%d8%af%d9%88%d8%b1%d8%a7%d9%86-%da%a9%d8%b1%d9%
   0.61 ارائه اظهار‌نامه مالیاتی تا ۳۱ فروردین | https://www.irib-news.ir/fa/news/79503/%D8%A7%D8%B1%D8%A7%D8%A6%D9%87-%D8%A7%D8%B8%D9%87%D8%A7%D8%B1%E2%80%8C%
 رهگیری مرسوله پستی
   0.99 پیگیری مرسوله پستی از طریق کد رهگیری به راحت ترین روش | اسنپ‌پی | https://snapppay.ir/mag/track-postal-package/
@@ -802,10 +796,10 @@ gained: چیدمان اتاق خواب
   0.70 قیمت نیم سکه (قبل 86) | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/nim_down
 قیمت ربع سکه
   0.90 قیمت ربع سکه امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_rob
+  0.99 قیمت ربع سکه امروز سه‌شنبه, ۲۴ آذر ۱۴۰۵ | https://goldika.ir/coin/quartet
   0.78 قیمت ربع سکه امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/quartercoin
   1.00 قیمت ربع سکه | تجارت نیوز | https://tejaratnews.com/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D8%A8%D8%B9-%D8%B3%DA%A9%D9%87
   0.99 قیمت ربع سکه | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/rob
-  0.79 قیمت ربع سکه (قبل 86) | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/rob_down
 قیمت تتر امروز
   1.00 قیمت تتر امروز یکشنبه ۲۲ آذر ۱۴۰۵/ افزایش قیمت تتر | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D8%B1%D8%B2-%D8%AF%DB%8C
   1.00 قیمت تتر امروز یکشنبه ۲۲ آذر ۱۴۰۵؛ به تومان و دلار - زومان | https://www.zoomon.ir/markets/crypto/tether/
@@ -815,9 +809,9 @@ gained: چیدمان اتاق خواب
 نرخ سود بانکی
   1.00 نرخهاي سود بانکی | https://www.cbi.ir/simplelist/1515.aspx
   0.18 افزایش نرخ سود بانکی منتفی شد | روزنو | https://roozno.com/fa/news/38959/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%86%D8%B1%D8%AE-%D8%B3%D9%88%D8%AF-%D
+  0.88 اصلاح تدریجی نرخ سود بانکی و رفع ناترازی شبکه بانکی - زومان | https://www.zoomon.ir/news/10823-iran-central-bank-interest-rate-reform/
   0.94 بحران نرخ سود بانکی بعد از مصوبه دی90 آغاز شد | https://tejaratnews.com/%d8%a8%d8%ad%d8%b1%d8%a7%d9%86-%d9%86%d8%b1%d8%ae-%d8%b3%d9%88%d8%af-%d8%a8%d8%a7%d9%8
   0.98 مدیرعامل بانک ایران زمین: نرخ سود بانکی باید به تورم نزدیک شود. | https://tejaratnews.com/%D9%85%D8%AF%DB%8C%D8%B1%D8%B9%D8%A7%D9%85%D9%84-%D8%A8%D8%A7%D9%86%DA%A9-%D8%A7%DB%8C
-  0.14 نظر ۳ اقتصاددان درباره تغییر نرخ سود بانکی | روزنو | https://roozno.com/fa/news/39742/%D9%86%D8%B8%D8%B1-%DB%B3-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D8%AF%D8%A7%D9
 قیمت نفت برنت
   0.92 قیمت نفت برنت (UKOIL) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/ukoil
   0.98 قیمت نفت امروز شنبه ۲۱ آذر ۱۴۰۵ / قیمت نفت برنت چند؟ + تحلیل | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148747-%D9%82%DB
@@ -833,9 +827,9 @@ gained: چیدمان اتاق خواب
 وام ازدواج امسال
   0.66 ۵۲۰ فقره وام ازدواج و فرزندآوری در زنجان پرداخت شد | https://www.tahlilbazaar.com/news/444170/%DB%B5%DB%B2%DB%B0-%D9%81%D9%82%D8%B1%D9%87-%D9%88%D8%A7%D9%85-%D8%A7
   0.80 وام ازدواج 1405 / مبلغ، هزینه و شرایط جدید | https://blog.technopay.ir/marriage-loan/
+  0.93 عملکرد بانک‌ها در پرداخت وام ازدواج؛ میزان پرداخت و طول صف انتظار - قس | https://ghesta.ir/blog/marriage-loan-140-6-hemmt-417285-paid-412652-waiting/
   0.70 سهم چشمگیر بانک ملی ایران از مجموع وام ازدواج پرداختی در نظام بانکی -  | https://asrkhabar.com/fa/news/159094/%d8%b3%d9%87%d9%85-%da%86%d8%b4%d9%85%da%af%db%8c%d8%b1-%d8%a8%d8%a7%d9%8
   0.01 اعطای 33 همت وام قرض‌الحسنه در 8 ماهه سال جاری | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1878864-%D8%A7%D8%B9%D8%B7
-  0.00 تشریح برنامه‌های هفته ازدواج در البرز | https://alborz.iqna.ir/fa/news/4352991/%D8%AA%D8%B4%D8%B1%DB%8C%D8%AD-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87%E2%
 عرضه اولیه بورس
   0.99 آخرین اخبار عرضه‌ اولیه, زمان, قیمت و جزئیات عرضه‌های اولیه بورس | https://khabarpu.com/tags/eco/markets/initial-public-offering.html
   1.00 برنامه عرضه‌های اولیه بورس تا پایان سال جاری - زومان | https://www.zoomon.ir/news/11178-six-ipos-planned-tse-year-end/
@@ -845,21 +839,21 @@ gained: چیدمان اتاق خواب
 قیمت مسکن تهران
   0.95 جدیدترین پیش بینی قیمت مسکن؛ مسکن در آذر 1405 چه خواهد شد؟ | https://taline.ir/latest-housing-price-prediction/
   0.99 قیمت روز مسکن تهران | https://www.iranjib.ir/showgroup/70/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B3%DA%A9%D9%86-%D8%AA%D9%87%D8%B1%D8%A7
-  0.97 میانگین قیمت ۱۷هزار دلاری هر متر مسکن در خیابان فرشته | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D9%85%D8%B3%DA%A9%D9%86-5/40220-%D9%85%DB%8C%D8%A7%D9%86%DA%AF%DB
   1.00 قیمت مسکن | https://eghtesaad24.ir/fa/tags/1715/1/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B3%DA%A9%D9%86
-  0.99 بازار مسکن در محدوده هشدار قرار دارد؟ | کارآمد خبر | https://www.karamadkhabar.ir/news/4779/%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1-%D9%85%D8%B3%DA%A9%D9%86-%D9%85%D8%AD%D8
+  0.97 میانگین قیمت ۱۷هزار دلاری هر متر مسکن در خیابان فرشته | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D9%85%D8%B3%DA%A9%D9%86-5/40220-%D9%85%DB%8C%D8%A7%D9%86%DA%AF%DB
+  0.13 لیست قیمت خرید مسکن در منطقه ۵ تهران/ خرید آپارتمان در این منطقه چقدر  | https://www.eghtesadonline.com/fa/news/2181481/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D8%B1%
 حقوق و دستمزد سال جدید
+  0.38 یکبار افزایش دستمزد در سال با تورم افسارگسیخته تناسبی ندارد | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%DB%8C%D8%A7%D8%B3%DB%8C-3/1878214-%DB%8C%DA%A9%D8%A8%D8%A7%D8%B1
   0.35 دستور رئیس جمهور برای ترمیم حقوق کارمندان در نیمه دوم سال | پیگیری سفت | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1421904-%D8%AF%D8%B3%D8%A
   0.91 خبر جدید وزیر اقتصاد از افزایش حقوق سال بعد | https://www.alef.ir/news/4050915005.html
   0.11 فرمول افزایش دستمزد تغییر می‌کند؟ | ملیت | https://www.meliyat.com/news/20661/%D9%81%D8%B1%D9%85%D9%88%D9%84-%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D8%AF%
   0.36 ترمیم دستمزد به 1405 می‌رسد؟ | https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%AA-%D8%AE%D9%88%D8%A7%D9%86-62/4314131-%D
-  0.83 حقوق ۱۴۰۶ کارمندان و بازنشسته‌ها؛ سقف رشد دستمزد چقدر است؟ | https://www.alef.ir/news/4050919040.html
 قیمت آیفون
   0.99 قیمت آیفون 17 | تجارت نیوز | https://tejaratnews.com/%D8%A2%DB%8C%D9%81%D9%88%D9%86-17/
   0.87 قیمت آیفون 15 پرو مکس | تجارت نیوز | https://tejaratnews.com/%D8%A2%DB%8C%D9%81%D9%88%D9%86-15-%D9%BE%D8%B1%D9%88-%D9%85%DA%A9%D8%B3/
   0.03 معرفی کامل iPhone 8 (آیفون ۸)؛ زمان عرضه و قیمت آیفون ۸ - موبایل کمک | | https://mobilekomak.com/howto/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%da%a9%d8%a7%d9%85%d9%84-iphone-8-%d8%a2%db%8c%d9
   0.95 قیمت آیفون امروز چهارشنبه ۱۲ دی | https://rahnamato.ir/%D8%A8%D8%AE%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%B2-7/432074-%D9%82%DB%8C%D9%8
-  0.93 قیمت آیفون امروز پنجشنبه ۱۳ دی/ حداقل بودجه مورد نیاز برای خرید آیفون  | https://rahnamato.ir/%D8%A8%D8%AE%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%B2-7/432217-%D9%82%DB%8C%D9%8
+  0.77 قیمت انواع گوشی امروز سه‌شنبه 24 آذر 1405 | https://fararu.com/fa/news/863551/%D9%82%DB%8C%D9%85%D8%AA-%D8%A7%D9%86%D9%88%D8%A7%D8%B9-%DA%AF%D9%88%D8%B4%D
 خرید جاروبرقی
   0.92 قیمت و خرید جاروبرقی بیسل | https://bissel.ir/product-category/vacuum-cleaners/
   0.92 راهنمای خرید جاروبرقی بوش [جامع] | خانه بوش | https://khanebosch.com/blog/buy-bosch-vacuum-cleaner/
@@ -871,13 +865,13 @@ gained: چیدمان اتاق خواب
   0.48 ماکروفر ال جی؛ لیست قیمت مایکروویو سولاردام ال جی LG اصل (۲۳ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D8%A7%DB%8C%DA%A9%D8%B1%D9%88%D9%88
   0.94 قیمت مایکرویو بوش (23 آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/oven/microwave/
   0.99 قیمت مایکروفر و خرید انواع مایکروویو برندهای مختلف | https://www.technolife.com/category/home-app/electric/cooking/microwaves
-  0.32 لیست قیمت روز لوازم خانگی (یخچال فریزر، ماشین لباسشویی، ظرفشویی، مایکر | https://sakhtafzarmag.com/%d9%84%db%8c%d8%b3%d8%aa-%d9%82%db%8c%d9%85%d8%aa-%d9%84%d9%88%d8%a7%d8%b2%d9%85-%d8
+  0.10 مایکروویو دوو | قیمت، مشخصات و خرید - وب‌سایت رسمی | https://daewoo.ir/product-category/microwave/
 خرید کفش ورزشی مردانه
   0.98 خرید کفش ورزشی مردانه اورجینال و اصل (پرداخت قسطی) | https://www.banimode.com/529/category-men-sport-shoes
   0.95 خرید کفش مردانه ارزان قیمت + خرید انواع مدل کفش مردانه جدید | https://rochi.ir/product-cat/men-shoes
   0.89 لباس، کیف و کفش ورزشی مردانه | بانی مد | https://www.banimode.com/1214/men-sportswear
   0.63 خرید شلوارک ورزشی مردانه نایک NikeCourt Advantage اصل | https://houseofnike.ir/product/%D8%B4%D9%84%D9%88%D8%A7%D8%B1%DA%A9-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-%D9%85%D8%B
-  0.52 خرید لباس ورزشی | انواع پوشاک ورزشی زنانه و مردانه با بهترین قیمت | https://www.modiseh.com/sports/
+  0.65 خرید و قیمت انواع کفش راحتی اسپرت مردانه چرم و پارچه ای | وب‌پوش | https://www.webpoosh.com/category/%DA%A9%D9%81%D8%B4-%D8%B1%D9%88%D8%B2%D9%85%D8%B1%D9%87
 قیمت دوچرخه
   0.89 دوچرخه ارزان و بررسی عوامل موثر بر قیمت دوچرخه- شرکت دنرو | https://denro.ir/%d8%af%d9%88%da%86%d8%b1%d8%ae%d9%87-%d8%a7%d8%b1%d8%b2%d8%a7%d9%86/
   0.44 خرید و قیمت دوچرخه برقی تاشو شیائومی PY - شرکت دنرو | https://denro.ir/product/xiaomi-py-fold/
@@ -888,8 +882,8 @@ gained: چیدمان اتاق خواب
   0.98 خرید پرینتر | انواع مدل‌های چاپگر لیزری | https://www.mobit.ir/search/category-printer
   0.74 مهم‌ترین نکات خرید پرینتر کارت متیکا | https://matica.datco.ir/matica-card-printer-buying-guide/
   0.90 راهنمای خرید پرینتر کارت فارگو ۵۰۰۰ | نکات مهم پیش از خرید | https://datco.ir/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d9%be%d8%b1%db%8c%d9%86%
+  0.83 خرید پرینتر کارت متیکا | قیمت و مدل‌های Matica | https://matica.datco.ir/buy-matica-printer-cart/
   0.79 راهنمای خرید بهترین پرینتر کارت شناسایی ارزان | https://datco.ir/best-cheap-id-printers/
-  0.85 پرینتر اداری چی بخرم؟ 5 نکته طلایی |قیمت کم کارایی زیاد - ستاره | https://setare.com/fa/news/825806/%d9%be%d8%b1%db%8c%d9%86%d8%aa%d8%b1-%d8%a7%d8%af%d8%a7%d8%b1%db%8c-%da%86%d
 قیمت کنسول بازی
   0.29 قیمت کنسول بازی 🎮 مقایسه و خرید ارزان امروز ۲۲ آذر | https://www.zoomit.ir/product/list/gaming-console/
   0.99 قیمت کنسول بازی، خرید انواع ps5 و ایکس باکس (23 آذر) | https://www.technolife.com/category/gaming/gaming-consoles
@@ -905,15 +899,15 @@ gained: چیدمان اتاق خواب
 قیمت کولر گازی
   0.99 خرید کولر گازی❄️قیمت انواع اسپلیت اینورتر ایستاده و پرتابل | https://www.technolife.com/category/home-app/electric/airtreatment/air-conditioner
   0.20 تفاوت کولر گازی اینورتر با معمولی چیست؟ | کدام بهتر است؟ | https://zanite.ir/difference-between-inverter-and-noninverter-ac/
-  0.22 علائم خرابی کنتاکتور کولر گازی چیست؟ +علل ایجاد و راههای رفع | https://zanite.ir/symptoms-of-ac-contactor-failure/
+  0.97 لیست قیمت کولر گازی زانتی | زانتی | https://zanite.ir/list-qimat/
   0.08 راهنمای جامع خرید کولر گازی بوش + تشخیص کولر اصل بوش از تقلبی | https://khanebosch.com/blog/guide-buying-bosch-air-conditioners/
   0.00 چرا در انتخاب ظرفیت کولر گازی، متراژ به‌تنهایی کافی نیست؟ | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%A8%D9%86%DA%AF%D8%A7%D9%87-%D9%87%D8%A7-206/1878403-%DA%86%D8%B1%D8
 خرید چرخ خیاطی
+  1.00 راهنمای جامع خرید چرخ خیاطی - آموزشگاه خیاطی بِکسا | https://bexa.ir/guide-buying-sewing-machine/
   0.02 چرخ خیاطی سینگر ساخت کجاست؟ | https://www.asriran.com/fa/news/1213239/%DA%86%D8%B1%D8%AE-%D8%AE%DB%8C%D8%A7%D8%B7%DB%8C-%D8%B3%DB%8C%D9%86%D
+  0.18 چرخ خیاطی ژانومه - آموزشگاه خیاطی بِکسا | https://bexa.ir/janome-sewing-machine/
   0.58 لیست قیمت پایه چرخ خیاطی، ۲۳ آذر | ترب | https://torob.com/browse/4487/%D9%BE%D8%A7%DB%8C%D9%87-%DA%86%D8%B1%D8%AE-%D8%AE%DB%8C%D8%A7%D8%B7%DB%8C/
   0.51 لیست قیمت سوزن چرخ خیاطی، ۲۳ آذر | ترب | https://torob.com/browse/4527/%D8%B3%D9%88%D8%B2%D9%86-%DA%86%D8%B1%D8%AE-%D8%AE%DB%8C%D8%A7%D8%B7%DB%8C/
-  0.22 معرفی چرخ خیاطی جانتک - آموزشگاه خیاطی بِکسا | https://bexa.ir/jantech-sewing-machine/
-  0.14 آشنایی با چرخ خیاطی جک - آموزشگاه خیاطی بِکسا | https://bexa.ir/jack-sewing-machine/
 قیمت اسپرسوساز
   0.94 خرید و قیمت قهوه‌ ساز و اسپرسوساز بوش(23 آذر 1405 ) | https://khanebosch.com/product-category/all-products/smallappliances/bosch-coffee-maker/
   0.18 راهنمای خرید اسپرسوساز بوش + تشخیص اسپرسوساز اصل بوش | خانه بوش | https://khanebosch.com/blog/buying-bosch-espresso-machine/
@@ -966,8 +960,8 @@ gained: چیدمان اتاق خواب
   0.99 خرید خودرو کارکرده | خرید خودرو دست دوم | خودرو۴۵ | https://khodro45.com/buy-car/?km=gt500
   1.00 راهنمای کامل خرید خودرو کارکرده در تهران با چک‌لیست تخصصی | https://khodroshop.ir/blog/27044-%DA%86%DA%A9%D9%84%DB%8C%D8%B3%D8%AA-%DA%A9%D8%A7%D9%85%D9%84-%D8%A8%D8%B1%D8
   0.07 دانلود برنامه کارنامه✔️خرید، فروش و قیمت خودرو اندروید | بازار | https://cafebazaar.ir/app/com.karnameh
-  0.62 خرید اقساطی خودرو | شرایط ماشین قسطی کارکرده | https://khodroshop.ir/article/25965-kharid-aghsati-khodro.html
   0.42 خرید خودرو، فروش خودرو؛ معاوضه خودرو - همراه مکانیک | https://www.hamrah-mechanic.com/cars-for-sale/
+  0.62 خرید اقساطی خودرو | شرایط ماشین قسطی کارکرده | https://khodroshop.ir/article/25965-kharid-aghsati-khodro.html
 مشخصات شاهین اتومات
   0.73 مقایسه کامل تارا اتومات vs شاهین G | کدام را بخریم؟ - ساتیا خودرو | https://satiakhodro.com/blog/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87-%da%a9%d8%a7%d9%85%d9%84-%d8%aa%d8%a7%d8%b1%
   0.41 خرید و فروش شاهین اتومات مدل 1405 نقد و اقساط – همراه مکانیک | https://www.hamrah-mechanic.com/cars-for-sale/saipa/shahin/3715664/
@@ -993,11 +987,11 @@ gained: چیدمان اتاق خواب
   0.87 ۲۷ – استخدام ایران | https://tabletvitrin.ir/tag/%db%b2%db%b7/
   0.64 ۹۴ یکشنبه – استخدام ایران | https://tabletvitrin.ir/tag/%db%b9%db%b4-%db%8c%da%a9%d8%b4%d9%86%d8%a8%d9%87/
 استخدام منشی
+  0.98 فرم استخدام منشی | https://porsline.ir/survey-templates/%D9%81%D8%B1%D9%85-%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%85%D9%8
   0.96 استخدام منشی اداری، منشی اجرایی در تهران و سایر شهرها (آذر 1405) | https://www.irantalent.com/jobs/secretary
   0.96 استخدام منشی مجازی| بهبود عملکرد کسب‌وکار با بهره‌گیری از تکنولوژی‌های | https://navatel.ir/blog/%d8%af%d9%84%d8%a7%db%8c%d9%84-%d8%a7%d8%b5%d9%84%db%8c-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af
   0.82 استخدام دستیار و منشی مجازی با بهترین هزینه | https://www.karlancer.com/hire/virtual-assistant
   0.91 ۲ – استخدام ایران | https://tabletvitrin.ir/tag/%db%b2/
-  0.80 ۹۴ یکشنبه – استخدام ایران | https://tabletvitrin.ir/tag/%db%b9%db%b4-%db%8c%da%a9%d8%b4%d9%86%d8%a8%d9%87/
 استخدام مهندس عمران
   0.97 استخدام مهندس عمران و مهندس معمار | https://karboom.io/jobs/engineering-civil-architecture
   0.94 استخدام مهندس عمران در تهران و سایر استان‌ها (آذر 1405) | https://www.irantalent.com/jobs/civil-engineer
@@ -1015,10 +1009,10 @@ gained: چیدمان اتاق خواب
   0.67 مصاحبه و رزومه - چطور | https://www.chetor.com/category/career-study-success/resume-and-interview/
   0.16 سوالات مصاحبه مدیر مالی | کاربوم | https://karboom.io/mag/articles/%D8%B3%D9%88%D8%A7%D9%84%D8%A7%D8%AA-%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%D9%
   0.16 سوالات مصاحبه کارشناس فروش بیمه | کاربوم | https://karboom.io/mag/articles/%D8%B3%D9%88%D8%A7%D9%84%D8%A7%D8%AA-%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%DA%
-  0.09 کتاب مصاحبه شغلی اثر محمدجواد تاجیک از نشر راهبری اصیل | کتابراه | https://ketabrah.com/book/108893-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%B5%D8%A7%D8%AD%D8%A8%D9%87-%D8%B4%D8%BA%D9
+  0.23 سؤالات و پاسخ‌های برتر مصاحبه‌ علم داده – انگلیسی برای همه | https://english4all.ir/%d8%b3%d8%a4%d8%a7%d9%84%d8%a7%d8%aa-%d9%88-%d9%be%d8%a7%d8%b3%d8%ae%d9%87%d8%a7%db%8c-
 استخدام بانک
-  0.97 متن تبریک استخدام بانک؛ پیام‌های رسمی و صمیمی برای استخدام شدن در بانک | https://falofilm.ir/lifestyle/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af
   0.87 ثبت نام استخدام بانک مهر ایران؛ مهلت، شغل‌ها و شرایط آزمون – آزمون است | https://arenawatch.ir/%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d8%a8%
+  0.97 متن تبریک استخدام بانک؛ پیام‌های رسمی و صمیمی برای استخدام شدن در بانک | https://falofilm.ir/lifestyle/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%a7%d8%b3%d8%aa%d8%ae%d8%af
   0.92 اخبار > استخدام | https://namnak.com/c101-%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85
   0.57 استخدام دولتی - استخدام سراسری جدید | جاب‌ویژن | https://jobvision.ir/government-jobs
   0.75 ثبت آگهی استخدام رایگان - بانک رزومه | جاب‌ویژن | https://jobvision.ir/employer
@@ -1037,8 +1031,8 @@ gained: چیدمان اتاق خواب
 آموزش سی شارپ
   0.98 آموزش سی شارپ پیشرفته | https://toplearn.com/courses/windows/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B3%DB%8C-%D8%B4%D8%A7%D8%B1%D9%BE-%D9%
   0.99 دوره آموزش سی شارپ از مقدماتی تا پیشرفته | https://toplearn.com/courses/windows/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B3%DB%8C-%D8%
-  0.98 آموزش #C | دوره‌های آموزش سی شارپ از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/c/
   0.99 آموزش سی شارپ ‏| Quera | https://quera.org/college/landpage/c-sharp
+  0.98 آموزش #C | دوره‌های آموزش سی شارپ از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/c/
   1.00 دوره جامع آموزش سی شارپ (C#) از مقدماتی تا پیشرفته - دانشجویار | https://www.daneshjooyar.com/csharp-training/
 آموزش ری اکت
   1.00 آموزش ری اکت React - جامع به همراه پروژه عملی | سکان آکادمی | https://sokanacademy.com/academy/courses/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%DA%A9%D8%A7%D9%85%D9%84-react
@@ -1053,17 +1047,17 @@ gained: چیدمان اتاق خواب
   0.53 آموزش گام به گام راه‌ اندازی رجیستری خصوصی داکر در اوبونتو - لیارا | https://liara.ir/blog/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%da%af%d8%a7%d9%85-%d8%a8%d9%87-%da%af%d8%a7%d9%85-%d8%b1
   0.99 آموزش Docker | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/docker/
 آموزش گیت
-  0.98 دوره آموزشی آشنایی و آموزش گیت هاب | https://webinar.sku.ac.ir/TD-2683/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DB%8C-%D8%A2%D8%B4%D
   0.94 آموزش گیت و گیت هاب مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/git/
+  0.98 دوره آموزشی آشنایی و آموزش گیت هاب | https://webinar.sku.ac.ir/TD-2683/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DB%8C-%D8%A2%D8%B4%D
   0.97 آموزش گیت با تمرین‌های عملی و برگرفته از صنعت ‏| Quera | https://quera.org/college/landpage/8241/git
   0.02 گیت هاب / GitHub - زومیت | https://www.zoomit.ir/github/
   0.92 آموزش نحوه کار با گیت در اندروید استودیو | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%86%D8%AD%D9%88%D9%87-%DA%A9%D8%A7%D8%B1
 آموزش پایگاه داده SQL
+  0.07 آموزش افزایش سطح امنیت پایگاه داده وردپرس | https://vebeet.com/wordpress-database-security/
   0.96 دوره آموزش SQL Server: از صفر تا مهارت در مدیریت پایگاه داده‌های پیشرف | https://www.daneshjooyar.com/sql-server/
   0.91 دوره آموزش اس کیو ال SQL مقدماتی تا پیشرفته | https://sabzlearn.ir/course/sql-expert/
   0.93 آموزش پایگاه داده، دوره‌های Database از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/database/
   0.81 آموزش پایگاه داده Neo4j - پایگاه داده مبتنی بر گراف - دانشجویار | https://www.daneshjooyar.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d9%be%d8%a7%db%8c%da%af%d8%a7%d9%87-%d8%af%d8%a7%
-  0.73 آموزش کامل SQL: ایجاد ارتباط حرفه ای بین جداول دیتابیس | https://vebeet.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%da%a9%d8%a7%d9%85%d9%84-sql/
 آموزش برنامه نویسی اندروید
   0.98 آموزش برنامه نویسی اندروید با b4a | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%86
   1.00 آموزش برنامه نویسی اندروید از پایه تا پیشرفته | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%86
@@ -1074,14 +1068,20 @@ gained: چیدمان اتاق خواب
   0.99 آموزش ورد Word | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/word/
   0.96 دوره آموزش ورد رایگان: تسلط کامل در کمترین زمان 📝 - دانشجویار | https://www.daneshjooyar.com/word-training-2/
   0.98 آموزش ورد برای کارهای اداری؛ نامه‌نگاری و تنظیم اسناد | https://maktabkhooneh.org/learn/word-office-work/
+  0.90 آموزش فارسی سازی همه ی اعداد در برنامه ی ورد (Word) | تک تیپ | https://techtip.ir/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d9%81%d8%a7%d8%b1%d8%b3%db%8c-%d8%b3%d8%a7%d8%b2%db%8c-%d9%
   0.06 آموزش کامل ذخیره اتوماتیک فایل در ورد (word) - کیهان سرور - قیمت سرور  | https://keyhanserver.com/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%DA%A9%D8%A7%D9%85%D9%84-%D8%B0%D8%AE%DB%8C%D8%B1%D9%8
-  0.44 آموزش ساخت سایت شخصی با ورد پرس | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B3%D8%A7%D8%AE%D8%AA-%D8%B3%D8%A7%DB%8C%D8
 آموزش پاورپوینت
   0.99 آموزش پاورپوینت PowerPoint | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/powerpoint/
   0.99 دوره رایگان آموزش پاورپوینت (PowerPoint) - دانشجویار | https://www.daneshjooyar.com/powerpoint-training/
   0.90 دوره آموزش ساخت اسلایدهای جادویی در پاورپوینت + فایل‌های آماده - دانشج | https://www.daneshjooyar.com/creating-slides-in-powerpoint/
   0.34 دانلود قالب پاورپوینت | قالب پاورپوینت جذاب | همیار وردپرس | https://hamyarwp.com/attractive-powerpoint-template/
   0.96 آموزش مقدماتی پاورپوینت 2019 | https://learnby.ir/courses/%D8%B9%D9%84%D9%88%D9%85-%DA%A9%D8%A7%D9%85%D9%BE%DB%8C%D9%88%D8%AA%D8%B1/%D8%A2%D9
+آموزش تدوین فیلم
+  0.01 آمایش سرزمین موسسات آموزش عالی آزاد تدوین شد | https://borna.news/fa/news/385/%D8%A2%D9%85%D8%A7%DB%8C%D8%B4-%D8%B3%D8%B1%D8%B2%D9%85%DB%8C%D9%86-%D9%85%D9%8
+  0.99 دوره جامع آموزش تدوین با پریمیر Adobe Premiere Pro | https://sabzlearn.ir/course/adobe-premiere-pro/
+  0.49 تدوین و ادیت ویدئو - استخدام تدوینگر دورکاری و ادیتور یوتیوب | https://www.karlancer.com/hire/video
+  0.42 تدوین و ادیت فیلم با اینشات با بهترین هزینه | https://www.karlancer.com/hire/inshot
+  0.00 فیلم آموزش روانشناسی بورس از دکتر احمدرضا فتوت | | https://chartiran.com/ravanshenasi-fotovat/
 دوره امنیت شبکه
   0.61 امنیت شبکه چیست؟ بررسی مفاهیم، تهدیدات و راهکارهای امنیت شبکه - ماهان  | https://mahanshabake.com/what-is-network-security/
   0.35 معرفی 5 سایت آموزش تخصصی شبکه ، لینوکس و امنیت - دانلود کده | https://downloadkade.com/archives/36388/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-5-%D8%B3%D8%A7%DB%8C%D8%AA-%D8%A2%D9%85
@@ -1092,8 +1092,8 @@ gained: چیدمان اتاق خواب
   0.98 بهترین آموزش وردپرس | آموزش حرفه ای صفر تا 100 وردپرس بصورت اختصاصی -  | https://vebeet.com/tutorials/wordpress-tutorials/
   1.00 آموزش وردپرس | https://www.web24.ir/cat/13/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%88%D8%B1%D8%AF%D9%BE%D8%B1%D8%B3
   1.00 آموزش وردپرس؛ یادگیری رایگان وردپرس از صفر تا صد | https://www.rtl-theme.com/free-wordpress-tutorial/
-  0.76 آموزش افزودن ابزارک ها به قالب وردپرس (از مبتدی تا پیشرفته) - وبیت | آ | https://vebeet.com/%d8%a7%d9%81%d8%b2%d9%88%d8%af%d9%86-%d8%a7%d8%a8%d8%b2%d8%a7%d8%b1%da%a9-%d9%87%d8%a7-%d8%
-  0.97 امکان جستجوی صوتی در وبسایت وردپرسی - آموزش وردپرس | آموزش ووکامرس | https://hamyarwp.com/voice-search/
+  0.99 آموزش | آموزش وردپرس | آموزش طراحی سایت | آموزش سئو | https://www.greenskin.ir/blog_category/%d8%a2%d9%85%d9%88%d8%b2%d8%b4/
+  0.98 آموزش وردپرس از صفر تا صد | دوره‌های Wordpress | https://maktabkhooneh.org/learn/wordpress/
 ساخت ربات تلگرام
   0.98 آموزش ساخت ربات تلگرام با PHP | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B3%D8%A7%D8%AE%D8%AA-%D8%B1%D8%A8%D8%A7%D8
   0.98 دوره آموزشی ساخت ربات تلگرام با php | https://toplearn.com/courses/web/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DB%8C-%D8%B3%D8%A7%D8
@@ -1129,7 +1129,7 @@ gained: چیدمان اتاق خواب
   0.14 برای کم خونی چی بخوریم | درمان کم خونی شدید با ۱۲ خوراکی | https://takhfifan.com/blog/treatment-of-anemia/
   0.96 کم‌خونی/ علائم، دلایل و درمان‌های گیاهی موثر برای مقابله با آن | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-16/903146-%DA%A9%
   0.86 کم خونی یا سلیاک - مواد غذایی OAB | https://oab.ir/blog/anemia-or-celiac/
-  0.10 لیست بهترین دکتر متخصص و فوق تخصص کم خونی در تهران | https://www.darmankade.com/d/Tehran/anemia/
+  0.16 چرا بارداری باعث کم خونی احتمالی مادر می شود | https://www.ninisite.com/article/306/%DA%86%D8%B1%D8%A7-%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-%D8%A8%D8%A
 درمان آفت دهان
   0.98 آفت دهان چیست | درمان سریع آفت لثه و دهان با عسل و ماست | https://takhfifan.com/blog/%d8%a2%d9%81%d8%aa-%d8%af%d9%87%d8%a7%d9%86-%d9%84%d8%ab%d9%87/
   0.99 استفاده از داروهاي گياهي در درمان آفت دهان مفيدتر از انواع شيميايي است | https://www.hidoctor.ir/1021_%d8%a7%d8%b3%d8%aa%d9%81%d8%a7%d8%af%d9%87-%d8%a7%d8%b2-%d8%af%d8%a7%d8%b1%d9%88%
@@ -1138,10 +1138,10 @@ gained: چیدمان اتاق خواب
   0.07 آب نمک بهترین ضد عفونی کننده دهان و دندان | https://bahalmag.ir/%D8%A2%D8%A8-%D9%86%D9%85%DA%A9-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B6%D8%AF-%D8%B9%D
 قرص استامینوفن
   0.50 مصرف یک و نیم میلیارد عدد قرص استامینوفن در کشور | https://www.hidoctor.ir/974_%d9%85%d8%b5%d8%b1%d9%81-%db%8c%da%a9-%d9%88-%d9%86%db%8c%d9%85-%d9%85%db%8c%d9%84
+  0.06 (Tansy) قرص ضد بارداری اورژانسی تنسی | http://comprarbaclofensinreceta.com/64901/tansy/
   0.56 استامینوفن+کافئین | دارویاب | https://www.darooyab.ir/G-4610/Acetaminophen-Caffeine
+  0.85 تفاوت استامینوفن (پاراستامول) و ایبوپروفن + عوارض جانبی | https://behbodchem.com/blog/paracetamol-vs-ibuprofen/
   0.37 استامينوفن كدئين؛ فقط با نسخه | https://www.hidoctor.ir/990_%d8%a7%d8%b3%d8%aa%d8%a7%d9%85%d9%8a%d9%86%d9%88%d9%81%d9%86-%d9%83%d8%af%d8%a6%d9
-  0.33 استامینوفن + کدئین | اطلاعات دارویی کامل، موارد مصرف و پروتکل درمان در | https://www.darooyab.ir/G-4643/Acetaminophen-Codeine
-  0.41 تفاوت استامینوفن ۵۰۰ و ۳۲۵: راهنمای انتخاب دوز مناسب برای تسکین درد -  | https://blog.doctor-yab.ir/drugs/%d8%aa%d9%81%d8%a7%d9%88%d8%aa-%d8%a7%d8%b3%d8%aa%d8%a7%d9%85%db%8c%d9%86%d9%
 علت سرگیجه
   0.94 گرفتگی گوش و سرگیجه: علت بروز سرگیجه و درمان آن - روان‌درمان | https://ravandarman.com/blog/dizziness/
   0.97 سرگیجه نشانه چه بیماری است ؟ علل سرگیجه - بهترین دکتر | https://behtarindoctor.ir/blog/vertigo-disease/
@@ -1158,8 +1158,8 @@ gained: چیدمان اتاق خواب
   1.00 بهترین دکتر متخصص پوست و مو در تهران | رزرو نوبت | https://www.darmankade.com/b/Tehran/dermatologist/
   0.97 بهترین متخصص پوست و مو در سهروردی تهران به همراه آدرس و شماره تماس - ک | https://cliniczibayi.com/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d9%be%d9%88%d8%b3%d8%aa/%d8%a8%d9%87%d8%aa%d8%b1%db%8
   1.00 بهترین دکتر متخصص پوست و مو تهران (لیزر و زیبایی) | https://nobat.ir/find/city-1/c-18/
+  0.99 معرفی بهترین متخصص و دکتر پوست در تهران (سال 1405)❤️ | https://sakhtemanpezeshkan.com/best-dermatologist-tehran/
   0.99 نوبت‌دهی دکتر تورج مکرمی، متخصص پوست و مو و زیبایی تهران | https://doctor-yab.ir/Search/27116/%D8%AF%DA%A9%D8%AA%D8%B1-%D8%AA%D9%88%D8%B1%D8%AC-%D9%85%DA%A9%D8%B1%D9%85%
-  0.99 نوبت‌دهی دکتر مهدی سبکتکین، متخصص پوست و مو و لیزر تهران | https://doctor-yab.ir/Search/23647/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D9%87%D8%AF%DB%8C-%D8%B3%D8%A8%DA%A9%D8%AA%
 واکسن آنفولانزا
   0.81 عضو کمیسیون برنامه: داروسازان واکسن آنفولانزا را بسازند | https://dana.ir/2160269/%D8%B9%D8%B6%D9%88-%DA%A9%D9%85%DB%8C%D8%B3%DB%8C%D9%88%D9%86-%D8%A8%D8%B1%D9%86%D8%A7
   0.74 دستورالعمل تزریق واکسن انفولانزا - مرکز بهداشت | https://health.tabrizu.ac.ir/fa/page/4277/%D8%AF%D8%B3%D8%AA%D9%88%D8%B1%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%AA%
@@ -1179,15 +1179,15 @@ gained: چیدمان اتاق خواب
   1.00 دانلود کتاب‌های تاریخ ایران | https://www.ketabnak.com/cat/869/%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86
   0.97 راهنمای جامع بهترین کتاب های تاریخ ایران (از باستان تا معاصر) - فال و  | https://falofilm.ir/book-introduction/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%da%a9%d8%aa%d8%a7%d8%a8-%d9%87%d8%
 رمان عاشقانه ایرانی
+  0.73 دانلود رمان پلیسی جنایی عاشقانه ایرانی خارجی pdf بدون سانسور | https://onlineroman.ir/genre-novel/detective/
   0.66 رمان عاشقانه جدید | معرفی بهترین رمان های عاشقانه رمانتیک ❤️ | https://taaghche.com/blog/1404/05/14/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B1%D9%85%D8%A7%D9%86-%D8%B9%D8%A
   0.43 دانلود رمان جدید pdf جذاب و پرطرفدار | انلاین رمان | https://onlineroman.ir/
-  0.19 دانلود رمان معمایی عاشقانه حساس پلیسی رایگان pdf | https://onlineroman.ir/genre-novel/a-mystery/
+  0.99 دانلود و خرید رمان عاشقانه جدید از آرشیو کامل رمان عاشقانه | https://fidibo.com/ebooks/story-persian-romantic
   0.49 کتاب‌های داستان و رمان ایرانی | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%B1%D9%85%D8%A7%D9
-  0.10 لیست بهترین سریال عاشقانه ایرانی ؛ معرفی سریال های ایرانی عاشقانه برتر | https://www.plaza.ir/272392/best-iranian-romance-series
 کتاب کودک
   1.00 کتاب کودک | ایران کتاب | https://www.iranketab.ir/tag/504-children%E2%80%99s-book
-  0.94 مراسم جشن کتاب کودک در زابل برگزار شد | https://sb.iqna.ir/fa/news/4317120/%D9%85%D8%B1%D8%A7%D8%B3%D9%85-%D8%AC%D8%B4%D9%86-%DA%A9%D8%AA%D8%A7%D8%A8-
   0.88 جایزه ی کتاب کودک | ایران کتاب | https://www.iranketab.ir/tag/240-childrens-book-award
+  0.94 مراسم جشن کتاب کودک در زابل برگزار شد | https://sb.iqna.ir/fa/news/4317120/%D9%85%D8%B1%D8%A7%D8%B3%D9%85-%D8%AC%D8%B4%D9%86-%DA%A9%D8%AA%D8%A7%D8%A8-
   0.87 کتاب کودک و نوجوان + دانلود رایگان نمونه | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%DA%A9%D9%88%D8%AF%DA%A9-%D9%88-%D9%86%D9%88%D8%AC%D9%8
   0.99 کتاب‌های کودک | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%DA%A9%D9%88%D8%AF%DA%A9
 کتاب مدیریت
@@ -1195,13 +1195,13 @@ gained: چیدمان اتاق خواب
   0.99 کتاب‌های مدیریت و رهبری | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA-%D8%B1%D9%87%D8%A8%D8
   0.89 خرید و دانلود کتاب‌های مدیریت و کسب‌ و کار + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA-%D9%88-%DA%A9%D8%B
   0.94 کتاب مدیریت ژاپنی (کایزن) اثر محسن گل پور | کتابراه | https://ketabrah.com/book/91354-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA-%DA%98%D8%A7%D9%
-  1.00 دانلود کتاب‌های مدیریت | https://www.ketabnak.com/cat/1147/%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA
+  0.70 کتاب « مدیریت تکنولوژی و نوآوری » از سوی انتشارات سازمان جهاددانشگاهی  | https://jdsharif.ac.ir/%da%a9%d8%aa%d8%a7%d8%a8-%d9%85%d8%af%db%8c%d8%b1%db%8c%d8%aa-%d8%aa%da%a9%d9%86%d9%88%
 دیوان حافظ
   0.82 معرفی و دانلود کتاب دیوان حافظ + خلاصه رایگان | https://taaghche.com/book/210/%D8%AF%DB%8C%D9%88%D8%A7%D9%86-%D8%AD%D8%A7%D9%81%D8%B8
   0.98 دیوان حافظ (2جلدی) | https://book.donya-e-eqtesad.com/book/10104/%D8%AF%DB%8C%D9%88%D8%A7%D9%86-%D8%AD%D8%A7%D9%81%D8%B8-2%D8%AC%D9
   0.87 بانگ جرس -راهنمای مشکلات دیوان حافظ | https://book.donya-e-eqtesad.com/book/10037/%D8%A8%D8%A7%D9%86%DA%AF-%D8%AC%D8%B1%D8%B3-%D8%B1%D8%A7%D9%87%D9%
   0.93 دیوان اشعار ایرانی | ایران کتاب | https://www.iranketab.ir/tag/376-collected-poems
-  0.26 فال حافظ اصلی آنلاین - فال حافظ با معنی و تفسیر واقعی - ستاره | https://setare.com/fa/news/29249/%D9%81%D8%A7%D9%84-%D8%AD%D8%A7%D9%81%D8%B8-%D8%A8%D8%A7-%D9%85%D8%B9%D9%86%D
+  0.30 بیوگرافی و کتاب های خواجه حافظ شیرازی | https://taaghche.com/author/%D8%AE%D9%88%D8%A7%D8%AC%D9%87-%D8%AD%D8%A7%D9%81%D8%B8-%D8%B4%DB%8C%D8%B1%D8%A7%D
 کتاب آموزش آشپزی
   0.89 خرید و دانلود کتاب‌های آشپزی + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%A2%D8%B4%D9%BE%D8%B2%DB%8C
   0.74 کتاب آشپزی من و مامان اثر آنابل کارمل از انتشارات زعفران | کتابراه | https://ketabrah.com/book/109716-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%A2%D8%B4%D9%BE%D8%B2%DB%8C-%D9%85%D9%86-%D9%88-%
@@ -1219,7 +1219,7 @@ gained: چیدمان اتاق خواب
   0.49 حیوانات - حیات وحش - همشهری آنلاین | https://www.hamshahrionline.ir/tag/%D8%AD%DB%8C%D9%88%D8%A7%D9%86%D8%A7%D8%AA+-+%D8%AD%DB%8C%D8%A7%D8%AA+%D9%8
   0.98 حیات وحش | https://faradeed.ir/%D8%A8%D8%AE%D8%B4-%D8%AD%DB%8C%D8%A7%D8%AA-%D9%88%D8%AD%D8%B4-101
   0.00 شایانیوز | Shayanews - سایت خبری شایانیوز | https://shayanews.com/
-  0.00 همنشینی پویان مختاری و امیر تتلو + عکس | https://shayanews.com/fa/news/39141/%D9%87%D9%85%D9%86%D8%B4%DB%8C%D9%86%DB%8C-%D9%BE%D9%88%DB%8C%D8%A7%D9%86-
+  0.00 خوانندگی پارسا سیمین مرام در فصل دوی عصر جدید | https://shayanews.com/fa/news/38783/%D8%AE%D9%88%D8%A7%D9%86%D9%86%D8%AF%DA%AF%DB%8C-%D9%BE%D8%A7%D8%B1%D8%B3%
 دانلود آهنگ بی کلام
   0.99 دانلود آهنگ بی کلام (مجموعه بزرگ بی کلام) - پک موزیک | https://packmusic.ir/bikalam/
   0.97 دانلود آهنگ بی کلام گیگاهرتز مسیح مرتضوی | https://musicsweb.ir/content/74762/
@@ -1240,33 +1240,33 @@ gained: چیدمان اتاق خواب
   0.05 تغییر ساعت پخش «درحاشیه» | https://www.irib-news.ir/fa/news/79497/%D8%AA%D8%BA%DB%8C%DB%8C%D8%B1-%D8%B3%D8%A7%D8%B9%D8%AA-%D9%BE%D8%AE%D8
 بلیط اتوبوس
   0.99 بلیط اتوبوس - خرید اینترنتی بلیط اتوبوس - پایانه ها | https://www.payaneha.com/
+  0.98 خرید بلیط اتوبوس فوری و اینترنتی 700 شهر با پرداخت قسطی | https://www.flytoday.ir/bus
   0.86 خرید بلیط اتوبوس VIP | فلای تودی | https://www.flytoday.ir/bus/vip
   0.63 بلیط اتوبوس رشت به تهران | https://www.snapptrip.com/bus/Rasht/Tehran
-  0.69 بلیط اتوبوس کرمانشاه تهران VIP با قیمت ارزان | فلای تودی | https://www.flytoday.ir/bus/kermanshah-tehran
   0.60 بلیط اتوبوس تهران به تبریز | https://www.snapptrip.com/bus/Tehran/Tabriz
 رزرو هتل کیش
-  1.00 رزرو هتل کیش - هتل های کیش تا 80% تخفیف و پشتیبانی 24ساعته | فلای تودی | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%DA%A9%DB%8C%D8%B4
   1.00 رزرو هتل کیش قسطی - هتل های کیش تا ۸۹٪ تخفیف! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%DA%A9%DB%8C%D8%B4
+  1.00 رزرو هتل کیش - هتل های کیش تا 80% تخفیف و پشتیبانی 24ساعته | فلای تودی | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%DA%A9%DB%8C%D8%B4
   1.00 رزرو هتل کیش - تا 92% تخفیف هتل های کیش همراه با استرداد بدون جریمه |  | https://www.alibaba.ir/hotel/ir-kish
   1.00 هتل های کیش - رزرو هتل کیش تا 67% تخفیف | https://www.iranhotelonline.com/kish-hotels/
   1.00 هتل های کیش | رزرو هتل کیش با تضمین قیمت + عکس و آدرس | https://respina24.ir/hotel/kish
 تور دبی
   0.98 تور دبی - بهترین قیمت تور دبی از تهران و سایر شهرها | علی بابا | https://www.alibaba.ir/tour/united_arab_emirates-dubai
-  1.00 تور دبی - ارزانترین قیمت تور لحظه آخری دبی 1404 | فلای‌تودی | https://www.flytoday.ir/packagetour/united-arab-emirates/dubai
   0.99 تور دبی - ارزان ترین قیمت تور دبی لحظه آخری از تهران | https://www.trip.ir/tour/dubai
+  1.00 تور دبی - ارزانترین قیمت تور لحظه آخری دبی 1404 | فلای‌تودی | https://www.flytoday.ir/packagetour/united-arab-emirates/dubai
   0.99 تور دبی ✈️ قیمت تور دبی از تهران و سایرشهرها پاییز ۱۴۰۵ | لست‌سکند | https://lastsecond.ir/tours/%D8%AA%D9%88%D8%B1-%D8%AF%D8%A8%DB%8C
   0.31 تور سنگاپور - قیمت تور سنگاپور ارزان و لحظه آخری | علی بابا | https://www.alibaba.ir/tour/singapore-singapore
 بلیط چارتر مشهد
   0.81 بلیط چارتر هواپیما - خرید بلیط هواپیما چارتری ارزان | https://www.flytoday.ir/page/%D8%A8%D9%84%DB%8C%D8%B7-%DA%86%D8%A7%D8%B1%D8%AA%D8%B1
   1.00 بلیط هواپیما مشهد چارتر رفت و برگشت ارزان قیمت | https://respina24.ir/mashhad-flight
-  0.31 بلیط هواپیما مشهد قشم - قیمت پرواز مشهد به قشم | https://respina24.ir/flight/MHD-GSM
   0.97 بلیط هواپیما تهران مشهد - بلیط هواپیما مشهد با ارزان ترین قیمت | فلای  | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D9%85%D8%B
+  0.31 بلیط هواپیما مشهد قشم - قیمت پرواز مشهد به قشم | https://respina24.ir/flight/MHD-GSM
   1.00 بلیط هواپیما مشهد | ارزانترین قیمت بلیط چارتری مشهد | https://www.trip.ir/flight/mashhad
 جاهای دیدنی شیراز
   0.99 جاهای دیدنی شیراز | ۱۰۰ مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/307338-attraction-shiraz/
+  0.99 جاهای دیدنی شیراز در پاییز؛ باغ ارم تا وکیل - فال روزانه | https://rtl-automatic.ir/%d8%ac%d8%a7%d9%87%d8%a7%db%8c-%d8%af%db%8c%d8%af%d9%86%db%8c-%d8%b4%db%8c%d8%b1%d8%a
   0.99 جاهای دیدنی شیراز؛ لیست کامل جاذبه‌ها، تفریحات و آدرس | https://takhfifan.com/blog/shiraz-entertainment-places/
   1.00 بهترین جاهای دیدنی شیراز در کنار معرفی باغ ها و آثار تاریخی آن - پایان | https://www.payaneha.com/pages/695/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%AC%D8%A7%D9%87%D8%A7%DB%8C-%D8%AF%
-  0.99 جاهای دیدنی شیراز در پاییز؛ باغ ارم تا وکیل - فال روزانه | https://rtl-automatic.ir/%d8%ac%d8%a7%d9%87%d8%a7%db%8c-%d8%af%db%8c%d8%af%d9%86%db%8c-%d8%b4%db%8c%d8%b1%d8%a
   0.70 جاهای دیدنی ایران | 20 مکان دیدنی ایران که باید ببینید - کجارو | https://www.kojaro.com/iran-co/
 جاهای دیدنی تبریز
   0.99 جاهای دیدنی تبریز؛ 40 مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/307341-attraction-tabriz/
@@ -1284,8 +1284,8 @@ gained: چیدمان اتاق خواب
   0.99 تور کیش ✈️ قیمت تور لحظه آخری کیش از تهران و سایرشهرها | لست‌سکند | https://lastsecond.ir/tours/%D8%AA%D9%88%D8%B1-%DA%A9%DB%8C%D8%B4
   0.99 تور کیش - قیمت تور لحظه اخری ارزان کیش با رزرو اقساطی | https://respina24.ir/tour/kish
   0.57 تور داخلی و خارجی | خرید قسطی و تور لحظه آخری | https://www.flytoday.ir/packagetour
+  0.54 تور داخلی【لیست قیمت تورها + لحظه آخری و ارزان】✈️|تریپ | https://www.trip.ir/tour/iran
   0.02 تور اصفهان - قیمت تور اصفهان ارزان و لحظه آخری | علی بابا | https://www.alibaba.ir/tour/iran-isfahan
-  0.11 تور مارماریس - قیمت تور مارماریس لحظه آخری و ارزان | علی بابا | https://www.alibaba.ir/tour/turkey-marmaris
 مدارک ویزای شینگن
   0.72 ویزای شینگن ✈️ ۰ تا ۱۰۰ ویزای شینگن با ۹۹ یورو ! | لست‌سکند | https://lastsecond.ir/visa/schengen
   0.95 اخذ آنلاین ویزای توریستی شینگن با شرایط 2026 | فلای‌تودی | https://www.flytoday.ir/visa/schengen
@@ -1297,7 +1297,7 @@ gained: چیدمان اتاق خواب
   1.00 رزرو هتل استانبول - لیست هتل های استانبول تا 70% تخفیف | فلای تودی | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%D8%A7%D8%B3%D8%AA%D8%A7%D9%86%D8%A8%D9%88
   1.00 هتل لاویلا | هتل ارزان قیمت در استانبول | https://www.trip.ir/blog/420/%D9%87%D8%AA%D9%84-%D9%84%D8%A7%D9%88%DB%8C%D9%84%D8%A7--%D9%87%D8%AA%D9%84-%D8%A
   0.99 رزرو هتل در استانبول - لیست هتل های استانبول | علی بابا | https://www.alibaba.ir/hotel/tr-istanbul
-  0.90 هتل های محله آکسارای استانبول | رزرو هتل با بهترین قیمت | https://www.booking.ir/hotels/istanbul/aksaray/
+  0.88 رزرو هتل های استانبول | با تضمین بهترین قیمت (70% تخفیف ویژه) | https://www.eghamat24.com/IstanbulHotels.html
 نتایج لیگ قهرمانان اروپا
   1.00 نتایج بازی های لیگ قهرمانان اروپا | سایت انتخاب | https://www.entekhab.ir/fa/news/39590/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%87%D8%A7%DB%
   0.92 نتایج مسابقات مقدماتی لیگ‌قهرمانان اروپا | ایپنا | https://www.ipna.ir/%d9%86%d8%aa%d8%a7%db%8c%d8%ac-%d9%85%d8%b3%d8%a7%d8%a8%d9%82%d8%a7%d8%aa-%d9%85%d9%82%d8%
@@ -1308,44 +1308,44 @@ gained: چیدمان اتاق خواب
   1.00 آخرین اخبار پرسپولیس - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D9%BE%D8%B1%D8%B3%D9%BE%D9%88%D9%84%DB%8C%D8%B3
   1.00 آخرین اخبار پرسپولیس, نقل و انتقالات, برنامه و نتایج مسابقات پرسپولیس | https://khabarpu.com/cat/tag/sport/perspolis-news.htm
   1.00 اخبار پرسپولیس - آخرین خبرهای باشگاه پرسپولیس | شهر خبر | https://www.shahrekhabar.com/tag/%D9%BE%D8%B1%D8%B3%D9%BE%D9%88%D9%84%DB%8C%D8%B3
+  0.46 بازیکن خارجی پرسپولیس مربی شد | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1422719-%D8%A8%D8%A7%D8%B2%DB%8C
   0.73 آخرین اخبار دربی استقلال و پرسپولیس - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D8%AF%D8%B1%D8%A8%DB%8C+%28%D8%B4%D9%87%D8%B1%D8%A2%D9%88%D8%B1%D8%AF%29
-  0.92 ورود به سایت رسمی پرسپولیس fc-perspolis.com, اف سی پرسپولیس | https://khabarpu.com/s/www.fc-perspolis.com.htm
 اخبار استقلال
   0.99 آخرین اخبار استقلال تهران - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D8%A7%D8%B3%D8%AA%D9%82%D9%84%D8%A7%D9%84
-  0.98 اخبار استقلال, نقل و انتقال, برنامه, نتایج و ویدیو مسابقات استقلال | https://khabarpu.com/cat/tag/sport/esteghlal-news.htm
   1.00 اخبار استقلال - آخرین خبرهای باشگاه استقلال | شهر خبر | https://www.shahrekhabar.com/tag/%D8%A7%D8%B3%D8%AA%D9%82%D9%84%D8%A7%D9%84
+  0.98 اخبار استقلال, نقل و انتقال, برنامه, نتایج و ویدیو مسابقات استقلال | https://khabarpu.com/cat/tag/sport/esteghlal-news.htm
   0.93 اخبار استقلال خوزستان, نقل و انتقال, برنامه, نتایج و ویدیو مسابقات | https://khabarpu.com/tags/sport/clubs/esteghlal-khuzestan.html
   0.99 اخبار استقلال تهران | آخرین خبرها و گزارش ها | https://fcesteghlal.ir/news?cat=1
 جدول لالیگا
   0.99 صدر جدول لالیگا در انحصار بارسلونا در سال 2019 | https://bahalmag.ir/%D8%B5%D8%AF%D8%B1-%D8%AC%D8%AF%D9%88%D9%84-%D9%84%D8%A7%D9%84%DB%8C%DA%AF%D8%A7-%D8%AF%D8
+  0.40 شرط بندی فوتبال لالیگا پیشبینی لیگ اسپانیا | https://il-bet.com/sport/la-liga
   0.04 سانتا کروز: بازی در لالیگا آخرین آرزویم است | https://borna.news/fa/news/718/%D8%B3%D8%A7%D9%86%D8%AA%D8%A7-%DA%A9%D8%B1%D9%88%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8
+  0.69 یک ابزار - جدول لیگ برتر فوتبال ایران و جهان | https://www.1abzar.com/abzar/lig.php
   0.02 نکونام: می‌خواهم در لالیگا سرمربی شوم | https://www.iscanews.ir/news/1327995/%D9%86%DA%A9%D9%88%D9%86%D8%A7%D9%85-%D9%85%DB%8C-%D8%AE%D9%88%D8%A7%D9%8
-  0.05 مورینیو: آمار داوری در لالیگا باورنکردنی است/ با وجود آمار عجیب داوری‌ | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148874-%D9%85%D9%88%D8%B1%DB%8C%D9
-  0.11 پخش زنده بازی رئال مادرید و اوساسونا/ تماشای آنلاین لالیگا اسپانیا در  | https://www.khabarvarzeshi.com/news/566446/%D9%BE%D8%AE%D8%B4-%D8%B2%D9%86%D8%AF%D9%87-%D8%A8%D8%A7%D8%B2%DB%8
 رئال مادرید
   0.78 شورش بازیکنان رئال مادرید علیه وینیسیوس! | https://fararu.com/fa/news/1023478/%D8%B4%D9%88%D8%B1%D8%B4-%D8%A8%D8%A7%D8%B2%DB%8C%DA%A9%D9%86%D8%A7%D9%86-%
-  0.39 توصیه اطرافیان وینیسیوس به جدایی از رئال مادرید | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878808-%D8%AA%D9%88%D8%B5%DB%8C%D9%87
   0.77 وینیسیوس در رئال مادرید می ماند؟ | https://www.mojnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/750223-%D9%88%DB%8C%D9%86%DB%8C%D8
+  0.39 توصیه اطرافیان وینیسیوس به جدایی از رئال مادرید | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878808-%D8%AA%D9%88%D8%B5%DB%8C%D9%87
+  0.18 رئال مادرید، مشتری جدید بکام | https://borna.news/fa/news/662/%D8%B1%D8%A6%D8%A7%D9%84-%D9%85%D8%A7%D8%AF%D8%B1%DB%8C%D8%AF-%D9%85%D8%B4%D8%A
   0.84 وینیسیوس دیگر جایگاه سابق را در رئال مادرید ندارد/ اطرافیان وینیسیوس ا | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1149063-%D9%88%DB%8C%D9%86%DB%8C%D8
-  0.26 خلاصه بازی آرسنال ۲ - رئال مادرید ۴ | تابناک | https://tabnak.ir/fa/news/4207502/%D8%AE%D9%84%D8%A7%D8%B5%D9%87-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A2%D8%B1%D8%B3%D
 تیم ملی فوتبال ایران
   0.97 اخبار و نتایج تیم ملی فوتبال ایران - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D8%AA%DB%8C%D9%85+%D9%85%D9%84%DB%8C+%D9%81%D9%88%D8%AA%D8%A8%D8%A7%D9%84+
   0.99 تیم ملی فوتبال ایران - جدیدترین و آخرین اخبار تیم ملی فوتبال ایران | ش | https://www.shahrekhabar.com/tag/%D9%81%D9%88%D8%AA%D8%A8%D8%A7%D9%84
   0.88 بانک‌پاسارگاد ارایه می‌کند؛ سپرده حامی تیم ملی فوتبال ایران | https://tejaratnews.com/%d8%a8%d8%a7%d9%86%da%a9-%d9%be%d8%a7%d8%b3%d8%a7%d8%b1%da%af%d8%a7%d8%af-%d8%a7%d8%b1
   0.25 کاپیتان تیم ملی فوتبال ایران به آلمان رفت | ایپنا | https://www.ipna.ir/%da%a9%d8%a7%d9%be%db%8c%d8%aa%d8%a7%d9%86-%d8%aa%db%8c%d9%85-%d9%85%d9%84%db%8c-%d9%81%d9
-  0.44 ورزشگاه محل تمرینات تیم ملی فوتبال ایران مشخص شد | ایپنا | https://www.ipna.ir/%d9%88%d8%b1%d8%b2%d8%b4%da%af%d8%a7%d9%87-%d9%85%d8%ad%d9%84-%d8%aa%d9%85%d8%b1%db%8c%d9%
+  0.59 دلیل پیروز نشدن تیم ملی فوتبال ایران برابر نیوزیلند از نگاه AFC | سیاس | https://www.siasatrooz.ir/fa/news/136995/%D8%AF%D9%84%DB%8C%D9%84-%D9%BE%DB%8C%D8%B1%D9%88%D8%B2-%D9%86%D8%B4%
 مسابقات وزنه برداری
   0.96 رکوردشکنی سه‌گانه دختر ۱۸ ساله وزنه‌برداری ایران در قطرکاپ | https://www.pana.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-85/1769243-%D8%B1%DA%A9%D9%88%D8%B1%D8%A
+  0.77 وزنه برداری، ورزشی که در آن ورزشکار هالتری با سنگین‌ترین وزن را بالای  | https://parsfootball.com/na/category/%d9%85%d9%86%d9%87%d8%a7%db%8c-%d9%81%d9%88%d8%aa%d8%a8%d8%a7%d9%84/%d9%8
   0.96 وزنه برداری – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/category/%d9%88%d8%b2%d9%86%d9%87_%d8%a8%d8%b1%d8%af%d8%a7%d8%b1%db%8c/
   0.64 کشتی و وزنه برداری | شبکه اطلاع رسانی دانا | Dana News | https://dana.ir/%DA%A9%D8%B4%D8%AA%DB%8C-%D9%88-%D9%88%D8%B2%D9%86%D9%87-%D8%A8%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-
   0.86 کشتی و وزنه برداری - خبرگزاری مهر | اخبار ایران و جهان | Mehr News Age | https://www.mehrnews.com/service/Sport/Wrestling-weightlifting
-  0.29 هستی صدیقی ۱۸ ساله رکوردهای جوانان وزنه‌برداری ایران را شکست | https://www.asriran.com/fa/news/1213074/%D9%87%D8%B3%D8%AA%DB%8C-%D8%B5%D8%AF%DB%8C%D9%82%DB%8C-18-%D8%B3%D8%A
 کشتی آزاد قهرمانی جهان
   0.98 کشتی آزاد قهرمانی جهان؛ محمدنژاد انتقام گرفت و طلایی شد - عصر خبر | https://asrkhabar.com/fa/news/810990/%da%a9%d8%b4%d8%aa%db%8c-%d8%a2%d8%b2%d8%a7%d8%af-%d9%82%d9%87%d8%b1%d9%8
   0.99 کشتی آزاد قهرمانی جهان؛ خلیلی و جوان هم با پیروزی استارت زدند - عصر خب | https://asrkhabar.com/fa/news/810761/%da%a9%d8%b4%d8%aa%db%8c-%d8%a2%d8%b2%d8%a7%d8%af-%d9%82%d9%87%d8%b1%d9%8
   0.99 کسب مدال طلای رقابت‌های کشتی آزاد قهرمانی جهان توسط احمد محمدنژاد جوان | https://www.um.ac.ir/news/%DA%A9%D8%B3%D8%A8-%D9%85%D8%AF%D8%A7%D9%84-%D8%B7%D9%84%D8%A7%DB%8C-%D8%B1%D9%82%D8
   0.97 پیام تبریک دکتر جوان جعفری به مناسبت قهرمانی احمد محمدنژاد جوان، دانشج | https://www.um.ac.ir/news/%D9%BE%DB%8C%D8%A7%D9%85-%D8%AA%D8%A8%D8%B1%DB%8C%DA%A9-%D8%AF%DA%A9%D8%AA%D8%B1-%D8
-  0.60 آخرین اخبار کشتی | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%B4%D8%AA%DB%8C-68
+  0.22 کشتی آزاد - اطلاعات آنلاین | https://www.ettelaat.com/tag/%DA%A9%D8%B4%D8%AA%DB%8C+%D8%A2%D8%B2%D8%A7%D8%AF
 دانلود کتاب درسی
   0.99 خرید، معرفی و دانلود بهترین کتاب‌های درسی و کمک درسی | https://fidibo.com/education
   0.65 خرید و دانلود کتاب‌های کمک درسی متوسطه اول + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%AA%D9%88%D8%B3%D8%B7%D9%87-%D8%A7%D9%88%D9%84
@@ -1381,13 +1381,13 @@ gained: چیدمان اتاق خواب
   1.00 طرز تهیه حلوا زعفرانی؛ تفت آرد، شهد و فوت‌وفن بافت نرم | https://nezareha.com/3656/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%ad%d9%84%d9%88%d8%a7-%d8%b2%d8%b9%d9
   0.16 رسپی حلوا ارده خانگی؛ ۴ روش فوری و فوت‌وفن‌های طلایی | https://dana.ir/2171256/%D8%B1%D8%B3%D9%BE%DB%8C-%D8%AD%D9%84%D9%88%D8%A7-%D8%A7%D8%B1%D8%AF%D9%87-%D8%AE%D8%A
   0.02 طرز تهیه عدسی؛ نسبت آب و عدس، پیاز و تنظیم غلظت | https://nezareha.com/3654/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%b9%d8%af%d8%b3%db%8c%d8%9b-%d9%86%d8
-  0.98 طرز تهیه حلوای شیر و خامه | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%AD%D9%84%D9%88%D8%A7%DB%8C-%D8%B4%DB%8C%D8
+  0.06 تاریخچه حلوا شکری - مد لاین | https://modline.ir/%d8%aa%d8%a7%d8%b1%db%8c%d8%ae%da%86%d9%87-%d8%ad%d9%84%d9%88%d8%a7-%d8%b4%da%a9%d8%b1%db%8
 طرز تهیه پیتزا
   0.90 طرز تهیه پیتزا کینوا - مواد غذایی OAB | https://oab.ir/blog/quinoa-pizza-recipe/
   0.98 طرز تهیه پیتزا پپرونی تنوری در منزل - لوازم خانگی دوو | ایران | https://daewoo.ir/how-to-make-pepperoni-pizza/
+  0.16 طرز تهیه پیتزا تخم‌مرغی ساده و سریع (فیلم آموزشی) : هفتگی – برترین مطا | https://khandedar94.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%be%db%8c%d8%aa%d8%b2%d8%a7-%d8%aa%d8%ae
   0.06 انواع پیتزا، خوشمزه ترین پیتزا کدام است؟ + عکس پیتزا | https://takhfifan.com/blog/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d9%be%db%8c%d8%aa%d8%b2%d8%a7/
   0.01 طرز تهیه گراتن بادمجان [غذای جانبی لذیذ!] | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%DA%AF%D8%B1%D8%A7%D8%AA%D9%86-%D8%A8%D8%A7%D8
-  0.01 طرز تهیه پاستا با سس پستو خوشمزه (فیلم آموزشی) : هفتگی – برترین مطالب  | https://khandedar94.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%be%d8%a7%d8%b3%d8%aa%d8%a7-%d8%a8%d8%a7
 طرز تهیه فسنجان
   0.98 طرز تهیه فسنجان مجلسی با مرغ و گوشت قلقلی | https://www.shahouni-shop.com/fesenjan-recipe/
   0.01 طرز تهیه لیمو فلفلی در خانه 💛 | شاهونی | https://www.shahouni-shop.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%84%db%8c%d9%85%d9%88-%d9%81%d9%8
@@ -1402,28 +1402,28 @@ gained: چیدمان اتاق خواب
   0.95 اخبار فال حافظ | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D9%81%D8%A7%D9%84-%D8%AD%D8%A7%D9%81%D8%B8-165
 متن تبریک تولد
   1.00 متن تبریک تولد – متن رو | https://textro.ir/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%aa%d9%88%d9%84%d8%af/
-  0.99 متن تبریک تولد؛ ۱۶۰ پیام خاص، کوتاه، عاشقانه و رسمی برای هر شخص - چطور | https://www.chetor.com/334679-%D9%85%D8%AA%D9%86-%D8%AA%D8%A8%D8%B1%DB%8C%DA%A9-%D8%AA%D9%88%D9%84%D8%AF/
   0.90 متن تبریک تولد برای دایی؛ پیام‌های صمیمی، رسمی و کوتاه | https://myalamto.ir/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%aa%d9%88%d9%84%d8%af-%d8%a8%d8%b1%d8
   0.99 متن تبریک تولد رسمی – متن رو | https://textro.ir/%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%aa%d9%88%d9%84%d8%af-%d8%b1%d8%b3%d9%85%db%8c/
+  0.99 متن تبریک تولد؛ ۱۶۰ پیام خاص، کوتاه، عاشقانه و رسمی برای هر شخص - چطور | https://www.chetor.com/334679-%D9%85%D8%AA%D9%86-%D8%AA%D8%A8%D8%B1%DB%8C%DA%A9-%D8%AA%D9%88%D9%84%D8%AF/
   0.93 متن تبریک تولد پدر؛ خاطره مشخص، سپاس و لحن شخصی – اس ام اس | https://vetsc.ir/?p=56142
 شب یلدا
   0.98 اس ام اس شب یلدا | https://viagraofferwithoutdoctor.com/category/%d8%a7%d8%b3-%d8%a7%d9%85-%d8%a7%d8%b3-%d8%b4%d8%a8-%db%8c%d9%84
-  0.99 تاریخ شب یلدا ۱۴۰۳ | شب یلدا کی هست؟ | فروشگاه عطر ادکلن لیلیوم | https://liliome.com/yalda-night-date/
   0.99 شب یلدا یعنی چه؟ (معنی یلدا و میوه‌های شب یلدا) - چطور | https://www.chetor.com/332023-%d8%b4%d8%a8-%db%8c%d9%84%d8%af%d8%a7-%db%8c%d8%b9%d9%86%db%8c-%da%86%d9%87/
+  0.99 تاریخ شب یلدا ۱۴۰۳ | شب یلدا کی هست؟ | فروشگاه عطر ادکلن لیلیوم | https://liliome.com/yalda-night-date/
   0.89 راز انتخاب هندوانه شب یلدا | هندوانه شب یلدا را چه زمانی بخریم؟ | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%AC%D8%A7%D9%85%D8%B9%D9%87-80/1422024-%D8%B1%D8%A7%D8%B2-%D8%
   0.97 دانلود آهنگ های شب یلدا (مجموعه کامل) - پک موزیک | https://packmusic.ir/shab-yalda/
 دکوراسیون آشپزخانه
-  0.92 عکس های دکوراسیون آشپزخانه شیک و مدرن با طراحی روز | https://arga-mag.com/109/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a2%d8%b4%d9%be%d8%b2%d8%ae
+  0.69 عکس های دکوراسیون آشپزخانه سبز جدید و مدرن | https://arga-mag.com/11728/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a2%d8%b4%d9%be%d8%b2%d8%
+  0.93 عکس های طراحی دکوراسیون آشپزخانه جدید و متفاوت | https://arga-mag.com/10903/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a2%d8%b4%d9%be%d8%b2%d8%
   0.89 کاربرد فر بوش در دکوراسیون آشپزخانه | خانه بوش | https://khanebosch.com/blog/application-of-bosch-oven-in-kitchen-decoration/
   0.90 کافی بار روی کابینت | ترندهای محبوب دکوراسیون آشپزخانه | https://decorshargh.com/%da%a9%d8%a7%d9%81%db%8c-%d8%a8%d8%a7%d8%b1-%da%a9%d8%a7%d8%a8%db%8c%d9%86%d8%aa/
   0.96 طراحی دکوراسیون آشپزخانه؛ معرفی 3 طرح پرکاربرد در آشپزخانه - شیراز کنا | https://shirazknuaf.ir/%D8%AF%DA%A9%D9%88%D8%B1%D8%A7%D8%B3%DB%8C%D9%88%D9%86-%D8%AF%D8%A7%D8%AE%D9%84%DB%8C/%
-  0.93 عکس های جدید دکوراسیون داخلی آشپزخانه های شیک و مدرن | https://arga-mag.com/2927/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%af%d8%a7%d8%ae%d9%84%db%8
 اسم پسر ایرانی
   0.98 فهرست کامل اسم پسر اصیل ایرانی با معنی؛ آریایی، لاکچری و خاص - ستاره | https://setare.com/fa/news/8603/%d9%81%d9%87%d8%b1%d8%b3%d8%aa-%da%a9%d8%a7%d9%85%d9%84-%d8%a7%d8%b3%d9%85-%d9
+  0.92 لیست کامل اسامی پسرانه اصیل ایرانی به همراه معنی - جالبز | https://jalebz.ir/%D9%84%DB%8C%D8%B3%D8%AA-%DA%A9%D8%A7%D9%85%D9%84-%D8%A7%D8%B3%D8%A7%D9%85%DB%8C-%D9%BE%D8%B
   0.94 300 اسم دوقلو پسر زیبا و خاص (ایرانی اصیل، خارجی، قرآنی و مذهبی) | https://setare.com/fa/news/24133/%d8%a8%db%8c%d8%b4-%d8%a7%d8%b2-%db%b2%db%b3%db%b0-%d8%a7%d8%b3%d9%85-%d8%af%
   0.58 پرطرفدارترین اسامی پسرانه؛ ۱۰۰ اسم پسر امروزی و جذاب – بیا نی نی | https://bianini.ir/%d9%be%d8%b1%d8%b7%d8%b1%d9%81%d8%af%d8%a7%d8%b1%d8%aa%d8%b1%db%8c%d9%86-%d8%a7%d8%b3%d8%a7
   0.01 مرگ دلخراش مادر و پسر ایرانی در دوبی | سایت انتخاب | https://www.entekhab.ir/fa/news/39846/%D9%85%D8%B1%DA%AF-%D8%AF%D9%84%D8%AE%D8%B1%D8%A7%D8%B4-%D9%85%D8%A7%D8%
-  0.90 انتخاب اسم | https://viagraofferwithoutdoctor.com/category/%d8%a7%d9%86%d8%aa%d8%ae%d8%a7%d8%a8-%d8%a7%d8%b3%d9%85/
 پاک کردن لکه چای
   0.03 نحوه پاک کردن لکه و آثار به جا مانده روی لباس و پارچه در منزل | https://arga-mag.com/1031/%d9%be%d8%a7%da%a9-%da%a9%d8%b1%d8%af%d9%86-%d9%84%da%a9%d9%87
   0.00 ۷ روش برای پاک کردن لکه از روی چرم - چرم نیاوران | https://niavaranleather.com/removing-stains-from-leather/
@@ -1433,8 +1433,8 @@ gained: چیدمان اتاق خواب
 بررسی گوشی شیائومی
   0.97 گوشی شیائومی؛ جدیدترین اخبار و بررسی‌ها | گجت نیوز | https://gadgetnews.net/category/mobile/chinese-phone/xiaomi/
   0.99 بررسی شیائومی 15 اولترا، پرچمدار تازه نفس شیائومی زیر ذره بی | اسنپ‌پی | https://snapppay.ir/mag/xiaomi-15-ultra-review/
-  0.15 قیمت گوشی شیائومی 15 ظرفیت 512 گیگ رم 16 | https://farnaa.com/product/43181/mobile/xiaomi-15-5g-512gb-and-16gb-ram-mobile-phone
   0.31 قیمت گوشی شیائومی امروز 23 آذر - خرید جدیدترین مدل های گوشی شیائومی | https://www.technolife.com/category/mobile/mobile-phone/brand-xiaomi
+  0.15 قیمت گوشی شیائومی 15 ظرفیت 512 گیگ رم 16 | https://farnaa.com/product/43181/mobile/xiaomi-15-5g-512gb-and-16gb-ram-mobile-phone
   0.97 بررسی گوشی | مرجع تخصصی بررسی موبایل های جدید و محبوب بازار - زومیت | https://www.zoomit.ir/mobile-review/
 هوش مصنوعی چیست
   0.78 کارمند هوش مصنوعی چیست؟ | https://cloud.rtl-theme.com/blog/what-is-ai-employee/
@@ -1447,7 +1447,7 @@ gained: چیدمان اتاق خواب
   0.84 غیر فعال کردن نمایش اعلان آپدیت سیستم عامل در آیفون و آیپد - موبایل کم | https://mobilekomak.com/howto/%d8%ba%db%8c%d8%b1-%d9%81%d8%b9%d8%a7%d9%84-%da%a9%d8%b1%d8%af%d9%86-%d9%86%d9%8
   0.97 قابلیت های جذاب آپدیت ios 14.5 در سری آیفون 12 - همیاروردپرس | https://hamyarwp.com/attractive-features-of-ios-14-5/
   0.42 دانلود تیک تاک, نصب آپدیت جدید اندروید و آیفون با لینک مستقیم | https://www.xn--mgbaaanvhpcdt8npbvj3aa47pnpia.com/blog/download-tik-tok/
-  0.47 دانلود نرم افزار شاد برای آیفون | اپدیت جدید شاد برای ایفون | https://download.ir/sorush/
+  0.00 دانلود نرم افزار علی بابا برای آیفون |دانلود برنامه Alibaba برای iOS | https://anardoni.com/ios/app/infotravellingworldabtravels
 بهترین لپ تاپ
   0.90 بهترین لپ تاپ تا 10 میلیون 1402 - تکنولایف | https://www.technolife.com/blog/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D9%84%D9%BE-%D8%AA%D8%A7%D9%BE-%D8%AA%D8
   0.97 بهترین لپ تاپ تا 15 میلیون کدام است؟ - تکنولایف | https://www.technolife.com/blog/%d9%84%d9%be-%d8%aa%d8%a7%d9%be-%d8%aa%d8%a7-15-%d9%85%db%8c%d9%84%db%8c%d9%88
@@ -1459,7 +1459,7 @@ gained: چیدمان اتاق خواب
   0.17 اعلام رتبه امنیت سایبری دانشگاه‌های کشور - مشرق نیوز | https://www.mashreghnews.ir/news/1859126/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%B1%D8%AA%D8%A8%D9%87-%D8%A7%D9%85%
   0.98 امنیت سایبری سیگما : خدمات امنیت اطلاعات شرکتها و سازمانها | https://www.sigma.ir/services/consultancy/cybersecurity
   0.67 طرز کار امنیت سایبری یادگیری ماشین - اکوموتیو | https://ecomotive.ir/1401/04/05/machine-learning-cybersecurity-2/
-  0.68 آزمونی که ضعف امنیت سایبری دانشگاه‌ها را آشکار کرد - خبرگزاری آنا | https://ana.ir/fa/news/1104517/%D8%A2%D8%B2%D9%85%D9%88%D9%86%DB%8C-%DA%A9%D9%87-%D8%B6%D8%B9%D9%81-%D8%A7%D9%
+  0.91 رتبه‌بندی امنیت سایبری 17 دانشگاه سطح یک کشور | https://inn.ir/news/article/172830/%D8%B1%D8%AA%D8%A8%D9%87%E2%80%8C%D8%A8%D9%86%D8%AF%DB%8C-%D8%A7%D9%85%D9%8
 اینترنت ماهواره ای
   0.85 تفاوت اینترنت بی سیم ثابت و ماهواره ای – صفرویک | https://0-1.ir/blog/articles/the-difference-between-fixed-and-satellite-wireless-internet/
   0.95 کدام گوشی ها می توانند به اینترنت ماهواره‌ای وصل شوند؟ | پایگاه خبری ت | https://nimrooz24.ir/%DA%A9%D8%AF%D8%A7%D9%85-%DA%AF%D9%88%D8%B4%DB%8C-%D9%87%D8%A7-%D9%85%DB%8C-%D8%AA%D9%88%
@@ -1471,13 +1471,13 @@ gained: چیدمان اتاق خواب
   1.00 بررسی ساعت هوشمند ⌚ نقد تخصصی بند و اسمارت واچ | https://www.technolife.com/blog/review-category/smartwatches/
   0.97 مرجع تخصصی نقد و بررسی بررسی ساعت هوشمند - Technoc | https://technoc.ir/category/%d9%86%d9%82%d8%af-%d9%88-%d8%a8%d8%b1%d8%b1%d8%b3%db%8c/%d8%a8%d8%b1%d8%b1%d8%b3%
   0.92 بررسی پوشیدنی ها - بررسی تخصصی بهترین گجت های هوشمند پوشیدنی | دیجیاتو | https://digiato.com/topic/dgreview/wearable-review
-  0.73 اخبار و مقالات ساعت هوشمند و دیگر گجت‌های پوشیدنی - زومیت | https://www.zoomit.ir/wearables/
+  0.84 جدیدترین اخبار و دانستنی های ساعت هوشمند - Technoc | https://technoc.ir/category/%da%a9%d8%a7%d9%85%d9%be%db%8c%d9%88%d8%aa%d8%b1-%d9%88-%d9%85%d9%88%d8%a8%d8%a7%d
 کارت گرافیک جدید
   1.00 کارت گرافیک جدید گیگابایت با معماری RDNA 4 و فرکانس ۳٫۱۲ گیگاهرتز از ر | https://www.zoomit.ir/graphic/472164-gigabyte-radeon-rx-9060-gaming-oc/
   0.99 تصاویر زیبا از کارت های گرافیک جدید اسوس - سخت افزار مگ | https://sakhtafzarmag.com/%D8%AA%D8%B5%D8%A7%D9%88%DB%8C%D8%B1-%D8%B2%DB%8C%D8%A8%D8%A7-%D8%A7%D8%B2-%DA%A9%D8
   1.00 کارت های گرافیک جدید AMD در راه است ( AMD R7 265 و R9 280) - سخت افزار | https://sakhtafzarmag.com/%DA%A9%D8%A7%D8%B1%D8%AA-%DA%AF%D8%B1%D8%A7%D9%81%DB%8C%DA%A9-%D8%AC%D8%AF%DB%8C%D8%
   0.95 دو مدل جدید کارت گرافیک‌های قدرتمند NVIDIA مخصوص لپ‌تاپ | https://www.gooyait.com/1390/04/09/%d8%af%d9%88-%d9%85%d8%af%d9%84-%d8%ac%d8%af%db%8c%d8%af-%da%a9%d8%a7%d8%b1
-  0.09 انتخاب بهترین كارت گرافيك, خرید کارت گرافیک, روش انتخاب بهترین کارت GP | https://keyhanserver.com/%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D9%83%D8%A
+  0.61 بدون کارت گرافیک، بدون دانلود؛ ملی گیم بازی‌های قدیمی و جدید را به هر  | https://namnak.com/melligame-cloud-gaming.p126298
 اخبار سیاسی
   1.00 اخبار سیاسی | آخرین و مهمترین اخبار سیاسی | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/1/%D8%B3%DB%8C%D8%A7%D8%B3%DB%8C
   1.00 آخرین اخبار سیاسی | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%DB%8C%D8%A7%D8%B3%DB%8C-3
@@ -1487,33 +1487,33 @@ gained: چیدمان اتاق خواب
 قطعی برق تهران
   0.82 آخرین اخبار برق, زمان و جدول خاموشی و قطعی برق تهران و دیگر شهرها | https://khabarpu.com/tag/bargh-news.htm
   0.98 جدول قطعی برق تهران امروز پنج شنبه 13دی | نحوه دریافت جدول قطعی برق در | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1336503-%D8%AC%D8%AF%D9%8
+  0.27 :::Noandish.com::: جدول قطعی برق ساری، بابل، آمل، قائمشهر و... امروز ۲ | https://noandish.com/fa/news/224500/%D8%AC%D8%AF%D9%88%D9%84-%D9%82%D8%B7%D8%B9%DB%8C-%D8%A8%D8%B1%D9%82-%D8%B
   0.98 جدول قطعی برق تهران امروز چهارشنبه 12 دی 1403 | برق کدام مناطق تهران م | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1336294-%D8%AC%D8%AF%D9%8
   0.05 :::Noandish.com::: جدول قطعی برق شهرکرد، لردگان و بروجن امروز ۲۳ آذر م | https://noandish.com/fa/news/224501/%D8%AC%D8%AF%D9%88%D9%84-%D9%82%D8%B7%D8%B9%DB%8C-%D8%A8%D8%B1%D9%82-%D8%B
-  0.02 جدول برنامه قطعی برق کرمانشاه امروز یک‌شنبه ٢٢ آذر | https://snn.ir/fa/news/1504882/%D8%AC%D8%AF%D9%88%D9%84-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%82%D8%B7%D8%B
 وضعیت سدهای کشور
+  1.00 فیلم/وضعیت سدها در تهران به مرز نرمال رسیده است | https://inn.ir/news/article/172515/%D9%81%DB%8C%D9%84%D9%85-%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%B3%D8%AF%D9%87%
   0.98 افزایش ۴۵ درصدی ذخایر سدهای کشور | https://www.tahlilbazaar.com/news/443755/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%DB%B4%DB%B5-%D8%AF%D8%B1%D8%B5%
   0.99 لیست سدهای خشک اعلام شد؛ یک بام دو هوای دولت در انتقال آب به تهران - ز | https://www.zoomon.ir/news/295-iran-water-crisis-dams-empty/
   0.72 هشدارهای اخلاقی درباره سدهای خالی! امامان جمعه: گناه نکنید تا باران بب | https://www.zoomon.ir/news/339-iran-drought-crisis/
   0.97 تنش آبی در تهران؛ وضعیت سدهای لار و ماملو نگران‌کننده است | https://kheybaronline.ir/%d9%88%d8%b6%d8%b9%db%8c%d8%aa-%d9%86%da%af%d8%b1%d8%a7%d9%86%da%a9%d9%86%d9%86%d8%af
-  0.97 ۴۴ درصد ظرفیت سدهای کشور پُر است؛ هشدار درباره خطر سیلاب - عصر خبر | https://asrkhabar.com/fa/news/809793/%db%b4%db%b4-%d8%af%d8%b1%d8%b5%d8%af-%d8%b8%d8%b1%d9%81%db%8c%d8%aa-%d8%
 اخبار بازنشستگان
+  1.00 آخرین اخبار بازنشستگان | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/1570/%D8%A8%D8%A7%D8%B2%D9%86%D8%B4%D8%B3%D8%AA%DA%AF%D8%A7%D9%86
   1.00 اخبار بازنشستگان | https://safheeghtesad.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A8%D8%A7%D8%B2%D9%86%D8%B4%D8%B
   0.99 آخرین اخبار بازنشستگان, حقوق و همسان سازی حقوق و وام بازنشستگان | https://khabarpu.com/tag/social/retirement-news.htm
+  0.99 آخرین اخبار بازنشستگان تامین اجتماعی | خبرگزاری ایلنا | ایلنا | https://www.ilna.ir/tags/%D8%A8%D8%A7%D8%B2%D9%86%D8%B4%D8%B3%D8%AA%DA%AF%D8%A7%D9%86_%D8%AA%D8%A7%D9%85%DB%8C
   0.63 مهلت ثبت‌نام بیمه تکمیلی بازنشستگان تا پایان بهمن ۱۴۰۵ | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149053-%D9%85%D9
-  0.49 واریزی متفاوت بحساب حقوق بازنشستگان از امروز ۲۱ آذر ۱۴۰۵ | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1421952-%D9%88%D8%A7%D8%B
-  0.38 عیدی دولت برای بازنشستگان | واریزی شگفت انگیز به حقوق بازنشستگان در را | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1336377-%D8%B9%DB%8C%D8%A
 اخبار فرهنگیان
+  0.99 آخرین اخبار فرهنگیان و مدارس | معلمان | مدارس | خبرگزاری تسنیم | Tasni | https://www.tasnimnews.ir/fa/service/22/%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C%D8%A7%D9%86-%D9%88-%D9%85%D8%AF%D
   0.97 ورود به سایت lms دانشگاه فرهنگیان lms.cfu.ac.ir+راهنما سامانه+اخبار فر | https://khabarpu.com/s/www.lms.cfu.ac.ir.htm
   1.00 اخبار فرهنگیان | – خبرهای جدید فرهنگیان | https://yektarane.ir/
   0.96 ورود به سایت سامانه هوشمند معلم فارس moalem.farsedu.ir+راهنما+اخبار فر | https://khabarpu.com/s/www.moalem.farsedu.ir.htm
-  0.95 همایش ملی حسابداری ایران – خرداد – اخبار فرهنگیان | | https://yektarane.ir/page-grpeczdwl9w/
-  0.94 اخبار | https://viagraofferwithoutdoctor.com/category/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1/
+  0.89 جشنواره عکس رشد – اخبار فرهنگیان | | https://yektarane.ir/page-vgzdw4lt9qc/
 سهام عدالت
+  0.91 سهام عدالت - اطلاعات آنلاین | https://www.ettelaat.com/tag/%D8%B3%D9%87%D8%A7%D9%85+%D8%B9%D8%AF%D8%A7%D9%84%D8%AA
   0.98 سهام عدالت چیست؟ مشمولان سهام عدالت چه کسانی هستند؟ | https://chartiran.com/saham-edalat/
   0.55 واریز سود سهام عدالت در ماه رمضان/ ارزش سهام عدالت ۲۸ بهمن ۱۴۰۴ | https://snn.ir/fa/news/1371152/%D9%88%D8%A7%D8%B1%DB%8C%D8%B2-%D8%B3%D9%88%D8%AF-%D8%B3%D9%87%D8%A7%D9%85-%D8%
   0.88 واریز 1/500/000 تومان سود سهام عدالت | زمان دقیق واریز سود سهام عدالت | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1422030-%D9%88%D8%A7%D8%B
-  0.98 ورود به سایت سهام عدالت sahamedalat.ir, راهنما و اخبار سهام عدالت | https://khabarpu.com/s/www.sahamedalat.ir.htm
-  0.97 سهام عدالتی ها پولدار شدند | افزایش ۳۷۷ هزار تومانی ارزش سهام عدالت |  | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1336324-%D8%B3%D9%87%D8%A
+  1.00 سهام عدالت - | https://www.iscanews.ir/tag/%D8%B3%D9%87%D8%A7%D9%85+%D8%B9%D8%AF%D8%A7%D9%84%D8%AA
 اخبار خودرو
   1.00 اخبار خودرو | https://www.eghtesadonline.com/fa/tags/3787/1/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%AE%D9%88%D8%AF%D8%B1%D9%88
   1.00 اخبار خودرو - خبرآنلاین | https://www.khabaronline.ir/service/Khodroonline/Khodronews
@@ -1549,37 +1549,37 @@ gained: چیدمان اتاق خواب
   0.99 قیمت سکه امامی امروز یکشنبه ۲۲ آذر ۱۴۰۵ اعلام شد/ سکه گران شد؟ | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149054-%D9%82%DB
   0.89 قیمت سکه امروز ۲۲ آذر ۱۴۰۵ | قیمت سکه امامی، نیم‌سکه و ربع‌سکه | https://namnak.com/coin-price-december-13-2026.p126447
   0.98 قیمت سکه امامی امروز یکشنبه ۲۲ آذر ۱۴۰۵؛ سکه تمام - زومان | https://www.zoomon.ir/markets/gold/emami-coin/
-  0.80 قیمت سکه امامی امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/emamicoin
+  1.00 قیمت سکه امامی امروز سه‌شنبه, ۲۴ آذر ۱۴۰۵ | https://goldika.ir/coin/imami
 قیمت سکه گرمی
+  0.98 قیمت سکه گرمی امروز سه‌شنبه, ۲۴ آذر ۱۴۰۵ | https://goldika.ir/coin/geram
   0.83 قیمت سکه گرمی امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/gerami
   1.00 قیمت سکه گرمی | تجارت نیوز | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%da%a9%d9%87-%da%af%d8%b1%d9%85%db%8c
-  0.98 قیمت سکه یک گرمی امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_1g
   0.99 قیمت سکه گرمی | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/gerami
-  0.84 قیمت سکه گرمی تک فروشی | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/retail_gerami
+  0.98 قیمت سکه یک گرمی امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_1g
 قیمت مثقال طلا
+  0.99 قیمت مثقال طلا امروز ۲۴ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/mesghal
   0.99 قیمت مثقال طلا امروز سه‌شنبه, ۲۴ آذر ۱۴۰۵ | https://goldika.ir/gold/shekel
   1.00 انواع نمودار قیمت مثقال طلا | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/mesghal/charts
+  1.00 قیمت مثقال طلا امروز | گرمی | https://gerami.com/price/gold/gold-mesghal/
   1.00 آرشیو قیمت مثقال طلا | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/mesghal/history
-  1.00 قیمت مثقال طلا امروز ۲۳ آذر | قیمت مظنه طلا با نمودار | https://exiraz.com/mithqal-price
-  0.99 قیمت مثقال طلا امروز ۲۰ مهر؛ مقاومت ۱۱۶ میلیون تومانی | https://exiraz.com/blog/gold-news/mesghal-gold-price-116-million-toman
 قیمت نقره
   0.45 خبرگزاری آریا - قیمت نقره امروز یکشنبه 22 آذر 1405 | https://www.aryanews.com/fa/News/120261213182816311/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%82%D8%B1%D9%87-%D8%A7%D
+  0.99 قیمت نقره امروز یکشنبه ۲۲ آذر ۱۴۰۵ / شمش نقره ۱۰۰ گرمی در کانال ۴۹ میل | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d9%86%d9%82%d8%b1%d9%87-%d8%a7%d9%85%d8%b1%d9%88%d8%b2-%db%8
   0.88 قیمت نقره و پلاتین امروز ۱۴۰۵/۰۹/۲۳ ساعت ۰۸:۰۸|روزگار اقتصاد | https://khabarpu.com/b.htm?u=%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%82%D8%B1%D9%87-%D9%88-%D9%BE%D9%84%D8%A7%D8%AA
   0.83 قیمت نقره و پلاتین امروز ۱۴۰۵/۰۹/۲۳ ساعت ۰۸:۰۸|روزگار خودرو | https://khabarpu.com/b.htm?u=%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%82%D8%B1%D9%87-%D9%88-%D9%BE%D9%84%D8%A7%D8%AA
   0.98 قیمت نقره امروز یکشنبه ۲۲ آذر ۱۴۰۵ / شمش نقره ۱۰۰ گرمی چند؟ | روزنامه  | https://7sobh.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-63/60182704-%D9%82%DB%8C%D9%85
-  0.99 نمودار قیمت نقره سال 85؛ بررسی کامل قیمت نقره در سال 1385 | https://taline.ir/silver-price-in-85/
 قیمت اتریوم
   0.97 قیمت اتریوم (ETH) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/coins/eth
   1.00 قیمت اتریوم امروز - قیمت لحظه ای اتریوم | https://wallex.ir/price/eth
   0.99 قیمت اتریوم | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/crypto-ethereum
   1.00 قیمت اتریوم ETH - قیمت لحظه ای ارز اتریوم | نوبیتکس | https://nobitex.ir/price/eth/
-  1.00 قیمت اتریوم کلاسیک امروز | قیمت لحظه ای ETC | https://wallex.ir/price/etc
+  0.98 تحلیل قیمت اتریوم - ارزی | https://arzee.ir/category/crypto/crypto-price-analysis/ethereum-price-analysis/
 قیمت دوج کوین
   1.00 قیمت دوج کوین DOGE | نوبیتکس | https://nobitex.ir/price/doge/
+  0.70 قیمت دوج‌کوین (DOGE) امروز ۲۴ آذر ۱۴۰۵ | https://sanjeshbroker.com/coins/doge
   1.00 قیمت دوج کوین امروز | قیمت لحظه ای DOGE | https://wallex.ir/price/doge
   1.00 قیمت دوج کوین DOGE به تومان و تتر | نمودار و قیمت لحظه ای | https://bitpin.ir/coin/DOGE/
   0.73 قیمت دوج کوین + روش خرید DOGE در ایران - همیاروردپرس | https://hamyarwp.com/binance/
-  0.98 آخرین اخبار دوج کوین و قیمت دوج‌کوین Dogecoin | https://khabarpu.com/tags/eco/cryptocurrency/dogecoin.html
 قیمت خودرو در بازار
   0.47 قیمت خودرو در بازار امروز 22 آذرماه 1405 | تابناک | https://tabnak.ir/fa/news/4208002/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%AF%D8%B1-%D8%A8%
   0.43 قیمت خودرو در بازار امروز 21 آذر ماه 1405 | تابناک | https://tabnak.ir/fa/news/4207791/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%AF%D8%B1-%D8%A8%
@@ -1590,43 +1590,43 @@ gained: چیدمان اتاق خواب
   0.71 قیمت سیمان عمده امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://aftabnews.ir/fa/news/1083307/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DB%8C%D9%85%D8%A7%D9%86-%D8%B9%D9%85%D8%A
   0.93 قیمت سیمان امروز یکشنبه ۲۲ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149046-%D9%82%DB
   0.99 قیمت سیمان امروز شنبه ۲۱ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148765-%D9%82%DB
+  0.98 قیمت سیمان عمده امروز دوشنبه ۲۳ آذر ۱۴۰۵؛ ادامه آرامش در بازار مصالح س | https://vananews.com/fa/news/672387/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DB%8C%D9%85%D8%A7%D9%86-%D8%B9%D9%85%D8%AF
   0.94 افزایش قیمت سیمان نباید به بازار شوک وارد کند/ مذاکره برای قیمت‌گذاری  | https://tejaratnews.com/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DB%8C%D9%85%D8%A7
-  0.99 بازار سیمان به آرامش رسید / آخرین قیمت‌ها امروز ۲۲ آذر ۱۴۰۵ + جدول | https://eghtesadeirani.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-606/207811-%D8%A8%D8%A7%D8%B
 قیمت آهن
+  0.84 اخبار قیمت آهن | https://www.ghatreh.com/news/subcat/iron-%D9%82%DB%8C%D9%85%D8%AA%20%D8%A2%D9%87%D9%86/0/20
   0.84 قیمت آهن در بازار (امروز)| مرجع قیمت آنلاین آهن آلات | https://www.fooladiranian.com/
   0.43 عوامل تاثیرگذار بر قیمت آهن آلات و مقاطع فولادی | https://www.fooladiranian.com/post/%D8%B9%D9%88%D8%A7%D9%85%D9%84-%D9%85%D9%88%D8%AB%D8%B1-%D8%A8%D8%B1-%D9%86
   0.85 قیمت انواع آهن آلات ۲۲ آذر ۱۴۰۵ | https://www.tahlilbazaar.com/news/444278/%D9%82%DB%8C%D9%85%D8%AA-%D8%A7%D9%86%D9%88%D8%A7%D8%B9-%D8%A2%D9%87%
   0.97 قیمت آهن - موبایل کمک | فناوران ارتباطات ژینا | https://mobilekomak.com/howto/tag/%D9%82%DB%8C%D9%85%D8%AA-%D8%A2%D9%87%D9%86/
-  0.90 کاهش قیمت آهن قراضه | https://www.tejaratefarda.com/%D8%A8%D8%AE%D8%B4-%D9%81%D9%84%D8%B2%D8%A7%D8%AA-26/23438-%DA%A9%D8%A7%D9%87%D8
 قیمت میلگرد
   0.48 قیمت میلگرد و تیرآهن امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://aftabnews.ir/fa/news/1083311/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF-%D9%88-%D8%
   0.86 قیمت میلگرد امروز یکشنبه ۲۲ آذر ۱۴۰۵/ شیب بازار تند شد + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149045-%D9%82%DB
   0.96 قیمت میلگرد امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://eghtesadeirani.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-606/207810-%D9%82%DB%8C%D9%8
+  0.97 قیمت میلگرد امروز دوشنبه ۲۳ آذر ۱۴۰۵؛ افزایش فشار فروش و کاهش قیمت مقا | https://vananews.com/fa/news/672385/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF-%D8%A7%D9%85
   0.53 بررسی قیمت میلگرد زاگرس و قیمت میلگرد ابرکوه و قیمت میلگرد اصفهان | https://khabarpu.com/rp/1658291417.htm
-  0.92 قیمت میلگرد امروز شنبه ۲۱ آذر ۱۴۰۵/ بازار بدون تغییر قیمت شروع به کار  | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148764-%D9%82%DB
 قیمت مرغ
   0.93 قیمت مرغ امروز یکشنبه ۲۲ آذر ۱۴۰۵ | سایت انتخاب | https://www.entekhab.ir/fa/news/952319/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B1%D8%BA-%D8%A7%D9%85%D8%B1%D9%88%D8
   0.94 قیمت مرغ امروز یکشنبه ۲۲ آذر ۱۴۰۵ | مرغ کامل و فیله مرغ چند شدند؟ | ست | https://setaresobh.ir/news/827777/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B1%D8%BA-%D8%A7%D9%85%D8%B1%D9%88%D8%B2-%
   0.68 قیمت مرغ امروز ۲۲ آذر ۱۴۰۵ ؛ قیمت هر کیلو مرغ و قطعات آن چند است؟ | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D
-  0.99 قیمت مرغ رسماً به این رقم رسید | https://eghtesadeirani.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-606/207775-%D9%82%DB%8C%D9%8
   0.93 قیمت مرغ امروز شنبه ۲۱ آذر ۱۴۰۵ | سایت انتخاب | https://www.entekhab.ir/fa/news/952163/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B1%D8%BA-%D8%A7%D9%85%D8%B1%D9%88%D8
+  0.99 قیمت مرغ رسماً به این رقم رسید | https://eghtesadeirani.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-606/207775-%D9%82%DB%8C%D9%8
 قیمت برنج ایرانی
   0.98 کاهش قیمت برنج ایرانی در بازار | https://www.tahlilbazaar.com/news/443752/%DA%A9%D8%A7%D9%87%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%
   0.99 قیمت برنج ایرانی | قیمت برنج وارداتی | https://www.iranjib.ir/showgroup/91/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%D8%AC/
   0.98 قدس آنلاین - قیمت برنج امروز شنبه ۲۱ آذر ۱۴۰۵/ ارزان‌ترین برنج ایرانی  | https://www.qudsonline.ir/news/1180026/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%D8%AC-%D8%A7%D9%85%D8%B1%D9
   0.26 آخرین اخبار برنج, قیمت برنج, خرید و فروش برنج, پخت برنج و بازار برنج | https://khabarpu.com/tags/eco/commodities/rice.html
-  0.95 قیمت برنج هاشمی ایرانی؛ راهنمای خرید و عوامل مؤثر بر قیمت | https://binjminj.ir/gheymat-berenj-hashemi/
+  0.97 آخرین وضعیت قیمت کالاهای اساسی/میانگین نرخ برنج از ۵۰۰هزار تومان گذشت | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%DA%A9%D9%84%D8%A7%D9%86-67/4
 قیمت گوشت گوسفندی
   0.69 قدس آنلاین - قیمت گوشت قرمز امروز یکشنبه ۲۲ آذر ۱۴۰۵/ هر کیلوگرم گوسال | https://www.qudsonline.ir/news/1180128/%D9%82%DB%8C%D9%85%D8%AA-%DA%AF%D9%88%D8%B4%D8%AA-%D9%82%D8%B1%D9%85%D8
+  0.98 افزایش قیمت گوشت قرمز / گوشت ران گوسفندی کیلویی ۲ میلیون و ۷۴۰ هزار تو | https://www.taadolnewspaper.ir/fa/news/414844/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D
   0.66 قیمت گوشت قرمز امروز یکشنبه ۲۲ آذر ۱۴۰۵/ گوشت گوسفندی و گوساله کیلویی  | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149042-%D9%82%DB
   0.99 آرامش نسبی در بازار گوشت امروز ۲۰ آذر ۱۴۰۵؛ قیمت راسته گوسفندی از مرز  | https://www.ettelaat.com/news/183015/%D8%A2%D8%B1%D8%A7%D9%85%D8%B4-%D9%86%D8%B3%D8%A8%DB%8C-%D8%AF%D8%B1-%D8%
-  0.97 قیمت گوشت قرمز صعودی شد + جدول قیمت گوشت-راهبرد معاصر | https://rahbordemoaser.ir/fa/news/326737/%D9%82%DB%8C%D9%85%D8%AA-%DA%AF%D9%88%D8%B4%D8%AA-%D9%82%D8%B1%D9%85%
   0.07 قیمت گوشت قرمز امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%D9%82%DB%8C%D9%85%D8%AA-%DA%AF%D9%88%D8%B4%D8%AA-%D9%82%D8%B1%D9%85%D8%B2-%D8%A7%D9%8
 قیمت تخم مرغ
-  0.05 جزییات طرح جدید عرضه تخم‌مرغ با ۳وزن متفاوت | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%DA%A9%D9%84%D8%A7%D9%86-67/4
+  0.96 قیمت تخم مرغ امروز ۲۱ آبان ۱۴۰۵؛ اختلاف دو روایت بسته ۲۰ عددی – بهار آ | https://damlak.ir/%d9%82%db%8c%d9%85%d8%aa-%d8%aa%d8%ae%d9%85-%d9%85%d8%b1%d8%ba-%d8%a7%d9%85%d8%b1%d9%88%d8%b
   0.22 قیمت انواع مرغ ۲۲ آذر ۱۴۰۵ | https://www.tahlilbazaar.com/news/444266/%D9%82%DB%8C%D9%85%D8%AA-%D8%A7%D9%86%D9%88%D8%A7%D8%B9-%D9%85%D8%B1%
   0.92 ضعف نظارت بر بازار مرغ و تخم مرغ | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-48/100486-%D8%B6%D8%B9%D9%81-%D
-  0.00 ترفند عجیب پخت تخم‌مرغ با نوشابه کوکاکولا+ فیلم | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
+  0.05 جزییات طرح جدید عرضه تخم‌مرغ با ۳وزن متفاوت | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%DA%A9%D9%84%D8%A7%D9%86-67/4
   0.40 عرضه تخم مرغ در بورس کالا از امروز | https://tejaratnews.com/%D8%B9%D8%B1%D8%B6%D9%87-%D8%AA%D8%AE%D9%85-%D9%85%D8%B1%D8%BA-%D8%AF%D8%B1-%D8%A8%D9%
 قیمت روغن
   0.69 قیمت روغن موتور ۱۹ آذر ۱۴۰۵ | https://www.tahlilbazaar.com/news/443837/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%BA%D9%86-%D9%85%D9%88%D8%AA%
@@ -1635,11 +1635,11 @@ gained: چیدمان اتاق خواب
   0.14 قیمت روغن پالم | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/energy-crude-palm-oil-contracts
   0.10 قیمت روغن سویا | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/commodities-us-soybean-oil
 وام مسکن
+  0.61 وام خرید مسکن در سال 1404 چه قدر است؟ شرایط و مدارک وام مسکن | https://taline.ir/home-loan/
   0.04 مدل صحیح شارژ وام مسکن | https://ecoiran.com/%D8%A8%D8%AE%D8%B4-%D9%85%D8%AA%D8%B1%D8%A7%DA%98-65/147-%D9%85%D8%AF%D9%84-%D8%B5%D8%AD%D
   0.81 افزایش غافلگیرکننده وام مسکن | وام بلاعوض ۴۰۰ میلیونی برای این دهک ها | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1414747-%D8%A7%D9%81%D8%B
   0.03 شارژ ناقص وام مسکن | https://ecoiran.com/%D8%A8%D8%AE%D8%B4-%D9%BE%DB%8C%D8%B4%D8%AE%D9%88%D8%A7%D9%86-27/289-%D8%B4%D8%A7%D8%B1%DA
   0.06 آرزوی نخبه، وام مسکن و سهمیه دانشگاه نیست | https://borna.news/fa/news/603/%D8%A2%D8%B1%D8%B2%D9%88%DB%8C-%D9%86%D8%AE%D8%A8%D9%87-%D9%88%D8%A7%D9%85-%D9%
-  0.76 افزایش وام مسکن روستایی منتظر تصمیم شورای پول و اعتبار | https://tejaratnews.com/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%88%D8%A7%D9%85-%D9%85%D8%B3%DA%A9%D9%86-%D8%B
 ثبت نام سهام
   0.79 ورود به سایت سهام یاب sahamyab.com, ثبت نام سهام یاب بورس+راهنما | https://khabarpu.com/s/www.sahamyab.com.htm
   0.72 آموزش ثبت نام سهام عدالت نوزادان ۱۴۰۴ + شرایط، مدارک و مبلغ | https://pishkhan24.com/blog/newborn-saham-edalat-registration/
@@ -1659,11 +1659,11 @@ gained: چیدمان اتاق خواب
   0.80 دانلود کارپرداز |‌ مشاهده سوابق بیمه تامین اجتماعی | اناردونی | https://anardoni.com/ios/app/comvadakarpardaz
   0.64 استعلام شماره بیمه تامین اجتماعی با کد ملی [4 روش ساده] | https://www.si24.ir/blog/life/social-security-insurance-inquiry
 محاسبه عیدی
+  0.99 محاسبه عیدی بازنشستگان بر مبنای قانون کار| درخواست بازنشستگان برای پرد | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1421489-%D9%85%D8%AD%D8%A
   0.97 ​فرمول محاسبه عیدی و مبلغ دقیق عیدی ۱۴۰۳ کارگران | https://www.parsnews.com/%D8%A8%D8%AE%D8%B4-%D9%BE%D8%A7%D8%B1%D8%B3-%D9%BE%D9%84%D8%A7%D8%B3-52/695887-%D9%81
   1.00 محاسبه آنلاین عیدی 1405 - رایگان | https://www.karlancer.com/tools/calculator-reward
   0.86 مبلغ عیدی ۱۴۰۵ کارگران چقدر است؟ | جدول، فرمول محاسبه و زمان واریز | https://bimeh.com/mag/workers-bonus-1405/
   0.97 عیدی کارگران ۱۴۰۵ چقدر شد؟ فرمول محاسبه و جزئیات کامل | نیک صالحی | https://www.niksalehi.com/newspaper/eid-1405-kargar-min-max.html
-  0.95 عیدی سال 1401 را چطور محاسبه کنیم؟ | هلومگ | https://holoomag.com/accounting/%d8%b9%db%8c%d8%af%db%8c-%d8%b3%d8%a7%d9%84-1401-%d8%b1%d8%a7-%da%86%d8%b7%d9%
 کالابرگ الکترونیک
   1.00 کالابرگ الکترونیک | https://www.etemadonline.com/tags/%DA%A9%D8%A7%D9%84%D8%A7%D8%A8%D8%B1%DA%AF_%D8%A7%D9%84%DA%A9%D8%AA%D8%B1%D9
   0.83 دانلود اپلیکیشین شما یارانه shoma+راهنما برنامه شما+اخبار کالابرگ الکت | https://khabarpu.com/s/shoma-app-download.htm
@@ -1684,10 +1684,10 @@ gained: چیدمان اتاق خواب
   0.90 خرید تبلت - قیمت انواع تبلت اندرویدی، ویندوزی و ios | https://www.technolife.com/category/tablet-equipment/tablet
 قیمت مانیتور
   0.43 قیمت مانیتور گیمینگ و اداری؛ فروشندگان + پیشنهاد خرید - زوبین | https://www.zoomit.ir/product/list/monitor/
+  0.51 بررسی خوش‌قیمت‌ترین مانیتور خمیده 34 اینچی بازار؟ | Redragon GMQ3418RV | https://www.namasha.com/v/8mfXhUN2
   0.98 قیمت مانیتور ال جی مدل 27U411B-B سایز 27 اینچ مشخصات | https://www.technolife.com/product-599069/-%D9%85%D8%A7%D9%86%DB%8C%D8%AA%D9%88%D8%B1-%D8%A7%D9%84-%D8%AC%DB%8
   0.53 قیمت مانیتور مایا مدل MO27 T سایز 27 اینچ | https://mahanshabake.com/product/monitor-ips-maya-mo27t-series/
   0.95 قیمت مانیتور گیمینگ ام اس آی مدل MAG 245PF X24 سایز 24 اینچ مشخصات | https://www.technolife.com/product-315512/%D9%85%D8%A7%D9%86%DB%8C%D8%AA%D9%88%D8%B1-%DA%AF%DB%8C%D9%85%DB%8C%
-  0.66 مانیتور لنوو ThinkVision E2054 - خرید مانیتور لنوو E2054 - ماهان شبکه  | https://mahanshabake.com/product/thinkvision-e2054-19-5-inch-led-backlit-lcd-monitor/
 قیمت کیبورد گیمینگ
   0.16 خرید ست ماوس و کیبورد (گیمینگ، بی سیم، باسیم و..) - با بهترین قیمت | https://janebi.com/computer-accessories/buy-desktop-mouse-keyboard
   0.52 خرید کیبورد (گیمینگ، بی سیم، باسیم و..) - با بهترین قیمت | https://janebi.com/computer-accessories/buy-keyboard
@@ -1732,16 +1732,16 @@ gained: چیدمان اتاق خواب
   0.08 تعمیر ماشین ظرفشویی در محل - تعمیرکار ظرفشویی + قیمت ۱۴۰۵ | https://www.komakkar.com/washing-machine-repair
 قیمت سرخ کن بدون روغن
   0.99 قیمت سرخ کن بدون روغن الکترولوکس مدل E5AF1-710S مشخصات | https://www.technolife.com/product-74035/%D8%B3%D8%B1%D8%AE-%DA%A9%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D8%B1%D9%88
+  0.16 مقایسه سرخ کن بدون روغن بوش با فیلیپس | خانه بوش | https://khanebosch.com/blog/comparison-of-bosch-and-philips-oil-free-fryers/
   0.98 سرخ کن بدون روغن شیائومی MAF-D1001 ظرفیت 10 لیتر | خرید | https://lipak.com/categories/air-fryer/lp-xiaomi-dual-zone-10l-air-fryer/
   0.38 معایب سرخ کن بدون روغن؛ آیا ارزش خریدن دارد؟ | اسنپ‌پی | https://snapppay.ir/mag/air-fryer-disadvantages/
   0.98 خرید سرخ کن بدون روغن شیائومی Double Stack ظرفیت 12 لیتر | https://lipak.com/categories/air-fryer/lp-xiaomi-smart-double-stack-air-fryer-maf-ds1201/
-  0.97 قیمت و خرید سرخ کن بوش | خانه بوش 23 آذر 1405 | https://khanebosch.com/product-category/all-products/smallappliances/bosch-deep-fryer/
 خرید عطر مردانه
+  0.99 خرید عطر مردانه اصل | فروشگاه عطر ادکلن لیلیوم | https://liliome.com/tag/%d8%ae%d8%b1%db%8c%d8%af-%d8%b9%d8%b7%d8%b1-%d9%85%d8%b1%d8%af%d8%a7%d9%86%d9%87-%d8%a
   0.98 ادکلن مردانه | عطر مردانه |❤️خرید با بهترین قیمت❤️ | https://liliome.com/brand/men-perfume/
-  0.76 عطر ادکلن باربری لندن مردانه | Burberry London | قیمت و خرید | https://liliome.com/shop/%D8%B9%D8%B7%D8%B1-%D8%A7%D8%AF%DA%A9%D9%84%D9%86-%D8%A8%D8%A7%D8%B1%D8%A8%D8%B1%DB%8
   0.57 خوشبو‌ترین عطر مردانه بازار کدام است؟ | اسنپ‌پی | https://snapppay.ir/mag/best-long-lasting-mens-perfume/
   0.78 عطر دیویدوف زینو مردانه Davidoff Zino | https://drshim.ir/product/davidoff-zino/
-  0.38 خرید و قیمت ادکلن و عطر جیبی کوچک زنانه و مردانه (۲۳ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D8%B9%D8%B7%D8%B1-%D8%AC%DB%8C%D8%A8%DB%8
+  0.78 عطر شیرین مردانه | https://www.khanoumi.com/facets/sweet-men-perfume
 خرید کیف زنانه
   0.96 راهنمای خرید کیف زنانه؛ معیارهای انتخاب هوشمندانه | https://parsismode.com/blog/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%da%a9%db%8c%d
   0.99 خرید کیف زنانه و دخترانه {کیفیت بالا و قیمت مناسب} | https://parsismode.com/product-category/%da%a9%db%8c%d9%81-%d8%b2%d9%86%d8%a7%d9%86%d9%87/
@@ -1752,8 +1752,8 @@ gained: چیدمان اتاق خواب
   0.88 مانتو اداری از کجا بخریم؟ انتخابی مطمئن برای خرید مانتو فرم | https://parsismode.com/blog/%d9%85%d8%a7%d9%86%d8%aa%d9%88-%d8%a7%d8%af%d8%a7%d8%b1%db%8c-%d8%a7%d8%b2-%da%a9%
   0.91 راهنمای خرید مانتو؛ معیارهای کلیدی انتخاب مانتو | https://parsismode.com/blog/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d9%85%d8%a7%d
   0.88 خرید مانتو زنانه مجلسی و اسپرت (پرداخت قسطی) | https://www.banimode.com/668/manto
+  0.75 راهنمای کامل خرید مانتو لنین، از انواع پارچه تا جدیدترین مدل‌ها | اسنپ | https://snapppay.ir/mag/linen-manto-trends/
   0.12 مانتو فرم اداری | https://khabarpu.com/rp/1659163846.htm
-  0.90 مانتو اداری و مانتو شلوار اداری | خرید، قیمت و مدل‌های شیک | https://www.gerad.ir/search/%D9%85%D8%A7%D9%86%D8%AA%D9%88%D8%B4%D9%84%D9%88%D8%A7%D8%B1-%D8%A7%D8%AF%D8%A7%D8
 خرید کاپشن مردانه
   0.95 خرید کاپشن مردانه اسپرت و کلاسیک پاییزه (پرداخت اقساطی) | https://www.banimode.com/883/%DA%A9%D8%A7%D9%BE%D8%B4%D9%86-%D9%85%D8%B1%D8%AF%D8%A7%D9%86%D9%87
   0.99 خرید کاپشن مردانه | قیمت مدل کلاسیک، رسمی و بهاره | https://www.gerad.ir/search/%DA%A9%D8%A7%D9%BE%D8%B4%D9%86
@@ -1761,8 +1761,8 @@ gained: چیدمان اتاق خواب
   0.70 مدل کاپشن مردانه مخصوص پاییز و زمستان 98 | https://bahalmag.ir/%D9%85%D8%AF%D9%84-%DA%A9%D8%A7%D9%BE%D8%B4%D9%86-%D9%85%D8%B1%D8%AF%D8%A7%D9%86%D9%87-%D9
   0.88 انواع کاپشن؛ آشنایی با 12 مدل کاپشن زنانه و مردانه | اسنپ‌پی | https://snapppay.ir/mag/types-of-jackets/
 خرید لوازم تحریر
-  0.98 لوازم تحریر| خرید لوازم تحریر با تخفیف و پرداخت قسطی| سی بوک | https://www.30book.com/category/bts-35/%D9%84%D9%88%D8%A7%D8%B2%D9%85-%D8%AA%D8%AD%D8%B1%DB%8C%D8%B1
   0.93 لوازم تحریر کرومی: مدل‌ها و نکات خرید | اسنپ‌پی | https://snapppay.ir/mag/chrome-stationer/
+  0.98 لوازم تحریر| خرید لوازم تحریر با تخفیف و پرداخت قسطی| سی بوک | https://www.30book.com/category/bts-35/%D9%84%D9%88%D8%A7%D8%B2%D9%85-%D8%AA%D8%AD%D8%B1%DB%8C%D8%B1
   0.99 لوازم تحریر | خرید و قیمت لوازم تحریر فانتزی، دخترانه، پسرانه مناسب هم | https://www.technolife.com/category/art-culture/stationery
   0.84 دانلود لوازم تحریر پنگوئن | اناردونی | https://anardoni.com/ios/app/comanardonitahrirpngipa
   0.96 خرید انواع لوازم تحریر کاربردی و فانتزی با بهترین قیمت | https://janebi.com/sports-and-entertainment/stationery
@@ -1770,8 +1770,8 @@ gained: چیدمان اتاق خواب
   0.20 مقالات اسباب بازی - زومجی | https://www.zoomg.ir/toy-articles/
   0.94 نمونه فروشگاه اینترنتی کودک و اسباب‌بازی | شاپفا | https://shopfa.com/showcases/kids
   0.18 اسباب‌بازی، تمام ثروت یک کودک | https://www.ninisite.com/article/3232/%D8%A7%D8%B3%D8%A8%D8%A7%D8%A8%D8%A8%D8%A7%D8%B2%DB%8C-%D8%AA%D9%85%D8%A
+  0.86 نمونه طراحی سایت فروشگاه اسباب‌بازی با هدیه‌یاب | اسباب‌بازی | https://irandesigner.com/case-studies/asbabbazi/
   0.92 اسباب بازی | نی نی شاپ | https://ninishop.ir/product-category/toys-and-entertainment/toys/
-  0.34 اسباب بازی مناسب پسر ۷ ساله برای افزایش خلاقیت و هوش | بلاگ تخفیفان | https://takhfifan.com/blog/toys-suitable-for-7-year-olds/
 خرید عسل طبیعی
   0.99 خرید عسل طبیعی اصل و خالص | قیمت روز انواع عسل - شاهونی | https://www.shahouni-shop.com/product-category/%d9%85%d8%ad%d8%b5%d9%88%d9%84%d8%a7%d8%aa-%d8%b5%d8%a8%d8%ad%d
   0.98 عسل طبیعی چگونه است؟ راهنمای تشخیص عسل اصل و خرید مطمئن | https://bahalmag.ir/natural-honey-guide/
@@ -1786,10 +1786,10 @@ gained: چیدمان اتاق خواب
   0.26 فیلم آموزش و وبینار آشنایی با سیستم فوق حرفه ای آتی زعفران در بورس | https://chartiran.com/zafaran-ati/
 خرید پسته
   0.97 خرید پسته | قیمت انواع پسته و مغز پسته | شاهونی | https://www.shahouni-shop.com/product-category/%d8%a2%d8%ac%db%8c%d9%84/%d9%be%d8%b3%d8%aa%d9%87/
+  0.99 هشدار در مورد خرید پسته - فال روزانه | https://rtl-automatic.ir/warning-about-buying-pistachios.html
   0.93 خرید پسته فندقی خام تازه | پسته خندان، اقتصادی و بدون نمک | https://www.shahouni-shop.com/product/%d8%ae%d8%b1%db%8c%d8%af-%d9%be%d8%b3%d8%aa%d9%87-%d9%81%d9%86%d8%af%d9%
   0.98 خرید نهال پسته با اصالت 100% + قیمت سال 1405 | https://www.m2bnahal.ir/%D8%A7%D8%B1%D9%82%D8%A7%D9%85-%D9%86%D9%87%D8%A7%D9%84-%D9%BE%D8%B3%D8%AA%D9%87
   0.90 ورود نسل جدید نهال پسته پیوندی به کشور؛ برداشت ۷ تن پسته در هکتار! - خ | https://www.mehrnews.com/news/7041052/%D9%88%D8%B1%D9%88%D8%AF-%D9%86%D8%B3%D9%84-%D8%AC%D8%AF%DB%8C%D8%AF-%D9
-  0.11 روزشماری پسته آمریکایی | https://www.tejaratefarda.com/%D8%A8%D8%AE%D8%B4-%D8%B3%DB%8C%D8%A7%D8%B3%D8%AA-7/3733-%D8%B1%D9%88%D8%B2%D8%B
 خرید چادر مسافرتی
   0.44 روش خرید آنلاین چادر زنانه؟ راهنمای قد، اندام و نوع مراسم | https://bahalmag.ir/chador-zananeh-selection-guide/
   0.78 خرید انواع لوازم کمپینگ و سفر _ تجهیزات حرفه ای سفر و گردشگری | https://www.technolife.com/category/sports-travel/outdoor/camping
@@ -1798,16 +1798,16 @@ gained: چیدمان اتاق خواب
   0.11 خرید و قیمت کوله‌پشتی مدرسه، لپ‌تاپ و مسافرتی بنج BG-3115 | https://janebi.com/product/bange-tera-waterproof-laptop-bag
 قیمت پژو پارس
   0.65 لیست قیمت پژو پارس کارکرده/ ارزان‌ترین پژو پارس در بازار چند؟+ جدول آذ | https://www.eghtesadonline.com/fa/news/2181484/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%
+  0.82 مظنه قیمت پژو پارس کارکرده در بازار+ جدول آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414842/%D9%85%D8%B8%D9%86%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D
   0.53 مقایسه قیمت پژو، پارس مدل 1401 با بازار؛ خرید این خودرو منطقی است؟ | https://khodroshop.ir/available-cars/25838-%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%B
   0.60 مقایسه قیمت پژو پارس ساده مدل 2010-1389 با بازار؛ خرید این خودرو منطقی | https://khodroshop.ir/available-cars/25921-%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%B
   0.09 خرید بیمه بدنه پژو پارس + استعلام قیمت | https://bimeh.com/carbody/peugeotpars
-  0.06 قیمت پژو کارکرده و صفر، قیمت محصولات پژو - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/peugeot/
 قیمت کوییک
   1.00 قیمت کوییک اتومات امروز 12 دی | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%DA%AF%D9%88%DA%AF%D9%84-%D9%86%DB%8C%D9%88%D8%B2-253/1336312-%D9
   0.89 قیمت خودروهای سایپا امروز شنبه ۲۱ آذر ۱۴۰۵/ قیمت کوییک چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148744-%D9%82%DB
+  0.99 جهش قیمت کوییک از ۷۰ میلیون تا دو میلیارد تومان - زومان | https://www.zoomon.ir/car-market/10854-saipa-quik-price-surge-iran/
   0.98 قیمت کوییک اتوماتیک صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/quick/automatic
   0.98 قیمت کوییک دنده‌ای صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/quick/manual
-  0.98 قیمت روز کوییک GX کارخانه و بازار "دوشنبه ۲۳ آذر" | https://khodro45.com/pricing/model-quick-gx/
 قیمت ساینا
   0.99 قیمت ساینا پنجشنبه ۱۳ دی / با ۳۵۰ میلیون ساینا بخرید | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1336540-%D9%82%DB%8C%D9%8
   0.98 قیمت ساینا اتوماتیک صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/saina/automatic
@@ -1817,8 +1817,8 @@ gained: چیدمان اتاق خواب
 قیمت تارا
   0.98 قیمت تارا اتوماتیک صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/tara/automatic
   0.99 افزایش ۷۰ میلیون‌تومانی قیمت تارا اتوماتیک «وی ۴» در بازار - اخبار خود | https://www.donyayekhodro.com/news/260995/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%DB%B7%DB%B0-%D9%85%DB%8C%D9%84
-  0.98 کاهش ۳۰ میلیون‌تومانی قیمت «تارا اتوماتیک وی ۴» در بازار - اخبار خودرو | https://www.donyayekhodro.com/news/260958/%DA%A9%D8%A7%D9%87%D8%B4-%DB%B3%DB%B0-%D9%85%DB%8C%D9%84%DB%8C%D9%88
   0.98 قیمت تارا دنده‌ای صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/tara/manual
+  0.98 کاهش ۳۰ میلیون‌تومانی قیمت «تارا اتوماتیک وی ۴» در بازار - اخبار خودرو | https://www.donyayekhodro.com/news/260958/%DA%A9%D8%A7%D9%87%D8%B4-%DB%B3%DB%B0-%D9%85%DB%8C%D9%84%DB%8C%D9%88
   0.74 کورس قیمتی تارا و ۲۰۷ + جدول قیمت | همیار آی‌تی | https://hamyarit.com/blog/%da%a9%d9%88%d8%b1%d8%b3-%d9%82%db%8c%d9%85%d8%aa%db%8c-%d8%aa%d8%a7%d8%b1%d8%a7-%d9
 قیمت هایما
   0.74 قیمت هایما کارکرده و صفر، قیمت محصولات هایما - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/haima/
@@ -1834,8 +1834,8 @@ gained: چیدمان اتاق خواب
   0.01 قیمت روز ام جی 4 ای وی ایکس پاور | مشخصات فنی |شیپور | https://www.sheypoor.com/catalog-car/mg/4-ev-xpower
 قیمت نیسان آبی
   0.03 داستان متفاوت نیسان آبی در ایران و ژاپن - زومان | https://www.zoomon.ir/world-economy/9986-nissan-junior-history-iran-japan/
-  0.03 نیسان / Nissan - زومیت | https://www.zoomit.ir/nissan/
   0.16 قیمت محصولات نیسان کارخانه و بازار "دوشنبه ۲۳ آذر" - Nissan | https://khodro45.com/pricing/brand-nissan/
+  0.03 نیسان / Nissan - زومیت | https://www.zoomit.ir/nissan/
   0.56 قیمت جدید وانت زامیاد اکستند EX در 1405 و مشخصات نسخه جایگزین نیسان آب | https://khodroshop.ir/news/26407-%D9%82%DB%8C%D9%85%D8%AA-%D8%AC%D8%AF%DB%8C%D8%AF-%D9%88%D8%A7%D9%86%D8%AA-%D
   0.03 خرید و فروش و قیمت روز نیسان | باما | https://bama.ir/car/nissan
 قیمت موتور هوندا
@@ -1843,13 +1843,13 @@ gained: چیدمان اتاق خواب
   0.07 قیمت هوندا کارکرده و صفر، قیمت محصولات هوندا - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/honda/
   0.13 موتورسیکلت هوندا CG و موتور هوندا CDI تفاوت و مشخصات | https://kolahkasket.com/%d9%85%d9%88%d8%aa%d9%88%d8%b1%d8%b3%db%8c%da%a9%d9%84%d8%aa-%d9%87%d9%88%d9%86%d8%af%
   0.89 قیمت محصولات هوندا کارخانه و بازار "دوشنبه ۲۳ آذر" - Honda | https://khodro45.com/pricing/brand-honda/
-  0.79 اجاره موتورسیکلت هوندا کلیک در تهران | قیمت کرایه روزانه | https://www.saadatrent.com/car/honda-click-abs
+  0.65 قیمت روز هوندا وزل کارخانه و بازار "دوشنبه ۲۳ آذر" | https://khodro45.com/pricing/model-honda-vesel/
 شرایط فروش اقساطی خودرو
   0.92 خرید خودرو اقساطی در کاشان؛ شرایط فروش اقساطی خودرو کارکرده و صفر | https://khodroshop.ir/blog/17784-%D8%AE%D8%B1%DB%8C%D8%AF-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%A7%D9%82%D8%B3%D8
   0.98 شرایط فروش خودرو؛ فروش نقد، اقساطی و پیش‌فروش - پدال | https://www.pedal.ir/sales-plans/
   0.96 اقساطی با 500 میلیون خودرو لوکس بخرید | شرایط فروش ای جی 7 پلاس کرمان  | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1336188-%D8%A7%D9%82%D8%B
-  0.98 خرید اقساطی خودرو در سال ۱۴۰۴ | شرایط ایران‌خودرو، سایپا و خصوصی‌ها -  | https://satiakhodro.com/blog/%d8%ae%d8%b1%db%8c%d8%af-%d8%a7%d9%82%d8%b3%d8%a7%d8%b7%db%8c-%d8%ae%d9%88%d8%af%
   0.97 شرایط جدید فروش اقساطی محصولات ایران خودرو/ دنا، سورن پلاس، تارا، پژو  | https://www.eghtesadonline.com/fa/news/2181450/%D8%B4%D8%B1%D8%A7%DB%8C%D8%B7-%D8%AC%D8%AF%DB%8C%D8%AF-%D9%81%
+  0.98 خرید اقساطی خودرو در سال ۱۴۰۴ | شرایط ایران‌خودرو، سایپا و خصوصی‌ها -  | https://satiakhodro.com/blog/%d8%ae%d8%b1%db%8c%d8%af-%d8%a7%d9%82%d8%b3%d8%a7%d8%b7%db%8c-%d8%ae%d9%88%d8%af%
 خلافی خودرو
   0.69 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://borna.news/fa/news/1506388/%D9%86%D8%AD%D9%88%D9%87-%D9%BE%D8%B1%D8%AF%D8%A7%D8%AE%D8%AA-%D8%AE%D9%84%
   0.99 استعلام خلافی خودرو با پلاک + گرفتن خلافی خودرو (رایگان)! | https://khodroshop.ir/khalafikhodro1.html
@@ -1873,7 +1873,7 @@ gained: چیدمان اتاق خواب
   0.85 خرید بیمه شخص ثالث رانا+ استعلام قیمت | https://bimeh.com/thirdparty/runna
   0.90 سنهاب: استعلام بیمه شخص ثالث با پلاک و کد ملی | https://www.azki.com/sanhab
   0.93 خرید بیمه شخص ثالث ال 90 (اقساطی) + محاسبه قیمت | https://www.azki.com/car-insurance/car/l90-third-party-insurance
-  0.98 صفر تا صد بیمه شخص ثالث: بیمه خودرویی که شناخت کافی نسبت به آن ندارید | https://khabarpu.com/rp/1684739138.htm
+  0.91 انتقال بیمه شخص ثالث به پلاک جدید و قوانین جدید انتقال تخفیف بیمه 1405 | https://www.hamrah-mechanic.com/mag/1400-insurance-discounts-transfer/
 گواهینامه رانندگی
   0.88 5 راه پیگیری گواهینامه رانندگی انواع خودرو | https://bimeh.com/mag/driving-license-inquiry/
   0.13 شرایط سنی اخذ گواهینامه رانندگی و جدید ترین سوالات آیین نامه اصلی | https://shayanews.com/fa/news/39643/%D8%B4%D8%B1%D8%A7%DB%8C%D8%B7-%D8%B3%D9%86%DB%8C-%D8%A7%D8%AE%D8%B0-%DA%A
@@ -1900,8 +1900,8 @@ gained: چیدمان اتاق خواب
   0.86 جدیدترین آگهی‌‌های استخدام و کاریابی در تهران | شیپور | https://www.sheypoor.com/s/tehran/jobs
 استخدام نگهبان
   0.98 جدیدترین آگهی‌‌های استخدام در حوزه نگهبان و نیروی حراست در ایران | شیپ | https://www.sheypoor.com/s/iran/security-guard
-  0.18 استخدام شیفت شب در سراسر کشور - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/keyword/%D8%B4%DB%8C%D9%81%D8%AA%20%D8%B4%D8%A8
   0.31 اخبار شورای نگهبان | https://www.ghatreh.com/news/subcat/shnegahban-%D8%B4%D9%88%D8%B1%D8%A7%DB%8C%20%D9%86%DA%AF%D9%87%D8%A8%D8%A7
+  0.18 استخدام شیفت شب در سراسر کشور - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/keyword/%D8%B4%DB%8C%D9%81%D8%AA%20%D8%B4%D8%A8
   0.01 استخدام بازنشسته - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/keyword/%D8%A8%D8%A7%D8%B2%D9%86%D8%B4%D8%B3%D8%AA%D9%87
   0.01 نظر شورای نگهبان درباره آخرین مصوبات مجلس و دولت + جزئیات | https://www.shora-gc.ir/fa/news/11422/%D9%86%D8%B8%D8%B1-%D8%B4%D9%88%D8%B1%D8%A7%DB%8C-%D9%86%DA%AF%D9%87%D8%
 استخدام مدیر فروش
@@ -1921,7 +1921,7 @@ gained: چیدمان اتاق خواب
   0.96 استخدام مدیر منابع انسانی و استخدام کارشناس منابع انسانی | https://karboom.io/jobs/hr-training
   0.97 استخدام کارشناس آموزش و توسعه منابع انسانی در سراسر ایران (آذر 1405) | https://www.irantalent.com/jobs/hr-training
   0.15 آخرین اخبار استخدام | https://vista.ir/l/20/0/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85
-  0.14 استخدام مدیر مالی و استخدام کارشناس مالی | https://karboom.io/jobs/financial-analyst
+  0.01 منابع انسانی چیست؟ معرفی مدیریت منابع انسانی + اهمیت و اهداف | https://yeganehsoft.com/mag/%d9%85%d8%af%db%8c%d8%b1%db%8c%d8%aa-%d9%85%d9%86%d8%a7%d8%a8%d8%b9-%d8%a7%d9%86%d
 استخدام داروساز
   0.96 استخدام داروسازی | فرصت های شغلی دکتر داروساز (آذر 1405) | https://www.irantalent.com/jobs/pharmacist
   0.93 ۲۶ – استخدام ایران | https://tabletvitrin.ir/tag/%db%b2%db%b6/
@@ -1953,45 +1953,45 @@ gained: چیدمان اتاق خواب
   0.63 آگهی استخدام کارآموزی | https://karboom.io/jobs/intern
   0.22 استخدام ایران – آگهی کار ایران | https://tabletvitrin.ir/
 رزومه انگلیسی
+  0.92 رزومه ساز آنلاین - ساخت رزومه حرفه ای و رایگان | جاب‌ویژن | https://jobvision.ir/landing/cv-maker
   0.28 سفارش ساخت رزومه - طراحی رزومه شرکت و شخصی حرفه ای | https://www.karlancer.com/hire/resume-writing
   0.01 بهترین ابزارهای ساخت رزومه مبتنی بر هوش مصنوعی | https://vebeet.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%a7%d8%a8%d8%b2%d8%a7%d8%b1%d9%87%d8%a7%db%8c-%d8%b
   0.90 رزومه ساز آنلاین | ساخت رزومه رایگان و حرفه ای | ایران تلنت | https://www.irantalent.com/cv
   0.19 راهنمای جامع رزومه نویسی برای کارجویان | جاب ویژن | https://jobvision.ir/blog/compelet-guide-to-write-a-resume/
-  0.04 ساخت رزومه با رزومه ساز آنلاین | کاربوم | https://karboom.io/cv-builder
 حقوق برنامه نویس در ایران
   0.55 حقوق برنامه‌ نویس فرانت اند | https://khabarpu.com/rp/1736602141-frontend-developer-rights.htm
   0.09 استخدام برنامه نویس در برترین شرکت های ایران (آذر 1405) | https://www.irantalent.com/jobs/programmer
   0.03 استخدام برنامه نویس پایتون در خارج-از-ایران (آذر 1405) | https://www.irantalent.com/jobs/python-developer-jobs-in-outside-of-iran
   0.01 انجام و سفارش پروژه برنامه نویسی، استخدام برنامه نویس | https://www.karlancer.com/programming
-  0.07 درآمد برنامه نویسی بیشتر است یا طراحی سایت؟ در ایران و جهان | https://www.karlancer.com/blog/programming-vs-webdesign-income/
+  0.00 استخدام برنامه نویس پایتون - سفارش پروژه پایتون | https://www.karlancer.com/hire/python
 آموزش جاوا
   0.90 مقالات مرجع آموزش جاوا اسکریپت | https://javascript.ir/blog
   0.99 آموزش جاوا از مقدماتی تا پیشرفته کاربردی؛ برنامه‌نویسی Java | https://maktabkhooneh.org/learn/java/
-  0.87 معرفی مدرسین مرجع آموزش جاوا اسکریپت | https://javascript.ir/masters
   0.97 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
+  0.87 معرفی مدرسین مرجع آموزش جاوا اسکریپت | https://javascript.ir/masters
   0.97 دوره رایگان آموزش جاوا بهمراه 20 تمرین واقعی - دانشجویار | https://www.daneshjooyar.com/java-training/
 آموزش سی پلاس پلاس
   0.99 آموزش C++ | دوره‌های سی پلاس پلاس از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/c-plus-plus/
   0.03 مقالات آموزش تعمیرات آیفون ۶ پلاس اپل - موبایل کمک | https://mobilekomak.com/howto/category/fix/phone/apple-iphone-repair/iphone-6-plus/
   0.03 مقالات آموزش تعمیرات آیفون ۷ پلاس اپل - موبایل کمک | https://mobilekomak.com/howto/category/fix/phone/apple-iphone-repair/iphone-7-plus/
   0.05 کامپایلر آنلاین سی پلاس پلاس چیست؟ | شبکه | https://www.shabakeh-mag.com/workshop/21512/%DA%A9%D8%A7%D9%85%D9%BE%D8%A7%DB%8C%D9%84%D8%B1-%D8%A2%D9%86%D9%8
-  0.00 دنا پلاس؛ مشخصات کامل + آپشن ها + معایب و مقایسه ماشین دنا پلاس | https://bimeh.com/mag/dena-plus/
+  0.00 باطری بیسیم کنوود 3308PLUS پلاس - ایلان بیسیم | https://elanbisim.com/product/%d8%a8%d8%a7%d8%b7%d8%b1%db%8c-%d8%a8%db%8c%d8%b3%db%8c%d9%85-%da%a9%d9%86%d9%88
 آموزش گولنگ
   0.98 آموزش گولنگ | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/golang/
   0.99 دوره آموزش گولنگ (Golang) | یادگیری پروژه‌محور زبان Go - دانشجویار | https://www.daneshjooyar.com/golang-course/
+  0.99 دوره آموزش زبان GO گولنگ (Golang) پروژه‌محور | https://sabzlearn.ir/course/golang/
   0.10 خرید هاست و سرور گولنگ (go) با بالاترین سرعت - پارس‌پک | https://parspack.com/paas/golang
-  0.03 هاست ابری گولنگ ساعتی | خرید هاست Golang - لیارا | https://liara.ir/landing/%D9%87%D8%A7%D8%B3%D8%AA-%DA%AF%D9%88%D9%84%D9%86%DA%AF-golang/
   0.98 آموزش برنامه نویسی گولنگ از شروع یادگیری تا استخدام ‏| Quera | https://quera.org/college/landpage/14961/golang
 آموزش کاتلین
   0.95 دوره رایگان آموزش کاتلین 2025 (ورود به برنامه نویسی موبایل) بهمراه جزو | https://www.daneshjooyar.com/learning-kotlin/
+  0.99 دوره آموزش برنامه نویسی کاتلین Kotlin مقدماتی تا پیشرفته | https://sabzlearn.ir/course/kotlin/
   0.87 کتاب کاتلین 2025 به صورت PDF (آموزش Kotlin) - دانشجویار | https://www.daneshjooyar.com/kotlin-book/
   0.97 آموزش اصول SOLID در کاتلین | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A7%D8%B5%D9%88%D9%84-solid-%D8%AF%D8%B1
   0.99 آموزش مقدماتی اندروید با کاتلین | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%85%D9%82%D8%AF%D9%85%D8%A7%D8%AA%DB%8C-
-  0.91 آموزش Kotlin | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/kotlin/
 آموزش پی اچ پی
   0.21 آموزش تعمیر سرور اچ پی در محل + نکات مهم - ماهان شبکه ایرانیان | https://mahanshabake.com/hp-server-repair-on-site/
-  0.76 اچ پی | https://janebi.com/brands/hp
   0.00 کیهان سرور - قیمت سرور hp - خرید سرور اچ پی G10 - سرور اچ پی - کیهان س | https://keyhanserver.com/
+  0.76 اچ پی | https://janebi.com/brands/hp
   0.06 اچ پی HP | اخبار، مقالات و ویدیوها - زومیت | https://www.zoomit.ir/hp/
   0.00 خرید سرور اچ پی - کیهان سرور - قیمت سرور hp - خرید سرور اچ پی G10 - سر | https://keyhanserver.com/%D8%AE%D8%B1%DB%8C%D8%AF-%D8%B3%D8%B1%D9%88%D8%B1-%D8%A7%DA%86-%D9%BE%DB%8C-2/
 آموزش لاراول
@@ -2001,11 +2001,11 @@ gained: چیدمان اتاق خواب
   0.97 دوره آموزش لاراول 9 و تغییرات Laravel 10 با 2 پروژه عملی - دانشجویار | https://www.daneshjooyar.com/laravel9/
   0.98 آموزش برنامه نویسی لاراول از شروع یادگیری تا استخدام ‏| Quera | https://quera.org/college/landpage/7615/laravel
 آموزش جنگو
-  1.00 آموزش جنگو برای مبتدیان | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%AC%D9%86%DA%AF%D9%88-%D8%A8%D8%B1%D8%A7%DB
   0.98 آموزش جنگو | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/django/
+  1.00 آموزش جنگو برای مبتدیان | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%AC%D9%86%DA%AF%D9%88-%D8%A8%D8%B1%D8%A7%DB
   0.99 دوره رایگان آموزش جنگو (Django) | شروعی حرفه‌ای همراه با پروژه‌های واق | https://www.daneshjooyar.com/free-django-training/
+  0.97 آموزش برنامه نویسی جنگو (Django) صفر تا صد + پروژه محور ‏| Quera | https://quera.org/college/landpage/6091/django
   0.98 آموزش Django ( جنگو ) از صفر | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-django-(-%D8%AC%D9%86%DA%AF%D9%88-)-%D8%A7%D8%
-  0.91 آموزش دیپلوی پروژه جنگو - دانشجویار | https://www.daneshjooyar.com/django-project-deploying-training/
 آموزش نود جی اس
   0.99 دوره آموزش Node JS | یادگیری جامع و پروژه‌محور نود جی اس - دانشجویار | https://www.daneshjooyar.com/node-js/
   0.03 هاست ابری نود جی اس ساعتی | خرید هاست NodeJS - لیارا | https://liara.ir/landing/%D9%87%D8%A7%D8%B3%D8%AA-%D9%86%D9%88%D8%AF-%D8%AC%DB%8C-%D8%A7%D8%B3-node/
@@ -2014,28 +2014,28 @@ gained: چیدمان اتاق خواب
   0.93 دوره های آموزشی | https://javascript.ir/courses?categories=%D9%86%D9%88%D8%AF+%D8%AC%DB%8C+%D8%A7%D8%B3
 آموزش تایپ اسکریپت
   0.99 دوره آموزش تایپ اسکریپت (Typescript) جامع و کاربردی - دانشجویار | https://www.daneshjooyar.com/typescript-training/
+  1.00 آموزش برنامه نویسی تایپ اسکریپت به همراه پروژه عملی ‏| Quera | https://quera.org/college/landpage/13017/typescript
   0.99 آموزش تایپ‌اسکریپت با پروژه توسعه فردی | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%AA%D8%A7%DB%8C%D9%BE%E2%80%8C-%D8%A7%D8%B3
   0.88 جاوا اسکریپت یا تایپ اسکریپت؟ | https://javascript.ir/blog/javascript/%D8%AC%D8%A7%D9%88%D8%A7-%D8%A7%D8%B3%DA%A9%D8%B1%DB%8C%D9%BE%D8%AA-%DB%
-  1.00 آموزش برنامه نویسی تایپ اسکریپت به همراه پروژه عملی ‏| Quera | https://quera.org/college/landpage/13017/typescript
   0.97 آموزش Type Script از مقدماتی تا پیشرفته | https://toplearn.com/courses/web-design/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-type-script-%D8%A7%D8%B2-%D9%85%D9%82%D
 آموزش اچ تی ام ال
   0.94 آموزش تگ های مهم و ضروری HTML (اچ تی ام ال) برای طراحی وبسایت | https://vebeet.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d8%aa%da%af-%d9%87%d8%a7%db%8c-%d9%85%d9%87%d9%85-%d9%88-%d
   0.01 محصولات برند ام دی اچ ال | https://janebi.com/brands/mdhl
   0.41 آموزش ساخت تب با استفاده از HTML و CSS | https://vebeet.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d8%b3%d8%a7%d8%ae%d8%aa-%d8%aa%d8%a8-%d8%a8%d8%a7-%d8%a7%d8
   0.67 دانلود کتاب آموزش زبان XHTML اثر بهنام حسن پور | https://www.ketabnak.com/book/20402/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B2%D8%A8%D8%A7%D9%86-XHTML
-  0.00 ورود به سایت سامانه LTMS ضمن خدمت فرهنگیان ltms.medu.ir+راهنما و اخبار | https://khabarpu.com/s/www.ltms.medu.ir.htm
+  0.97 آموزش HTML و CSS؛ طراحی صفحات وب از مقدماتی تا پیشرفته | https://maktabkhooneh.org/learn/html-css/
 آموزش یادگیری ماشین
   0.99 مسیر آموزش یادگیری ماشین؛ مقدماتی تا جامپ ‏| Quera | https://quera.org/college/landpage/machine-learning
   0.99 دوره ماشین لرنینگ: آموزش یادگیری ماشین ‏| Quera | https://quera.org/college/landpage/9516/advanced-machine-learning
   1.00 آموزش ماشین لرنینگ؛ دوره جامع یادگیری ماشین | https://maktabkhooneh.org/learn/machine-learning/
-  0.91 یادگیری ماشین هوش مصنوعی و آینده آموزش | تلویزیون همشهری | https://www.hamshahri.ir/video/9d05d391-e778-4930-8dc2-8c89654d10ca
   0.13 طرز کار امنیت سایبری یادگیری ماشین - اکوموتیو | https://ecomotive.ir/1401/04/05/machine-learning-cybersecurity-2/
+  0.91 یادگیری ماشین هوش مصنوعی و آینده آموزش | تلویزیون همشهری | https://www.hamshahri.ir/video/9d05d391-e778-4930-8dc2-8c89654d10ca
 آموزش علم داده
   0.98 آموزش علم داده | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/data-science/
   0.99 آموزش علم داده با پایتون برای ورود به بازار کار + مدرک معتبر | سکان آک | https://sokanacademy.com/career-path/become-a-data-scientist
+  0.32 سؤالات و پاسخ‌های برتر مصاحبه‌ علم داده – انگلیسی برای همه | https://english4all.ir/%d8%b3%d8%a4%d8%a7%d9%84%d8%a7%d8%aa-%d9%88-%d9%be%d8%a7%d8%b3%d8%ae%d9%87%d8%a7%db%8c-
+  0.91 آموزش هوش مصنوعی و علم داده | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/ai-data-science/
   0.34 چگونه بدون پیش‌زمینه برنامه‌نویسی، یادگیری هوش مصنوعی و علم داده را آغ | https://vebeet.com/%da%86%da%af%d9%88%d9%86%d9%87-%d8%a8%d8%af%d9%88%d9%86-%d9%be%db%8c%d8%b4-%d8%b2%d9%85%db%
-  0.61 متخصص یادگیری ماشین و علم داده (2024) | https://7learn.com/course/data-science-expert
-  0.99 علم داده | Data Science | سکان آکادمی | https://sokanacademy.com/learn-it-all/data-science
 آموزش اتوکد
   0.99 دوره رایگان آموزش اتوکد (AutoCAD) مقدماتی + تمرین عملی - دانشجویار | https://www.daneshjooyar.com/free-autocad/
   0.75 آموزش کاربردی و پروژه محور طراحی پلان منزل مسکونی با اتوکد | https://www.daneshjooyar.com/residential-home-plan-design-with-autocad/
@@ -2050,16 +2050,16 @@ gained: چیدمان اتاق خواب
   0.00 نمونه کار طراحی جلد کتاب | https://www.karlancer.com/worksample/%D8%B7%D8%B1%D8%A7%D8%AD%DB%8C-%D8%AC%D9%84%D8%AF-%DA%A9%D8%AA%D8%A7%D8%A
 آموزش پریمیر
   0.99 دوره آموزش پریمیر رایگان | شروع یادگیری Premiere از صفر - دانشجویار | https://www.daneshjooyar.com/free-premiere/
+  1.00 دوره جامع آموزش تدوین با پریمیر Adobe Premiere Pro | https://sabzlearn.ir/course/adobe-premiere-pro/
+  0.87 زمان یادگیری پریمیر چقدر است؟ (مسیر یادگیری پریمیر) - دانلود کده | https://downloadkade.com/archives/36345/%D8%B2%D9%85%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%DA%AF%DB%8C%D8%B1%DB%8C-%D
   0.96 آموزش مقدماتی نرم افزار پریمیر پرو 2022 | https://learnby.ir/courses/%DA%AF%D8%B1%D8%A7%D9%81%DB%8C%DA%A9/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%85%D9%82%D8
   0.99 آموزش پیشرفته پریمیر(به همراه 4 پروژه عملی) | https://learnby.ir/courses/%DA%AF%D8%B1%D8%A7%D9%81%DB%8C%DA%A9/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%BE%DB%8C%D8
-  0.38 مخزن ودره | مرجع آموزش و دانلود پروژه افترافکت - پریمیر - فتوشاپ | https://vedere.ir/
-  0.80 دانلود رایگان نرم افزار پریمیر نسخه 2026 - برای ویندوز - دانشجویار | https://www.daneshjooyar.com/download-premiere/
 آموزش حسابداری
   0.68 آموزشگاه حسابداری فردیس - بهترین کلاس آموزش حسابداری در فردیس | بهترین | https://behtarino.com/r/%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DA%AF%D8%A7%D9%87-%D8%AD%D8%B3%D8%A7%D8%A8%D8%AF%D8%A7%
   0.80 آموزش حسابداری در کرج؛ دوره‌های کاربردی | آکوفیدار | https://acofidarnovin.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4%da%af%d8%a7%d9%87-%d8%ad%d8%b3%d8%a7%d8%a8%d8%af%d8%a
   0.93 آموزش حسابداری جامع – دانشگاه صنعتی کرمانشاه | https://kut.ac.ir/introducing-dr-deniz-zeynep-2/
+  0.83 دانشنامه یون | آموزش حسابداری و مالیات کسب‌وکارها | https://yon.ir/knowledge
   0.96 آموزش مالی و حسابداری | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/financial-accounting/
-  0.96 دوره آموزش اصول حسابداری ۱ - یادگیری حسابداری مقدماتی - دانشجویار | https://www.daneshjooyar.com/principles-of-accounting/
 آموزش سئو سایت
   0.99 آموزش سئو سایت در سال 2018 | https://hamyarwp.com/newseo/
   1.00 آموزش سئو سایت Archives - سایت های وب | https://zist110.ir/category/seo-tutorial/
@@ -2071,7 +2071,7 @@ gained: چیدمان اتاق خواب
   0.99 آموزش دیجیتال مارکتینگ | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/digital-marketing/
   0.93 آموزش دیجیتال مارکتینگ در مشهد + فرصت کارآموزی و استخدام | https://rayapars.ir/digital-marketing
   0.99 آموزش دیجیتال مارکتینگ و تکنیک های نوین بازاریابی از طریق اینترنت | https://www.web24.ir/cat/3/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84-%D9%85%D8
-  0.98 آموزش اصول دیجیتال مارکتینگ | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/principles-digital-marketing/
+  1.00 دوره آموزش جامع دیجیتال مارکتینگ | https://sabzlearn.ir/course/digital-marketing/
 آموزش بلاکچین
   0.09 نقش بلاکچین در افزایش امنیت داده‌های کاربران در وب‌سایت‌ها | https://vebeet.com/%d9%86%d9%82%d8%b4-%d8%a8%d9%84%d8%a7%da%a9%da%86%db%8c%d9%86-%d8%af%d8%b1-%d8%a7%d9%81%d8%
   0.97 آموزش برنامه‌ نویسی بلاک‌چین در Asp.Net Core | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87%E2%80%8C-
@@ -2081,9 +2081,9 @@ gained: چیدمان اتاق خواب
 درمان جوش صورت
   0.99 درمان جوش صورت و آشنایی با روش‌های آن - کلینیک تخصصی پوست مو زیبایی آر | https://clinicarad.ir/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%ac%d9%88%d8%b4-%d8%b5%d9%88%d8%b1%d8%aa-%d9%88-%d8%a2
   0.98 درمان جوش صورت در دوران بلوغ - مواد غذایی OAB | https://oab.ir/blog/teen-acne-treatment/
+  0.05 جوش زدن در دوران بارداری | https://www.beytoote.com/wedlock/bardari/pimples8-during-pregnancy.html
   0.84 بهترین ماسک های صورت برای درمان جوش - نماشا | https://www.namasha.com/v/2XeSfVHK
   0.96 بهترین ماسک های صورت برای درمان جوش - کلینیک بین المللی پوست و مو زیبا | https://cliniczafaranieh.ir/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%d8%a7%d8%b3%da%a9-%d9%87%d8%a7%db%8c-%
-  0.92 درمان جوش های صورت در ایام نوروز با این میوه - مواد غذایی OAB | https://oab.ir/blog/nowruz-pimple-fruit-remedy/
 درمان سینوزیت
   1.00 درمان سینوزیت؛ ۵ روش خانگی + جدیدترین درمان‌ های پزشکی | https://www.darmankade.com/blog/sinusitis-treatment/
   1.00 درمان سینوزیت مزمن با اندوسکوپی سینوس؛ مزایا، مراحل و بهبود کیفیت زندگ | https://drhosnani.com/sinusite.php
@@ -2098,10 +2098,10 @@ gained: چیدمان اتاق خواب
   0.48 باسیلوس کواگولانس چیست؟ کاربرد در درمان اسهال، نفخ و روده | دارویاب | https://www.darooyab.ir/G-4952/Bacillus-Coagulans
 درمان آلرژی فصلی
   0.89 آلرژی‌های فصلی | https://www.ninisite.com/article/21/%D8%A7%D9%93%D9%84%D8%B1%DA%98%DB%8C%D9%87%D8%A7%DB%8C-%D9%81%D8%B5%D9%84%
-  0.44 کارشناسان تفاوت علائم آلرژی فصلی و ویروس کرونا را برجسته می‌کنند - دین | https://dinu.ir/%d8%aa%d9%81%d8%a7%d9%88%d8%aa-%d8%b9%d9%84%d8%a7%d8%a6%d9%85-%d8%a2%d9%84%d8%b1%da%98%db%8c-%
   0.12 بهترین متخصص آلرژی مشهد (دکتر حساسیت) + شماره و آدرس - بهترین دکتر | https://behtarindoctor.ir/%d9%85%d8%b4%d9%87%d8%af/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%af%da%a9%d8%aa%d8%
+  0.44 کارشناسان تفاوت علائم آلرژی فصلی و ویروس کرونا را برجسته می‌کنند - دین | https://dinu.ir/%d8%aa%d9%81%d8%a7%d9%88%d8%aa-%d8%b9%d9%84%d8%a7%d8%a6%d9%85-%d8%a2%d9%84%d8%b1%da%98%db%8c-%
   0.05 آلرژی در کودکان و راههای درمان آن | https://www.ninisite.com/article/437/%D8%A7%D9%93%D9%84%D8%B1%DA%98%DB%8C-%D8%AF%D8%B1-%DA%A9%D9%88%D8%AF%DA%A
-  0.48 خرید کتاب مبارزه با آلرژی با علم گروه خونی OAB | https://oab.ir/product/book-fighting-allergies-blood-type/
+  0.02 بهترین متخصص آلرژی اصفهان (دکتر حساسیت) + شماره و آدرس - بهترین دکتر | https://behtarindoctor.ir/%d8%a7%d8%b5%d9%81%d9%87%d8%a7%d9%86/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%af%da%
 درمان واریس
   0.92 درمان واریس با حلقه های گوجه فرنگی - مواد غذایی OAB | https://oab.ir/blog/tomato-slices-for-varicose-veins/
   0.81 شاه بلوط هندی؛ گیاه دارویی برای درمان واریس و نارسایی وریدی | دارویاب | https://www.darooyab.ir/G-3565/Aesculus-hippocastanum
@@ -2117,9 +2117,9 @@ gained: چیدمان اتاق خواب
 درمان کبد چرب
   0.92 تاثیر مانجارو، اسپارتینا و زیکورپا بر درمان کبد چرب | https://doctorvaghefi.com/tirzepatide-fatty-liver-treatment/
   0.97 کبد چرب چیست؛ علائم کبد چرب در زنان و مردان + ۱۰ راه درمان | https://takhfifan.com/blog/what-is-fatty-liver/
+  0.22 خواص قهوه برای کبد | تأثیر قهوه بر کبد چرب و سیروز | https://mashacoffee.ir/coffee-benefits-for-liver/
   0.59 برای کبد چرب چی بخوریم و چی نخوریم؟ | بلاگ تخفیفان | https://takhfifan.com/blog/useful-food-fatty-liver/
   0.84 ویتامین C و E، مناسب برای کبد چرب - مواد غذایی OAB | https://oab.ir/blog/vitamins-c-e-for-fatty-liver/
-  0.90 عوامل ابتلا به کبد چرب چیست؟ - مواد غذایی OAB | https://oab.ir/blog/fatty-liver-causes/
 درمان سنگ کلیه
   1.00 درمان سنگ کلیه (طب سنتی) | https://oab.ir/blog/traditional-kidney-stone-treatment/
   0.98 درمان‌ های غیرجراحی برای سنگ کلیه - بهترین دکتر | https://behtarindoctor.ir/blog/non-surgical-treatments-for-kidney-stones/
@@ -2158,8 +2158,8 @@ gained: چیدمان اتاق خواب
   0.01 انواع بیماری‌های قلبی+ علائم، درمان و پیشگیری - روان‌درمان | https://ravandarman.com/blog/heart-diseases/
 علائم آنفولانزا
   0.45 آنفولانزا در بارداری؛ خطر برای جنین، علائم، دارو + درمان | https://www.darmankade.com/blog/flu-during-pregnancy/
-  0.98 آنفولانزا در کودکان چگونه است؟ علائم خطر، درمان و پیشگیری | https://www.darmankade.com/blog/flu-in-children/
   0.80 افزایش چشمگیر موارد آنفولانزا در ایران؛ کدام استان‌ها بیشتر درگیرند؟ | https://namnak.com/influenza-outbreak-iran.p126422
+  0.98 آنفولانزا در کودکان چگونه است؟ علائم خطر، درمان و پیشگیری | https://www.darmankade.com/blog/flu-in-children/
   0.86 تفاوت سرماخوردگی و آنفولانزا - مواد غذایی OAB | https://oab.ir/blog/cold-vs-flu/
   0.04 مصرف خودسرانه آنتی‌بیوتیک و کورتون در روزهای نخست آنفولانزا ممنوع | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-5/1878447-%D9%85%D8%B5%D8%B1
 علائم افسردگی
@@ -2191,13 +2191,13 @@ gained: چیدمان اتاق خواب
   0.73 خواص دمنوش زرشک و عناب | طرز تهیه، زمان مصرف و عوارض | https://www.shahouni-shop.com/barberry-jujube-tea-benefits/
   0.94 خواص و فواید زعفران + آموزش درست کردن دمنوش زعفران و فواید این دمنوش | https://kashmarsalam.ir/saffron/
   0.39 دمنوش قاشقی دکتر بیز - گانودرما بیز | https://ganudermabiz.ir/product/%d8%af%d9%85%d9%86%d9%88%d8%b4-%d9%82%d8%a7%d8%b4%d9%82%db%8c-%d8%af%da%a9%d8%
-  0.84 ۶ نکته کاربردی برای سفارش پک دمنوش تبلیغاتی | https://vebeet.com/%d8%b3%d9%81%d8%a7%d8%b1%d8%b4-%d9%be%da%a9-%d8%af%d9%85%d9%86%d9%88%d8%b4-%d8%aa%d8%a8%d9%
+  0.57 نکات شگفت انگیز درباره انواع دمنوش ☕ | https://bahalmag.ir/%D9%86%DA%A9%D8%A7%D8%AA-%D8%B4%DA%AF%D9%81%D8%AA-%D8%A7%D9%86%DA%AF%DB%8C%D8%B2-%D8%AF%D8
 متخصص قلب
   0.84 لیست بهترین متخصص قلب و عروق در اهواز | https://www.darmankade.com/b/Ahvaz/cardiologist/
   0.79 بهترین دکتر متخصص متخصص قلب و عروق در زنجان | رزرو نوبت | https://www.darmankade.com/b/Zanjan/cardiologist/
+  0.96 دکتر متخصص قلب و عروق، بهترین پزشکان قلب و عروق | پذیرش24 | https://www.paziresh24.com/s/ir/cardiovascular/
   0.89 لیست بهترین دکتر متخصص قلب و عروق (کاردیولوژی) تهران | https://nobat.ir/find/city-1/c-5/
   0.81 دکتر مریم پاکرو متخصص قلب در تهران + آدرس و تلفن | https://roobera.com/dr/46544/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%B1%DB%8C%D9%85-%D9%BE%D8%A7%DA%A9%D8%B1%D9%88/
-  0.65 نوبت از دکتر مریم علاسوند، متخصص قلب و عروق اهواز | https://doctor-yab.ir/Search/25202/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%B1%DB%8C%D9%85-%D8%B9%D9%84%D8%A7%D8%B3%
 دندانپزشک خوب
   0.88 دندانپزشک خوب در تهران | لیست بهترین دندانپزشکان تهران - دکتریاب | https://doctor-yab.ir/Search/City-7/Takhasos-14/
   0.22 لیست بهترین دکتر متخصص دندانپزشک در اهواز | https://www.darmankade.com/b/Ahvaz/dentist/
@@ -2207,15 +2207,15 @@ gained: چیدمان اتاق خواب
 داروخانه شبانه روزی
   0.99 بله | کانال داروخانه شبانه روزی دکتر اسکافی | https://ble.ir/dr_eskafi_pharmacy
   0.97 10 بهترین داروخانه در نزدیک من | بهترینو - آذر 1405 | https://behtarino.com/r/%D8%AF%D8%A7%D8%B1%D9%88%D8%AE%D8%A7%D9%86%D9%87
+  0.01 داروخانه‌های طرف قرارداد با بیمه ایران در شیراز | فکر آزاد | https://fekrazadeh.ir/iran-pharmacy-shiraz/
+  0.01 داروخانه‌های طرف قرارداد با بیمه ایران در تبریز | فکر آزاد | https://fekrazadeh.ir/iran-pharmacy-tabriz/
   0.00 چگونه تکنسین داروخانه شویم؟ | https://khabarpu.com/rp/1690786301.htm
-  0.76 لیست داروخانه‌های عرضه‌کننده انسولین در ایران - مجله دکتریاب | https://blog.doctor-yab.ir/endocrinologist/%d9%84%db%8c%d8%b3%d8%aa-%d8%af%d8%a7%d8%b1%d9%88%d8%ae%d8%a7%d9%86
-  0.00 الو آرمان ۱۵ دی ۱۴۰۳ - روزنامه آرمان امروز | https://armandaily.ir/%d8%a7%d9%84%d9%88-%d8%a2%d8%b1%d9%85%d8%a7%d9%86-15-%d8%af%db%8c-1403/
 کتاب موفقیت
   0.98 کتاب‌های موفقیت و خودسازی | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D9%88%D9%81%D9%82%DB%8C%D8%AA-%D8%AE%D9%88%D8%AF%D8
   0.87 خرید و دانلود کتاب‌های انگیزشی، موفقیت و خودیاری + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D9%88%D9%81%D9%82%DB%8C%D8%AA-%D9%88-%D8%AE%D9%8
   0.79 خرید و دانلود کتاب‌های صوتی موفقیت و خودیاری + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AA%D9%88%D8%B3%D8%B9%D9%87-%D9%81%D8%B1%D8%AF%DB%8C
   0.84 کتاب صوتی موفقیت درون گراها اثر نانسی آنکوویتز | کتابراه | https://ketabrah.com/audiobook/109392-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B5%D9%88%D8%AA%DB%8C-%D9%85%D9%88%D9%81%D9%
-  0.78 خوانشی تازه‌ از موفقیت در نشست بازاندیشی کتاب «تأملاتی برای انسان فانی | https://khouzestan.iqna.ir/fa/news/4356966/%D8%AE%D9%88%D8%A7%D9%86%D8%B4%DB%8C-%D8%AA%D8%A7%D8%B2%D9%87%E2%80
+  0.88 کتاب تنها راز موفقیت، دوام آوردن اثر مارک یارنل | ایران کتاب | https://www.iranketab.ir/book/18947-your-first-year-in-network-marketing
 کتاب شعر نو
   0.94 خرید و دانلود کتاب‌های شعر نو + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B4%D8%B9%D8%B1-%D9%86%D9%88
   0.99 دانلود کتاب‌های شعر نو فارسی | https://www.ketabnak.com/cat/115/%D8%B4%D8%B9%D8%B1-%D9%86%D9%88-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C
@@ -2247,11 +2247,11 @@ gained: چیدمان اتاق خواب
   1.00 دانلود کتاب‌های آموزش زبان | https://www.ketabnak.com/cat/391/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B2%D8%A8%D8%A7%D9%86
   0.86 دانلود کتاب آموزش زبان XHTML اثر بهنام حسن پور | https://www.ketabnak.com/book/20402/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B2%D8%A8%D8%A7%D9%86-XHTML
 کتاب داستان کوتاه
+  0.98 کتاب های داستان کوتاه خارجی | دانلود کتاب های داستان کوتاه خارجی | https://fidibo.com/ebooks/story-foreign-short-story
   0.97 خرید و دانلود کتاب‌های داستان کوتاه + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%DA%A9%D9%88%D8%AA
   0.99 کتاب داستان کوتاه اثر یان رید با ترجمه فرزانه طاهری از نشر مرکز | کتاب | https://ketabrah.com/book/107406-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%DA%A9%D9%88%D8
   1.00 داستان کوتاه | ایران کتاب | https://www.iranketab.ir/tag/356-short-story
   0.81 خرید کتاب‌های داستان کوتاه خارجی در دسته‌بندی ادبیات | https://www.30book.com/category/btf-1-3-55/%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%DA%A9%D9%88%D8%AA%D8%A7%D9%87
-  0.83 خرید کتاب‌های داستان کوتاه ایرانی در دسته‌بندی ادبیات | https://www.30book.com/category/btf-1-3-30/%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%DA%A9%D9%88%D8%AA%D8%A7%D9%87
 کتاب علمی تخیلی
   0.68 جایزه ی بهترین کتاب علمی تخیلی گودریدز | ایران کتاب | https://www.iranketab.ir/tag/412-goodreads-choice-award-for-science-fiction
   1.00 دانلود کتاب‌های علمی تخیلی | https://www.ketabnak.com/cat/1048/%D8%B9%D9%84%D9%85%DB%8C-%D8%AA%D8%AE%DB%8C%D9%84%DB%8C
@@ -2263,13 +2263,13 @@ gained: چیدمان اتاق خواب
   0.97 شاهنامه فردوسی (2جلدی) | https://book.donya-e-eqtesad.com/book/10257/%D8%B4%D8%A7%D9%87%D9%86%D8%A7%D9%85%D9%87-%D9%81%D8%B1%D8%AF%D9%8
   0.94 شاهنامه فردوسی (قابدار) | https://book.donya-e-eqtesad.com/book/10276/%D8%B4%D8%A7%D9%87%D9%86%D8%A7%D9%85%D9%87-%D9%81%D8%B1%D8%AF%D9%8
   0.86 مروری بر روش‌های تربیت حماسی در شاهنامه فردوسی | https://isfahan.iqna.ir/fa/news/4353077/%D9%85%D8%B1%D9%88%D8%B1%DB%8C-%D8%A8%D8%B1-%D8%B1%D9%88%D8%B4%E2%80%8
-  0.85 از خدای‌نامه تا شاهنامه فردوسی؛ چرا مقدمه شاهنامه ابومنصوری مهم است؟ | https://golvani.ir/1405/07/%da%86%d8%b1%d8%a7-%d9%85%d9%82%d8%af%d9%85%d9%87-%d8%b4%d8%a7%d9%87%d9%86%d8%a7%d9
+  0.98 شاهنامه فردوسی؛ حماسه ملی و راه آشنایی با متن | https://sheroadab.ir/post/1610
 گلستان سعدی
   0.89 16 حکایت از گلستان سعدی به زبان ساده؛ کوتاه و زیبا از باب اول تا هشتم | https://namnak.com/saadi-golestan-stories.p126301
   0.99 گلستان سعدی خوارزمی | https://book.donya-e-eqtesad.com/book/10025/%DA%AF%D9%84%D8%B3%D8%AA%D8%A7%D9%86-%D8%B3%D8%B9%D8%AF%DB%8C-%D8%
   0.94 ۵۲ حکایت کوتاه از گلستان سعدی به زبان ساده با معنی برای کودکان | https://setare.com/fa/news/17197/%db%b4%db%b0-%d8%ad%da%a9%d8%a7%db%8c%d8%aa-%d8%a7%d8%b2-%da%af%d9%84%d8%b3%d
-  0.73 سعدی؛ جهان‌گردی که جهان را در کلمات خلاصه کرد | https://isfahan.iqna.ir/fa/news/4347842/%D8%B3%D8%B9%D8%AF%DB%8C-%D8%AC%D9%87%D8%A7%D9%86%E2%80%8C%DA%AF%D8%B1
-  0.12 جنگ و صلح در منظومه فکری سعدی | https://isfahan.iqna.ir/fa/news/4347793/%D8%AC%D9%86%DA%AF-%D9%88-%D8%B5%D9%84%D8%AD-%D8%AF%D8%B1-%D9%85%D9%86
+  0.66 مثل های انگلیسی و معادل های آن در گلستان سعدی | https://press.ui.ac.ir/book_272.html
+  0.87 داستان نرود میخ آهنین بر سنگ و حکایت پند لقمان حکیم از گلستان سعدی چیس | https://inteen.ir/%d8%af%d8%a7%d8%b3%d8%aa%d8%a7%d9%86-%d9%86%d8%b1%d9%88%d8%af-%d9%85%db%8c%d8%ae-%d8%a2%d9%8
 مثنوی معنوی
   1.00 دانلود کتاب مثنوی معنوی مولانا | https://taaghche.com/book/27662/%D9%85%D8%AB%D9%86%D9%88%DB%8C-%D9%85%D8%B9%D9%86%D9%88%DB%8C
   0.87 کتاب روایت‌هایی از مثنوی معنوی مولوی اثر ثریا همت آزاد از نشر گویا | ک | https://ketabrah.com/book/109362-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B1%D9%88%D8%A7%DB%8C%D8%AA-%D9%87%D8%A7%DB%8C%DB
@@ -2278,14 +2278,14 @@ gained: چیدمان اتاق خواب
   0.00 دوگانه «توبه» و «انابه» | https://khouzestan.iqna.ir/fa/news/4339486/%D8%AF%D9%88%DA%AF%D8%A7%D9%86%D9%87-%D8%AA%D9%88%D8%A8%D9%87-%D9%8
 رمان خارجی ترجمه شده
   0.33 خرید و دانلود رمان خارجی و ایرانی + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B1%D9%85%D8%A7%D9%86
-  0.51 بایگانی pdf رمان های خارجی -سلام صدا | https://hiword.ir/downloads/category/pdf/pdf-roman-khareji1/
   0.64 کتاب‌های داستان و رمان خارجی | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%B1%D9%85%D8%A7%D9
+  0.51 بایگانی pdf رمان های خارجی -سلام صدا | https://hiword.ir/downloads/category/pdf/pdf-roman-khareji1/
   0.38 کتاب‌های صوتی داستان و رمان خارجی | کتابراه | https://ketabrah.com/audiobooks/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B5%D9%88%D8%AA%DB%8C-%D8%AF%D8%A7%D8%B3%D8%AA%D8%
   0.23 کتاب هایی که به بیشترین زبان های دنیا ترجمه شده اند | ایران کتاب | https://www.iranketab.ir/tag/340-list-of-literary-works-by-number-of-translations
 فیلم کمدی ایرانی
+  0.04 بهترین و موردانتظارترین فیلم های کمدی ۲۰۲۶ | https://www.plaza.ir/627430/best-comedy-movies-2026
   0.98 فیلم کمدی و طنز ایرانی [با تماشای آنلاین رایگان] - آپ تی وی | https://www.uptvs.com/category/irani/%da%a9%d9%85%d8%af%db%8c-%d9%81%db%8c%d9%84%d9%85-%d8%a7%db%8c%d8%b1%d8%a
   0.03 بهترین فیلم های ایرانی خانوادگی ؛ معرفی 30 فیلم خانوادگی ایرانی | پلاز | https://www.plaza.ir/292153/best-iranian-movies-about-family
-  0.72 پرفروش ترین فیلم های سینمای ایران ؛ سلطنت فیلم های کمدی | پلازا | https://www.plaza.ir/192647/highest-grossing-iranian-movies
   0.02 فروش بالای کمدی‌ها مایه افتخار نیست | https://jahanesanat.ir/%d9%81%d8%b1%d9%88%d8%b4-%d8%a8%d8%a7%d9%84%d8%a7%db%8c-%da%a9%d9%85%d8%af%db%8c%d9%87%
   0.41 «خانم والده»؛ عصیان کمدی فارسی علیه کرامت زن و خانواده | https://dana.ir/2171409/%D8%AE%D8%A7%D9%86%D9%85-%D9%88%D8%A7%D9%84%D8%AF%D9%87-%D8%B9%D8%B5%DB%8C%D8%A7%D9%86
 فیلم خارجی دوبله فارسی
@@ -2295,14 +2295,14 @@ gained: چیدمان اتاق خواب
   0.86 دانلود سریال خارجی با دوبله یا زیرنویس فارسی [با تماشا آنلاین] | مایکت | https://myket.ir/video/series
   0.43 دانلود فیلم توکارو Rage 2014 با دوبله فارسی - آپ تی وی | https://www.uptvs.com/contents/54920.html
 سریال پلیسی
+  0.10 کتاب های جنایی و پلیسی | دانلود کتاب های جنایی و پلیسی | https://fidibo.com/ebooks/story-foreign-criminal-police
   0.21 نقد سریال کارآگاه علوی ۳؛ از کشف حقیقت تا زندگی کارآگاهان | https://jamejamonline.ir/fa/news/1577871/%D9%86%D9%82%D8%AF-%D8%B3%D8%B1%DB%8C%D8%A7%D9%84-%DA%A9%D8%A7%D8%B1%
   0.66 نتفلیکس یک سریال کمدی قدیمی را بازسازی خواهد کرد - فیلمزی | https://www.filmzi.com/world-cinema-news/223-t-j-hooker-reboot-on-netflix/
   0.19 سریال جنایی خارجی جدید ۲۰۲۶ - آپ تی وی | https://www.uptvs.com/category/genre-series/crimes
   0.07 تغییر در کنداکتور فیلیمو پس از توقیف «مردگی»؛ مکعب جای سریال را گرفت! | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C-177/999875-%D8%AA%D8%BA%DB%8C%
-  0.00 جدول پخش سریال های ترکیه 2026؛ زمان پخش سریال های ترکی جدید | پلازا | https://www.plaza.ir/441018/turkish-series-broadcast
 مستند تاریخی
-  0.95 درخشش همکار سازمان منطقه آزاد ماکو در عرصه هنر/ مستند تاریخی «زری خانم | https://www.makufz.ir/news/35961/
   0.60 سرزمین گمشده؛ سینمای مستند در جست‌ و جوی حافظه تاریخی ایران | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C-9/1272693-%D8%B3%D8%B1%D8%B2%D9%
+  0.95 درخشش همکار سازمان منطقه آزاد ماکو در عرصه هنر/ مستند تاریخی «زری خانم | https://www.makufz.ir/news/35961/
   0.84 برای حفاظت از آثار تاریخی به مستندهایی، چون «میراث آب و آینه» نیاز دار | https://jamejamonline.ir/fa/news/1578044/%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AD%D9%81%D8%A7%D8%B8%D8%AA-%D8%A7%D8%B2-
   0.88 فیلم مستند - ایبنا | https://www.ibna.ir/tag/%D9%81%DB%8C%D9%84%D9%85+%D9%85%D8%B3%D8%AA%D9%86%D8%AF
   0.66 اکران مستند «جنگ جنگ تا پیروزی»؛ روایتی از حماسه نسل‌ها و گنجینه‌های ت | https://www.yjc.ir/fa/news/9158132/%D8%A7%DA%A9%D8%B1%D8%A7%D9%86-%D9%85%D8%B3%D8%AA%D9%86%D8%AF-%D8%AC%D9%86%
@@ -2314,10 +2314,10 @@ gained: چیدمان اتاق خواب
   0.00 مجله علمی آموزشی | https://peyvandham.ir/
 موزیک ویدیو
   1.00 موزیک ویدیو | https://takhribchi68.ir/category/music-video/
+  0.77 دانلود موزیک ویدیو حمید عسکری چالوس | https://rubik-music.com/video-hamid-askari-chaloos/
   0.54 دانلود موزیک ویدیو روزبه بمانی بالا بلند | https://rubik-music.com/video-roozbeh-bemani-bala-boland/
+  0.96 آرشيو موزیک ویدیو بایگانی - دانلود آهنگ جدید با لینک مستقیم | https://zekr1.ir/category/%d9%88%db%8c%d8%af%db%8c%d9%88/%d9%85%d9%88%d8%b2%db%8c%da%a9-%d9%88%db%8c%d8%af%db%
   0.68 دانلود موزیک ویدیو رضا بهرام بیمار | با متن و 2 کیفیت اصلی • دلسا موزی | https://delsamusic.com/%d9%85%d9%88%d8%b2%db%8c%da%a9-%d9%88%db%8c%d8%af%db%8c%d9%88-%d8%b1%d8%b6%d8%a7-%d8%a8
-  0.99 دانلود موزیک ویدیو رضا بهرام آتش با کیفیت برتر و متن • دلسا موزیک | https://delsamusic.com/%d9%85%d9%88%d8%b2%db%8c%da%a9-%d9%88%db%8c%d8%af%db%8c%d9%88-%d8%b1%d8%b6%d8%a7-%d8%a8
-  0.92 دانلود موزیک ویدیو جدید ایرانی بالاترین کیفیت | https://pop-music.ir/music-video/
 کلیپ خنده دار
   0.78 بازی و سرگرمی - ستاره | https://setare.com/c/fun/
   0.27 دانلود آهنگ هومن جون هومن کرونا نره تو من ( کلیپ طنز کرونا) - نیاز موز | https://niyazmusic.ir/3025/%d9%87%d9%88%d9%85%d9%86-%d8%ac%d9%88%d9%86-%d9%87%d9%88%d9%85%d9%86-%da%a9%d8%b1%d
@@ -2327,8 +2327,8 @@ gained: چیدمان اتاق خواب
 جدول پخش تلویزیون
   0.91 جدول پخش مسابقات ورزشی | https://www.bartarinha.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D9%88%D8%B1%D8%B2%D8%B4-%D9%87%D8%A7-11
   0.83 ورود به سایت شبکه 4 www.tv4.ir, جدول پخش و پخش زنده شبکه 4 چهار | https://khabarpu.com/s/www.tv4.ir.htm
-  0.24 ورود به سایت جدول پخش رادیو ورزش, زمان پخش و کنداکتور رادیو ورزش | https://khabarpu.com/s/radiovarzesh.ir-conductor.htm
   0.06 جدول پخش سریال های ترکیه 2026؛ زمان پخش سریال های ترکی جدید | پلازا | https://www.plaza.ir/441018/turkish-series-broadcast
+  0.24 ورود به سایت جدول پخش رادیو ورزش, زمان پخش و کنداکتور رادیو ورزش | https://khabarpu.com/s/radiovarzesh.ir-conductor.htm
   0.04 معرفی و دانلود برنامه تلوبیون (TeleWebion) پخش زنده تلویزیون - موبایل  | https://mobilekomak.com/howto/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d8%aa%d9%84
 فیلم ترسناک
   0.98 معرفی فیلم های ترسناک ایرانی و خارجی | بیش از ۳۰ فیلم ترسناک واقعی، جد | https://falofilm.ir/introduction-to-movies-and-series/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d9%81%db%8c%d9%84%d9%85-
@@ -2374,9 +2374,9 @@ gained: چیدمان اتاق خواب
   0.26 رزرو آنلاین هتل 🏨 رزرو هتل خارجی و داخلی - بهترین قیمت +‌ پشتیبانی ۲۴/ | https://www.booking.ir/hotels/
 بلیط هواپیما مشهد
   1.00 بلیط هواپیما تهران مشهد - بلیط هواپیما مشهد با ارزان ترین قیمت | فلای  | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D9%85%D8%B
+  0.99 بلیط هواپیما مشهد تهران [4 قسطه] + پرواز مشهد تهران لحظه آخری | https://www.snapptrip.com/flights/MHD_city/THR_city
   1.00 بلیط هواپیما مشهد | ارزانترین قیمت بلیط چارتری مشهد | https://www.trip.ir/flight/mashhad
   1.00 بلیط هواپیما مشهد ✈️ خرید آنلاین با تضمین بهترین قیمت | https://www.booking.ir/flights/mashhad/
-  0.99 بلیط هواپیما مشهد تهران [4 قسطه] + پرواز مشهد تهران لحظه آخری | https://www.snapptrip.com/flights/MHD_city/THR_city
   0.89 بلیط هواپیما مشهد ماکو - پرواز مشهد ماکو با بهترین قیمت | https://www.snapptrip.com/flights/MHD_city/IMQ_city
 بلیط هواپیما استانبول
   0.96 بلیط هواپیما استانبول تبریز- پرواز استانبول تبریز با قیمت مناسب! | https://www.snapptrip.com/inter-flights/IST_city/TBZ_city
@@ -2398,10 +2398,10 @@ gained: چیدمان اتاق خواب
   0.99 بلیط هواپیما اهواز ارزان قیمت چارتر | https://respina24.ir/ahvaz-flight
 بلیط هواپیما بندرعباس
   0.99 خرید اینترنتی بلیط هواپیما بندرعباس تهران | اسنپ تریپ | https://www.snapptrip.com/flights/BND_city/THR_city
+  0.97 بلیط هواپیما بندرعباس جاسک - پرواز بندرعباس جاسک با بهترین قیمت | https://www.snapptrip.com/flights/BND_city/JSK_city
   0.93 بلیط هواپیما بندرعباس به ساری (1405) | الی گشت | https://www.eligasht.com/flights/bandar-abbas-to-sari
   0.98 بلیط هواپیما بندرعباس به کنارک (1405) | الی گشت | https://www.eligasht.com/flights/bandar-abbas-to-kenarak
   1.00 بلیط هواپیما بندرعباس چارتر ارزان قیمت | https://respina24.ir/bandarA-flight
-  0.99 بلیط هواپیما تهران بندرعباس (امروز) - پرواز تهران بندرعباس⚡️ | https://www.snapptrip.com/flights/THR_city/BND_city
 جاهای دیدنی یزد
   0.99 ۳۰ تا از جاهای دیدنی یزد در پاییز؛ پاییز یزد کجا بریم؟ – خرید بلیط قطا | https://yazdatlashotel.ir/%db%b3%db%b0-%d8%aa%d8%a7-%d8%a7%d8%b2-%d8%ac%d8%a7%d9%87%d8%a7%db%8c-%d8%af%db%8c%d
   0.99 جاهای دیدنی استان یزد؛ جاذبه‌‌‌ها و مکان‌های دیدنی + عکس و آدرس - کجار | https://www.kojaro.com/yazd-pr/
@@ -2433,17 +2433,17 @@ gained: چیدمان اتاق خواب
   0.02 جاهای دیدنی قزوین در نوروز - گردشگری ایران | https://gardeshgari-iran.ir/qazvin-tourist-attractions-in-nowruz/
   0.72 روستای اورامانات کجاست؛ راهنمای کامل سفر به ۴۰ هزار سال قبل – خرید بلی | https://yazdatlashotel.ir/%d8%b1%d9%88%d8%b3%d8%aa%d8%a7%db%8c-%d8%a7%d9%88%d8%b1%d8%a7%d9%85%d8%a7%d9%86%d8%a
 جاهای دیدنی قشم
-  0.97 جاهای دیدنی قشم در زمستان | ۱۰ جاذبه دیدنی در فصل زمستان | https://takhfifan.com/blog/qeshm-attractions-in-winter/
   1.00 جاهای دیدنی قشم ❤️ 50 مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/308034-attraction-qeshm/
+  0.97 جاهای دیدنی قشم در زمستان | ۱۰ جاذبه دیدنی در فصل زمستان | https://takhfifan.com/blog/qeshm-attractions-in-winter/
   0.99 جاهای دیدنی قشم؛ ۳۲ جای تفریحی با عکس و آدرس | بلاگ تخفیفان | https://takhfifan.com/blog/%d8%ac%d8%a7%d8%b0%d8%a8%d9%87-%d8%b7%d8%a8%db%8c%d8%b9%db%8c-%d8%ac%d8%b2%db%8c%d8
   0.98 جاهای دیدنی هرمزگان؛ جاذبه‌‌‌ها و مکان‌های دیدنی + عکس و آدرس - کجارو | https://www.kojaro.com/hormozgan/
   0.26 برنامه سفر به قشم، هرمز و هنگام با تمام جزئیات | https://khabarpu.com/rp/1679914293.htm
 عوارض خروج از کشور
   0.99 عوارض خروج از کشور 1405 چقدر است؟ (نحوه پرداخت) | فلای تودی | https://www.flytoday.ir/blog/departure-tax/
+  0.85 عوارض خروج از کشور 140۵ + نحوه پرداخت | https://www.trip.ir/blog/12819/%D8%B9%D9%88%D8%A7%D8%B1%D8%B6-%D8%AE%D8%B1%D9%88%D8%AC-%D8%A7%D8%B2-%DA%A9%D8%
   0.97 مبلغ عوارض خروج از کشور سال ۱۴۰۵ + نحوه استعلام و پرداخت | https://bimeh.com/mag/country-leaving-expenses/
   0.87 عوارض خروج از کشور ۶۷ درصد افزایش یافت/ عوارض خروج از کشور ب|آوای تجار | https://khabarpu.com/b.htm?u=%D8%B9%D9%88%D8%A7%D8%B1%D8%B6-%D8%AE%D8%B1%D9%88%D8%AC-%D8%A7%D8%B2-%DA%A9%D8%B4
   0.97 عوارض خروج از کشور 1405 چقدر است؟ [8 روش پرداخت] | https://www.si24.ir/blog/travel/amount-of-exit-fees
-  0.98 عوارض خروج از کشور ۶۷ درصد افزایش یافت - پایگاه خبری شیا آنلاین | https://shia-online.ir/%d8%b9%d9%88%d8%a7%d8%b1%d8%b6-%d8%ae%d8%b1%d9%88%d8%ac-%d8%a7%d8%b2-%da%a9%d8%b4%d9%88
 نتایج فوتبال دیشب
   0.02 اخبار فوتبال ساحلی, برنامه, نتایج و ویدیو مسابقات فوتبال ساحلی | https://khabarpu.com/tags/sport/football/beach-soccer.html
   0.97 :::Noandish.com::: خلاصه بازی دیشب رئال مادرید ۵ - ۰ اوساسونا: جشنواره | https://noandish.com/fa/news/224548/%D8%AE%D9%84%D8%A7%D8%B5%D9%87-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%AF%DB%8C%D8%B4
@@ -2453,8 +2453,8 @@ gained: چیدمان اتاق خواب
 برنامه بازی های هفته
   0.93 قرمز ها صبا را مهار می کنند ؟ + برنامه بازی های هفته نهم | سایت انتخاب | https://www.entekhab.ir/fa/news/39802/%D9%82%D8%B1%D9%85%D8%B2-%D9%87%D8%A7-%D8%B5%D8%A8%D8%A7-%D8%B1%D8%A7-%D
   0.59 برنامه بازیها و داوران هفته دوم لیگ برتر | ایپنا | https://www.ipna.ir/%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d8%a8%d8%a7%d8%b2%db%8c%d9%87%d8%a7-%d9%88-%d8%af%d8
-  0.14 زمان و مکان بازیهای هفته اول لیگ برتر | ایپنا | https://www.ipna.ir/%d8%b2%d9%85%d8%a7%d9%86-%d9%88-%d9%85%da%a9%d8%a7%d9%86-%d8%a8%d8%a7%d8%b2%db%8c%d9%87%d8
   0.81 ساعت بازی استقلال و شمس آذر/ برنامه بازی امروز شنبه ۲۱ آذر ماه لیگ برت | https://www.khabarvarzeshi.com/news/566219/%D8%B3%D8%A7%D8%B9%D8%AA-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%D8%B3%D8%A
+  0.14 زمان و مکان بازیهای هفته اول لیگ برتر | ایپنا | https://www.ipna.ir/%d8%b2%d9%85%d8%a7%d9%86-%d9%88-%d9%85%da%a9%d8%a7%d9%86-%d8%a8%d8%a7%d8%b2%db%8c%d9%87%d8
   0.11 اعلام ویژه‌برنامه‌های هفته دفاع مقدس در کهگیلویه‌وبویراحمد | https://yasouj.iqna.ir/fa/news/4306388/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D9%88%DB%8C%DA%98%D9%87%E2%80%8C%D8%A8%
 لیگ جزیره
   0.54 پیش‌بینی فوتبال اروپا | از لیگ جزیره تا لیگ قهرمانان | https://blog.irancell.ir/b/18642/european-football-predictions
@@ -2463,23 +2463,23 @@ gained: چیدمان اتاق خواب
   0.00 بهترین هافبک‌های لیگ برتر انگلیس در فصل ۲۳-۲۰۲۲ | https://khabarpu.com/rp/1690633644.htm
   0.02 هفته سیاه فوتبال انگلیس در اروپا؛ ۹ نماینده لیگ برتر بدون حتی یک برد | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148861-%D9%87%D9%81%D8%AA%D9%87-%D
 سری آ ایتالیا
+  0.81 پیشبینی لیگ فوتبال سری آ ایتالیا با ضرایب عالی | https://il-bet.com/sport/italy-serie-a
   0.96 پخش زنده بازی ناپولی و میلان/ تماشای رایگان سری آ ایتالیا در خبرورزشی  | https://www.khabarvarzeshi.com/news/566445/%D9%BE%D8%AE%D8%B4-%D8%B2%D9%86%D8%AF%D9%87-%D8%A8%D8%A7%D8%B2%DB%8
   0.36 باشگاه میلان ایتالیا - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D9%85%DB%8C%D9%84%D8%A7%D9%86
   0.97 لاتزیو ۲- رم یک؛ پایتخت ایتالیا به‌رنگ آبی درآمد | https://www.mojnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/750306-%D9%84%D8%A7%D8%AA%D8%B2%DB
   0.91 يکشنبه داربي ايتاليا برگزار مي شود | سایت انتخاب | https://www.entekhab.ir/fa/news/39732/%D9%8A%DA%A9%D8%B4%D9%86%D8%A8%D9%87-%D8%AF%D8%A7%D8%B1%D8%A8%D9%8A-%D8%
-  0.07 خلاصه بازی اینتر - تورینو | https://www.asriran.com/fa/news/1213444/%D8%AE%D9%84%D8%A7%D8%B5%D9%87-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%DB%8C%D
 بوندسلیگا
   0.89 اخبار بوندسلیگا آلمان, نقل و انتقال, برنامه, نتایج و جدول بوندس‌لیگا | https://khabarpu.com/tags/sport/football/bundesliga.html
   0.84 اولین شکست بایرن مونیخ در بوندس‌لیگا | جهان نيوز | https://www.jahannews.com/news/1012927/%D8%A7%D9%88%D9%84%DB%8C%D9%86-%D8%B4%DA%A9%D8%B3%D8%AA-%D8%A8%D8%A7%DB
+  0.86 اولین شکست بایرن مونیخ در بوندس‌لیگا؛ فاصله با دورتموند زیاد شد | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1422763-%D8%A7%D9%88%D9%84%DB%8C
   0.95 اولیسه ۲۰۰ میلیون یورویی رکورد تاریخ بوندس‌لیگا را شکست - خبرآنلاین | https://www.khabaronline.ir/news/2313906/%D8%A7%D9%88%D9%84%DB%8C%D8%B3%D9%87-%D8%A8%D8%A7-%D8%A7%D8%B1%D8%B2%
   0.87 پیروزی تیم هانیه رستمیان در بوندس‌لیگا - خبرگزاری مهر | اخبار ایران و  | https://www.mehrnews.com/news/7040809/%D9%BE%DB%8C%D8%B1%D9%88%D8%B2%DB%8C-%D8%AA%DB%8C%D9%85-%D9%87%D8%A7%D9%
-  0.86 اولین شکست بایرن مونیخ در بوندس‌لیگا؛ فاصله با دورتموند زیاد شد | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1422763-%D8%A7%D9%88%D9%84%DB%8C
 بارسلونا
   0.51 خلاصه بازی مالاگا ۰ - بارسلونا ۶ | https://www.alef.ir/news/4050922023.html
   0.90 گل ششم بارسلونا مقابل مالاگا را ببینید + ویدیو | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148984-%DA%AF%D9%84-%D8%B4%D8%B4%D
   0.93 گل پنجم بارسلونا مقابل مالاگا را ببینید + ویدیو | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148980-%DA%AF%D9%84-%D9%BE%D9%86%D
-  0.63 فرصت تاریخی بارسلونا برای ثبت رکوردی بی‌سابقه | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878423-%D9%81%D8%B1%D8%B5%D8%AA-%D8%A
   0.88 قدس آنلاین - فیلم | خلاصه بازی بارسلونا و مالاگا | https://www.qudsonline.ir/news/1180126/%D9%81%DB%8C%D9%84%D9%85-%D8%AE%D9%84%D8%A7%D8%B5%D9%87-%D8%A8%D8%A7%D8
+  0.63 فرصت تاریخی بارسلونا برای ثبت رکوردی بی‌سابقه | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878423-%D9%81%D8%B1%D8%B5%D8%AA-%D8%A
 منچستر سیتی
   0.77 گل سوم چلسی مقابل منچستر سیتی را ببینید + ویدیو | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148981-%DA%AF%D9%84-%D8%B3%D9%88%D
   0.72 گل دوم چلسی مقابل منچستر سیتی را ببینید + ویدیو | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148978-%DA%AF%D9%84-%D8%AF%D9%88%D
@@ -2490,8 +2490,8 @@ gained: چیدمان اتاق خواب
   1.00 لیونل مسی - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D9%84%DB%8C%D9%88%D9%86%D9%84+%D9%85%D8%B3%DB%8C
   0.51 بازگرداندن لیونل مسی؟ | https://www.tabeshekosar.ir/news/142594/%D8%A8%D8%A7%D8%B2%DA%AF%D8%B1%D8%AF%D8%A7%D9%86%D8%AF%D9%86-%D9%84%DB
   0.97 ویدیو| لیونل مسی سفیر «باربی» شد! - خبرورزشی | https://www.khabarvarzeshi.com/news/566036/%D9%88%DB%8C%D8%AF%DB%8C%D9%88-%D9%84%DB%8C%D9%88%D9%86%D9%84-%D9%8
+  0.93 لیونل مسی | یک پزشک | https://www.1pezeshk.com/archives/2007/03/post_124-2.html
   0.75 قهرمانی اسپانیا در جام جهانی ۲۰۲۶؛ روز تلخ لیونل مسی - سلام نو | https://salameno.com/news/100330422/%d9%82%d9%87%d8%b1%d9%85%d8%a7%d9%86%db%8c-%d8%a7%d8%b3%d9%be%d8%a7%d9%86%
-  0.58 «لیونل مسی» از فوتبال ملی خداحافظی کرد | ایپنا | https://www.ipna.ir/%d9%84%db%8c%d9%88%d9%86%d9%84-%d9%85%d8%b3%db%8c-%d8%a7%d8%b2-%d9%81%d9%88%d8%aa%d8%a8%d8
 کریستیانو رونالدو
   1.00 کریستیانو رونالدو - خبرورزشی | https://www.khabarvarzeshi.com/tag/%DA%A9%D8%B1%DB%8C%D8%B3%D8%AA%DB%8C%D8%A7%D9%86%D9%88+%D8%B1%D9%88%D9%86%D
   0.46 پیروزی بزرگ النصر با درخشش کریستیانو رونالدو | https://aftabnews.ir/fa/news/1083282/%D9%BE%DB%8C%D8%B1%D9%88%D8%B2%DB%8C-%D8%A8%D8%B2%D8%B1%DA%AF-%D8%A7%D9%8
@@ -2506,10 +2506,10 @@ gained: چیدمان اتاق خواب
   0.01 تخلف عجیب در لیگ برتر والیبال ساحلی بانوان کشور! | جهان نيوز | https://www.jahannews.com/news/1012851/%D8%AA%D8%AE%D9%84%D9%81-%D8%B9%D8%AC%DB%8C%D8%A8-%D9%84%DB%8C%DA%AF-%D
 لیگ بسکتبال
   0.88 اخبار بسکتبال ایران و جهان | لیگ و NBA - خبرآنلاین | https://www.khabaronline.ir/service/sport/baskelball
+  0.69 شرطبندی مسابقات بسکتبال با ضریب عالی و بونوس ویژه | https://il-bet.com/sport/basketball
   0.66 پایان هفته ششم رقابتهای لیگ برتر بسکتبال/ شیرهای آبادان، گرگهای پیشرو  | https://www.ipna.ir/%d9%be%d8%a7%db%8c%d8%a7%d9%86-%d9%87%d9%81%d8%aa%d9%87-%d8%b4%d8%b4%d9%85-%d8%b1%d9%82%d8
   0.82 بسکتبال – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/category/%d8%a8%d8%b3%da%a9%d8%aa%d8%a8%d8%a7%d9%84/
-  0.60 آموزش شرط بندی روی رقابت های ستارگان زن ورزش بسکتبال | شرط | https://shartwin.com/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B4%D8%B1%D8%B7-%D8%A8%D9%86%D8%AF%DB%8C-%D8%B1%D9%88%D
-  0.98 لیگ برتر بسکتبال/مسابقه آویژه صنعت پارسای مشهد و خانه بسکتبال خوزستان  | https://shahraranews.ir/fa/news/267539/%D9%84%DB%8C%DA%AF-%D8%A8%D8%B1%D8%AA%D8%B1-%D8%A8%D8%B3%DA%A9%D8%AA%D8
+  0.35 پیشبینی مسابقات لیگ برتر انگلیس | https://il-bet.com/sport/english-premier-league
 تکواندو ایران
   0.57 اردوی مشترک تیم ملی تکواندو ایران با آذربایجان | آکادمی المپیک | https://academy.olympic.ir/fa/album/201/%d8%a7%d8%b1%d8%af%d9%88%db%8c-%d9%85%d8%b4%d8%aa%d8%b1%da%a9-%d8%aa%d
   0.99 تکواندو – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/category/%d8%aa%da%a9%d9%88%d8%a7%d9%86%d8%af%d9%88/
@@ -2517,11 +2517,11 @@ gained: چیدمان اتاق خواب
   0.64 عکس مصاحبه های تکواندو | کمیته ملی المپیک جمهوری اسلامی ایران | https://www.olympic.ir/fa/oldhistoryofiraniansports/intervieworalhistory/taekwondo
   0.77 تکواندو آذربایجان‌شرقی باید از خواب بیدار شود | https://borna.news/fa/news/403/%D8%AA%DA%A9%D9%88%D8%A7%D9%86%D8%AF%D9%88-%D8%A2%D8%B0%D8%B1%D8%A8%D8%A7%DB%8C
 کشتی فرنگی
+  0.90 کشتی فرنگی - اطلاعات آنلاین | https://www.ettelaat.com/tag/%DA%A9%D8%B4%D8%AA%DB%8C+%D9%81%D8%B1%D9%86%DA%AF%DB%8C
   0.52 حذف کشتی فرنگی ایران از المپیک | https://www.asriran.com/fa/news/1213235/%D8%AD%D8%B0%D9%81-%DA%A9%D8%B4%D8%AA%DB%8C-%D9%81%D8%B1%D9%86%DA%AF%D
   0.70 تبریک رئیس جمهور به مناسبت قهرمانی تیم ملی کشتی فرنگی | https://www.iqna.ir/fa/news/4306072/%D8%AA%D8%A8%D8%B1%DB%8C%DA%A9-%D8%B1%D8%A6%DB%8C%D8%B3-%D8%AC%D9%85%D9%87
   0.25 شیراز میزبان جام جهانی کشتی فرنگی | https://www.irib-news.ir/fa/news/79572/%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2-%D9%85%DB%8C%D8%B2%D8%A8%D8%A7%D9%86-%D8
   0.87 شوک به کشتی فرنگی ایران؛‌ حذف از المپیک! - همشهری آنلاین | https://www.hamshahrionline.ir/news/1094018/%D8%B4%D9%88%DA%A9-%D8%A8%D9%87-%DA%A9%D8%B4%D8%AA%DB%8C-%D9%81%D8
-  0.96 شوک به ورزش ایران؛ احتمال حذف کشتی فرنگی از المپیک ۲۰۳۲ | https://namnak.com/greco-roman-wrestling-olympics-removal.p126455
 جام جهانی فوتبال
   0.89 اخبار ‎ویژه جام جهانی فوتبال 2022 | خبرگزاری نخبگان ورزش | https://seina.ir/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1-%d9%88%db%8c%da%98%d9%87-%d8%ac%d8%a7%d9%85-%d8%ac%d9%87%d8%a7
   0.88 نتفلیکس صاحب حق پخش جام جهانی شد | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1878370-%D9%86%D8%AA%D9%81%D9%84%DB%8C
@@ -2530,10 +2530,10 @@ gained: چیدمان اتاق خواب
   0.94 نتفلیکس حق پخش جام جهانی ۲۰۳۰ و ۲۰۳۴ در آمریکا را خرید - زومجی | https://www.zoomg.ir/cinema-news/421247-netflix-wins-world-cup-rights/
 المپیک
   0.93 عدم عبور مشعل المپیک از ایران | https://www.bultannews.com/fa/news/22/%D8%B9%D8%AF%D9%85-%D8%B9%D8%A8%D9%88%D8%B1-%D9%85%D8%B4%D8%B9%D9%84-%D8
+  1.00 بایگانی اخبار - المپیک | کمیته ملی المپیک جمهوری اسلامی ایران | https://www.olympic.ir/fa/news/archive/19/,
   0.62 المپیک وزنه – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/tag/%d8%a7%d9%84%d9%85%d9%be%db%8c%da%a9%d9%88%d8%b2%d9%86%d9%87/
-  0.19 4- ارزش های المپیک | https://www.olympic.ir/fa/olympicsolidarity/olympicvalues
+  0.99 بایگانی اخبار - همبستگی المپیک | کمیته ملی المپیک جمهوری اسلامی ایران | https://www.olympic.ir/fa/news/archive/20/,
   0.88 کمیته ملی المپیک – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/category/%da%a9%d9%85%db%8c%d8%aa%d9%87_%d9%85%d9%84%db%8c_%d8%a7%d9%84%d9%85%d9%be%db%8c%
-  0.27 تشریح برنامه‌های المپیک لس آنجلس برای کمیته‌های ملی المپیک آسیا در بان | https://www.olympic.ir/fa/news/46848/%d8%aa%d8%b4%d8%b1%db%8c%d8%ad-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%8
 ثبت نام مدارس
   0.91 ثبت نام مدارس تیز هوشان 1401 | https://khabarpu.com/rp/1648453399.htm
   0.75 ورود به سایت سامانه سجا student-saja.medu.ir, ثبت نام مدارس شاهد | https://khabarpu.com/s/www.student-saja.medu.ir.htm
@@ -2550,8 +2550,8 @@ gained: چیدمان اتاق خواب
   0.68 خرید و دانلود کتاب‌های کنکور دکتری + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%AF%DA%A9%D8%AA%D8%B1
   0.31 کتاب آزمون یار دکتری علوم سیاسی و روابط بین الملل اثر علی صفیارپور از  | https://ketabrah.com/book/105279-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%A2%D8%B2%D9%85%D9%88%D9%86-%DB%8C%D8%A7%D8%B1-%D
   0.21 کتاب مجموعه آزمون‌های دکتری وزارت بهداشت PhD سلامت در بلایا و فوریت‌ها | https://ketabrah.com/book/108189-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%AC%D9%85%D9%88%D8%B9%D9%87-%D8%A2%D8%B2%D9
+  0.63 دانشگاه قرآن و حدیث | برگزاری آزمون جامع ویژه مقطع دکتری در مردادماه 1 | https://qhu.ac.ir/%D8%A2%D8%B1%D8%B4%DB%8C%D9%88-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A2%D9%85%D9%88%D8%B2%D8%B4
   0.00 فرصت انتخاب رشته تکمیل ظرفیت پنجاه و سومین آزمون دستیاری آغاز شد | خبر | https://iusnews.ir/fa/news-details/569507/%D9%81%D8%B1%D8%B5%D8%AA-%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8-%D8%B1
-  0.00 برنامه اندونزی برای تربیت ۱۰۰۰ دانشجوی دکتری در مدارس اسلامی | https://www.iqna.ir/fa/news/4395069/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%A7%D9%86%D8%AF%D9%88%D9%86%D8%B2%
 دانشگاه تهران
   0.93 سوگواری دانشجویان دانشگاه تهران برای رهبر شهید | https://www.iscanews.ir/photo/1321283/%D8%B3%D9%88%DA%AF%D9%88%D8%A7%D8%B1%DB%8C-%D8%AF%D8%A7%D9%86%D8%B4%D8%A
   0.95 شرایط ماندن دانشجویان دانشگاه تهران در خوابگاه اعلام شد | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%AC%D8%A7%D9%85%D8%B9%D9%87-220/1148652-%D8%B4%D8%B1%D8%A7%D
@@ -2561,8 +2561,8 @@ gained: چیدمان اتاق خواب
 دانشگاه صنعتی شریف
   0.58 نهمین نمایشگاه کار دانشگاه صنعتی شریف با حضور ایرانسل برگزار می‌شود ای | https://irancell.ir/b/14664/%d9%86%d9%87%d9%85%db%8c%d9%86-%d9%86%d9%85%d8%a7%db%8c%d8%b4%da%af%d8%a7%d9%87-%d
   0.99 اعلام نحوه فعالیت دانشگاه صنعتی شریف تا پایان آذر/ برگزاری حضوری امتحا | https://www.iscanews.ir/news/1327850/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D9%86%D8%AD%D9%88%D9%87-%D9%81%D8%B9%D8%A
-  0.92 نشست با رئیس و جمعی از استادان و پژوهشگران دانشگاه صنعتی شریف | https://president.ir/fa/167073
   0.99 حضور دانشگاه صنعتی شریف و صنعتی اصفهان در فهرست 100 دانشگاه جوان جهان | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-34/100064-%D8%AD%D8%B6%D9%88%D8
+  0.92 نشست با رئیس و جمعی از استادان و پژوهشگران دانشگاه صنعتی شریف | https://president.ir/fa/167073
   0.93 آغاز به کار چهاردهمین دوره مسابقات ملی مناظره دانشجویان ایران در دانشگ | https://jdsharif.ac.ir/%d8%a2%d8%ba%d8%a7%d8%b2-%d8%a8%d9%87-%da%a9%d8%a7%d8%b1-%da%86%d9%87%d8%a7%d8%b1%d8%af
 ثبت نام فنی و حرفه ای
   0.97 ورود به سایت پورتال فنی حرفه ای portaltvto.com +راهنما ثبت نام | https://khabarpu.com/s/www.portaltvto.com.htm
@@ -2573,15 +2573,15 @@ gained: چیدمان اتاق خواب
 آزمون وکالت
   0.82 بله | کانال تاپ بیست | محمد رحیمی مشاور آزمون وکالت | https://ble.ir/top20
   0.67 آغاز توزیع کارت آزمون وکالت از ۱۵ آبان | https://www.iqna.ir/fa/news/4245292/%D8%A2%D8%BA%D8%A7%D8%B2-%D8%AA%D9%88%D8%B2%DB%8C%D8%B9-%DA%A9%D8%A7%D8%B1
-  1.00 برگزاری آزمون وکالت با حضور قریب به ۱۲۰ هزار داوطلب در سراسر کشور | https://www.iscanews.ir/news/1327754/%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1%DB%8C-%D8%A2%D8%B2%D9%85%D9%88%D9%86
-  0.94 حضور پرشور داوطلبان کرمانی در آزمون وکالت ۱۴۰۴ | دانشگاه باهنر کرمان | https://uk.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1/%C2%A0%D8%AD%D8%B6%D9%88%D8%B1-%D9%BE%D8%B1%D8%B4%D9%88%D8%B1-
   0.96 نتایج آزمون وکالت ۱۴۰۵ کانون‌های وکلا اعلام شد | https://shenasname.ir/vekalat/86156-%d9%86%d8%aa%d8%a7%db%8c%d8%ac-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d9%88%da%a9
+  0.94 حضور پرشور داوطلبان کرمانی در آزمون وکالت ۱۴۰۴ | دانشگاه باهنر کرمان | https://uk.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1/%C2%A0%D8%AD%D8%B6%D9%88%D8%B1-%D9%BE%D8%B1%D8%B4%D9%88%D8%B1-
+  1.00 برگزاری آزمون وکالت با حضور قریب به ۱۲۰ هزار داوطلب در سراسر کشور | https://www.iscanews.ir/news/1327754/%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1%DB%8C-%D8%A2%D8%B2%D9%85%D9%88%D9%86
 آزمون نظام مهندسی
   0.99 تاریخ آزمون نظام مهندسی بهمن 97 | http://comprarbaclofensinreceta.com/45829/tarikh-azmoon-nezam-mohandesi-bahman-97/
   0.02 سوالات آزمون تبدیل وضعیت پیمانی به رسمی ۱۴۰۵ + منابع | https://shenasname.ir/azmon/85986-%d8%b3%d9%88%d8%a7%d9%84%d8%a7%d8%aa-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d8%aa%d
   0.00 آموزش مهندسی مکانیک | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/mechanical-engineering/
-  0.00 معافیت کامل آسیب‌دیدگان جنگ در البرز از هزینه‌های شهرداری و نظام مهندس | https://alborz.iqna.ir/fa/news/4348773/%D9%85%D8%B9%D8%A7%D9%81%DB%8C%D8%AA-%DA%A9%D8%A7%D9%85%D9%84-%D8%A2%D8
   0.00 خرید و دانلود بهترین کتاب‌های مهندسی عمران + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B9%D9%85%D8%B1%D8%A7%D9%86
+  0.00 معافیت کامل آسیب‌دیدگان جنگ در البرز از هزینه‌های شهرداری و نظام مهندس | https://alborz.iqna.ir/fa/news/4348773/%D9%85%D8%B9%D8%A7%D9%81%DB%8C%D8%AA-%DA%A9%D8%A7%D9%85%D9%84-%D8%A2%D8
 مدارس تیزهوشان
   0.81 آزمون تیزهوشان؛ راهنمای جامع والدین برای قبولی در سمپاد | کیدز | https://kids.ir/posts/%D8%A2%D8%B2%D9%85%D9%88%D9%86-%D8%AA%DB%8C%D8%B2%D9%87%D9%88%D8%B4%D8%A7%D9%86/
   0.65 ورود به سایت آزمون azmoon.medu.ir+راهنما ثبت نام آزمون سمپاد تیزهوشان | https://khabarpu.com/s/azmoon.medu.ir.htm
@@ -2589,29 +2589,29 @@ gained: چیدمان اتاق خواب
   0.20 بهترین سامانه آزمون شبیه‌ ساز تیزهوشان چه ویژگی‌هایی دارد؟ - مجله یو آ | https://uupload.ir/mag/behtarin-samaneh-azmoon-tizhooshan/
   0.53 بازسازی مدرسه حجاب سقز، پیوند ریشه‌های ایثار و امید | https://kurdistan.iqna.ir/fa/news/4346765/%D8%A8%D8%A7%D8%B2%D8%B3%D8%A7%D8%B2%DB%8C-%D9%85%D8%AF%D8%B1%D8%B3%
 طرز تهیه قیمه
+  0.95 طرز تهیه خورشت قیمه مجلسی نذری با سیب زمینی ، مرغ و گوشت | https://peyvandham.ir/230-khoresh-gheimeh/
   0.86 آموزش و طرز تهیه خورش قیمه آلو | https://hasti-li.ir/2018/khoresht-gheymeh-aloo.html
+  0.89 طرز تهیه خورش قیمه به صورت ساده | https://10omiha.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%ae%d9%88%d8%b1%d8%b4-%d9%82%db%8c%d9%85%d9%
   0.09 بهترین ترکیب ادویه قیمه چیست؟ راز خوشمزگی قیمه رستورانی | https://www.shahouni-shop.com/%d8%a7%d8%af%d9%88%db%8c%d9%87-%d9%82%db%8c%d9%85%d9%87-%d8%aa%d8%b1%da%a9%db%8c
-  0.01 طرز تهیه ته چین مرغ خوشمزه و مجلسی در خانه با قارچ | https://peyvandham.ir/315-chicken-tah-chin/
-  0.02 طرز تهیه جوجه فسنجون | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%AC%D9%88%D8%AC%D9%87-%D9%81%D8%B3%D9%86%D8
-  0.01 طرز تهیه باقالی پلوی اصیل ایرانی! | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%A8%D8%A7%D9%82%D8%A7%D9%84%DB%8C-%D9%BE%D9
+  0.85 خورش قیمه ، دستور پخت خورشت قیمه خوش طعم | https://hasti-li.ir/2018/%d8%ae%d9%88%d8%b1%d8%b4-%d9%82%db%8c%d9%85%d9%87-%d8%8c-%d8%af%d8%b3%d8%aa%d9%88%d8%
 طرز تهیه زرشک پلو
   1.00 طرز تهیه زرشک‌پلو با مرغ مجلسی + تفت زرشک بدون سیاه شدن | https://www.shahouni-shop.com/zereshk-polo-ba-morgh/
   0.14 طرز تهیه مربای زرشک با زرشک قرمز تازه - ستاره | https://setare.com/fa/news/7012/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%85%d8%b1%d8%a8%d8%a7%db%8c-%d8
   0.14 طرز تهیه عدس پلو (مواد لازم + دستور پخت) | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%B9%D8%AF%D8%B3-%D9%BE%D9%84%D9%88-%D9%85%D
+  0.04 مواد لازم و طرز تهیه قارچ پلو با مرغ مجلسی و خوشمزه | https://nezareha.com/2473/%d9%82%d8%a7%d8%b1%da%86-%d9%be%d9%84%d9%88-%d8%a8%d8%a7-%d9%85%d8%b1%d8%ba/
   0.12 طرز تهیه مربای زرشک تازه و خشک؛ خوش‌رنگ و خانگی | https://www.shahouni-shop.com/barberry-jam-recipe/
-  0.04 طرز تهیه ماش پلو با مرغ؛ خوشمزه و مجلسی "مرحله به مرحله" | https://takhfifan.com/blog/mash-polo-ba-morgh/
 طرز تهیه کتلت
   0.38 طرز تهیه کتلت کینوا سفید مخصوص گیاهخواران | https://www.shahouni-shop.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%da%a9%d8%aa%d9%84%d8%aa-%da%a9%db%8
+  0.27 طرز تهیه کتلت بادمجان خوشمزه و مجلسی : هفتگی – برترین مطالب هفته | https://khandedar94.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%da%a9%d8%aa%d9%84%d8%aa-%d8%a8%d8%a7%d8%af
+  0.97 طرز تهیه کتلت مرغ مجلسی زعفرانی؛ نرم و بدون وا رفتن – خوش کده | https://khoshkadeh.ir/saffron-chicken-cutlet-recipe/
   0.19 طرز تهیه کتلت مرغ خوشمزه و ترد (فیلم آموزشی) : هفتگی – برترین مطالب هف | https://khandedar94.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%da%a9%d8%aa%d9%84%d8%aa-%d9%85%d8%b1%d8%ba
   0.01 طرز تهیه ته چین مرغ خوشمزه و مجلسی در خانه با قارچ | https://peyvandham.ir/315-chicken-tah-chin/
-  0.97 دستور پخت کتلت بادمجان و سیب‌ زمینی | آخرین خبر | https://akharinkhabar.ir/cooking/10996963/%D8%AF%D8%B3%D8%AA%D9%88%D8%B1-%D9%BE%D8%AE%D8%AA-%DA%A9%D8%AA%D9%84
-  0.00 انواع سوپ عدس | طرز تهیه سوپ عدس قرمز ،دال و با کرفس | https://peyvandham.ir/73-lentil-soup/
 طرز تهیه سوپ جو
   0.99 طرز تهیه سوپ جو ساده و خوشمزه پرک ، پوست کنده و با قارچ | https://peyvandham.ir/180-barley-soup/
   1.00 طرز تهیه سوپ جو با شیر [عالی و خوشمزه!] | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%B3%D9%88%D9%BE-%D8%AC%D9%88-%D8%A8%D8%A7-%
   1.00 طرز تهیه سوپ جو و قارچ [ویژه و خوش طعم] | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%B3%D9%88%D9%BE-%D8%AC%D9%88-%D9%88-%D9%82%
   0.75 طرز تهیه سوپ جو دوسر برای کودک؛ سوپ مقوی با مرغ و سبزیجات | https://oab.ir/blog/oat-soup-for-kids/
-  0.03 طرز تهیه سوپ شیر خوشمزه و رستورانی ساده و با قارچ در خانه | https://peyvandham.ir/186-milk-soup/
+  0.02 مواد لازم و آموزش طرز تهیه سوپ شیر مجلسی با قارچ و سس | https://nezareha.com/906/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%b3%d9%88%d9%be-%d8%b4%db%8c%d8%b1/
 طرز تهیه دلمه
   0.65 طرز تهیه دلمه گوجه فرنگی - همشهری آنلاین | https://www.hamshahrionline.ir/news/1093846/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%AF%D9%84%D9%85%D9%
   0.96 طرز تهیه دلمه فلفل دلمه ای | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%AF%D9%84%D9%85%D9%87-%D9%81%D9%84%D9%81%D9
@@ -2621,15 +2621,15 @@ gained: چیدمان اتاق خواب
 طرز تهیه کوکو سبزی
   0.95 طرز تهیه کوکو سبزی با سبزی خشک چگونه است؟ | https://www.shahouni-shop.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%da%a9%d9%88%da%a9%d9%88-%d8%b3%d8%a
   1.00 طرز تهیه کوکو سبزی؛ رویه طلایی با سبزی تازه – متن رو | https://textro.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%da%a9%d9%88%da%a9%d9%88-%d8%b3%d8%a8%d8%b2%db%8
+  0.00 طرز تهیه سبزی پلو با ماهی سالمون ، قزل آلا و شیر مجلسی | https://peyvandham.ir/751-sabzi-polo-mahi/
   0.00 طرز تهیه ته چین مرغ خوشمزه و مجلسی در خانه با قارچ | https://peyvandham.ir/315-chicken-tah-chin/
-  0.00 طرز تهیه سوپ جو ساده و خوشمزه پرک ، پوست کنده و با قارچ | https://peyvandham.ir/180-barley-soup/
   0.07 خرید سبزی کوکو سبزی خشک؛ راهنمای کامل انتخاب سبزی کوکویی | https://www.shahouni-shop.com/product/%d8%ae%d8%b1%db%8c%d8%af-%d8%b3%d8%a8%d8%b2%db%8c-%da%a9%d9%88%da%a9%d9%
 طرز تهیه شله زرد
+  0.96 طرز تهیه شله زرد نذری خوش طعم | https://hasti-li.ir/2018/%d8%b4%d9%84%d9%87-%d8%b2%d8%b1%d8%af-%d9%86%d8%b0%d8%b1%db%8c.html
   1.00 طرز تهیه شله زرد مجلسی و نذری در خانه + عکس تزیین | https://peyvandham.ir/696-shole-zard/
   1.00 طرز تهیه شله زرد [غذای اصیل ایرانی] | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%B4%D9%84%D9%87-%D8%B2%D8%B1%D8%AF/
   0.87 طرز تهیه شله زرد نذری برای ۳۰ نفر | از مواد لازم تا تزیین | https://takhfifan.com/blog/shole-zard-nazri/
   1.00 طرز تهیه شله زرد مجلسی + جدول مواد برای تعداد مختلف | https://www.shahouni-shop.com/sholeh-zard-recipe/
-  0.43 طرز تهیه آش شله قلمکار (خوش طعم و بی‌نظیر) | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%A2%D8%B4-%D8%B4%D9%84%D9%87-%D9%82%D9%84%D
 طرز تهیه باقلوا
   0.99 طرز تهیه باقلوا ترکی | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%A8%D8%A7%D9%82%D9%84%D9%88%D8%A7-%D8%AA%D8
   0.01 طرز تهیه کیک کرامبل سیب | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%DA%A9%DB%8C%DA%A9-%DA%A9%D8%B1%D8%A7%D9%85%D8
@@ -2637,23 +2637,23 @@ gained: چیدمان اتاق خواب
   0.20 طرز تهیه و دستور پخت انواع دسر ایرانی | سرآشپز پاپیون | https://sarashpazpapion.com/category/33/%D8%AF%D8%B3%D8%B1-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86%DB%8C
   0.00 دسر یلدایی بدون فر؛ طرز تهیه پارفه موز و گردو با کرم کارامل | https://www.bartarinha.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%B1%D9%88%D8%B2-20/1634696-%D8%
 طرز تهیه سالاد الویه
+  0.43 طرز تهیه سالاد شیرازی از سالاد های معروف ایرانی | https://hasti-li.ir/2018/%d8%b3%d8%a7%d9%84%d8%a7%d8%af-%d8%b4%db%8c%d8%b1%d8%a7%d8%b2%db%8c.html
+  0.52 طرز تهیه یک سالاد شیرازی اصیل | https://10omiha.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%db%8c%da%a9-%d8%b3%d8%a7%d9%84%d8%a7%d8%af-%d8
+  0.05 لازانیا | طرز تهیه لازانیا یک غذای فرنگی خوشمزه | https://hasti-li.ir/2019/%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c%d8%a7-%d8%ba%d8%b0%d8%a7%db%8c-%d9%81%d8%b1%d9%8
   0.97 سالاد الویه بدون گوشت | بلغور جو دوسر - کینوا سفید - جو دوسر - روغن زی | https://oab.ir/blog/healthy-olivier-salad-no-meat-no-mayo/
   0.61 طرز تهیه و دستور پخت انواع سالاد | سرآشپز پاپیون | https://sarashpazpapion.com/category/4/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF
-  0.98 سالاد الویه - مواد غذایی OAB | https://oab.ir/blog/olivieh-salad/
-  0.04 طرز تهیه سالاد اندونزی با کلم و ژامبون مجلسی – خوش کده | https://khoshkadeh.ir/indonesian-cabbage-ham-salad-recipe/
-  0.00 صفر تا صد طرز تهیه «کیک مرغ مجلسی»؛ رازهای یک پیش‌غذای شیک و بی‌نظیر | https://dana.ir/2160317/%D8%B5%D9%81%D8%B1-%D8%AA%D8%A7-%D8%B5%D8%AF-%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%
 طرز تهیه لازانیا
+  0.97 لازانیا | طرز تهیه لازانیا یک غذای فرنگی خوشمزه | https://hasti-li.ir/2019/%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c%d8%a7-%d8%ba%d8%b0%d8%a7%db%8c-%d9%81%d8%b1%d9%8
   1.00 طرز تهیه لازانیا [دلچسب و بی نظیر] | https://bahalmag.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c%d8%a7-%d8
   0.00 طرز تهیه گراتن مرغ [غذایی جدید و خوشمزه] | https://bahalmag.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%da%af%d8%b1%d8%a7%d8%aa%d9%86-%d9%85%d8%b1%d8
   0.46 طرز تهیه ادویه لازانیا خانگی؛ فرمول رستورانی | شاهونی | https://www.shahouni-shop.com/lasagna-spice-recipe/
   0.50 طرز تهیه انواع سس لازانیا | سس بشامل و سس قرمز | https://www.shahouni-shop.com/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d8%b3%d8%b3-%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c
-  1.00 آموزش تهیه لازانیا ، یک غذای خوشمزه و پرطرفدار – با هم بخوانیم - دینو | https://dinu.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c%d8%a7/
 متن تبریک عید نوروز
   0.98 ۱۰۰ متن تبریک عید نوروز ۱۴۰۵ | جدیدترین پیام‌های خاص، رسمی و دوستانه | https://farapayamak.ir/news/nowruz-1405-greetings/
   0.99 بهترین متن و پیام تبریک عید نوروز (سال ۱۴۰۱) SMS.ir | https://sms.ir/blog/holidays/happy-new-year-message/
+  0.96 تبریک عید نوروز به خواهر – متن رو | https://textro.ir/%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2-%d8%a8%d9%8
   0.98 تبریک عید نوروز؛ بیش از ۱۰۰ پیام تبریک عید و سال نو برای موقعیت‌های مخ | https://www.chetor.com/333826-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%b9%db%8c%d8%af-%d9%86%d9%88%d8%b1%d9%88%d8%b2
   0.99 اس ام اس عید نوروز | https://viagraofferwithoutdoctor.com/category/%d8%a7%d8%b3-%d8%a7%d9%85-%d8%a7%d8%b3-%d8%b9%db%8c%d8%af-%d9%86
-  0.97 عکس نوشته های تبریک عید نوروز | https://online-pharmacy-inc.com/photos-of-the-new-year-eve-congratulations.html
 متن تسلیت
   0.93 پیام تسلیت کوتاه پدر و مادر + متن تسلیت گفتن رسمی به دوست | https://peyvandham.ir/649-condolence-message/
   0.61 متن تسلیت شهادت امام علی النقی الهادی (ع)+ عکس نوشته | https://namnak.com/imam-hadi-shahadat-sms.p29294
@@ -2676,8 +2676,8 @@ gained: چیدمان اتاق خواب
   0.97 سلامت و تربیت کودک - چطور | https://www.chetor.com/category/health/children/
   0.97 نقشه راه جامع تعلیم و تربیت کودک از بدو تولد تا شش‌سالگی تدوین شد | https://www.mojnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-5/743913-%D9%86%D9%82%D8
   0.80 قانون و مقررات تربیت کودک حساس – بیا نی نی | https://bianini.ir/%d9%82%d8%a7%d9%86%d9%88%d9%86-%d9%88-%d9%85%d9%82%d8%b1%d8%b1%d8%a7%d8%aa-%d8%aa%d8%b1%d8%
+  0.53 سازمان ملی تعلیم و تربیت کودک(مرجع وضع) | https://dotic.ir/p/legislativebranch/599
   0.97 چگونه کودک مستقل تربیت کنیم؟ 15 تکنیک کاربردی برای تربیت کودک - روان‌د | https://ravandarman.com/blog/raise-independent-kid/
-  0.85 تربیت کودک بدون تنبیه؟/7 راهکار را بخوانید | https://www.ninisite.com/article/21154/%D8%AA%D8%B1%D8%A8%DB%8C%D8%AA-%DA%A9%D9%88%D8%AF%DA%A9-%D8%A8%D8%AF%D9
 نگهداری از گربه
   0.80 راهنمای خرید لوازم سگ و گربه | https://khabarpu.com/rp/1686748928.htm
   0.01 آیا نگهداری از حیوانات خانگی در دوران بارداری مجاز است؟ 4 فایده + 5 مع | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-15/231304-%D8%A2%DB%8C%D8%A7
@@ -2688,7 +2688,7 @@ gained: چیدمان اتاق خواب
   0.40 اشتباهات رایجی که والدین هنگام چیدمان اتاق خواب نوزاد مرتکب می شوند | https://khabarpu.com/rp/1660812276.htm
   0.98 چیدمان اتاق خواب کوچک؛ مسیر باز، تخت و استفاده از ارتفاع – نایکی | کفش | https://canadianpharmaceuticalsplus.com/%da%86%db%8c%d8%af%d9%85%d8%a7%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%ae%d
   0.06 عکس های دکوراسیون اتاق خواب دخترانه جدید و مدرن | https://arga-mag.com/3410/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
-  0.17 عکس های جدید دکوراسیون اتاق خواب مدرن و شیک | https://arga-mag.com/4747/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
+  0.22 عکس های دکوراسیون اتاق خواب جدید با طراحی مدرن | https://arga-mag.com/3943/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
   0.20 درب اتاق خواب، عنصر مهم دکوراسیون | https://khabarpu.com/rp/1726438324-bedroom-door-important-element-decoration.htm
 مدل مو
   0.96 مدل مو - علمی دانش روانشناسی تعبیرخواب موفقیت مدل مو | http://comprarbaclofensinreceta.com/photo-gallery/model/hairstyle/
@@ -2698,10 +2698,10 @@ gained: چیدمان اتاق خواب
   0.97 مدل مو مردانه برای استایل خاص | اسنپ‌پی | https://snapppay.ir/mag/mens-hairstyle-ideas/
 بررسی گوشی سامسونگ
   0.96 بررسی گوشی سامسونگ گلکسی S (وای-فای) | https://www.gooyait.com/1389/11/25/samsung-galaxy-s-wifi.html
+  0.80 تصاویر و نقد و بررسی گوشی Samsung Galaxy A8 (سامسونگ A8) | https://arga-mag.com/3172/%da%af%d9%88%d8%b4%db%8csamsung-galaxy-a8
   0.99 بررسی A06، آیا گوشی اقتصادی جدید سامسونگ ارزش خرید دارد؟ | اسنپ‌پی | https://snapppay.ir/mag/samsung-a06-review/
   0.97 بررسی گوشی 🆕 نقد و بررسی تخصصی موبایل - تکنولایف | https://www.technolife.com/blog/review-category/mobile-phones/
   0.62 بررسی موبایل - نقد و بررسی تخصصی انواع گوشی های هوشمند | دیجیاتو | https://digiato.com/topic/dgreview/mobile-review
-  0.17 قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر | https://www.technolife.com/category/mobile/mobile-phone/brand-samsung
 بررسی آنر
   0.44 آنر / Honor - زومیت | https://www.zoomit.ir/honor/
   0.99 بررسی گوشی آنر X5b Plus | https://blog.irancell.ir/b/17548/honor-x5b-plus
@@ -2710,28 +2710,28 @@ gained: چیدمان اتاق خواب
   0.02 قیمت و خرید آداپتور شارژر 35 وات انر | 2 پین | https://farnaa.com/product/43360/adapter/honor-nb-200168c01-35w-2pin-charger-adapter
 گوشی تاشو
   0.96 بهترین گوشی های تاشو موجود در بازار ایران در سال ۱۴۰۴ | اسنپ‌پی | https://snapppay.ir/mag/the-best-foldable-phones/
+  0.57 نسل دوم گوشی‌های تاشو "هوآوی" در راه است | https://technoc.ir/%d9%86%d8%b3%d9%84-%d8%af%d9%88%d9%85-%da%af%d9%88%d8%b4%db%8c%d9%87%d8%a7%db%8c-%d8%aa%d8%
   0.99 هواوی گوشی تاشو Pura X Max را به بازار جهانی می‌آورد؛ نمایشگر عریض ۷.۷ | https://gadgetnews.net/1241873/huawei-pura-x-max-global-launch/
   0.87 تعمیر گوشی تاشو سامسونگ Z Fold | تعویض نمایشگر | https://samsung-repairer.ir/repair-z-fold-samsung/
-  0.57 نسل دوم گوشی‌های تاشو "هوآوی" در راه است | https://technoc.ir/%d9%86%d8%b3%d9%84-%d8%af%d9%88%d9%85-%da%af%d9%88%d8%b4%db%8c%d9%87%d8%a7%db%8c-%d8%aa%d8%
   0.97 : بررسی سامسونگ گلکسی Z Flip 7، تلفیق زیبایی و قدرت در یک گوشی تاشو |  | https://snapppay.ir/mag/samsung-zflip7-review/
 پردازنده جدید
   0.99 پردازنده های جدید اینتل آمدند (مشخصات کامل+ قیمت) - سخت افزار مگ | https://sakhtafzarmag.com/%d9%be%d8%b1%d8%af%d8%a7%d8%b2%d9%86%d8%af%d9%87-%d9%87%d8%a7%db%8c-%d8%ac%d8%af%db%
   0.99 پردازنده جدید AMD چه امکاناتی دارد؟ - سخت افزار مگ | https://sakhtafzarmag.com/%D9%BE%D8%B1%D8%AF%D8%A7%D8%B2%D9%86%D8%AF%D9%87-%D8%AC%D8%AF%DB%8C%D8%AF-amd-%DA%86
   0.98 معرفی پردازنده‌های جدید نسل Intel Xeon 6 و مقایسه با نسل 5 - ماهان شبک | https://mahanshabake.com/introducing-the-new-intel-xeon-6-processors/
   0.96 پردازنده‌های نسل جدید اینتل به مادربرد جدید نیاز دارند، اما خنک‌کننده‌ | https://www.zoomit.ir/processor/472458-intel-nova-lake-cooler-compatibility/
-  0.98 پردازنده CPU | جدیدترین اخبار و مقالات پردازنده‌های اینتل و AMD - زومی | https://www.zoomit.ir/processor/
+  0.85 پردازنده Core Ultra 9 4970K BFC اینتل در گیک‌بنچ رؤیت شد؛ تا ۵۸ درصد س | https://hamyarit.com/blog/%d9%be%d8%b1%d8%af%d8%a7%d8%b2%d9%86%d8%af%d9%87-core-ultra-9-4970k-bfc-%d8%a7%db%8c
 ویندوز ۱۱
   1.00 دانلود سیستم عامل ویندوز 11 | دانلود فارسی | https://download.ir/topics/software/operating-system/windows-11/
   0.99 فروش لایسنس ویندوز 11 , ویندوز 10 , ویندوز 8.1 - Windows 11 , Windows  | https://keyiran.com/windows-cdkey.html
   0.63 آموزش کامل نصب ویندوز 11 بدون نیاز به اینترنت یا اکانت مایکروسافت | https://vebeet.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%da%a9%d8%a7%d9%85%d9%84-%d9%86%d8%b5%d8%a8-%d9%88%db%8c%d9%
+  0.79 آیا ویندوز 11 رم بیشتری نسبت به ویندوز 10 نیاز دارد؟ • مایکروسافت لایس | https://microsoftlicense.com/%D8%A2%DB%8C%D8%A7-%D9%88%DB%8C%D9%86%D8%AF%D9%88%D8%B2-11-%D8%B1%D9%85-%D8%A8%DB
   0.57 تراشه‌ی TPM چیست؛ مانع بزرگ نصب ویندوز 11 | وبلاگ جانبی | https://janebi.com/mag/what-is-tpm-windows11
-  0.31 چگونه مشخصات کامپیوتر را در ویندوز 11 بفهمیم؟ (آموزش 9 روش) | https://uupload.ir/mag/specifications-computer-windows-11/
 لینوکس چیست
   0.89 سرور لینوکس چیست؟ بررسی مزایا و تفاوت آن با ویندوز | https://cloud.rtl-theme.com/blog/what-is-linux-server/
   0.02 کرون جاب در لینوکس چیست؟ بررسی کاربردها، مزایا و معایب | https://cloud.rtl-theme.com/blog/what-is-cron-job-in-linux/
   0.98 لینوکس چیست؟ بررسی مزایای linux و تاریخچه تغییرات آن - لیارا | https://liara.ir/blog/%d8%aa%d8%a7%d8%b1%db%8c%d8%ae%da%86%d9%87-%d9%84%db%8c%d9%86%d9%88%da%a9%d8%b3%d8%8c-%d
+  0.89 هاست لینوکس چیست؟ راهنمایی خرید هاست لینوکس - پارس آپتایم | ارائه‌دهند | https://parsuptime.com/%d9%87%d8%a7%d8%b3%d8%aa-%d9%84%db%8c%d9%86%d9%88%da%a9%d8%b3-%da%86%db%8c%d8%b3%d8%aa/
   0.61 سرور مجازی لینوکس چیست؟ مزایا و کاربردهای آن برای کسب‌وکارها - لیارا | https://liara.ir/blog/%d8%b3%d8%b1%d9%88%d8%b1-%d9%85%d8%ac%d8%a7%d8%b2%db%8c-%d9%84%db%8c%d9%86%d9%88%da%a9%d
-  0.24 سرور مجازی لینوکس (خرید VPS لینوکس وی پی اس لینوکس) - پارس پک | https://parspack.com/vps/linux
 پیام رسان ایرانی
   0.99 دانلود ایتا پیام رسان ایرانی (Eitaa) آپدیت ۱۴۰۴ | https://myket.ir/app/ir.eitaa.messenger
   0.82 وام پنج میلیاردی برای پیام‌‌رسان‌های ایرانی - اکوموتیو | https://ecomotive.ir/1396/10/27/%d9%88%d8%a7%d9%85-%d9%be%d9%86%d8%ac-%d9%85%db%8c%d9%84%db%8c%d8%a7%d8%b1%d8%
@@ -2759,15 +2759,15 @@ gained: چیدمان اتاق خواب
 رمزنگاری
   0.90 لیست پروژه‌های رمزنگاری | https://ponisha.ir/search/projects/encryption
   0.91 آموزش رمزنگاری؛ الگوریتم‌ها و اصول حفاظت از اطلاعات | https://maktabkhooneh.org/learn/cryptography/
-  0.78 رمزنگاری مقدماتی در لینوکس | https://learnby.ir/courses/%D8%A7%D9%85%D9%86%DB%8C%D8%AA-%D9%88-%D8%B4%D8%A8%DA%A9%D9%87/%D8%B1%D9%85%D8%B2%D
   0.98 نگاهی به رمزنگاری در تراکنش‌های بیت کوین - ارزدیجیتال | https://arzdigital.com/blog/cryptography-in-bitcoin-infographic/
   0.76 ۵ صرافی برتر مشتقات رمزنگاری که در سال ۲۰۲۴ بازار را تسخیر کرده‌اند | | https://chartiran.com/bitunix-7/
+  0.78 رمزنگاری مقدماتی در لینوکس | https://learnby.ir/courses/%D8%A7%D9%85%D9%86%DB%8C%D8%AA-%D9%88-%D8%B4%D8%A8%DA%A9%D9%87/%D8%B1%D9%85%D8%B2%D
 متاورس
   1.00 متاورس چیست؟ | https://khabarpu.com/rp/1645083435.htm
   0.99 متاورس چیست؟2022 | همه چیز در مورد متاورس (metaverse) | هلو مگ | https://holoomag.com/technology/%d9%85%d8%aa%d8%a7%d9%88%d8%b1%d8%b3-%da%86%db%8c%d8%b3%d8%aa%d8%9f-%db%8c%da%
   0.78 وب 3 چیست و چه تفاوت‌هایی با متاورس دارد؟ | https://khabarpu.com/rp/1659414600.htm
+  0.16 ایجاد "شبکه سیاه" فضای متاورس را تهدید می‌کند | https://technoc.ir/%d8%a7%db%8c%d8%ac%d8%a7%d8%af-%d8%b4%d8%a8%da%a9%d9%87-%d8%b3%db%8c%d8%a7%d9%87-%d9%81%d8%
   0.90 ادراک اجتماعی متاورس در میان دانشجویان دانشگاه: تحلیل ساختاری در دانشگ | https://www.jmsp.ir/article_254178.html
-  0.97 متاورس ; دنیای جدیدی برای زندگی با بعدهای بیشتر - همیاروردپرس | https://hamyarwp.com/metaverse/
 پرتاب ماهواره
   0.99 تشریح برنامه پرتاب منظومه ماهواره‌ای در ایران| تجاری‌سازی پرتاب ماهوار | https://www.tahlilbazaar.com/news/444055/%D8%AA%D8%B4%D8%B1%DB%8C%D8%AD-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%
   0.96 اطلاعیه سازمان فضایی ایران در خصوص پرتاب ماهواره "خیام " | https://technoc.ir/%d8%a7%d8%b7%d9%84%d8%a7%d8%b9%db%8c%d9%87-%d8%b3%d8%a7%d8%b2%d9%85%d8%a7%d9%86-%d9%81%d8%b
@@ -2794,21 +2794,21 @@ gained: چیدمان اتاق خواب
   0.96 اخبار ورزشی | آخرین و مهمترین اخبار ورزشی | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/3/%D9%88%D8%B1%D8%B2%D8%B4%DB%8C
 اخبار دانشگاه
   1.00 اخبار > دانشگاه | https://namnak.com/c34-%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87
-  0.76 همه اخبار | دانشگاه سمنان | https://www.semnan.ac.ir/%D9%87%D9%85%D9%87-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1
-  0.91 آخرین اخبار دانشگاه آزاد اسلامی, پذیرش, ثبت‌نام, اطلاعیه‌ها | https://khabarpu.com/tags/education/universities/islamic-azad-university.html
-  0.79 اخبار | دانشگاه باهنر کرمان | https://uk.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1/%D8%B5%D9%81%D8%AD%D9%87:162
   0.86 دانشگاه لرستان فهرست اخبار دانشگاه | https://www.lu.ac.ir/news/
+  0.76 همه اخبار | دانشگاه سمنان | https://www.semnan.ac.ir/%D9%87%D9%85%D9%87-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1
+  0.84 اخبار | دانشگاه سمنان | https://www.semnan.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1
+  0.91 آخرین اخبار دانشگاه آزاد اسلامی, پذیرش, ثبت‌نام, اطلاعیه‌ها | https://khabarpu.com/tags/education/universities/islamic-azad-university.html
 اخبار سلامت
   1.00 آخرین اخبار سلامت | https://vista.ir/l/13/0/%D8%B3%D9%84%D8%A7%D9%85%D8%AA
   1.00 آخرین اخبار سلامت | https://www.entekhab.ir/fa/health
   1.00 اخبار سلامت | سلامت نیوز | https://www.salamatnews.com/
   1.00 سلامت نیوز - اخبار سلامت | https://www.salamatnews.com/service/NewsHealth
-  0.99 آخرین اخبار سلامت و رفاه اجتماعی | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%84%D8%A7%D9%85%D8%AA-%D8%B1%D9%81%D8%A7%D9%87-%D8%A7%D8%AC%D8
+  0.99 همشهری آنلاین - اخبار سلامت و پزشکی | https://www.hamshahrionline.ir/service/health
 اخبار کشاورزی
+  1.00 آخرین اخبار کشاورزی | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/fa/service/83/%DA%A9%D8%B4%D8%A7%D9%88%D8%B1%D8%B2%DB%8C
+  0.99 اخبار کشاورزی و دامداری | https://www.ghatreh.com/news/subcat/agriculture-%DA%A9%D8%B4%D8%A7%D9%88%D8%B1%D8%B2%DB%8C%20%D9%88%20%D8%AF%D
   1.00 آخرین اخبار کشاورزی | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%B4%D8%A7%D9%88%D8%B1%D8%B2%DB%8C-267
   0.99 اخبار کشاورزی ایران | محصولات و قیمت‌ها - خبرآنلاین | https://www.khabaronline.ir/service/Economy/agriculture
-  0.95 ورود به سایت سماک جهاد کشاورزی semak.maj.ir+راهنما سامانه+اخبار کشاورز | https://khabarpu.com/s/www.semak.maj.ir.htm
-  1.00 اخبار کشاورزی | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%B4%D8%A7%D9%88%D8%B1%D8%B2%DB%8C-266
   1.00 آخرین اخبار کشاورزی | ایران جیب | https://www.iranjib.ir/default/11/%DA%A9%D8%B4%D8%A7%D9%88%D8%B1%D8%B2%DB%8C/
 قطعی گاز
   0.91 قدس آنلاین - قطعی گاز در کمین استان‌ها | https://www.qudsonline.ir/news/1180130/%D9%82%D8%B7%D8%B9%DB%8C-%DA%AF%D8%A7%D8%B2-%D8%AF%D8%B1-%DA%A9%D9%85%D
@@ -2820,8 +2820,8 @@ gained: چیدمان اتاق خواب
   0.73 فقط مانور قطعی آب و گاز رو کم داشتیم | خراسان آنلاین | https://khorasanonline.ir/news/12261/%D9%81%D9%82%D8%B7-%D9%85%D8%A7%D9%86%D9%88%D8%B1-%D9%82%D8%B7%D8%B9%DB%8
   0.78 قطعی و افت فشار آب در بخش‌هایی از بندرعباس | https://www.tahlilbazaar.com/news/443685/%D9%82%D8%B7%D8%B9%DB%8C-%D9%88-%D8%A7%D9%81%D8%AA-%D9%81%D8%B4%D8%A7
   0.08 عملیات اجرایی تأمین آب پایدار ۶ هزار نفر در زهک آغاز شد | https://sb.iqna.ir/fa/news/4341831/%D8%B9%D9%85%D9%84%DB%8C%D8%A7%D8%AA-%D8%A7%D8%AC%D8%B1%D8%A7%DB%8C%DB%8C-%
+  0.14 :::Noandish.com::: جدول قطعی برق ساری، بابل، آمل، قائمشهر و... امروز ۲ | https://noandish.com/fa/news/224500/%D8%AC%D8%AF%D9%88%D9%84-%D9%82%D8%B7%D8%B9%DB%8C-%D8%A8%D8%B1%D9%82-%D8%B
   0.08 توزیع پایدار آب برای ۵۵۰ خانوار روستایی در ایرانشهر | https://sb.iqna.ir/fa/news/4304735/%D8%AA%D9%88%D8%B2%DB%8C%D8%B9-%D9%BE%D8%A7%DB%8C%D8%AF%D8%A7%D8%B1-%D8%A2%
-  0.09 ثبت ۴۰۰ پرونده مصرف غیرمتعارف آب در شهر یزد | https://yazd.iqna.ir/fa/news/4392548/%D8%AB%D8%A8%D8%AA-400-%D9%BE%D8%B1%D9%88%D9%86%D8%AF%D9%87-%D9%85%D8%B5%
 وضعیت جاده چالوس
   0.19 همت به جاده چالوس می رسد | https://www.irib-news.ir/fa/news/79954/%D9%87%D9%85%D8%AA-%D8%A8%D9%87-%D8%AC%D8%A7%D8%AF%D9%87-%DA%86%D8%A7%D
   0.85 توقف در جاده کرج-چالوس ممنوع | https://alborz.iqna.ir/fa/news/4347695/%D8%AA%D9%88%D9%82%D9%81-%D8%AF%D8%B1-%D8%AC%D8%A7%D8%AF%D9%87-%DA%A9%D
@@ -2854,8 +2854,8 @@ gained: چیدمان اتاق خواب
   0.06 مصائب تعطیلات نابهنگام | https://jahanesanat.ir/%d9%85%d8%b5%d8%a7%d8%a6%d8%a8-%d8%aa%d8%b9%d8%b7%db%8c%d9%84%d8%a7%d8%aa-%d9%86%d8%a7%
 سیل
   0.70 قدس آنلاین - اشتباهات مرگبار هنگام سیل | https://www.qudsonline.ir/infographic/1174395/%D8%A7%D8%B4%D8%AA%D8%A8%D8%A7%D9%87%D8%A7%D8%AA-%D9%85%D8%B1%DA
+  0.12 وحشت اروپایی‌ها از سیل کالاهای چینی | https://jahanesanat.ir/334-2/
   0.59 ورود به سایت پیش‌بینی سیل fws.wri.ac.ir, پیش‌بینی و هشدار سیل | https://khabarpu.com/s/www.fws.wri.ac.ir.htm
   0.02 ابراز همدردی پاپ با سیل‌زدگان غزه | https://www.iqna.ir/fa/news/4394459/%D8%A7%D8%A8%D8%B1%D8%A7%D8%B2-%D9%87%D9%85%D8%AF%D8%B1%D8%AF%DB%8C-%D9%BE
   0.32 نتیجه بازسازی این ماشین سیل‌زده باورنکردنی شد! | https://www.bartarinha.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%B1%D9%88%D8%B2-20/1634749-%D9%
-  0.24 پایداری شبکۀ ایرانسل در مناطق سیل‌زده | https://irancell.ir/b/16463/%d9%be%d8%a7%db%8c%d8%af%d8%a7%d8%b1%db%8c-%d8%b4%d8%a8%da%a9%db%80-%d8%a7%db%8c%d
 ```
