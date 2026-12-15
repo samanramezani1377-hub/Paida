@@ -987,6 +987,38 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn transient_robots_failure_keeps_sitemap_pending() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let root = Url::parse(&format!("http://{}/", listener.local_addr().unwrap())).unwrap();
+        let sitemap_calls = Arc::new(AtomicUsize::new(0));
+        let counter = sitemap_calls.clone();
+        let site = Router::new()
+            .route("/robots.txt", get(|| async { StatusCode::REQUEST_TIMEOUT }))
+            .route(
+                "/sitemap.xml",
+                get(move || {
+                    let counter = counter.clone();
+                    async move {
+                        counter.fetch_add(1, Ordering::SeqCst);
+                        ([(header::CONTENT_TYPE, "application/xml")], "<urlset/>")
+                    }
+                }),
+            );
+        tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
+
+        let result = read_sitemaps(
+            Fetcher::new(true).unwrap(),
+            root,
+            Duration::ZERO,
+            RuleCache::new(),
+        )
+        .await;
+        assert!(result.1);
+        assert!(result.0.is_empty());
+        assert_eq!(sitemap_calls.load(Ordering::SeqCst), 0);
+    }
+
+    #[tokio::test]
     async fn throttled_page_requests_consume_their_crawl_slots() {
         for status in [
             StatusCode::TOO_MANY_REQUESTS,
