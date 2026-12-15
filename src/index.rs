@@ -24,6 +24,8 @@ struct Fields {
     description: Field,
     body: Field,
     anchor: Field,
+    domain: Field,
+    domain_exact: Field,
 }
 
 pub struct SearchIndex {
@@ -58,16 +60,18 @@ fn schema() -> (Schema, Fields) {
         title: b.add_text_field("title", text.clone()),
         description: b.add_text_field("description", text.clone()),
         body: b.add_text_field("body", text.clone()),
-        anchor: b.add_text_field("anchor", text),
+        anchor: b.add_text_field("anchor", text.clone()),
+        domain: b.add_text_field("domain", text),
+        domain_exact: b.add_text_field("domain_exact", STRING),
     };
     (b.build(), fields)
 }
 
 /// Bump the number when the schema changes: the index is then rebuilt from the
 /// stored text.
-pub const INDEX_DIR: &str = "index2";
-const BUILT_MARK: &str = "index2.built";
-const OLD_INDEX_DIRS: [&str; 1] = ["index"];
+pub const INDEX_DIR: &str = "index3";
+const BUILT_MARK: &str = "index3.built";
+const OLD_INDEX_DIRS: [&str; 2] = ["index", "index2"];
 
 /// At most this many results from one site on a page while others are waiting.
 const PER_HOST: usize = 2;
@@ -111,16 +115,94 @@ fn diverse_page<T>(ranked: Vec<(String, T)>, page: usize, size: usize) -> Vec<T>
     current
 }
 
-/// Window of the original text around the first matching word.
+/// Number of distinct query terms present in a piece of text.
+fn matched_terms(text: &str, terms: &[String]) -> usize {
+    let mut matched = HashSet::new();
+    for word in text.split_whitespace() {
+        for term in for_query(word) {
+            if terms.contains(&term) {
+                matched.insert(term);
+            }
+        }
+    }
+    matched.len()
+}
+
+/// A compact excerpt around the window that contains the most query terms.
 pub fn snippet(text: &str, terms: &[String]) -> String {
     let words: Vec<&str> = text.split_whitespace().collect();
-    let hit = words
-        .iter()
-        .position(|w| for_query(w).iter().any(|n| terms.contains(n)))
-        .unwrap_or(0);
-    let start = hit.saturating_sub(10);
-    let end = (start + 30).min(words.len());
-    words[start..end].join(" ")
+    if words.len() <= 30 {
+        return words.join(" ");
+    }
+    let mut best_start = 0;
+    let mut best_score = 0;
+    for anchor in 0..words.len() {
+        let start = anchor.saturating_sub(10);
+        let end = (start + 30).min(words.len());
+        let score = matched_terms(&words[start..end].join(" "), terms);
+        if score > best_score {
+            best_score = score;
+            best_start = start;
+        }
+    }
+    let end = (best_start + 30).min(words.len());
+    let excerpt = words[best_start..end].join(" ");
+    match (best_start > 0, end < words.len()) {
+        (true, true) => format!("… {excerpt} …"),
+        (true, false) => format!("… {excerpt}"),
+        (false, true) => format!("{excerpt} …"),
+        (false, false) => excerpt,
+    }
+}
+
+/// Prefer the description only when it actually answers the query better than
+/// the page text. Otherwise show the matching passage from the body.
+fn best_snippet(description: &str, body: &str, terms: &[String]) -> String {
+    let description_score = matched_terms(description, terms);
+    let body_score = matched_terms(body, terms);
+    if description_score > 0 && description_score >= body_score {
+        snippet(description, terms)
+    } else if body_score > 0 {
+        snippet(body, terms)
+    } else if !description.trim().is_empty() {
+        snippet(description, &[])
+    } else {
+        snippet(body, &[])
+    }
+}
+
+/// A query that consists only of a hostname, optionally with scheme or www.
+fn exact_domain(raw: &str) -> Option<String> {
+    let raw = raw.trim();
+    if raw.is_empty() || raw.chars().any(char::is_whitespace) {
+        return None;
+    }
+    let candidate = if raw.contains("://") {
+        raw.to_string()
+    } else {
+        format!("https://{raw}")
+    };
+    let parsed = url::Url::parse(&candidate).ok()?;
+    if parsed.path() != "/"
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+    {
+        return None;
+    }
+    let host = parsed.host_str()?;
+    Some(host.strip_prefix("www.").unwrap_or(host).to_ascii_lowercase())
+}
+
+/// A partial query must match at least half the words, but always fewer than
+/// all of them so it remains a genuine fallback tier.
+fn partial_minimum(terms: usize) -> usize {
+    if terms <= 1 {
+        0
+    } else {
+        terms.div_ceil(2).min(terms - 1)
+    }
 }
 
 impl SearchIndex {
@@ -174,6 +256,13 @@ impl SearchIndex {
                         self.f.description => for_index(&d.description),
                         self.f.body => for_index(&d.text),
                     );
+                    let domain = url::Url::parse(&d.url)
+                        .ok()
+                        .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
+                        .unwrap_or_default();
+                    let canonical_domain = domain.strip_prefix("www.").unwrap_or(&domain);
+                    document.add_text(self.f.domain, for_index(&domain));
+                    document.add_text(self.f.domain_exact, canonical_domain);
                     // Separate values, so a phrase cannot span two links.
                     for anchor in store.anchors(url)? {
                         document.add_text(self.f.anchor, for_index(&anchor));
@@ -206,6 +295,7 @@ impl SearchIndex {
         terms: &[String],
         parts: &HashMap<String, Vec<String>>,
         each: Occur,
+        minimum_should_match: usize,
     ) -> BooleanQuery {
         let clauses = terms.iter().map(|term| {
             let fields = [
@@ -213,6 +303,7 @@ impl SearchIndex {
                 (self.f.description, 1.5),
                 (self.f.body, 1.0),
                 (self.f.anchor, 2.0),
+                (self.f.domain, 1.5),
             ];
             let mut any_field: Vec<(Occur, Box<dyn Query>)> = fields
                 .into_iter()
@@ -239,12 +330,22 @@ impl SearchIndex {
             let q: Box<dyn Query> = Box::new(BooleanQuery::new(any_field));
             (each, q)
         });
-        BooleanQuery::new(clauses.collect())
+        let clauses: Vec<_> = clauses.collect();
+        if minimum_should_match > 0 {
+            BooleanQuery::with_minimum_required_clauses(clauses, minimum_should_match)
+        } else {
+            BooleanQuery::new(clauses)
+        }
     }
 
-    /// Every word must match, with a bonus for the exact phrase.
-    fn full_query(&self, terms: &[String], parts: &HashMap<String, Vec<String>>) -> BooleanQuery {
-        let all: Box<dyn Query> = Box::new(self.query(terms, parts, Occur::Must));
+    /// Every word must match, with a bonus for the exact phrase and hostname.
+    fn full_query(
+        &self,
+        terms: &[String],
+        parts: &HashMap<String, Vec<String>>,
+        domain: Option<&str>,
+    ) -> BooleanQuery {
+        let all: Box<dyn Query> = Box::new(self.query(terms, parts, Occur::Must, 0));
         let mut clauses = vec![(Occur::Must, all)];
         if terms.len() > 1 {
             let phrases = [
@@ -262,6 +363,16 @@ impl SearchIndex {
                 clauses.push((Occur::Should, boosted));
             }
         }
+        if let Some(domain) = domain {
+            let exact = TermQuery::new(
+                Term::from_field_text(self.f.domain_exact, domain),
+                IndexRecordOption::Basic,
+            );
+            clauses.push((
+                Occur::Should,
+                Box::new(BoostQuery::new(Box::new(exact), 12.0)),
+            ));
+        }
         BooleanQuery::new(clauses)
     }
 
@@ -271,6 +382,7 @@ impl SearchIndex {
         let mut terms = for_query(raw);
         terms.truncate(16);
         let parts = compound_parts(raw);
+        let exact_domain = exact_domain(raw);
         if terms.is_empty() || size == 0 {
             return Ok(Vec::new());
         }
@@ -283,13 +395,18 @@ impl SearchIndex {
         };
         // Tier 0 holds every word, tier 1 only some of them.
         let mut found: Vec<(u8, f32, tantivy::DocAddress)> =
-            collect(&self.full_query(&terms, &parts))?
+            collect(&self.full_query(&terms, &parts, exact_domain.as_deref()))?
                 .into_iter()
                 .map(|(score, address)| (0, score, address))
                 .collect();
         // Always collected: duplicate removal can leave few of the full matches.
         if terms.len() > 1 {
-            let partial = collect(&self.query(&terms, &parts, Occur::Should))?;
+            let partial = collect(&self.query(
+                &terms,
+                &parts,
+                Occur::Should,
+                partial_minimum(terms.len()),
+            ))?;
             found.extend(
                 partial
                     .into_iter()
@@ -355,11 +472,7 @@ impl SearchIndex {
         for (score, host, url) in diverse_page(ranked, page, size) {
             let Some(d) = store.doc(&url)? else { continue };
             let (availability, checked_at) = store.availability(&host)?;
-            let snippet = if d.description.is_empty() {
-                snippet(&d.text, &terms)
-            } else {
-                d.description
-            };
+            let snippet = best_snippet(&d.description, &d.text, &terms);
             hits.push(Hit {
                 url: d.url,
                 host,
@@ -376,7 +489,25 @@ impl SearchIndex {
 
 #[cfg(test)]
 mod tests {
-    use super::{authority, diverse_page};
+    use super::{authority, diverse_page, partial_minimum, snippet};
+
+    #[test]
+    fn partial_queries_require_a_meaningful_fraction_of_terms() {
+        assert_eq!(partial_minimum(2), 1);
+        assert_eq!(partial_minimum(3), 2);
+        assert_eq!(partial_minimum(4), 2);
+        assert_eq!(partial_minimum(5), 3);
+        assert_eq!(partial_minimum(16), 15);
+    }
+
+    #[test]
+    fn snippet_selects_the_window_with_the_most_matching_terms() {
+        let text = "واژه‌های نامرتبط در ابتدای متن قرار دارند و این بخش فقط مقدمه است. سپس درباره کتاب و شیراز توضیح مفصل و کاربردی ارائه می‌شود. ادامه متن نیز اطلاعات دیگری دارد که برای عبارت جست‌وجو مهم نیست.";
+        let terms = vec!["کتاب".to_string(), "شیراز".to_string()];
+        let excerpt = snippet(text, &terms);
+        assert!(excerpt.contains("کتاب"));
+        assert!(excerpt.contains("شیراز"));
+    }
 
     #[test]
     fn links_raise_rank_within_a_limit() {
