@@ -134,18 +134,51 @@ pub fn snippet(text: &str, terms: &[String]) -> String {
     if words.len() <= 30 {
         return words.join(" ");
     }
+    let positions: HashMap<&str, usize> = terms
+        .iter()
+        .enumerate()
+        .map(|(i, term)| (term.as_str(), i))
+        .collect();
+    let word_terms: Vec<Vec<usize>> = words
+        .iter()
+        .map(|word| {
+            for_query(word)
+                .iter()
+                .filter_map(|term| positions.get(term.as_str()).copied())
+                .collect()
+        })
+        .collect();
+    let mut counts = vec![0_usize; terms.len()];
+    let mut score = 0;
+    for indices in word_terms.iter().take(30) {
+        for &index in indices {
+            if counts[index] == 0 {
+                score += 1;
+            }
+            counts[index] += 1;
+        }
+    }
     let mut best_start = 0;
-    let mut best_score = 0;
-    for anchor in 0..words.len() {
-        let start = anchor.saturating_sub(10);
-        let end = (start + 30).min(words.len());
-        let score = matched_terms(&words[start..end].join(" "), terms);
+    let mut best_score = score;
+    for start in 1..=words.len() - 30 {
+        for &index in &word_terms[start - 1] {
+            counts[index] -= 1;
+            if counts[index] == 0 {
+                score -= 1;
+            }
+        }
+        for &index in &word_terms[start + 29] {
+            if counts[index] == 0 {
+                score += 1;
+            }
+            counts[index] += 1;
+        }
         if score > best_score {
             best_score = score;
             best_start = start;
         }
     }
-    let end = (best_start + 30).min(words.len());
+    let end = best_start + 30;
     let excerpt = words[best_start..end].join(" ");
     match (best_start > 0, end < words.len()) {
         (true, true) => format!("… {excerpt} …"),
