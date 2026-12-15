@@ -375,7 +375,7 @@ impl SearchIndex {
         }
     }
 
-    /// Every word must match, with a bonus for the exact phrase and hostname.
+    /// Every word must match, with a bonus for the exact phrase.
     fn full_query(&self, terms: &[String], parts: &HashMap<String, Vec<String>>) -> BooleanQuery {
         let all: Box<dyn Query> = Box::new(self.query(terms, parts, Occur::Must, 0));
         let mut clauses = vec![(Occur::Must, all)];
