@@ -70,9 +70,13 @@ jobs:
             ./target/release/paida reindex
             echo "$now" > data/normalizer.sha
           fi
+      # Preserve the SQLite reindex checkpoint even when the rebuild fails.
       - name: nothing lost
+        id: guard
+        if: ${{ always() && steps.restore.outcome == 'success' }}
         run: python3 tools/guard.py after
       - name: save data
+        if: ${{ always() && steps.guard.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: paida-data
