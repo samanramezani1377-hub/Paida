@@ -141,6 +141,8 @@ pub struct Stats {
     pub compressed_text_bytes: i64,
 }
 
+pub type RankingInfo = (String, Option<i64>, usize, usize);
+
 impl Store {
     pub fn open(dir: &Path) -> Result<Self> {
         std::fs::create_dir_all(dir)?;
@@ -193,6 +195,17 @@ impl Store {
                  UPDATE urls SET fetched_at = NULL, next_fetch = 0, error = NULL
                    WHERE error = 'redirect';
                  PRAGMA user_version = 2;
+                 COMMIT;",
+            )?;
+        }
+        // Revisit old redirect and empty-static-page outcomes once so the
+        // improved redirect and JavaScript-shell classifiers can re-evaluate them.
+        if version < 3 {
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 UPDATE urls SET fetched_at = NULL, next_fetch = 0, error = NULL
+                   WHERE error IN ('redirect', 'no text or description');
+                 PRAGMA user_version = 3;
                  COMMIT;",
             )?;
         }
@@ -278,8 +291,11 @@ impl Store {
         if host_full {
             return Ok(());
         }
-        let pending: i64 = self.db
-            .query_row("SELECT pending FROM frontier_state WHERE id = 1", [], |r| r.get(0))?;
+        let pending: i64 =
+            self.db
+                .query_row("SELECT pending FROM frontier_state WHERE id = 1", [], |r| {
+                    r.get(0)
+                })?;
         if pending >= MAX_PENDING_GLOBAL {
             return Ok(());
         }
@@ -727,7 +743,7 @@ impl Store {
     }
 
     /// Title and publication day of a stored page, for ranking.
-    pub fn ranking_info(&self, url: &str) -> Result<Option<(String, Option<i64>, usize, usize)>> {
+    pub fn ranking_info(&self, url: &str) -> Result<Option<RankingInfo>> {
         let mut q = self.db.prepare_cached(
             "SELECT title, published, outbound_links, text_chars FROM urls
              WHERE url = ?1 AND text_z IS NOT NULL",
