@@ -247,12 +247,33 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
         store.add_seed(&host, &doc.url).unwrap();
         store.save_page(doc, 200).unwrap();
     }
+    let idn_url = url::Url::parse("https://مثال.ایران/").unwrap().to_string();
+    let idn_host = url::Url::parse(&idn_url)
+        .unwrap()
+        .host_str()
+        .unwrap()
+        .to_string();
+    store.add_seed(&idn_host, &idn_url).unwrap();
+    store
+        .save_page(
+            &Doc {
+                url: idn_url.clone(),
+                title: "دامنه فارسی".into(),
+                description: "وب‌سایت نمونه".into(),
+                text: "محتوای نمونه برای دامنه فارسی".into(),
+                published: None,
+            },
+            200,
+        )
+        .unwrap();
 
     let index = SearchIndex::open(&dir).unwrap();
     index.update(&store).unwrap();
 
     let domain_hits = index.search(&store, "example.ir", 0, 10).unwrap();
     assert_eq!(domain_hits.first().unwrap().url, "https://example.ir/");
+    let idn_hits = index.search(&store, "مثال.ایران", 0, 10).unwrap();
+    assert_eq!(idn_hits.first().unwrap().url, idn_url);
 
     let partial_hits = index.search(&store, "کتاب شیراز آموزش", 0, 10).unwrap();
     assert!(
