@@ -78,6 +78,8 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install sentence-transformers
+      - name: test judge freshness and evaluation set
+        run: python3 tools/test_judge.py
       - name: generate search evaluation input
         run: |
           python3 tools/search_report.py
