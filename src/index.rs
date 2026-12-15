@@ -469,7 +469,7 @@ impl SearchIndex {
             let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
                 continue;
             };
-            let Some((title, published)) = store.ranking_info(url)? else {
+            let Some((title, published, outbound_links, text_chars)) = store.ranking_info(url)? else {
                 continue;
             };
             let host = url::Url::parse(url)
@@ -497,7 +497,7 @@ impl SearchIndex {
                 score *= authority(inbound);
             }
             // Below every honest match, but still findable.
-            if demote_spam && spam::is_spam(&host, &title) {
+            if demote_spam && spam::is_spam_signals(&host, &title, text_chars, outbound_links) {
                 tier = 2;
             }
             ranked.push((tier, site, (score, host, url.to_string())));
