@@ -27,11 +27,13 @@ TIMELY = (
 )
 YEAR_PATTERN = re.compile(r"(?<!\d)(13\d{2}|14\d{2}|19\d{2}|20\d{2})(?!\d)")
 YEAR_CONTEXT = re.compile(r"(?:سال|سالِ)\s*(13\d{2}|14\d{2}|19\d{2}|20\d{2})")
+GREGORIAN_YEAR = re.compile(r"(?<!\d)(19\d{2}|20\d{2})(?!\d)")
+NUMERIC_DATE = re.compile(r"(?<!\d)(13\d{2}|14\d{2}|19\d{2}|20\d{2})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
 MONTHS = {"فروردین": 1, "اردیبهشت": 2, "خرداد": 3, "تیر": 4, "مرداد": 5, "شهریور": 6,
           "مهر": 7, "آبان": 8, "آذر": 9, "دی": 10, "بهمن": 11, "اسفند": 12}
 MONTH_PATTERN = "|".join(MONTHS)
-MONTH_DAY = re.compile(rf"(?<!\d)(\d{{1,2}})\s*({MONTH_PATTERN})(?:\s*(13\d{{2}}|14\d{{2}}))?(?!\d)")
-DAY_MONTH = re.compile(rf"(?<!\d)({MONTH_PATTERN})\s*(\d{{1,2}})(?:\s*(13\d{{2}}|14\d{{2}}))?(?!\d)")
+MONTH_DAY = re.compile(rf"(?<!\d)(\d{{1,2}})\s*({MONTH_PATTERN})(?:\s*(13\d{{2}}|14\d{{2}}|19\d{{2}}|20\d{{2}}))?(?!\d)")
+DAY_MONTH = re.compile(rf"(?<!\d)({MONTH_PATTERN})\s*(\d{{1,2}})(?:\s*(13\d{{2}}|14\d{{2}}|19\d{{2}}|20\d{{2}}))?(?!\d)")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 FARVARDIN_1405 = 20533
 
@@ -53,6 +55,13 @@ def explicit_year(value):
 def date_evidence(text, today):
     text = text.translate(DIGITS)
     current_year = current_persian_year(today)
+    numeric = NUMERIC_DATE.search(text)
+    if numeric:
+        raw_year, raw_month, raw_day = numeric.groups()
+        year = explicit_year(raw_year)
+        month, day = int(raw_month), int(raw_day)
+        if year is not None and 1 <= month <= 12 and 1 <= day <= (31 if month <= 6 else 30):
+            return year
     for pattern, reverse in ((MONTH_DAY, False), (DAY_MONTH, True)):
         match = pattern.search(text)
         if not match:
@@ -76,6 +85,9 @@ def date_evidence(text, today):
             py = max(candidates)
         return py
     match = YEAR_CONTEXT.search(text)
+    if match:
+        return explicit_year(match.group(1))
+    match = GREGORIAN_YEAR.search(text)
     return explicit_year(match.group(1)) if match else None
 
 
