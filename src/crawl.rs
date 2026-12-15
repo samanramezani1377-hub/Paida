@@ -324,6 +324,8 @@ const SITEMAP_TASKS: usize = 24;
 /// What one turn of a site brought back.
 struct HostRun {
     results: Vec<(Url, u32, Outcome)>,
+    /// Page-queue slots consumed, including throttled requests.
+    attempted: usize,
     rules: RuleCache,
     robots: Robots,
     /// Seconds to leave the site alone, when it is failing or refusing.
@@ -349,12 +351,14 @@ async fn crawl_host(
 ) -> HostRun {
     let mut run = HostRun {
         results: Vec::new(),
+        attempted: 0,
         rules: RuleCache::new(),
         robots: Robots::new(),
         pause: None,
     };
     let mut failures = 0;
     for (url, depth) in jobs {
+        run.attempted += 1;
         let origin = url.origin().ascii_serialization();
         if !rules.contains_key(&origin) {
             let (loaded, body) = Rules::load(&fetcher, &url).await;
@@ -417,7 +421,7 @@ async fn read_sitemaps(
     root: Url,
     delay: Duration,
     mut saved: RuleCache,
-) -> (Option<Vec<Url>>, RuleCache, Robots) {
+) -> (Vec<Url>, bool, Option<i64>, RuleCache, Robots) {
     let origin = root.origin().ascii_serialization();
     let (rules, body) = match saved.remove(&origin) {
         Some(rules) => (rules, None),
@@ -425,7 +429,7 @@ async fn read_sitemaps(
     };
     let robots: Robots = body.map(|b| (origin.clone(), b)).into_iter().collect();
     if matches!(rules, Rules::DenyAll(_)) {
-        return (None, RuleCache::new(), robots);
+        return (Vec::new(), true, None, RuleCache::new(), robots);
     }
     let host = root.host_str().unwrap_or_default().to_string();
     let mut queue: Vec<Url> = match &rules {
@@ -443,6 +447,8 @@ async fn read_sitemaps(
     fetcher.max_bytes = SITEMAP_BYTES;
     let delay = rules.delay().map_or(delay, |d| d.max(delay));
     let mut pages = Vec::new();
+    let mut retry = false;
+    let mut retry_after = None;
     for _ in 0..SITEMAP_FETCHES {
         let Some(url) = queue.pop() else { break };
         if !url.host_str().is_some_and(|h| same_site(h, &host)) || !rules.allowed(&url) {
@@ -470,15 +476,26 @@ async fn read_sitemaps(
                     );
                 }
             }
-            _ => {}
+            Ok(Response::Throttled(wait)) => {
+                retry = true;
+                retry_after = wait.map(|seconds| (seconds.min(86_400) as i64).max(60));
+            }
+            Ok(Response::Status(status)) if status == 408 || status == 425 || status >= 500 => {
+                retry = true;
+            }
+            Ok(Response::Status(_)) => {}
+            Err(_) => retry = true,
         }
         if pages.len() >= SITEMAP_URLS {
             break;
         }
     }
+    // If a redirect or sitemap index left work in the queue, do not mark the
+    // sitemap pass complete. The next pass starts from the site's sitemap.
+    retry |= !queue.is_empty();
     // Hand the rules on, so robots.txt is not fetched twice.
     let cache = RuleCache::from([(origin, rules)]);
-    (Some(pages), cache, robots)
+    (pages, retry, retry_after, cache, robots)
 }
 
 /// Queues the pages that a seed site lists in its sitemaps.
@@ -494,13 +511,15 @@ fn queue_sitemap_pages(store: &Store, host: &str, pages: Vec<Url>, max_depth: u3
         }
         follow(store, &url, 1, max_depth, host)?;
     }
-    store.sitemap_done(host)
+    Ok(())
 }
 
 enum Done {
     Sitemap {
         host: String,
-        pages: Option<Vec<Url>>,
+        pages: Vec<Url>,
+        retry: bool,
+        retry_after: Option<i64>,
         rules: RuleCache,
         robots: Robots,
     },
@@ -646,10 +665,13 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             let (fetcher, delay) = (fetcher.clone(), opts.delay);
             let saved = saved_rules(store, site_key(&host))?;
             tasks.spawn(async move {
-                let (pages, rules, robots) = read_sitemaps(fetcher, root, delay, saved).await;
+                let (pages, retry, retry_after, rules, robots) =
+                    read_sitemaps(fetcher, root, delay, saved).await;
                 Done::Sitemap {
                     host,
                     pages,
+                    retry,
+                    retry_after,
                     rules,
                     robots,
                 }
@@ -706,6 +728,8 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             Done::Sitemap {
                 host,
                 pages,
+                retry,
+                retry_after,
                 rules,
                 robots,
             } => {
@@ -715,16 +739,17 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 }
                 busy.remove(&site);
                 cache.entry(site).or_default().extend(rules);
-                match pages {
-                    Some(pages) => {
-                        // One transaction: a sitemap can list thousands of pages.
-                        store.begin()?;
-                        queue_sitemap_pages(store, &host, pages, opts.max_depth)?;
-                        store.commit()?;
-                        enqueue_sites(store, &mut line);
-                    }
-                    None => store.sitemap_later(&host, 6 * 3600)?,
+                // Keep any pages found before a temporary failure. Retrying
+                // the sitemap must not discard discoveries from this pass.
+                store.begin()?;
+                queue_sitemap_pages(store, &host, pages, opts.max_depth)?;
+                if retry {
+                    store.sitemap_later(&host, retry_after.unwrap_or(6 * 3600))?;
+                } else {
+                    store.sitemap_done(&host)?;
                 }
+                store.commit()?;
+                enqueue_sites(store, &mut line);
                 reading -= 1;
                 if reading == 0 && pending.is_empty() {
                     eprintln!("sitemap phase: done after {:.1?}", started.elapsed());
@@ -735,12 +760,14 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         };
         let HostRun {
             results,
+            attempted,
             rules,
             robots,
             pause,
         } = run;
-        // A slow site hands back the URLs it did not fetch.
-        reserved -= sent - results.len();
+        // Only release slots for URLs that were not attempted. A 429/503 is
+        // still a real request and must consume one slot from max_pages.
+        reserved -= sent - attempted;
         busy.remove(&site);
         // Back in line; it is dropped there if nothing is due.
         line.push(site.clone());
