@@ -880,14 +880,13 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
 #[cfg(test)]
 mod tests {
     use super::{
-        RuleCache, Url, crawl_host, extract, is_challenge, read_sitemaps, same_site,
-        worth_seeding,
+        RuleCache, Url, crawl_host, extract, is_challenge, read_sitemaps, same_site, worth_seeding,
     };
     use crate::fetch::Fetcher;
+    use axum::Router;
     use axum::http::{StatusCode, header};
     use axum::response::IntoResponse;
     use axum::routing::get;
-    use axum::Router;
     use std::collections::HashMap;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -934,10 +933,7 @@ mod tests {
         let root = Url::parse(&format!("http://{}/", listener.local_addr().unwrap())).unwrap();
         let calls = Arc::new(AtomicUsize::new(0));
         let counter = calls.clone();
-        let sitemap = format!(
-            "<urlset><url><loc>{}found</loc></url></urlset>",
-            root
-        );
+        let sitemap = format!("<urlset><url><loc>{}found</loc></url></urlset>", root);
         let site = Router::new()
             .route("/robots.txt", get(|| async { StatusCode::NOT_FOUND }))
             .route(
@@ -947,7 +943,10 @@ mod tests {
                     let sitemap = sitemap.clone();
                     async move {
                         if counter.fetch_add(1, Ordering::SeqCst) == 0 {
-                            (StatusCode::TOO_MANY_REQUESTS, [(header::RETRY_AFTER, "120")])
+                            (
+                                StatusCode::TOO_MANY_REQUESTS,
+                                [(header::RETRY_AFTER, "120")],
+                            )
                                 .into_response()
                         } else {
                             (
@@ -986,7 +985,10 @@ mod tests {
 
     #[tokio::test]
     async fn throttled_page_requests_consume_their_crawl_slots() {
-        for status in [StatusCode::TOO_MANY_REQUESTS, StatusCode::SERVICE_UNAVAILABLE] {
+        for status in [
+            StatusCode::TOO_MANY_REQUESTS,
+            StatusCode::SERVICE_UNAVAILABLE,
+        ] {
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let root = format!("http://{}/", listener.local_addr().unwrap());
             let site = Router::new()
