@@ -154,18 +154,27 @@ fn title_day_without_year(title: &str, today: i64) -> Option<i64> {
     let words = split_digits(title);
     let (gy, gm, gd) = gregorian_date(today);
     let current_year = gy - if (gm, gd) >= (3, 21) { 621 } else { 622 };
-    let date = words.windows(2).find_map(|w| {
-        let day = w[0].parse().ok().filter(|d| (1..=31).contains(d))?;
-        Some((month_number(&w[1])?, day))
-    }).or_else(|| words.windows(2).find_map(|w| {
-        let day = w[1].parse().ok().filter(|d| (1..=31).contains(d))?;
-        Some((month_number(&w[0])?, day))
-    }))?;
+    let date = words
+        .windows(2)
+        .find_map(|w| {
+            let day = w[0].parse().ok().filter(|d| (1..=31).contains(d))?;
+            Some((month_number(&w[1])?, day))
+        })
+        .or_else(|| {
+            words.windows(2).find_map(|w| {
+                let day = w[1].parse().ok().filter(|d| (1..=31).contains(d))?;
+                Some((month_number(&w[0])?, day))
+            })
+        })?;
     let (month, day) = date;
-    if day > if month <= 6 { 31 } else { 30 } { return None; }
-    [current_year, current_year - 1].into_iter()
+    if day > if month <= 6 { 31 } else { 30 } {
+        return None;
+    }
+    [current_year, current_year - 1]
+        .into_iter()
         .map(|year| jalali_day(year, month, day))
-        .filter(|candidate| *candidate <= today + 1).max()
+        .filter(|candidate| *candidate <= today + 1)
+        .max()
 }
 /// Score multiplier. Undated pages are left as they are.
 pub fn factor(title: &str, published: Option<i64>, today: i64) -> f32 {
@@ -205,7 +214,10 @@ mod tests {
 
     #[test]
     fn month_day_without_year_uses_a_plausible_jalali_year() {
-        assert_eq!(title_day_without_year("خبر امروز ۲۳ آذر", 20_800), Some(20_801));
+        assert_eq!(
+            title_day_without_year("خبر امروز ۲۳ آذر", 20_800),
+            Some(20_801)
+        );
         assert!(title_day_without_year("خبر ۱۲ دی", 20_800).unwrap() < 20_800);
         assert!(title_day_without_year("خبر ۳۲ آذر", 20_800).is_none());
         assert_eq!(factor("خبر ۲۳ آذر", None, 20_800), 1.5);
