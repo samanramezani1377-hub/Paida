@@ -317,12 +317,12 @@ impl SearchIndex {
         Ok(total)
     }
 
-    /// Rebuilds from stored text, e.g. after changing the normaliser.
+    /// Rebuilds documents from stored text without clearing the existing index.
+    ///
+    /// Each document is replaced in the normal update batches, so the previous
+    /// index remains searchable while the rebuild progresses. If interrupted,
+    /// a later rebuild marks every stored page dirty again and safely retries.
     pub fn rebuild(&self, store: &Store) -> Result<usize> {
-        let mut writer: tantivy::IndexWriter = self.index.writer(50_000_000)?;
-        writer.delete_all_documents()?;
-        writer.commit()?;
-        drop(writer);
         store.mark_all_dirty()?;
         self.update(store)
     }
