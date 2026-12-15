@@ -7,7 +7,7 @@ on:
   push:
     # AGENTS.md changes also run Measure on main to re-publish the persistent
     # repository-wide crawler database from the canonical main branch.
-    paths: ["seeds/**", "src/**", "Cargo.lock", ".github/workflows/measure.yml", "AGENTS.md"]
+    paths: ["seeds/**", "src/**", "tools/guard.py", "Cargo.lock", ".github/workflows/measure.yml", "AGENTS.md"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,14 +25,31 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
       # A failed download stops the job rather than starting over from nothing.
-      - name: restore data
+      - name: find data
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
-          if [ -n "$id" ]; then
-            gh run download "$id" -n paida-data -D data
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      # Unpacks while downloading, so no second copy takes up the disk.
+      - name: download data
+        id: download
+        if: ${{ steps.source.outputs.id != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: paida-data
+          path: data
+          run-id: ${{ steps.source.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: count before
+        run: python3 tools/guard.py before
+      - name: restore data
+        id: restore
+        run: |
+          df -h . | tail -1
+          if [ -f data/paida.db ]; then
             echo "::notice::restored $(./target/release/paida stats | head -1)"
           else
             echo "::notice::no previous data, starting fresh"
@@ -53,6 +70,8 @@ jobs:
             ./target/release/paida reindex
             echo "$now" > data/normalizer.sha
           fi
+      - name: nothing lost
+        run: python3 tools/guard.py after
       - name: save data
         uses: actions/upload-artifact@v4
         with:

@@ -28,18 +28,6 @@ CREATE TABLE IF NOT EXISTS urls(
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
   dirty INTEGER NOT NULL DEFAULT 0, published INTEGER,
   outbound_links INTEGER NOT NULL DEFAULT 0, text_chars INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS frontier_state(id INTEGER PRIMARY KEY CHECK(id = 1), pending INTEGER NOT NULL);
-INSERT OR IGNORE INTO frontier_state(id, pending) VALUES(1, 0);
-CREATE TRIGGER IF NOT EXISTS urls_frontier_insert AFTER INSERT ON urls
-WHEN NEW.fetched_at IS NULL AND NEW.failures = 0
-BEGIN UPDATE frontier_state SET pending = pending + 1 WHERE id = 1; END;
-CREATE TRIGGER IF NOT EXISTS urls_frontier_update AFTER UPDATE OF fetched_at, failures ON urls
-WHEN (OLD.fetched_at IS NULL AND OLD.failures = 0) != (NEW.fetched_at IS NULL AND NEW.failures = 0)
-BEGIN
-  UPDATE frontier_state SET pending = pending +
-    CASE WHEN NEW.fetched_at IS NULL AND NEW.failures = 0 THEN 1 ELSE -1 END
-  WHERE id = 1;
-END;
 CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS trusted_hosts(host TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS foreign_hosts(host TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS turns(
@@ -54,9 +42,7 @@ CREATE TABLE IF NOT EXISTS robots(
 CREATE INDEX IF NOT EXISTS robots_host ON robots(host);
 CREATE INDEX IF NOT EXISTS urls_fetched ON urls(host, hash)
   WHERE fetched_at IS NOT NULL;
-CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_hash ON urls(hash);
-CREATE INDEX IF NOT EXISTS urls_host_due ON urls(host, next_fetch, depth);
 CREATE INDEX IF NOT EXISTS urls_host_root ON urls(host, depth);
 CREATE INDEX IF NOT EXISTS urls_dirty ON urls(dirty) WHERE dirty = 1;
 CREATE INDEX IF NOT EXISTS urls_new ON urls(host, next_fetch, depth)
@@ -167,12 +153,6 @@ impl Store {
                               ALTER TABLE urls ADD COLUMN text_chars INTEGER NOT NULL DEFAULT 0;",
             )?;
         }
-        db.execute(
-            "UPDATE frontier_state SET pending = (
-                SELECT COUNT(*) FROM urls WHERE fetched_at IS NULL AND failures = 0
-             ) WHERE id = 1",
-            [],
-        )?;
         // Pages once dropped for having no text may have a usable title and
         // description: read them again, once.
         let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
@@ -204,6 +184,21 @@ impl Store {
                  UPDATE urls SET fetched_at = NULL, next_fetch = 0, error = NULL
                    WHERE error IN ('redirect', 'no text or description');
                  PRAGMA user_version = 3;
+                 COMMIT;",
+            )?;
+        }
+        // A queue counter nothing reads any more, and two indexes no query
+        // needs. All are derived from `urls`, so no data is lost; SQLite reuses
+        // the freed space.
+        if version < 4 {
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 DROP TRIGGER IF EXISTS urls_frontier_insert;
+                 DROP TRIGGER IF EXISTS urls_frontier_update;
+                 DROP TABLE IF EXISTS frontier_state;
+                 DROP INDEX IF EXISTS urls_due;
+                 DROP INDEX IF EXISTS urls_host_due;
+                 PRAGMA user_version = 4;
                  COMMIT;",
             )?;
         }
@@ -933,6 +928,39 @@ mod tests {
         let due = urls(&store);
         assert_eq!(due.len(), 10);
         assert_eq!(due[0], doc.url);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn old_derived_objects_are_dropped_and_rows_kept() {
+        let dir = std::env::temp_dir().join(format!("paida-migrate-{}", std::process::id()));
+        let store = Store::open(&dir).unwrap();
+        store.add_seed("a.ir", "https://a.ir/").unwrap();
+        store
+            .db
+            .execute_batch(
+                "CREATE TABLE frontier_state(id INTEGER PRIMARY KEY, pending INTEGER NOT NULL);
+                 CREATE TRIGGER urls_frontier_insert AFTER INSERT ON urls
+                 BEGIN UPDATE frontier_state SET pending = pending + 1; END;
+                 CREATE INDEX urls_due ON urls(next_fetch, depth);
+                 CREATE INDEX urls_host_due ON urls(host, next_fetch, depth);
+                 PRAGMA user_version = 3;",
+            )
+            .unwrap();
+        drop(store);
+        let store = Store::open(&dir).unwrap();
+        let left: i64 = store
+            .db
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name IN
+                 ('frontier_state', 'urls_frontier_insert', 'urls_due', 'urls_host_due')",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(left, 0);
+        store.enqueue("https://a.ir/new", "a.ir", 1).unwrap();
+        assert_eq!(store.stats().unwrap().known_urls, 2);
         std::fs::remove_dir_all(dir).unwrap();
     }
 

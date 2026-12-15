@@ -29,7 +29,8 @@ jobs:
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
-      - name: restore real crawler data
+      - name: find real crawler data
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
@@ -42,9 +43,15 @@ jobs:
               --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last | .workflow_run.id // empty')
           fi
           test -n "$id"
-          gh run download "$id" -n paida-data -D data
-          test -f data/paida.db
-          echo "::notice::Restored the real paida-data snapshot from workflow run $id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: restore real crawler data
+        uses: actions/download-artifact@v8
+        with:
+          name: paida-data
+          path: data
+          run-id: ${{ steps.source.outputs.id }}
+          github-token: ${{ github.token }}
+      - run: test -f data/paida.db
       - name: restore previous reports
         env:
           GH_TOKEN: ${{ github.token }}

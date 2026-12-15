@@ -25,15 +25,31 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
       # A failed download stops the job rather than starting over from nothing.
-      - name: restore data
-        id: restore
+      - name: find data
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
-          if [ -n "$id" ]; then
-            gh run download "$id" -n paida-data -D data
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      # Unpacks while downloading, so no second copy takes up the disk.
+      - name: download data
+        id: download
+        if: ${{ steps.source.outputs.id != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: paida-data
+          path: data
+          run-id: ${{ steps.source.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: count before
+        run: python3 tools/guard.py before
+      - name: restore data
+        id: restore
+        run: |
+          df -h . | tail -1
+          if [ -f data/paida.db ]; then
             echo "::notice::restored $(./target/release/paida stats | head -1)"
           else
             echo "::notice::no previous data, starting fresh"
@@ -81,8 +97,12 @@ jobs:
           sleep 2
           pkill -KILL -x paida || true
           ./target/release/paida stats
-      - name: save data
+      - name: nothing lost
+        id: guard
         if: ${{ always() && steps.restore.outcome == 'success' }}
+        run: python3 tools/guard.py after
+      - name: save data
+        if: ${{ always() && steps.guard.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: paida-data

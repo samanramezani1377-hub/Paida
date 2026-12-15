@@ -69,6 +69,15 @@ class FreshnessTests(unittest.TestCase):
             "undated",
         )
 
+    def test_bare_year_in_title_beats_page_text(self):
+        hit = {"title": "شرایط ثبت نام ۱۴۰۴", "excerpt": "تأسیس در سال ۱۳۹۱"}
+        self.assertEqual(freshness_evidence(hit, self.today),
+            {"status": "old", "year": 1404, "source": "title"})
+
+    def test_year_mentioned_in_page_text_is_not_a_date(self):
+        hit = {"title": "انتخاب رشته", "excerpt": "دانشگاه آزاد در سال ۱۳۶۱ تأسیس شد"}
+        self.assertEqual(freshness_evidence(hit, self.today)["status"], "undated")
+
     def test_query_intent_detection(self):
         self.assertTrue(is_time_sensitive("نتایج کنکور سراسری"))
         self.assertTrue(is_time_sensitive("قیمت گوشی امروز"))

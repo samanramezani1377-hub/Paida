@@ -34,6 +34,7 @@ MONTHS = {"فروردین": 1, "اردیبهشت": 2, "خرداد": 3, "تیر":
 MONTH_PATTERN = "|".join(MONTHS)
 MONTH_DAY = re.compile(rf"(?<!\d)(\d{{1,2}})\s*({MONTH_PATTERN})(?:\s*(13\d{{2}}|14\d{{2}}|19\d{{2}}|20\d{{2}}))?(?!\d)")
 DAY_MONTH = re.compile(rf"(?<!\d)({MONTH_PATTERN})\s*(\d{{1,2}})(?:\s*(13\d{{2}}|14\d{{2}}|19\d{{2}}|20\d{{2}}))?(?!\d)")
+BARE_YEAR = re.compile(r"(?<!\d)(1[34]\d{2})(?!\d)(?!\s*(?:تومان|ریال|هزار|میلیون))")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 FARVARDIN_1405 = 20533
 
@@ -52,7 +53,9 @@ def explicit_year(value):
     return None
 
 
-def date_evidence(text, today):
+def date_evidence(text, today, full_only=False):
+    """The Jalali year a text is dated with. With full_only (page text), only a
+    complete date counts: a year mentioned in passing says nothing about age."""
     text = text.translate(DIGITS)
     current_year = current_persian_year(today)
     numeric = NUMERIC_DATE.search(text)
@@ -63,7 +66,9 @@ def date_evidence(text, today):
         if year is not None and 1 <= month <= 12 and 1 <= day <= (31 if month <= 6 else 30):
             return year
     for pattern, reverse in ((MONTH_DAY, False), (DAY_MONTH, True)):
-        match = pattern.search(text)
+        found = pattern.finditer(text)
+        # Group 3 is the year.
+        match = next((m for m in found if m.group(3) or not full_only), None)
         if not match:
             continue
         if reverse:
@@ -84,11 +89,20 @@ def date_evidence(text, today):
             if not candidates: continue
             py = max(candidates)
         return py
+    if full_only:
+        return None
     match = YEAR_CONTEXT.search(text)
     if match:
         return explicit_year(match.group(1))
     match = GREGORIAN_YEAR.search(text)
     return explicit_year(match.group(1)) if match else None
+
+
+def title_year(title, today):
+    """The latest recent Jalali year written alone in a title."""
+    newest = current_persian_year(today) + 1
+    years = [int(y) for y in BARE_YEAR.findall(title.translate(DIGITS))]
+    return max((y for y in years if 1390 <= y <= newest), default=None)
 
 
 def current_persian_year(today=None):
@@ -103,10 +117,13 @@ def is_time_sensitive(query):
 
 def freshness_evidence(hit, today=None):
     today = today or date.today()
-    evidence = date_evidence(hit.get("title", ""), today)
+    title = hit.get("title", "")
+    evidence = date_evidence(title, today)
+    if evidence is None:
+        evidence = title_year(title, today)
     source = "title"
     if evidence is None:
-        evidence = date_evidence(hit.get("excerpt", ""), today)
+        evidence = date_evidence(hit.get("excerpt", ""), today, full_only=True)
         source = "excerpt"
     if evidence is None:
         return {"status": "undated", "year": None, "source": None}

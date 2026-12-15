@@ -150,10 +150,32 @@ fn gregorian_date(day: i64) -> (i64, i64, i64) {
     year += if month <= 2 { 1 } else { 0 };
     (year, month, date)
 }
+fn current_jalali_year(today: i64) -> i64 {
+    let (year, month, day) = gregorian_date(today);
+    year - if (month, day) >= (3, 21) { 621 } else { 622 }
+}
+
+/// The latest recent Jalali year written alone in a title. A number followed
+/// by a unit of money is a price.
+fn title_year(title: &str, today: i64) -> Option<i64> {
+    let words = split_digits(title);
+    let money: Vec<String> = ["تومان", "ریال", "هزار", "میلیون"]
+        .iter()
+        .flat_map(|w| for_query(w))
+        .collect();
+    let newest = current_jalali_year(today) + 1;
+    words
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| words.get(i + 1).is_none_or(|next| !money.contains(next)))
+        .filter_map(|(_, word)| jalali_year(word))
+        .filter(|year| (1390..=newest).contains(year))
+        .max()
+}
+
 fn title_day_without_year(title: &str, today: i64) -> Option<i64> {
     let words = split_digits(title);
-    let (gy, gm, gd) = gregorian_date(today);
-    let current_year = gy - if (gm, gd) >= (3, 21) { 621 } else { 622 };
+    let current_year = current_jalali_year(today);
     let date = words
         .windows(2)
         .find_map(|w| {
@@ -176,13 +198,15 @@ fn title_day_without_year(title: &str, today: i64) -> Option<i64> {
         .filter(|candidate| *candidate <= today + 1)
         .max()
 }
-/// Score multiplier. Undated pages are left as they are.
+/// Score multiplier. Undated pages are left as they are, unless the title
+/// names a past year.
 pub fn factor(title: &str, published: Option<i64>, today: i64) -> f32 {
     match title_day(title)
         .or_else(|| title_day_without_year(title, today))
         .or(published)
         .map(|d| today - d)
     {
+        None if title_year(title, today).is_some_and(|y| y < current_jalali_year(today)) => 0.8,
         None => 1.0,
         Some(age) if age <= 2 => 1.5,
         Some(age) if age <= 14 => 1.2,
@@ -221,6 +245,15 @@ mod tests {
         assert!(title_day_without_year("خبر ۱۲ دی", 20_800).unwrap() < 20_800);
         assert!(title_day_without_year("خبر ۳۲ آذر", 20_800).is_none());
         assert_eq!(factor("خبر ۲۳ آذر", None, 20_800), 1.5);
+    }
+
+    #[test]
+    fn a_past_year_alone_lowers_undated_pages() {
+        assert_eq!(factor("ثبت نام ۱۴۰۴", None, 20_800), 0.8);
+        assert_eq!(factor("ثبت نام ۱۴۰۵", None, 20_800), 1.0);
+        assert_eq!(factor("گوشی ۱۴۰۰ تومان", None, 20_800), 1.0);
+        // A stated publication day wins over the year in the title.
+        assert_eq!(factor("پژو مدل ۱۴۰۲", Some(20_800), 20_800), 1.5);
     }
 
     #[test]
