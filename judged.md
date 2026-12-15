@@ -15,7 +15,7 @@ travel: relevant in top 5 34/35, first result relevant 34/35, share of top 5 rel
 sport: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.91, MRR 0.966
 education: relevant in top 5 24/25, first result relevant 20/25, share of top 5 relevant 0.74, MRR 0.867
 daily life: relevant in top 5 36/36, first result relevant 36/36, share of top 5 relevant 0.88, MRR 1.000
-technology: relevant in top 5 28/28, first result relevant 25/28, share of top 5 relevant 0.84, MRR 0.935
+technology: relevant in top 5 28/28, first result relevant 25/28, share of top 5 relevant 0.84, MRR 0.940
 news: relevant in top 5 29/29, first result relevant 24/29, share of top 5 relevant 0.89, MRR 0.914
 services: relevant in top 5 5/5, first result relevant 4/5, share of top 5 relevant 0.92, MRR 0.900
 freshness economy: current 33, old 2, undated 5, no_result 0
@@ -27,7 +27,7 @@ freshness education: current 10, old 1, undated 7, no_result 0
 freshness technology: current 2, old 1, undated 3, no_result 0
 freshness news: current 8, old 1, undated 9, no_result 0
 same queries now: relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
-before: relevant in top 5 465/471, first result relevant 421/471, share of top 5 relevant 0.84, MRR 0.934
+before: relevant in top 5 465/471, first result relevant 422/471, share of top 5 relevant 0.84, MRR 0.935
 lost: none
 gained: none
 ```
@@ -355,8 +355,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 آموزش زبان انگلیسی آنلاین و حضوری در منزل | https://www.komakkar.com/English-training
   1.00 آموزش زبان انگلیسی از مبتدی تا پیشرفته | دوره های آنلاین | مکتب‌خونه | https://maktabkhooneh.org/learn/english-language/
   0.88 آموزش آنلاین و تدریس خصوصی زبان انگلیسی در افسریه - قیمت بهترین اساتید | https://www.komakkar.com/English-training/afsariyeh
+  0.98 شرایط آموزش زبان انگلیسی غیر حضوری در پردیسان | https://pardisan-edu.com/online-language-training/
   0.35 اپلیکیشن آموزش زبان انگلیسی برای آیفون؛ راهی برای تقویت زبان | https://bazarganisib.com/mag/english-language-learning-application-iphone/
-  0.98 نحوه آموزش زبان انگلیسی به صورت مجازی | اول پرداخت | https://avalpardakht.com/blog/%d9%86%d8%ad%d9%88%d9%87-%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d8%b2%d8%a8%d8%a7%d9%86
 آموزش لینوکس
   1.00 آموزش لینوکس - مجله مبین هاست | https://www.mobinhost.com/mag/os/linux/
   0.99 بایگانی‌های آموزش لینوکس | تک تیپ | https://techtip.ir/category/%d8%a2%d9%85%d9%88%d8%b2%d8%b4/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d9%84%db%8c%d9%86%d
@@ -500,7 +500,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.95 تور استانبول نوروز 1404 - تور عید استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-nowruz
   0.95 تور استانبول پاییز1405 | https://www.trip.ir/tour/d/97171/%D8%AA%D9%88%D8%B1-%D8%A7%D8%B3%D8%AA%D8%A7%D9%86%D8%A8%D9%88%D9%84-%D9%BE%D8
   1.00 تور استانبول ۶ شب | قیمت و رزرو تور استانبول | ابرش پرواز | https://www.abrashparvaz.com/tour/%d8%aa%d9%88%d8%b1-%d8%a7%d8%b3%d8%aa%d8%a7%d9%86%d8%a8%d9%88%d9%84-%d9%88/
-  0.88 قیمت تور استانبول چطور تعیین میشود؟ | https://ofogheeghtesad.com/tourism/content/381353/
+  0.98 تور استانبول نوروز ۱۴۰۶ | بهترین قیمت تور ویژه عید | https://www.trip.ir/tour/istanbul/nowruz
 جاهای دیدنی اصفهان
   0.85 جاهای دیدنی بین شیراز تا اصفهان | https://sheroadab.ir/post/684
   0.99 جاهای دیدنی اصفهان | عکس و لوکیشن + ساعت بازدید | https://www.alibaba.ir/mag/isfahan/isfahan-ci/isfahan-sights/
@@ -1436,7 +1436,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 هوش مصنوعی چیست؟ | کاربردها و مشاغل مرتبط با هوش مصنوعی | https://bazarganisib.com/mag/artificial-intelligence-a-step-towards-the-future-or-a-threat-to-humanity/
   0.96 هوش مصنوعی فزیکی چیست؟ آیا انقلاب جدیدی در راه هست؟ - نماشا | https://www.namasha.com/v/MBBkP6X5
   0.28 تفاوت هوش مصنوعی و هوش مصنوعی مولد چیست؟ - لیارا | https://liara.ir/blog/%d8%aa%d9%81%d8%a7%d9%88%d8%aa-%d9%87%d9%88%d8%b4-%d9%85%d8%b5%d9%86%d9%88%d8%b9%db%8c-%
-  0.97 هوش مصنوعی کلاد (Claude) چیست | https://novinpardakht.com/what-is-claude-ai
+  1.00 هوش مصنوعی چیست؟ همه چیز درباره AI به زبان ساده | https://nobitex.ir/mag/what-is-ai/
 آپدیت آیفون
   0.94 آموزش آپدیت آیفون بدون پاک شدن اطلاعات در ios 14 - بازرگانی سیب | https://bazarganisib.com/mag/update-iphone-without-losing-data/
   0.91 آپدیت آیفون بدون استفاده از شماره تلفن | https://appleidstore.com/%D8%A2%D9%BE%D8%AF%DB%8C%D8%AA-%D8%A2%DB%8C%D9%81%D9%88%D9%86-%D8%A8%D8%AF%D9%88%D9%8
@@ -1598,7 +1598,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.98 قیمت میلگرد کلاف | خرید میلگرد کلاف (24 آذر) | https://ahanonline.com/product-category/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D
   0.65 قیمت میلگرد میانه امروز | 23 آذر 1405 | https://fooladsell.com/product-category/%d9%82%db%8c%d9%85%d8%aa-%d9%85%db%8c%d9%84%da%af%d8%b1%d8%af-%d9%85%d
   0.50 قیمت میلگرد ابهر امروز | 23 آذر 1405 | https://fooladsell.com/product-category/%d9%82%db%8c%d9%85%d8%aa-%d9%85%db%8c%d9%84%da%af%d8%b1%d8%af-%d8%a7%d
-  0.53 بررسی قیمت میلگرد زاگرس و قیمت میلگرد ابرکوه و قیمت میلگرد اصفهان | https://khabarpu.com/rp/1658291417.htm
+  0.99 قیمت میلگرد امروز | خرید میلگرد آجدار - 1405/09/25 | آهن پرایس | https://ahanprice.com/Price/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF-%D8%A2%D8%AC%D8%AF%D8%A7%D8%B1
 قیمت مرغ
   0.99 قیمت مرغ تازه اعلام شد | https://www.dana.ir/2172063/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B1%D8%BA-%D8%AA%D8%A7%D8%B2%D9%87-%D8%A7%D8%B9%
   0.20 قیمت مرغ امروز یکشنبه 22 آذر 1405 / مرغ کامل، فیله و ران مرغ چند شد؟ + | https://shayanews.com/fa/news/504412/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B1%D8%BA-%D8%A7%D9%85%D8%B1%D9%88%D8%B
@@ -1643,8 +1643,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.61 ثبت نام سهام عدالت نوزادان ۱۴۰۵ | شرایط، مدارک، نحوه استعلام | https://namnak.com/newborn-justice-shares-1405.p118599
 مالیات بر ارزش افزوده
   0.99 قانون مالیات بر ارزش افزوده | https://dotic.ir/news/9684/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D
-  0.82 هزینه کفن و دفن از مالیات بر ارزش افزوده معاف است/ مالیات بر ارزش افزو | https://tejaratnews.com/%D9%87%D8%B2%DB%8C%D9%86%D9%87-%DA%A9%D9%81%D9%86-%D9%88-%D8%AF%D9%81%D9%86-%D8%A7%D8%
-  0.99 نرخ مالیات بر ارزش افزوده از امروز ۸ درصد شد | https://tejaratnews.com/%d9%86%d8%b1%d8%ae-%d9%85%d8%a7%d9%84%db%8c%d8%a7%d8%aa-%d8%a8%d8%b1-%d8%a7%d8%b1%d8%b
+  0.82 هزینه کفن و دفن از مالیات بر ارزش افزوده معاف است/ مالیات بر ارزش افزو | https://tejaratnews.com/%d9%87%d8%b2%db%8c%d9%86%d9%87-%da%a9%d9%81%d9%86-%d9%88-%d8%af%d9%81%d9%86-%d8%a7%d8%
+  0.99 نرخ مالیات بر ارزش افزوده از امروز ۸ درصد شد | https://tejaratnews.com/%D9%86%D8%B1%D8%AE-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D8%A7%D8%B1%D8%B
   1.00 مالیات بر ارزش افزوده | https://ecoiran.com/tags/%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA_%D8%A8%D8%B1_%D8%A7%D8%B1%D8%B2%D8%B4_%D8%A7%D9%
   0.95 افزایش نرخ مالیات بر ارزش افزوده در سال 1406 | https://fararu.com/fa/news/1022894/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%86%D8%B1%D8%AE-%D9%85%D8%A7%D9%84%
 بیمه تامین اجتماعی
@@ -2384,7 +2384,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.66 دانلود فیلم خارجی با دوبله یا زیرنویس فارسی [با تماشا آنلاین] | مایکت | https://myket.ir/video/movie
   0.02 بهترین انیمه های MyAnimeList ؛ معرفی لیست بهترین انیمه های مای انیمه ل | https://www.plaza.ir/472659/my-anime-list-best-anime
   0.02 معرفی انیمه های جنایی؛ انیمه‌هایی با پیچیده‌ترین داستان‌ها | پلازا | https://www.plaza.ir/523663/best-crime-thriller-anime
-  0.05 تریلر اصلی انیمه Sakamoto Days - نماشا | https://www.namasha.com/v/wAyRnvYK
+  0.10 زیرنویس خودکار فارسی و ترجمه زیرنویس ویدیو با هوش مصنوعی | هوش نو | https://hoosheno.com/tools/ai-subtitle
 رزرو هتل شیراز
   1.00 رزرو هتل شیراز قسطی - هتل های شیراز تا ۸۹٪ تخفیف! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2
   1.00 رزرو هتل شیراز - هتل های شیراز تا 80% تخفیف و پشتیبانی 24ساعته | فلای  | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2
@@ -2454,8 +2454,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 جاهای دیدنی رشت
   1.00 بهترین جاهای دیدنی رشت | از تاریخ تا طبیعت | https://www.flytoday.ir/blog/rasht-tourist-attractions/
   1.00 جاهای دیدنی رشت: تفریح، تاریخ و مذهب در دیدنی های رشت | مجله علی بابا | https://www.alibaba.ir/mag/gilan/rasht/rasht-attractions/
-  1.00 جاهای دیدنی اطراف رشت | اطراف رشت کجا بریم؟ | https://safarmarket.com/blog/attractions/iran/rasht/attractions-near-rasht
   1.00 جاهای دیدنی رشت | 100 مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/307607-attraction-rasht/
+  1.00 جاهای دیدنی اطراف رشت | اطراف رشت کجا بریم؟ | https://safarmarket.com/blog/attractions/iran/rasht/attractions-near-rasht
   1.00 جاهای دیدنی رشت کجاست | ۱۴ مکان تفریحی در بهار و شب با عکس | https://takhfifan.com/blog/rasht-attractions/
 جاهای دیدنی کرمان
   1.00 جاهای دیدنی کرمان که نباید از دست بدهید! | https://mrbilit.com/mag/tourist-attractions-in-kerman/
@@ -2759,8 +2759,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.92 مدل مو مردانه | https://www.parsnaz.com/tag/%d9%85%d8%af%d9%84-%d9%85%d9%88-%d9%85%d8%b1%d8%af%d8%a7%d9%86%d9%87
 بررسی گوشی سامسونگ
   0.17 قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر | https://www.technolife.com/category/mobile/mobile-phone/brand-samsung
-  0.06 قیمت گوشی سامسونگ - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
   0.99 بررسی گوشی سامسونگ گلکسی A07s؛ ارتقای اقتصادی یا تکرار مکررات؟ | https://digiato.com/mobile-review/samsung-galaxy-a07s-review
+  0.06 قیمت گوشی سامسونگ - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
   0.80 تصاویر و نقد و بررسی گوشی Samsung Galaxy A8 (سامسونگ A8) | https://arga-mag.com/3172/%da%af%d9%88%d8%b4%db%8csamsung-galaxy-a8
   0.04 قیمت گوشی سامسونگ جدید - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
 بررسی آنر
