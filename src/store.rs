@@ -933,15 +933,31 @@ mod tests {
     fn reindex_checkpoint_resumes_and_skips_completed_versions() {
         let dir = std::env::temp_dir().join(format!("paida-reindex-{}", std::process::id()));
         let store = Store::open(&dir).unwrap();
+        store.add_seed("a.ir", "https://a.ir/").unwrap();
+        let doc = Doc {
+            url: "https://a.ir/".into(),
+            title: "t".into(),
+            description: String::new(),
+            text: "x".into(),
+            published: None,
+            outbound_links: 0,
+            text_chars: 1,
+        };
+        store.save_page(&doc, 200).unwrap();
 
         assert!(store.begin_reindex("v1").unwrap());
-        // A retry of the same version must not reset dirty progress.
+        assert_eq!(store.dirty(10).unwrap().len(), 1);
+        store.mark_clean(std::slice::from_ref(&doc.url)).unwrap();
+
+        // A retry must preserve completed batches instead of dirtying them again.
         assert!(store.begin_reindex("v1").unwrap());
+        assert!(store.dirty(10).unwrap().is_empty());
         assert!(store.finish_reindex("v1").unwrap());
         assert!(!store.begin_reindex("v1").unwrap());
 
-        // A new version starts a fresh pass.
+        // A new version starts a fresh pass and marks stored pages again.
         assert!(store.begin_reindex("v2").unwrap());
+        assert_eq!(store.dirty(10).unwrap().len(), 1);
         assert!(store.finish_reindex("v2").unwrap());
 
         drop(store);
