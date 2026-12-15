@@ -2,7 +2,7 @@
 
 ```
 relevant in top 5 448/471, first result relevant 392/471, share of top 5 relevant 0.72, MRR 0.883
-timely queries with an old year in the first title: 2/107
+time-sensitive queries 137; first result: current-year evidence 82, older-year evidence 12, undated 43, no result 0
 economy: relevant in top 5 45/46, first result relevant 37/46, share of top 5 relevant 0.81, MRR 0.873
 shopping: relevant in top 5 41/44, first result relevant 32/44, share of top 5 relevant 0.66, MRR 0.830
 cars: relevant in top 5 31/33, first result relevant 26/33, share of top 5 relevant 0.69, MRR 0.834
@@ -18,10 +18,80 @@ daily life: relevant in top 5 36/36, first result relevant 29/36, share of top 5
 technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5 relevant 0.78, MRR 0.905
 news: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.83, MRR 0.966
 services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relevant 0.76, MRR 1.000
+freshness economy: current 34, old 2, undated 4, no_result 0
+freshness shopping: current 7, old 1, undated 16, no_result 0
+freshness cars: current 10, old 4, undated 4, no_result 0
+freshness video: current 3, old 0, undated 1, no_result 0
+freshness sport: current 7, old 1, undated 1, no_result 0
+freshness education: current 7, old 3, undated 8, no_result 0
+freshness technology: current 2, old 1, undated 3, no_result 0
+freshness news: current 12, old 0, undated 6, no_result 0
 same queries now: relevant in top 5 448/471, first result relevant 392/471, share of top 5 relevant 0.72, MRR 0.883
 before: relevant in top 5 448/471, first result relevant 392/471, share of top 5 relevant 0.72, MRR 0.883
 lost: none
 gained: none
+```
+
+## Freshness audit (explicit year evidence)
+
+```
+time-sensitive queries 137; first result: current-year evidence 82, older-year evidence 12, undated 43, no result 0
+top five contain at least one current-year date: 125/137
+undated: قیمت سکه طلا | year=- source=- | افزایش قیمت سکه، طلا و دلار در بازار | روزنو
+old: نرخ تورم ایران | year=1393 source=excerpt | ایران از نظر نرخ تورم دوم جهان شد
+undated: قیمت گوشی سامسونگ | year=- source=- | قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر
+undated: قیمت گوشی شیائومی | year=- source=- | قیمت گوشی شیائومی امروز 23 آذر - خرید جدیدترین مدل های گوشی شیائومی
+undated: قیمت تلویزیون ۵۵ اینچ | year=- source=- | قیمت و خرید تلویزیون 55 اینچ شیائومی مدل Mi TV P1 55 | فرنا
+old: قیمت پژو ۲۰۶ | year=1400 source=title | مقایسه قیمت پژو، 206 مدل 1400 با بازار؛ خرید این خودرو منطقی است؟
+undated: ثبت نام کنکور | year=- source=- | تاریخ ثبت نام کنکور 98
+undated: ثبت نام ارشد | year=- source=- | اطلاعیه (شماره 2) ثبت نام دانشجویان جدیدالورود کارشناسی ارشد
+undated: اخبار هوش مصنوعی | year=- source=- | آخرین اخبار هوش مصنوعی, معرفی, آموزش و پرامپت هوش مصنوعی
+undated: بررسی آیفون جدید | year=- source=- | آموزش انتقال مخاطبین آیفون قدیمی به آیفون جدید - موبایل کمک
+undated: اخبار فیلترینگ اینترنت | year=- source=- | تازه‌ترین اخبار ایران؛ از وضعیت اینترنت و فیلترینگ تا محیط زیست - زومیت
+undated: اخبار امروز ایران | year=- source=- | آخرین اخبار روز ایران و جهان ؛ خبرهای امروز | خبرگزاری تسنیم | Tasnim
+undated: یارانه این ماه | year=- source=- | اعلام زمان واریز یارانه نقدی آبان ماه | روزنو
+old: نرخ سود بانکی | year=1339 source=excerpt | نرخهاي سود بانکی
+undated: قیمت دوچرخه | year=- source=- | دوچرخه ارزان و بررسی عوامل موثر بر قیمت دوچرخه- شرکت دنرو
+undated: قیمت کنسول بازی | year=- source=- | قیمت کنسول بازی 🎮 مقایسه و خرید ارزان امروز ۲۲ آذر
+undated: قیمت کولر گازی | year=- source=- | خرید کولر گازی❄️قیمت انواع اسپلیت اینورتر ایستاده و پرتابل
+undated: قیمت موتورسیکلت | year=- source=- | آخرین اخبار موتورسیکلت, قیمت موتورسیکلت, مشخصات انواع موتورسیکلت
+undated: فیلم سینمایی جدید ایرانی | year=- source=- | بهترین فیلم های ایرانی خانوادگی ؛ معرفی 30 فیلم خانوادگی ایرانی | پلازا
+old: جدول لالیگا | year=2019 source=title | صدر جدول لالیگا در انحصار بارسلونا در سال 2019
+undated: نمونه سوال امتحان نهایی | year=- source=- | دوره آموزش ریاضیات گسسته | درسنامه کامل + حل سؤالات امتحان نهایی - دانشجویار
+undated: ثبت نام دانشگاه آزاد | year=- source=- | آخرین اخبار دانشگاه آزاد اسلامی, پذیرش, ثبت‌نام, اطلاعیه‌ها
+undated: اخبار سیاسی | year=- source=- | اخبار سیاسی | آخرین و مهمترین اخبار سیاسی | خبرگزاری تسنیم | Tasnim
+undated: اخبار فرهنگیان | year=- source=- | آخرین اخبار فرهنگیان و مدارس | معلمان | مدارس | خبرگزاری تسنیم | Tasnim
+undated: قیمت دوج کوین | year=- source=- | قیمت دوج کوین DOGE | نوبیتکس
+undated: ثبت نام سهام | year=- source=- | ورود به سایت سهام یاب sahamyab.com, ثبت نام سهام یاب بورس+راهنما
+undated: نرخ دلار مبادله ای | year=- source=- | نرخ ارز مبادله ای | شبکه اطلاع‌ رسانی طلا و ارز
+undated: قیمت تبلت | year=- source=- | قیمت تبلت (ارزان‌‌ترین فروشندگان + پیشنهاد بهترین مدل) - زوبین
+undated: قیمت مانیتور | year=- source=- | قیمت مانیتور گیمینگ و اداری؛ فروشندگان + پیشنهاد خرید - زوبین
+undated: قیمت کیبورد گیمینگ | year=- source=- | خرید ست ماوس و کیبورد (گیمینگ، بی سیم، باسیم و..) - با بهترین قیمت
+undated: قیمت اسپیکر بلوتوثی | year=- source=- | قیمت اسپیکر بلوتوثی و خانگی | خرید مدل‌هایی کوچک و بزرگ
+undated: قیمت پاوربانک | year=- source=- | خرید و قیمت پاوربانک شیائومی مدل Redmi PB200LZM ظرفیت 20000 میلی آمپرساعت و کابل microUSB
+undated: قیمت مودم | year=- source=- | قیمت مودم و تجهیزات شبکه | مقایسه، مشخصات فنی و فروشندگان
+old: قیمت بخاری گازی | year=2000 source=excerpt | خرید بخاری🔥قیمت انواع بخاری گازی و برقی در برندهای مختلف
+undated: قیمت آبگرمکن | year=- source=- | تعمیر آبگرمکن در منزل و محل کار شما با کمترین قیمت
+undated: قیمت سرخ کن بدون روغن | year=- source=- | قیمت سرخ کن بدون روغن الکترولوکس مدل E5AF1-710S مشخصات
+undated: قیمت فرش ماشینی | year=- source=- | ریزبافت ترین فرش ماشینی جهان
+undated: قیمت تخت خواب | year=- source=- | خرید تخت خواب نوزاد مدل بهار | خرید تخت نوزاد ارزان قیمت
+old: قیمت کوییک | year=1403 source=excerpt | قیمت کوییک اتومات امروز 12 دی
+old: قیمت ساینا | year=1403 source=excerpt | قیمت ساینا پنجشنبه ۱۳ دی / با ۳۵۰ میلیون ساینا بخرید
+undated: قیمت هایما | year=- source=- | قیمت هایما کارکرده و صفر، قیمت محصولات هایما - همراه مکانیک
+undated: قیمت جک S5 | year=- source=- | بیمه شخص ثالث جک S5: استعلام قیمت و خرید
+old: قیمت ام وی ام ایکس ۲۲ | year=1404 source=excerpt | MVM مدیران خودرو ام وی ام - زومیت
+undated: قیمت موتور هوندا | year=- source=- | اجاره موتور هوندا CBR۲۵۰RR در تهران | کرایه موتور با قیمت
+undated: نتایج فوتبال دیشب | year=- source=- | اخبار فوتبال ساحلی, برنامه, نتایج و ویدیو مسابقات فوتبال ساحلی
+old: ثبت نام مدارس | year=1401 source=title | ثبت نام مدارس تیز هوشان 1401
+undated: انتخاب رشته نهم | year=- source=- | آموزش پایه نهم؛ تدریس کامل دروس نهم متوسطه اول
+undated: منابع آزمون دکتری | year=- source=- | خرید و دانلود کتاب‌های کنکور دکتری + نمونه رایگان
+undated: ثبت نام فنی و حرفه ای | year=- source=- | ورود به سایت پورتال فنی حرفه ای portaltvto.com +راهنما ثبت نام
+undated: آزمون وکالت | year=- source=- | بله | کانال تاپ بیست | محمد رحیمی مشاور آزمون وکالت
+old: آزمون نظام مهندسی | year=1397 source=excerpt | تاریخ آزمون نظام مهندسی بهمن 97
+old: سوالات کنکور سال قبل | year=1404 source=excerpt | امتحان و کنکور - چطور
+old: پردازنده جدید | year=1393 source=excerpt | پردازنده های جدید اینتل آمدند (مشخصات کامل+ قیمت) - سخت افزار مگ
+undated: اخبار حوادث | year=- source=- | اخبار حوادث - جدیدترین و آخرین اخبار حوادث
+undated: اخبار سلامت | year=- source=- | آخرین اخبار سلامت
 ```
 
 ## No relevant result (23)
