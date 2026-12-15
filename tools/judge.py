@@ -14,8 +14,6 @@ from pathlib import Path
 
 MODEL = "BAAI/bge-reranker-v2-m3"
 RELEVANT = 0.5
-# A fixed sample keeps a run short and lets runs be compared.
-SAMPLE = 100
 TOP = 5
 OUT = Path("judged")
 # Queries whose answers go stale, and years that are no longer current.
@@ -33,14 +31,6 @@ def passages(hit):
 def key(query, text):
     joined = "\0".join((MODEL, query, text))
     return hashlib.sha1(joined.encode("utf-8")).hexdigest()
-
-
-def sample(results):
-    """The same queries every time: ordered by a hash of their text."""
-    chosen = sorted(results, key=lambda r: hashlib.sha1(r["query"].encode()).digest())[:SAMPLE]
-    for r in chosen:
-        r["hits"] = r["hits"][:TOP]
-    return chosen
 
 
 def score_all(results):
@@ -97,7 +87,8 @@ def block(r):
 def main():
     OUT.mkdir(exist_ok=True)
     results = json.loads(Path("report/results.json").read_text(encoding="utf-8"))
-    results = sample(results)
+    # Judge every query in the evaluation set; only the top TOP hits per query.
+    results = [{**r, "hits": r["hits"][:TOP]} for r in results]
     scores = score_all(results)
     for r in results:
         r["scores"] = [max(scores[key(r["query"], t)] for t in passages(h)) for h in r["hits"]]
