@@ -18,8 +18,8 @@ daily life: relevant in top 5 35/36, first result relevant 31/36, share of top 5
 technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5 relevant 0.76, MRR 0.905
 news: relevant in top 5 29/29, first result relevant 26/29, share of top 5 relevant 0.82, MRR 0.948
 services: relevant in top 5 5/5, first result relevant 4/5, share of top 5 relevant 0.72, MRR 0.850
-same queries now: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.72, MRR 0.897
-before: relevant in top 5 98/100, first result relevant 84/100, share of top 5 relevant 0.72, MRR 0.897
+same queries now: relevant in top 5 446/471, first result relevant 390/471, share of top 5 relevant 0.70, MRR 0.879
+before: relevant in top 5 446/471, first result relevant 390/471, share of top 5 relevant 0.70, MRR 0.879
 lost: none
 gained: none
 ```
