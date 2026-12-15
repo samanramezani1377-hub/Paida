@@ -59,7 +59,7 @@ def query_set_integrity():
         number for number, line in enumerate(
             Path("queries/sample.tsv").read_text(encoding="utf-8").splitlines(), 1
         )
-        if line.strip() and not line.startswith("#") and "\\t" not in line
+        if line.strip() and not line.startswith("#") and "\t" not in line
     ]
     counts = Counter(category for category, _, _ in rows)
     return [
