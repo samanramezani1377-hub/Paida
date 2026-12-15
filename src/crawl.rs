@@ -237,6 +237,9 @@ impl Rules {
                     };
                 }
                 Ok(Response::Redirect(next)) => url = next,
+                Ok(Response::Status(s)) if s == 408 || s == 425 || s >= 500 => {
+                    return (Self::DenyAll(format!("HTTP {s}")), None);
+                }
                 Ok(Response::Status(s)) if (400..500).contains(&s) => {
                     return (Self::AllowAll, Some(Vec::new()));
                 }
