@@ -26,7 +26,20 @@ CREATE TABLE IF NOT EXISTS urls(
   next_fetch INTEGER NOT NULL DEFAULT 0, fetched_at INTEGER,
   status INTEGER, failures INTEGER NOT NULL DEFAULT 0, error TEXT,
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
-  dirty INTEGER NOT NULL DEFAULT 0, published INTEGER);
+  dirty INTEGER NOT NULL DEFAULT 0, published INTEGER,
+  outbound_links INTEGER NOT NULL DEFAULT 0, text_chars INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS frontier_state(id INTEGER PRIMARY KEY CHECK(id = 1), pending INTEGER NOT NULL);
+INSERT OR IGNORE INTO frontier_state(id, pending) VALUES(1, 0);
+CREATE TRIGGER IF NOT EXISTS urls_frontier_insert AFTER INSERT ON urls
+WHEN NEW.fetched_at IS NULL AND NEW.failures = 0
+BEGIN UPDATE frontier_state SET pending = pending + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS urls_frontier_update AFTER UPDATE OF fetched_at, failures ON urls
+WHEN (OLD.fetched_at IS NULL AND OLD.failures = 0) != (NEW.fetched_at IS NULL AND NEW.failures = 0)
+BEGIN
+  UPDATE frontier_state SET pending = pending +
+    CASE WHEN NEW.fetched_at IS NULL AND NEW.failures = 0 THEN 1 ELSE -1 END
+  WHERE id = 1;
+END;
 CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS trusted_hosts(host TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS foreign_hosts(host TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS turns(
@@ -68,6 +81,8 @@ const ROBOTS_MAX_BYTES: usize = 512 * 1024;
 
 /// Linking sites whose anchor text is indexed for one page.
 const MAX_ANCHORS: i64 = 20;
+const MAX_PENDING_PER_HOST: i64 = 10_000;
+const MAX_PENDING_GLOBAL: i64 = 1_000_000;
 
 /// The addresses that mean the same page for anchor text. Sites link to a home
 /// page with and without `www.` and over both schemes.
@@ -115,6 +130,8 @@ pub struct Doc {
     pub text: String,
     /// Publication or last change date, in days since the Unix epoch.
     pub published: Option<i64>,
+    pub outbound_links: usize,
+    pub text_chars: usize,
 }
 
 #[derive(Debug)]
@@ -139,6 +156,17 @@ impl Store {
         if dated == 0 {
             db.execute_batch("ALTER TABLE urls ADD COLUMN published INTEGER")?;
         }
+        let outbound: i64 = db.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'outbound_links'",
+            [], |r| r.get(0),
+        )?;
+        if outbound == 0 {
+            db.execute_batch("ALTER TABLE urls ADD COLUMN outbound_links INTEGER NOT NULL DEFAULT 0;
+                              ALTER TABLE urls ADD COLUMN text_chars INTEGER NOT NULL DEFAULT 0;")?;
+        }
+        db.execute("UPDATE frontier_state SET pending = (
+            SELECT COUNT(*) FROM urls WHERE fetched_at IS NULL AND failures = 0
+        ) WHERE id = 1", [])?;
         // Pages once dropped for having no text may have a usable title and
         // description: read them again, once.
         let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
@@ -227,12 +255,17 @@ impl Store {
     }
 
     pub fn enqueue(&self, url: &str, host: &str, depth: u32) -> Result<()> {
-        let mut insert = self
-            .db
-            .prepare_cached("INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)")?;
-        if insert.execute(params![url, host, depth])? > 0 {
-            self.queued.borrow_mut().insert(host.to_string());
-        }
+        let exists: bool = self.db.query_row("SELECT EXISTS(SELECT 1 FROM urls WHERE url = ?1)", [url], |r| r.get(0))?;
+        if exists { return Ok(()); }
+        let host_full: bool = self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM urls INDEXED BY urls_new
+             WHERE host = ?1 AND fetched_at IS NULL AND failures = 0 LIMIT 1 OFFSET ?2)",
+            params![host, MAX_PENDING_PER_HOST - 1], |r| r.get(0))?;
+        if host_full { return Ok(()); }
+        let pending: i64 = self.db.query_row("SELECT pending FROM frontier_state WHERE id = 1", [], |r| r.get(0))?;
+        if pending >= MAX_PENDING_GLOBAL { return Ok(()); }
+        let mut insert = self.db.prepare_cached("INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)")?;
+        if insert.execute(params![url, host, depth])? > 0 { self.queued.borrow_mut().insert(host.to_string()); }
         Ok(())
     }
 
@@ -566,7 +599,7 @@ impl Store {
                next_fetch = CASE WHEN depth = 0 THEN ?10 ELSE ?3 END, status = ?4, failures = 0,
                error = NULL, title = ?5, description = ?6, text_z = ?7,
                dirty = CASE WHEN hash IS ?8 AND description IS ?6 THEN dirty ELSE 1 END,
-               hash = ?8, published = ?9
+               hash = ?8, published = ?9, outbound_links = ?11, text_chars = ?12
              WHERE url = ?1",
             params![
                 doc.url,
@@ -577,8 +610,8 @@ impl Store {
                 doc.description,
                 text_z,
                 hash,
-                doc.published,
-                now() + HOME_REFRESH_SECS
+                doc.published, now() + HOME_REFRESH_SECS,
+                doc.outbound_links as i64, doc.text_chars as i64
             ],
         )?;
         Ok(())
@@ -625,11 +658,10 @@ impl Store {
             rusqlite::Error::FromSqlConversionFailure(3, rusqlite::types::Type::Blob, Box::new(e))
         })?;
         let doc = Doc {
-            url: url.clone(),
-            title: r.get(1)?,
-            description: r.get(2)?,
-            text: String::from_utf8_lossy(&text).into_owned(),
-            published: r.get(4)?,
+            url: url.clone(), title: r.get(1)?, description: r.get(2)?,
+            text: String::from_utf8_lossy(&text).into_owned(), published: r.get(4)?,
+            outbound_links: r.get::<_, i64>(5)?.max(0) as usize,
+            text_chars: r.get::<_, i64>(6)?.max(0) as usize,
         };
         Ok((url, Some(doc)))
     }
@@ -637,7 +669,7 @@ impl Store {
     /// Changed rows; `None` means the URL must leave the index.
     pub fn dirty(&self, limit: usize) -> Result<Vec<(String, Option<Doc>)>> {
         let mut q = self.db.prepare(
-            "SELECT url, title, description, text_z, published FROM urls
+            "SELECT url, title, description, text_z, published, outbound_links, text_chars FROM urls
              WHERE dirty = 1 LIMIT ?1",
         )?;
         let rows = q.query_map([limit as i64], Self::doc_from_row)?;
@@ -668,12 +700,14 @@ impl Store {
     }
 
     /// Title and publication day of a stored page, for ranking.
-    pub fn ranking_info(&self, url: &str) -> Result<Option<(String, Option<i64>)>> {
+    pub fn ranking_info(&self, url: &str) -> Result<Option<(String, Option<i64>, usize, usize)>> {
         let mut q = self.db.prepare_cached(
-            "SELECT title, published FROM urls WHERE url = ?1 AND text_z IS NOT NULL",
+            "SELECT title, published, outbound_links, text_chars FROM urls
+             WHERE url = ?1 AND text_z IS NOT NULL",
         )?;
-        Ok(q.query_row([url], |r| Ok((r.get(0)?, r.get(1)?)))
-            .optional()?)
+        Ok(q.query_row([url], |r| Ok((r.get(0)?, r.get(1)?,
+            r.get::<_, i64>(2)?.max(0) as usize, r.get::<_, i64>(3)?.max(0) as usize
+        ))).optional()?)
     }
 
     /// Records the words the site `source` uses to link to `target`. One text
@@ -712,7 +746,7 @@ impl Store {
         Ok(self
             .db
             .query_row(
-                "SELECT url, title, description, text_z, published FROM urls WHERE url = ?1",
+                "SELECT url, title, description, text_z, published, outbound_links, text_chars FROM urls WHERE url = ?1",
                 [url],
                 Self::doc_from_row,
             )
@@ -811,6 +845,8 @@ mod tests {
             description: String::new(),
             text: "x".into(),
             published: Some(20_000),
+            outbound_links: 0,
+            text_chars: 0,
         };
         store.save_page(&doc, 200).unwrap();
         store.mark_clean(std::slice::from_ref(&doc.url)).unwrap();
@@ -824,7 +860,7 @@ mod tests {
         assert_eq!(store.dirty(10).unwrap().len(), 1);
         assert_eq!(
             store.ranking_info(&doc.url).unwrap(),
-            Some(("t".to_string(), Some(20_000)))
+            Some(("t".to_string(), Some(20_000), 0, 0))
         );
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -840,6 +876,8 @@ mod tests {
             description: String::new(),
             text: "x".into(),
             published: None,
+            outbound_links: 0,
+            text_chars: 0,
         };
         store.save_page(&doc, 200).unwrap();
         for i in 0..20 {
