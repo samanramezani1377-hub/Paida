@@ -192,7 +192,11 @@ fn exact_domain(raw: &str) -> Option<String> {
         return None;
     }
     let host = parsed.host_str()?;
-    Some(host.strip_prefix("www.").unwrap_or(host).to_ascii_lowercase())
+    Some(
+        host.strip_prefix("www.")
+            .unwrap_or(host)
+            .to_ascii_lowercase(),
+    )
 }
 
 /// A partial query must match at least half the words, but always fewer than
@@ -401,12 +405,8 @@ impl SearchIndex {
                 .collect();
         // Always collected: duplicate removal can leave few of the full matches.
         if terms.len() > 1 {
-            let partial = collect(&self.query(
-                &terms,
-                &parts,
-                Occur::Should,
-                partial_minimum(terms.len()),
-            ))?;
+            let partial =
+                collect(&self.query(&terms, &parts, Occur::Should, partial_minimum(terms.len())))?;
             found.extend(
                 partial
                     .into_iter()
