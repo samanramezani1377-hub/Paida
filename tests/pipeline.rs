@@ -270,8 +270,8 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
                 description: "وب‌سایت نمونه".into(),
                 text: "محتوای نمونه برای دامنه فارسی".into(),
                 published: None,
-            outbound_links: 0,
-            text_chars: 0,
+                outbound_links: 0,
+                text_chars: 0,
             },
             200,
         )
