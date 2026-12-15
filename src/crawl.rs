@@ -182,7 +182,7 @@ fn is_challenge(title: &str, text: &str) -> bool {
     ];
     const TITLE_MARKS: [&str; 3] = ["Just a moment", "Access denied", "Attention Required"];
     text.len() < 4_000
-        && (BODY_MARKS.iter().any(|m| text.contains(m))
+        && ((title.is_empty() && BODY_MARKS.iter().any(|m| text.contains(m)))
             || TITLE_MARKS.iter().any(|m| title.contains(m)))
 }
 
