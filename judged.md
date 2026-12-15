@@ -8,20 +8,20 @@ shopping: relevant in top 5 41/44, first result relevant 31/44, share of top 5 r
 cars: relevant in top 5 31/33, first result relevant 26/33, share of top 5 relevant 0.68, MRR 0.839
 jobs: relevant in top 5 29/32, first result relevant 27/32, share of top 5 relevant 0.54, MRR 0.867
 programming and courses: relevant in top 5 39/42, first result relevant 33/42, share of top 5 relevant 0.73, MRR 0.849
-health: relevant in top 5 42/43, first result relevant 36/43, share of top 5 relevant 0.67, MRR 0.890
+health: relevant in top 5 42/43, first result relevant 36/43, share of top 5 relevant 0.68, MRR 0.893
 books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.90, MRR 0.979
 video: relevant in top 5 18/20, first result relevant 14/20, share of top 5 relevant 0.55, MRR 0.792
 travel: relevant in top 5 34/35, first result relevant 34/35, share of top 5 relevant 0.83, MRR 0.971
 sport: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.83, MRR 0.966
 education: relevant in top 5 19/25, first result relevant 18/25, share of top 5 relevant 0.58, MRR 0.740
 daily life: relevant in top 5 36/36, first result relevant 30/36, share of top 5 relevant 0.61, MRR 0.897
-technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5 relevant 0.79, MRR 0.905
+technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5 relevant 0.78, MRR 0.905
 news: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.83, MRR 0.966
 services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relevant 0.76, MRR 1.000
 same queries now: relevant in top 5 448/471, first result relevant 393/471, share of top 5 relevant 0.72, MRR 0.885
-before: relevant in top 5 447/471, first result relevant 391/471, share of top 5 relevant 0.70, MRR 0.881
+before: relevant in top 5 448/471, first result relevant 393/471, share of top 5 relevant 0.72, MRR 0.885
 lost: none
-gained: آموزش تدوین فیلم
+gained: none
 ```
 
 ## No relevant result (23)
@@ -211,7 +211,7 @@ gained: آموزش تدوین فیلم
   0.25 شکست رکورد ۸۰ساله تورم در کشور | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%DA%A9%D9%84%D8%A7%D9%86-67/4
   0.89 توجیه تورم ۹۰ درصدی به سبک سخنگوی دولت: دشمنان ایران به دنبال تورم ۸۰۰ | https://aftabnews.ir/fa/news/1082280/%D8%AA%D9%88%D8%AC%DB%8C%D9%87-%D8%AA%D9%88%D8%B1%D9%85-90-%D8%AF%D8%B1%D
   0.30 مدیرعامل بانک ایران زمین: نرخ سود بانکی باید به تورم نزدیک شود. | https://tejaratnews.com/%D9%85%D8%AF%DB%8C%D8%B1%D8%B9%D8%A7%D9%85%D9%84-%D8%A8%D8%A7%D9%86%DA%A9-%D8%A7%DB%8C
-  0.62 نرخ تورم - زومان | https://www.zoomon.ir/inflation-rate/
+  0.79 بررسی تورم 12 ماهه سال جاری/ سال 92 دومین نرخ بالای تورم طی سی سال گذش | https://tejaratnews.com/%D8%A8%D8%B1%D8%B1%D8%B3%DB%8C-%D8%AA%D9%88%D8%B1%D9%85-12-%D9%85%D8%A7%D9%87%D9%87-%D
 قیمت درهم امارات
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://aftabnews.ir/fa/news/1083332/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D8%B1%D9%87%D9%85-%D8%A7%D9%85%D8%A7%D8%B
@@ -293,8 +293,8 @@ gained: آموزش تدوین فیلم
 کارشناسی خودرو در محل
   1.00 کارشناسی خودرو در محل تهران؛ مراحل و آماده‌سازی | https://khodroshop.ir/expert-services/18569-%DA%A9%D8%A7%D8%B1%D8%B4%D9%86%D8%A7%D8%B3%DB%8C-%D8%AE%D9%88%D8%A
   0.99 کارشناسی خودرو در محل با سقف ضمانت 600 میلیونی؛ کارشناسی رنگ خودرو، بد | https://www.hamrah-mechanic.com/car-inspection/
-  1.00 کارشناسی خودرو در محل تهران | بررسی بدنه، فنی و دیاگ با ضمانت رسمی | https://khodroshop.ir/expert-services/11-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%DA%A9%D8%A7%D8%B1%D8%B4%D9%86%D8%A7%D
   1.00 کارشناسی خودرو در محل با ضمانت 600 میلیونی، اعزام زیر 30 دقیقه | https://karnameh.com/car-inspection
+  1.00 کارشناسی خودرو در محل تهران | بررسی بدنه، فنی و دیاگ با ضمانت رسمی | https://khodroshop.ir/expert-services/11-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%DA%A9%D8%A7%D8%B1%D8%B4%D9%86%D8%A7%D
   0.99 کارشناسی خودرو در مشهد ✔️ بررسی رنگ، بدنه و فنی خودرو با ضمانت ۶۰۰ میل | https://karnameh.com/car-inspection/mashhad
 فروش سمند کارکرده
   0.98 خرید و فروش و قیمت روز سمند کارکرده | باما | https://bama.ir/car/samand?mileage=1
@@ -335,8 +335,8 @@ gained: آموزش تدوین فیلم
 نمونه رزومه فارسی
   0.98 نمونه رزومه کاری مشاغل مختلف (۵۰+ نمونه رزومه) | کاربوم | https://karboom.io/mag/articles/%D9%86%D9%85%D9%88%D9%86%D9%87-%D8%B1%D8%B2%D9%88%D9%85%D9%87-%DA%A9%D8%A7%D8%
   0.59 قالب شخصی HTML، قالب رزومه فارسی - راست چین | https://www.rtl-theme.com/category/template-html/personal-html/
-  0.13 قالب وردپرس نمونه کار و رزومه کرگ، قالب Kerge - راست چین | https://www.rtl-theme.com/kerge-wordpress-theme/
   0.32 رزومه ساز آنلاین - ساخت رزومه حرفه ای و رایگان | جاب‌ویژن | https://jobvision.ir/landing/cv-maker
+  0.13 قالب وردپرس نمونه کار و رزومه کرگ، قالب Kerge - راست چین | https://www.rtl-theme.com/kerge-wordpress-theme/
   0.36 سفارش ساخت رزومه - طراحی رزومه شرکت و شخصی حرفه ای | https://www.karlancer.com/hire/resume-writing
 استخدام پرستار
   0.81 آگهی های استخدام پرستار سالمند - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/category/aged-and-child-care
@@ -423,8 +423,8 @@ gained: آموزش تدوین فیلم
   0.91 بهترین دکتر و متخصص سردرد و میگرن تهران | رزرو نوبت | https://www.darmankade.com/d/Tehran/migraine/
   0.99 روشهای پیشگیری و درمان میگرن و سردرد - مواد غذایی OAB | https://oab.ir/blog/migraine-and-headache-prevention/
 نوبت دکتر آنلاین
-  0.99 دکتریاب | نوبت دهی آنلاین دکتر و رزرو اینترنتی وقت پزشکان | https://doctor-yab.ir/
   0.80 لیست دکتر بلفاروپلاستی با نوبت آنلاین | روبرا | https://roobera.com/fields/services/blepharoplasty/
+  0.99 دکتریاب | نوبت دهی آنلاین دکتر و رزرو اینترنتی وقت پزشکان | https://doctor-yab.ir/
   0.83 لیست دکتر خارش پوست با نوبت آنلاین | https://roobera.com/fields/disease/itchy-skin-pruritus/
   0.42 بهترین دکتر متخصص داخلی در تهران | رزرو نوبت | https://www.darmankade.com/b/Tehran/internal-medicine/
   0.69 نوبت از دکتر محسن کردنژاد، دکترای دندانپزشک اهواز | https://doctor-yab.ir/Search/50353/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%AD%D8%B3%D9%86-%DA%A9%D8%B1%D8%AF%D9%86%
@@ -436,10 +436,10 @@ gained: آموزش تدوین فیلم
   0.03 بهترین دکتر و متخصص کمر درد در تهران + رزرو نوبت اینترنتی | https://www.darmankade.com/d/Tehran/back-pain/
 فشار خون بالا
   0.07 ۱۱ ماده غذایی قاتل فشار خون بالا | جهان نيوز | https://www.jahannews.com/news/1011976/%DB%B1%DB%B1-%D9%85%D8%A7%D8%AF%D9%87-%D8%BA%D8%B0%D8%A7%DB%8C%DB%8C-%D
-  0.33 ارتباط آلاینده‌های غذایی با فشار خون بالا - همشهری آنلاین | https://www.hamshahrionline.ir/news/1093221/%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7-%D8%A2%D9%84%D8%A7%DB%8C%D9%8
   0.93 فشار خون بالا در کودکان - مواد غذایی OAB | https://oab.ir/blog/high-blood-pressure-in-kids/
-  0.96 از کجا بفهمیم فشار خون بالا داریم؟ - روان‌درمان | https://ravandarman.com/blog/hypertension-diagnosis/
+  0.33 ارتباط آلاینده‌های غذایی با فشار خون بالا - همشهری آنلاین | https://www.hamshahrionline.ir/news/1093221/%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7-%D8%A2%D9%84%D8%A7%DB%8C%D9%8
   0.93 خوراکی هایی علیه فشار خون بالا و فشار خون پایین - مواد غذایی OAB | https://oab.ir/blog/foods-for-high-and-low-blood-pressure/
+  0.96 از کجا بفهمیم فشار خون بالا داریم؟ - روان‌درمان | https://ravandarman.com/blog/hypertension-diagnosis/
 کمبود ویتامین دی
   0.99 نشانه های کمبود ویتامین دی چه هستند؟ - روزیاتو | https://rooziato.com/201627803/%d9%86%d8%b4%d8%a7%d9%86%d9%87-%d9%87%d8%a7%db%8c-%da%a9%d9%85%d8%a8%d9%88%d8%a
   0.79 کمبود ویتامین دی در بارداری و مشکل تراکم استخوان در جنین | https://www.ninisite.com/article/429/%DA%A9%D9%85%D8%A8%D9%88%D8%AF-%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86
@@ -591,8 +591,8 @@ gained: آموزش تدوین فیلم
   0.95 رییس سازمان سنجش خبر داد: آغاز ثبت‌نام کنکور در آذر و کارشناسی ارشد در | https://www.entekhab.ir/fa/news/39666/%D8%B1%DB%8C%DB%8C%D8%B3-%D8%B3%D8%A7%D8%B2%D9%85%D8%A7%D9%86-%D8%B3%D9%
   0.97 آخرین مهلت اعلام شده برای ثبت نام در کنکور 97 | https://10omiha.ir/%d9%85%d9%87%d9%84%d8%aa-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%d8%af%d8%b1-%da%a9%d9%86%da
 نتایج کنکور سراسری
-  0.73 نتایج نهایی کنکور ۱۴۰۵ ؛ قول وزارت علوم رو به پایان است/آخرین اطلاعیه  | https://snn.ir/fa/news/1488484/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%86%D9%87%D8%A7%DB%8C%DB%8C-%DA%A9%D9%86%DA%A
   0.98 نتایج کنکور تا پایان هفته اعلام می‌شود - پایگاه خبری ۵۹۸ | پایگاه خبری | https://598.ir/%d9%86%d8%aa%d8%a7%db%8c%d8%ac-%da%a9%d9%86%da%a9%d9%88%d8%b1-%d8%aa%d8%a7-%d9%be%d8%a7%db%8c%d
+  0.73 نتایج نهایی کنکور ۱۴۰۵ ؛ قول وزارت علوم رو به پایان است/آخرین اطلاعیه  | https://snn.ir/fa/news/1488484/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%86%D9%87%D8%A7%DB%8C%DB%8C-%DA%A9%D9%86%DA%A
   0.99 نتایج نهایی کنکور ۱۴۰۵ اعلام شد - پایگاه خبری ۵۹۸ | پایگاه خبری 598 | https://598.ir/%d9%86%d8%aa%d8%a7%db%8c%d8%ac-%d9%86%d9%87%d8%a7%db%8c%db%8c-%da%a9%d9%86%da%a9%d9%88%d8%b1-%d
   0.23 داوطلبان کنکور ۱۴۰۵ این هفته منتظر نتایج نهایی باشند | https://snn.ir/fa/news/1489004/%D8%AF%D8%A7%D9%88%D8%B7%D9%84%D8%A8%D8%A7%D9%86-%DA%A9%D9%86%DA%A9%D9%88%D8%B1
   0.27 ورود به سایت سنجش sanjesh.org+راهنما +اخبار کنکور و آزمون سراسری | https://khabarpu.com/s/www.sanjesh.org.htm
@@ -661,7 +661,7 @@ gained: آموزش تدوین فیلم
   1.00 ۵ راه تقویت حافظه - چطور | https://www.chetor.com/10380-%db%b5-%d8%b1%d8%a7%d9%87-%d8%aa%d9%82%d9%88%db%8c%d8%aa-%d8%ad%d8%a7%d9%81%d8%b8
   0.93 برای تقویت حافظه چه بخوریم؟ 23 خوراکی مفید برای حافظه - روان‌درمان | https://ravandarman.com/blog/foods-for-memory/
   0.88 برای تقویت حافظه چه بخوریم؟ ۱۲ ماده غذایی در دسترس برای تقویت حافظه |  | https://karboom.io/mag/articles/%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AA%D9%82%D9%88%DB%8C%D8%AA-%D8%AD%D8%A7%D9%81%D8%
-  0.88 ارتباط مصرف تخم مرغ با سلامت و تقویت حافظه | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%84%D8%A7%D9%85%D8%AA-9/613511-%D8%A7%D8%B1%D8%AA%D8%A8
+  1.00 تقویت حافظه، چگونه؟ - مواد غذایی OAB | https://oab.ir/blog/how-to-improve-memory/
 روش لکه گیری لباس
   0.86 16 روش آسان برای از بین بردن لکه لباس - آموزشگاه خیاطی مظفر | https://bexa.ir/remove-stain/
   0.18 پاک کردن رنگ گردو از دست _ 10 راهکار سریع و آسان + روش پاک كردن لكه گر | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-21/242305-%D9%BE%D8%A
@@ -780,8 +780,8 @@ gained: آموزش تدوین فیلم
   0.38 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://aftabnews.ir/fa/news/1083324/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%DB%8C%D9%86%D8%A7%D8%B1-%D8%B9%D8%B1%D8%A
   0.38 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.57 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D
-  0.99 قیمت دینار عراق امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023462/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%DB%8C%D9%86%D8%A7%D8%B1-%D8%B9%D8%B1%D8%A7%
   1.00 قیمت دینار عراق امروز شنبه ۲۱ آذر ۱۴۰۵ اعلام شد | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148860-%D9%82%DB
+  0.99 قیمت دینار عراق امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023462/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%DB%8C%D9%86%D8%A7%D8%B1-%D8%B9%D8%B1%D8%A7%
 قیمت لیر ترکیه
   0.99 قیمت لیر ترکیه (TRY) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/try
   0.99 قیمت لیر ترکیه امروز یکشنبه 22 آذر 1405 | https://fararu.com/fa/news/1023738/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%DB%8C%D8%B1-%D8%AA%D8%B1%DA%A9%DB%8C%D9%87-
@@ -948,8 +948,8 @@ gained: آموزش تدوین فیلم
   0.39 ثبت نام سایپا؛ شرایط فروش بدون‌ قرعه کشی (22 آذر 1405) | https://khodro45.com/mag/saipa-presell/
   1.00 فروش فوق‌العاده کوییک S آغاز شد (آبان 1405) - اخبار خودرو | https://www.donyayekhodro.com/news/260683/%D9%81%D8%B1%D9%88%D8%B4-%D9%81%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D8%A7
   0.99 شرایط فروش فوری و فوق‌العاده وانت‌ زامیاد EX - اخبار خودرو | https://www.donyayekhodro.com/news/261069/%D8%B4%D8%B1%D8%A7%DB%8C%D8%B7-%D9%81%D8%B1%D9%88%D8%B4-%D9%81%D9%88
-  0.21 آغاز حراج شاهین سایپا ویژه روز پدر با ۲۹۰ میلیون! | سایت ثبت نام سایپا | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1335546-%D8%A2%D8%BA%D8%A
   0.94 قرعه‌کشی فروش فوق‌العاده خودرو کوییک برگزار شد | حزب الله نیوز | https://www.hezbollahnews.com/news/377412/%D9%82%D8%B1%D8%B9%D9%87-%DA%A9%D8%B4%DB%8C-%D9%81%D8%B1%D9%88%D8%B4
+  0.21 آغاز حراج شاهین سایپا ویژه روز پدر با ۲۹۰ میلیون! | سایت ثبت نام سایپا | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1335546-%D8%A2%D8%BA%D8%A
 قیمت موتورسیکلت
   0.28 آخرین اخبار موتورسیکلت, قیمت موتورسیکلت, مشخصات انواع موتورسیکلت | https://khabarpu.com/tags/cars/motorcycle.html
   0.25 موتورسیکلت | https://www.tahlilbazaar.com/service/Transportation/Motorcycle
@@ -1111,7 +1111,7 @@ gained: آموزش تدوین فیلم
   0.99 چطور بفهمیم ریزش مو داریم؟ 5 نشانه مهم - دکتر شیم | https://drshim.ir/blog/how-know-if-we-have-hair-loss/
   0.48 جدیدترین روش درمان ریزش مو بدون کاشت چیست؟ آیا می‌توان موها را بدون کا | https://bahalmag.ir/%D8%AC%D8%AF%DB%8C%D8%AF%D8%AA%D8%B1%DB%8C%D9%86-%D8%B1%D9%88%D8%B4-%D8%AF%D8%B1%D9%85%D8%
   0.86 چه آزمایش‌هایی باید در چکاپ برای ریزش مو انجام شوند؟ تعرفه قیمتی ۱۴۰۴ | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%84%D8%A7%D9%85%D8%AA-20/241489-%DA%86%D9%87-%D8%A2%D8%B2%D9%8
-  0.07 بهترین دکتر و متخصص ریزش مو در تهران | رزرو نوبت | https://www.darmankade.com/d/Tehran/hair-loss/
+  0.70 درمان ریزش مو هورمونی مردانه - کلینیک بین المللی پوست و مو زیبایی زعفر | https://cliniczafaranieh.ir/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%b1%db%8c%d8%b2%d8%b4-%d9%85%d9%88-%d9%87%d9%88%
 رژیم غذایی دیابتی
   0.72 بهترین رژیم غذایی برای دیابت بارداری - فروشگاه اینترنتی پزشک باکس | تج | https://pezeshkbox.ir/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%b1%da%98%db%8c%d9%85-%d8%ba%d8%b0%d8%a7%db%8c%d
   0.91 غذاهای مناسب برای دیابتی ها؛ بهترین مواد غذایی کنترل قند خون | https://oab.ir/blog/best-foods-for-diabetes/
@@ -1120,8 +1120,8 @@ gained: آموزش تدوین فیلم
   0.00 مراقبت زخم‌ دیابتی|مراقبت زخم‌ دیابتی در کرج|متخصص زخم‌ دیابتی در کرج | https://mehrshahrzakhm.ir/%d9%85%d8%b1%d8%a7%d9%82%d8%a8%d8%aa-%d8%b2%d8%ae%d9%85-%d8%af%db%8c%d8%a7%d8%a8%d8%
 درمان یبوست
   0.93 درمان یبوست با گیاهان دارویی | https://bahalmag.ir/%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%DB%8C%D8%A8%D9%88%D8%B3%D8%AA-%D8%A8%D8%A7-%DA%AF%DB%8C%D8
-  0.54 علل و درمان یبوست در کودکان | https://www.ninisite.com/article/430/%D8%B9%D9%84%D9%84-%D9%88-%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%DB%8C%D8%A8%D9%
   0.91 آلو، بهترین درمان یبوست - مواد غذایی OAB | https://oab.ir/blog/plums-for-constipation/
+  0.54 علل و درمان یبوست در کودکان | https://www.ninisite.com/article/430/%D8%B9%D9%84%D9%84-%D9%88-%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%DB%8C%D8%A8%D9%
   0.94 درمان یبوست نوزاد | ۸ راهکار خانگی و دارویی + علت‌های یبوست | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D9%86%D9%88%D8%B2%D8%A7%D8%AF-11/74320-%D8%AF%D8%B1%D9%85%D8%A7%D9%86-
   0.41 علل، علائم و درمان یبوست در کودکان | https://www.ninisite.com/article/425/%D8%B9%D9%84%D9%84-%D8%B9%D9%84%D8%A7%D9%8A%D9%94%D9%85-%D9%88-%D8%AF%D8%
 علائم کم خونی
@@ -1264,8 +1264,8 @@ gained: آموزش تدوین فیلم
   1.00 بلیط هواپیما مشهد | ارزانترین قیمت بلیط چارتری مشهد | https://www.trip.ir/flight/mashhad
 جاهای دیدنی شیراز
   0.99 جاهای دیدنی شیراز | ۱۰۰ مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/307338-attraction-shiraz/
-  0.99 جاهای دیدنی شیراز در پاییز؛ باغ ارم تا وکیل - فال روزانه | https://rtl-automatic.ir/%d8%ac%d8%a7%d9%87%d8%a7%db%8c-%d8%af%db%8c%d8%af%d9%86%db%8c-%d8%b4%db%8c%d8%b1%d8%a
   0.99 جاهای دیدنی شیراز؛ لیست کامل جاذبه‌ها، تفریحات و آدرس | https://takhfifan.com/blog/shiraz-entertainment-places/
+  0.99 جاهای دیدنی شیراز در پاییز؛ باغ ارم تا وکیل - فال روزانه | https://rtl-automatic.ir/%d8%ac%d8%a7%d9%87%d8%a7%db%8c-%d8%af%db%8c%d8%af%d9%86%db%8c-%d8%b4%db%8c%d8%b1%d8%a
   1.00 بهترین جاهای دیدنی شیراز در کنار معرفی باغ ها و آثار تاریخی آن - پایان | https://www.payaneha.com/pages/695/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%AC%D8%A7%D9%87%D8%A7%DB%8C-%D8%AF%
   0.70 جاهای دیدنی ایران | 20 مکان دیدنی ایران که باید ببینید - کجارو | https://www.kojaro.com/iran-co/
 جاهای دیدنی تبریز
@@ -1528,8 +1528,8 @@ gained: آموزش تدوین فیلم
   0.22 تداوم سرمای تهران تا فردا | https://aftabnews.ir/fa/news/1082603/%D8%AA%D8%AF%D8%A7%D9%88%D9%85-%D8%B3%D8%B1%D9%85%D8%A7%DB%8C-%D8%AA%D9%8
 قیمت دلار کانادا
   0.98 قیمت دلار کانادا (CAD) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/cad
-  1.00 پیش بینی قیمت دلار کانادا؛ دلار کانادا گران‌تر خواهد شد؟ | https://taline.ir/canadian-dollar-price-prediction/
   0.98 قیمت دلار کانادا، امروز شنبه ۲۱ آذر ۱۴۰۵ | سایت انتخاب | https://www.entekhab.ir/fa/news/952139/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%DA%A9%D8%A7%D9%86%D8
+  1.00 پیش بینی قیمت دلار کانادا؛ دلار کانادا گران‌تر خواهد شد؟ | https://taline.ir/canadian-dollar-price-prediction/
   0.98 قیمت دلار کانادا (سنا/فروش) | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/sana_sell_cad
   0.98 قیمت دلار کانادا (سنا/خرید) | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/profile/sana_buy_cad
 قیمت پوند انگلیس
@@ -1637,8 +1637,8 @@ gained: آموزش تدوین فیلم
 وام مسکن
   0.61 وام خرید مسکن در سال 1404 چه قدر است؟ شرایط و مدارک وام مسکن | https://taline.ir/home-loan/
   0.04 مدل صحیح شارژ وام مسکن | https://ecoiran.com/%D8%A8%D8%AE%D8%B4-%D9%85%D8%AA%D8%B1%D8%A7%DA%98-65/147-%D9%85%D8%AF%D9%84-%D8%B5%D8%AD%D
-  0.81 افزایش غافلگیرکننده وام مسکن | وام بلاعوض ۴۰۰ میلیونی برای این دهک ها | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1414747-%D8%A7%D9%81%D8%B
   0.03 شارژ ناقص وام مسکن | https://ecoiran.com/%D8%A8%D8%AE%D8%B4-%D9%BE%DB%8C%D8%B4%D8%AE%D9%88%D8%A7%D9%86-27/289-%D8%B4%D8%A7%D8%B1%DA
+  0.81 افزایش غافلگیرکننده وام مسکن | وام بلاعوض ۴۰۰ میلیونی برای این دهک ها | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1414747-%D8%A7%D9%81%D8%B
   0.06 آرزوی نخبه، وام مسکن و سهمیه دانشگاه نیست | https://borna.news/fa/news/603/%D8%A2%D8%B1%D8%B2%D9%88%DB%8C-%D9%86%D8%AE%D8%A8%D9%87-%D9%88%D8%A7%D9%85-%D9%
 ثبت نام سهام
   0.79 ورود به سایت سهام یاب sahamyab.com, ثبت نام سهام یاب بورس+راهنما | https://khabarpu.com/s/www.sahamyab.com.htm
@@ -1816,8 +1816,8 @@ gained: آموزش تدوین فیلم
   0.63 مقایسه قیمت ساینا، S مدل 1403 با بازار؛ خرید این خودرو منطقی است؟ | https://khodroshop.ir/available-cars/25926-%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D8%B
 قیمت تارا
   0.98 قیمت تارا اتوماتیک صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/tara/automatic
-  0.99 افزایش ۷۰ میلیون‌تومانی قیمت تارا اتوماتیک «وی ۴» در بازار - اخبار خود | https://www.donyayekhodro.com/news/260995/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%DB%B7%DB%B0-%D9%85%DB%8C%D9%84
   0.98 قیمت تارا دنده‌ای صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/tara/manual
+  0.99 افزایش ۷۰ میلیون‌تومانی قیمت تارا اتوماتیک «وی ۴» در بازار - اخبار خود | https://www.donyayekhodro.com/news/260995/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%DB%B7%DB%B0-%D9%85%DB%8C%D9%84
   0.98 کاهش ۳۰ میلیون‌تومانی قیمت «تارا اتوماتیک وی ۴» در بازار - اخبار خودرو | https://www.donyayekhodro.com/news/260958/%DA%A9%D8%A7%D9%87%D8%B4-%DB%B3%DB%B0-%D9%85%DB%8C%D9%84%DB%8C%D9%88
   0.74 کورس قیمتی تارا و ۲۰۷ + جدول قیمت | همیار آی‌تی | https://hamyarit.com/blog/%da%a9%d9%88%d8%b1%d8%b3-%d9%82%db%8c%d9%85%d8%aa%db%8c-%d8%aa%d8%a7%d8%b1%d8%a7-%d9
 قیمت هایما
@@ -1884,14 +1884,14 @@ gained: آموزش تدوین فیلم
   0.26 آخرین اخبار استخدام | https://vista.ir/l/20/0/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85
   0.93 ۶ – استخدام ایران | https://tabletvitrin.ir/tag/%db%b6/
   0.85 ۹۵ | – استخدام ایران | https://tabletvitrin.ir/tag/%db%b9%db%b5/
+  0.94 کمپین سه شنبه های کار | ایران استخدام | https://iranestekhdam.ir/tuesdays
   0.08 مهمترین اخبار استخدام, آخرین اخبار استخدامی روز و بازارکار | https://khabarpu.com/cat/employment-news.html
-  0.17 آگهی استخدام - آگهی کار - فرصت شغلی - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs
 استخدام انباردار
   0.99 فرصت های شغلی و آگهی های استخدام انبارداری | https://karboom.io/jobs/%D8%A7%D9%86%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C
   0.04 جدیدترین آگهی های استخدام اراک | https://karboom.io/jobs/arak
+  0.03 کمپین سه شنبه های کار | ایران استخدام | https://iranestekhdam.ir/tuesdays
   0.04 مهمترین اخبار استخدام, آخرین اخبار استخدامی روز و بازارکار | https://khabarpu.com/cat/employment-news.html
   0.02 استخدام در فارس + ارسال رزومه | ایران‌تلنت | https://www.irantalent.com/jobs/jobs-in-fars
-  0.01 استخدام در تجهیزات پزشکی + ارسال رزومه | ایران‌تلنت | https://www.irantalent.com/jobs/jobs-in-medical-equipments-industry
 استخدام آشپز
   0.92 استخدام آشپز و کمک آشپز - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/category/chef
   0.32 آشپزی در منزل و شرکت شما - اعزام آشپز به محل شما | https://www.komakkar.com/cooking-at-home-and-company
@@ -2101,7 +2101,7 @@ gained: آموزش تدوین فیلم
   0.12 بهترین متخصص آلرژی مشهد (دکتر حساسیت) + شماره و آدرس - بهترین دکتر | https://behtarindoctor.ir/%d9%85%d8%b4%d9%87%d8%af/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%af%da%a9%d8%aa%d8%
   0.44 کارشناسان تفاوت علائم آلرژی فصلی و ویروس کرونا را برجسته می‌کنند - دین | https://dinu.ir/%d8%aa%d9%81%d8%a7%d9%88%d8%aa-%d8%b9%d9%84%d8%a7%d8%a6%d9%85-%d8%a2%d9%84%d8%b1%da%98%db%8c-%
   0.05 آلرژی در کودکان و راههای درمان آن | https://www.ninisite.com/article/437/%D8%A7%D9%93%D9%84%D8%B1%DA%98%DB%8C-%D8%AF%D8%B1-%DA%A9%D9%88%D8%AF%DA%A
-  0.02 بهترین متخصص آلرژی اصفهان (دکتر حساسیت) + شماره و آدرس - بهترین دکتر | https://behtarindoctor.ir/%d8%a7%d8%b5%d9%81%d9%87%d8%a7%d9%86/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%af%da%
+  0.48 خرید کتاب مبارزه با آلرژی با علم گروه خونی OAB | https://oab.ir/product/book-fighting-allergies-blood-type/
 درمان واریس
   0.92 درمان واریس با حلقه های گوجه فرنگی - مواد غذایی OAB | https://oab.ir/blog/tomato-slices-for-varicose-veins/
   0.81 شاه بلوط هندی؛ گیاه دارویی برای درمان واریس و نارسایی وریدی | دارویاب | https://www.darooyab.ir/G-3565/Aesculus-hippocastanum
@@ -2182,10 +2182,10 @@ gained: آموزش تدوین فیلم
   0.43 چند پیاده‌روی کوتاه یا یک پیاده‌روی طولانی؛ کدام برای قندخون بهتر است؟ | https://www.tebna.ir/news/238300/%DA%86%D9%86%D8%AF-%D9%BE%DB%8C%D8%A7%D8%AF%D9%87-%D8%B1%D9%88%DB%8C-%DA%A9%D
 خواص زنجبیل
   1.00 خواص زنجبیل ؛ ۱۷ خاصیت زنجبیل برای سلامت، زیبایی و لاغری - چطور | https://www.chetor.com/9006-%d8%ae%d9%88%d8%a7%d8%b5-%d8%b2%d9%86%d8%ac%d8%a8%db%8c%d9%84-%d8%b3%d9%84%d8%a7%d
+  0.99 خواص زنجبیل | مجله پزشکی دکتر سلام | https://www.hidoctor.ir/tag/%d8%ae%d9%88%d8%a7%d8%b5-%d8%b2%d9%86%d8%ac%d8%a8%db%8c%d9%84/
   0.99 اسموتی زنجبیل | خواص - کپسایسین - دانه چیا - دیابت نوع ۲ - کاهش تری گل | https://oab.ir/blog/ginger-pear-smoothie/
   0.99 خواص بی نظیر زنجبیل و چای سبز - مواد غذایی OAB | https://oab.ir/blog/ginger-and-green-tea-benefits/
   0.98 9 خاصیت مصرف زنجبیل در بارداری + مضرات و مقدار مجاز مصرف آن | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-15/137664-%D8%AE%D8%A7%D8%B5
-  0.33 فواید ماسک زنجبیل برای پوست و روش استفاده از آن | https://www.shahouni-shop.com/%d9%81%d9%88%d8%a7%db%8c%d8%af-%d9%85%d8%a7%d8%b3%da%a9-%d8%b2%d9%86%d8%ac%d8%a8
 خواص دمنوش
   0.91 خواص دمنوش میخک، دارچین و زنجبیل + طرز استفاده | https://www.shahouni-shop.com/%d8%ae%d9%88%d8%a7%d8%b5-%d8%af%d9%85%d9%86%d9%88%d8%b4-%d9%85%db%8c%d8%ae%da%a9
   0.73 خواص دمنوش زرشک و عناب | طرز تهیه، زمان مصرف و عوارض | https://www.shahouni-shop.com/barberry-jujube-tea-benefits/
@@ -2303,8 +2303,8 @@ gained: آموزش تدوین فیلم
 مستند تاریخی
   0.60 سرزمین گمشده؛ سینمای مستند در جست‌ و جوی حافظه تاریخی ایران | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C-9/1272693-%D8%B3%D8%B1%D8%B2%D9%
   0.95 درخشش همکار سازمان منطقه آزاد ماکو در عرصه هنر/ مستند تاریخی «زری خانم | https://www.makufz.ir/news/35961/
-  0.84 برای حفاظت از آثار تاریخی به مستندهایی، چون «میراث آب و آینه» نیاز دار | https://jamejamonline.ir/fa/news/1578044/%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AD%D9%81%D8%A7%D8%B8%D8%AA-%D8%A7%D8%B2-
   0.88 فیلم مستند - ایبنا | https://www.ibna.ir/tag/%D9%81%DB%8C%D9%84%D9%85+%D9%85%D8%B3%D8%AA%D9%86%D8%AF
+  0.84 برای حفاظت از آثار تاریخی به مستندهایی، چون «میراث آب و آینه» نیاز دار | https://jamejamonline.ir/fa/news/1578044/%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AD%D9%81%D8%A7%D8%B8%D8%AA-%D8%A7%D8%B2-
   0.66 اکران مستند «جنگ جنگ تا پیروزی»؛ روایتی از حماسه نسل‌ها و گنجینه‌های ت | https://www.yjc.ir/fa/news/9158132/%D8%A7%DA%A9%D8%B1%D8%A7%D9%86-%D9%85%D8%B3%D8%AA%D9%86%D8%AF-%D8%AC%D9%86%
 آموزش ویدیویی آشپزی
   0.52 برنامه های آشپزی و رستوران | https://myket.ir/apps/food-and-drink
@@ -2433,8 +2433,8 @@ gained: آموزش تدوین فیلم
   0.02 جاهای دیدنی قزوین در نوروز - گردشگری ایران | https://gardeshgari-iran.ir/qazvin-tourist-attractions-in-nowruz/
   0.72 روستای اورامانات کجاست؛ راهنمای کامل سفر به ۴۰ هزار سال قبل – خرید بلی | https://yazdatlashotel.ir/%d8%b1%d9%88%d8%b3%d8%aa%d8%a7%db%8c-%d8%a7%d9%88%d8%b1%d8%a7%d9%85%d8%a7%d9%86%d8%a
 جاهای دیدنی قشم
-  1.00 جاهای دیدنی قشم ❤️ 50 مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/308034-attraction-qeshm/
   0.97 جاهای دیدنی قشم در زمستان | ۱۰ جاذبه دیدنی در فصل زمستان | https://takhfifan.com/blog/qeshm-attractions-in-winter/
+  1.00 جاهای دیدنی قشم ❤️ 50 مکان دیدنی و تفریحی + عکس و آدرس - کجارو | https://www.kojaro.com/attraction/308034-attraction-qeshm/
   0.99 جاهای دیدنی قشم؛ ۳۲ جای تفریحی با عکس و آدرس | بلاگ تخفیفان | https://takhfifan.com/blog/%d8%ac%d8%a7%d8%b0%d8%a8%d9%87-%d8%b7%d8%a8%db%8c%d8%b9%db%8c-%d8%ac%d8%b2%db%8c%d8
   0.98 جاهای دیدنی هرمزگان؛ جاذبه‌‌‌ها و مکان‌های دیدنی + عکس و آدرس - کجارو | https://www.kojaro.com/hormozgan/
   0.26 برنامه سفر به قشم، هرمز و هنگام با تمام جزئیات | https://khabarpu.com/rp/1679914293.htm
@@ -2484,8 +2484,8 @@ gained: آموزش تدوین فیلم
   0.77 گل سوم چلسی مقابل منچستر سیتی را ببینید + ویدیو | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148981-%DA%AF%D9%84-%D8%B3%D9%88%D
   0.72 گل دوم چلسی مقابل منچستر سیتی را ببینید + ویدیو | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4-14/1148978-%DA%AF%D9%84-%D8%AF%D9%88%D
   0.99 باشگاه منچستر سیتی انگلیس - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D9%85%D9%86%DA%86%D8%B3%D8%AA%D8%B1%D8%B3%DB%8C%D8%AA%DB%8C
+  0.94 خرید و فروش توکن CITY، قیمت لحظه ای ارز منچستر سیتی | https://www.ompfinex.com/coin/city
   0.90 مصاف هیجان انگیز بارسلونا - منچستر سیتی در شبکه سه - خبرگزاری سلامت | https://www.tebna.ir/news/238250/%D9%85%D8%B5%D8%A7%D9%81-%D9%87%DB%8C%D8%AC%D8%A7%D9%86-%D8%A7%D9%86%DA%AF%DB
-  0.81 کاریکاتور برد سنگین منچستر سیتی برابر لیورپول | https://bahalmag.ir/%DA%A9%D8%A7%D8%B1%DB%8C%DA%A9%D8%A7%D8%AA%D9%88%D8%B1-%D8%A8%D8%B1%D8%AF-%D8%B3%D9%86%DA%
 لیونل مسی
   1.00 لیونل مسی - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D9%84%DB%8C%D9%88%D9%86%D9%84+%D9%85%D8%B3%DB%8C
   0.51 بازگرداندن لیونل مسی؟ | https://www.tabeshekosar.ir/news/142594/%D8%A8%D8%A7%D8%B2%DA%AF%D8%B1%D8%AF%D8%A7%D9%86%D8%AF%D9%86-%D9%84%DB
@@ -2560,8 +2560,8 @@ gained: آموزش تدوین فیلم
   0.15 حضور زاکانی در مراسم روز دانشجوی دانشگاه تهران | جهان نيوز | https://www.jahannews.com/gallery/1012006/1/%D8%AD%D8%B6%D9%88%D8%B1-%D8%B2%D8%A7%DA%A9%D8%A7%D9%86%DB%8C-%D9%
 دانشگاه صنعتی شریف
   0.58 نهمین نمایشگاه کار دانشگاه صنعتی شریف با حضور ایرانسل برگزار می‌شود ای | https://irancell.ir/b/14664/%d9%86%d9%87%d9%85%db%8c%d9%86-%d9%86%d9%85%d8%a7%db%8c%d8%b4%da%af%d8%a7%d9%87-%d
-  0.99 اعلام نحوه فعالیت دانشگاه صنعتی شریف تا پایان آذر/ برگزاری حضوری امتحا | https://www.iscanews.ir/news/1327850/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D9%86%D8%AD%D9%88%D9%87-%D9%81%D8%B9%D8%A
   0.99 حضور دانشگاه صنعتی شریف و صنعتی اصفهان در فهرست 100 دانشگاه جوان جهان | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-34/100064-%D8%AD%D8%B6%D9%88%D8
+  0.99 اعلام نحوه فعالیت دانشگاه صنعتی شریف تا پایان آذر/ برگزاری حضوری امتحا | https://www.iscanews.ir/news/1327850/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D9%86%D8%AD%D9%88%D9%87-%D9%81%D8%B9%D8%A
   0.92 نشست با رئیس و جمعی از استادان و پژوهشگران دانشگاه صنعتی شریف | https://president.ir/fa/167073
   0.93 آغاز به کار چهاردهمین دوره مسابقات ملی مناظره دانشجویان ایران در دانشگ | https://jdsharif.ac.ir/%d8%a2%d8%ba%d8%a7%d8%b2-%d8%a8%d9%87-%da%a9%d8%a7%d8%b1-%da%86%d9%87%d8%a7%d8%b1%d8%af
 ثبت نام فنی و حرفه ای
@@ -2573,8 +2573,8 @@ gained: آموزش تدوین فیلم
 آزمون وکالت
   0.82 بله | کانال تاپ بیست | محمد رحیمی مشاور آزمون وکالت | https://ble.ir/top20
   0.67 آغاز توزیع کارت آزمون وکالت از ۱۵ آبان | https://www.iqna.ir/fa/news/4245292/%D8%A2%D8%BA%D8%A7%D8%B2-%D8%AA%D9%88%D8%B2%DB%8C%D8%B9-%DA%A9%D8%A7%D8%B1
-  0.96 نتایج آزمون وکالت ۱۴۰۵ کانون‌های وکلا اعلام شد | https://shenasname.ir/vekalat/86156-%d9%86%d8%aa%d8%a7%db%8c%d8%ac-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d9%88%da%a9
   0.94 حضور پرشور داوطلبان کرمانی در آزمون وکالت ۱۴۰۴ | دانشگاه باهنر کرمان | https://uk.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1/%C2%A0%D8%AD%D8%B6%D9%88%D8%B1-%D9%BE%D8%B1%D8%B4%D9%88%D8%B1-
+  0.96 نتایج آزمون وکالت ۱۴۰۵ کانون‌های وکلا اعلام شد | https://shenasname.ir/vekalat/86156-%d9%86%d8%aa%d8%a7%db%8c%d8%ac-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d9%88%da%a9
   1.00 برگزاری آزمون وکالت با حضور قریب به ۱۲۰ هزار داوطلب در سراسر کشور | https://www.iscanews.ir/news/1327754/%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1%DB%8C-%D8%A2%D8%B2%D9%85%D9%88%D9%86
 آزمون نظام مهندسی
   0.99 تاریخ آزمون نظام مهندسی بهمن 97 | http://comprarbaclofensinreceta.com/45829/tarikh-azmoon-nezam-mohandesi-bahman-97/
@@ -2590,8 +2590,8 @@ gained: آموزش تدوین فیلم
   0.53 بازسازی مدرسه حجاب سقز، پیوند ریشه‌های ایثار و امید | https://kurdistan.iqna.ir/fa/news/4346765/%D8%A8%D8%A7%D8%B2%D8%B3%D8%A7%D8%B2%DB%8C-%D9%85%D8%AF%D8%B1%D8%B3%
 طرز تهیه قیمه
   0.95 طرز تهیه خورشت قیمه مجلسی نذری با سیب زمینی ، مرغ و گوشت | https://peyvandham.ir/230-khoresh-gheimeh/
-  0.86 آموزش و طرز تهیه خورش قیمه آلو | https://hasti-li.ir/2018/khoresht-gheymeh-aloo.html
   0.89 طرز تهیه خورش قیمه به صورت ساده | https://10omiha.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%ae%d9%88%d8%b1%d8%b4-%d9%82%db%8c%d9%85%d9%
+  0.86 آموزش و طرز تهیه خورش قیمه آلو | https://hasti-li.ir/2018/khoresht-gheymeh-aloo.html
   0.09 بهترین ترکیب ادویه قیمه چیست؟ راز خوشمزگی قیمه رستورانی | https://www.shahouni-shop.com/%d8%a7%d8%af%d9%88%db%8c%d9%87-%d9%82%db%8c%d9%85%d9%87-%d8%aa%d8%b1%da%a9%db%8c
   0.85 خورش قیمه ، دستور پخت خورشت قیمه خوش طعم | https://hasti-li.ir/2018/%d8%ae%d9%88%d8%b1%d8%b4-%d9%82%db%8c%d9%85%d9%87-%d8%8c-%d8%af%d8%b3%d8%aa%d9%88%d8%
 طرز تهیه زرشک پلو
@@ -2641,7 +2641,7 @@ gained: آموزش تدوین فیلم
   0.52 طرز تهیه یک سالاد شیرازی اصیل | https://10omiha.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%db%8c%da%a9-%d8%b3%d8%a7%d9%84%d8%a7%d8%af-%d8
   0.05 لازانیا | طرز تهیه لازانیا یک غذای فرنگی خوشمزه | https://hasti-li.ir/2019/%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c%d8%a7-%d8%ba%d8%b0%d8%a7%db%8c-%d9%81%d8%b1%d9%8
   0.97 سالاد الویه بدون گوشت | بلغور جو دوسر - کینوا سفید - جو دوسر - روغن زی | https://oab.ir/blog/healthy-olivier-salad-no-meat-no-mayo/
-  0.61 طرز تهیه و دستور پخت انواع سالاد | سرآشپز پاپیون | https://sarashpazpapion.com/category/4/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF
+  0.98 سالاد الویه - مواد غذایی OAB | https://oab.ir/blog/olivieh-salad/
 طرز تهیه لازانیا
   0.97 لازانیا | طرز تهیه لازانیا یک غذای فرنگی خوشمزه | https://hasti-li.ir/2019/%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c%d8%a7-%d8%ba%d8%b0%d8%a7%db%8c-%d9%81%d8%b1%d9%8
   1.00 طرز تهیه لازانیا [دلچسب و بی نظیر] | https://bahalmag.ir/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%84%d8%a7%d8%b2%d8%a7%d9%86%db%8c%d8%a7-%d8
@@ -2724,8 +2724,8 @@ gained: آموزش تدوین فیلم
   1.00 دانلود سیستم عامل ویندوز 11 | دانلود فارسی | https://download.ir/topics/software/operating-system/windows-11/
   0.99 فروش لایسنس ویندوز 11 , ویندوز 10 , ویندوز 8.1 - Windows 11 , Windows  | https://keyiran.com/windows-cdkey.html
   0.63 آموزش کامل نصب ویندوز 11 بدون نیاز به اینترنت یا اکانت مایکروسافت | https://vebeet.com/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%da%a9%d8%a7%d9%85%d9%84-%d9%86%d8%b5%d8%a8-%d9%88%db%8c%d9%
+  0.40 نصب نود 32 روی ویندوز 11 قدم به قدم – پسورد نود 32 | https://passwordnod32.ir/nasb-nod32-windows-11/
   0.79 آیا ویندوز 11 رم بیشتری نسبت به ویندوز 10 نیاز دارد؟ • مایکروسافت لایس | https://microsoftlicense.com/%D8%A2%DB%8C%D8%A7-%D9%88%DB%8C%D9%86%D8%AF%D9%88%D8%B2-11-%D8%B1%D9%85-%D8%A8%DB
-  0.57 تراشه‌ی TPM چیست؛ مانع بزرگ نصب ویندوز 11 | وبلاگ جانبی | https://janebi.com/mag/what-is-tpm-windows11
 لینوکس چیست
   0.89 سرور لینوکس چیست؟ بررسی مزایا و تفاوت آن با ویندوز | https://cloud.rtl-theme.com/blog/what-is-linux-server/
   0.02 کرون جاب در لینوکس چیست؟ بررسی کاربردها، مزایا و معایب | https://cloud.rtl-theme.com/blog/what-is-cron-job-in-linux/
@@ -2797,7 +2797,7 @@ gained: آموزش تدوین فیلم
   0.86 دانشگاه لرستان فهرست اخبار دانشگاه | https://www.lu.ac.ir/news/
   0.76 همه اخبار | دانشگاه سمنان | https://www.semnan.ac.ir/%D9%87%D9%85%D9%87-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1
   0.84 اخبار | دانشگاه سمنان | https://www.semnan.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1
-  0.91 آخرین اخبار دانشگاه آزاد اسلامی, پذیرش, ثبت‌نام, اطلاعیه‌ها | https://khabarpu.com/tags/education/universities/islamic-azad-university.html
+  0.79 اخبار | دانشگاه باهنر کرمان | https://uk.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1/%D8%B5%D9%81%D8%AD%D9%87:162
 اخبار سلامت
   1.00 آخرین اخبار سلامت | https://vista.ir/l/13/0/%D8%B3%D9%84%D8%A7%D9%85%D8%AA
   1.00 آخرین اخبار سلامت | https://www.entekhab.ir/fa/health
