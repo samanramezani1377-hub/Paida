@@ -6,6 +6,8 @@ pub const ZWNJ: char = '\u{200c}';
 
 const PREFIXES: [&str; 2] = ["می", "نمی"];
 const SUFFIXES: [&str; 5] = ["ها", "های", "هایی", "تر", "ترین"];
+const STEM_SUFFIXES: [&str; 16] = ["هایی", "های", "ترین", "ها", "تر", "اند", "ان", "ات", "ند", "یم", "ید", "ام", "ای", "م", "ی", "د"];
+const STEM_EXCEPTIONS: [&str; 12] = ["ایران", "ایرانی", "تنها", "رها", "خیلی", "یعنی", "برای", "روی", "یکی", "حتی", "ولی", "موسیقی"];
 
 fn map_char(c: char) -> Option<char> {
     Some(match c {
@@ -26,12 +28,10 @@ fn map_char(c: char) -> Option<char> {
     })
 }
 
-/// The singular of a plural written joined ("کتابها"). Stems shorter than three
-/// letters are left alone, so words like "تنها" stay whole.
+/// Conservative Persian suffix stripping shared by indexing and querying.
 fn stem(word: &str) -> Option<&str> {
-    ["هایی", "های", "ها"]
-        .iter()
-        .find_map(|s| word.strip_suffix(s))
+    if STEM_EXCEPTIONS.contains(&word) { return None; }
+    STEM_SUFFIXES.iter().find_map(|suffix| word.strip_suffix(suffix))
         .map(|rest| rest.trim_end_matches(ZWNJ))
         .filter(|rest| rest.chars().count() >= 3)
 }
@@ -148,6 +148,25 @@ mod tests {
             assert_eq!(for_query(q), ["کتاب"], "{q}");
         }
         assert_eq!(for_query("تنها رها"), ["تنها", "رها"]);
+    }
+
+    #[test]
+    fn plural_indefinite_and_nisba_suffixes() {
+        assert_eq!(for_index("کاربران"), "کاربران کاربر");
+        assert_eq!(for_query("کاربران"), ["کاربر"]);
+        assert_eq!(for_query("کتابی"), ["کتاب"]);
+        assert_eq!(for_query("ورزشی"), ["ورزش"]);
+        assert_eq!(for_query("ایرانی"), ["ایرانی"]);
+        assert_eq!(for_query("ایران"), ["ایران"]);
+    }
+
+    #[test]
+    fn common_verb_endings_normalise_consistently() {
+        for word in ["می‌خوانند", "می‌خواند"] {
+            assert_eq!(for_query(word), ["میخوان"], "{word}");
+        }
+        assert_eq!(for_query("رفتند"), ["رفت"]);
+        assert_eq!(for_query("رفتم"), ["رفت"]);
     }
 
     #[test]
