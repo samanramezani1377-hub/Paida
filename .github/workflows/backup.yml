@@ -1,0 +1,39 @@
+# A copy of the crawl data under another name, which the cleanup never deletes.
+# Run it by hand before a change to how data is stored.
+name: Backup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/backup.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: find data
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          test -n "$id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          name: paida-data
+          path: data
+          run-id: ${{ steps.source.outputs.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paida-data-backup
+          path: data/
+          compression-level: 1
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
