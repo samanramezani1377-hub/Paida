@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS redirect_hops(
 CREATE TABLE IF NOT EXISTS robots(
   origin TEXT PRIMARY KEY, host TEXT NOT NULL, body BLOB NOT NULL,
   fetched_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS index_rebuild(
+  id INTEGER PRIMARY KEY CHECK(id = 1), target_version TEXT, completed_version TEXT);
 CREATE INDEX IF NOT EXISTS robots_host ON robots(host);
 CREATE INDEX IF NOT EXISTS urls_fetched ON urls(host, hash)
   WHERE fetched_at IS NOT NULL;
@@ -711,6 +713,73 @@ impl Store {
         Ok(())
     }
 
+    /// Starts a rebuild once per normalizer version, or resumes its dirty rows.
+    pub fn begin_reindex(&self, version: &str) -> Result<bool> {
+        let tx = self.db.unchecked_transaction()?;
+        let state: Option<(Option<String>, Option<String>)> = tx
+            .query_row(
+                "SELECT target_version, completed_version FROM index_rebuild WHERE id = 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+
+        if state.as_ref().and_then(|(_, completed)| completed.as_deref()) == Some(version) {
+            tx.commit()?;
+            return Ok(false);
+        }
+
+        let active = state.as_ref().and_then(|(target, _)| target.as_deref());
+        if active != Some(version) {
+            tx.execute(
+                "UPDATE urls SET dirty = 1 WHERE text_z IS NOT NULL",
+                [],
+            )?;
+            tx.execute(
+                "INSERT INTO index_rebuild(id, target_version, completed_version)
+                 VALUES(1, ?1, NULL)
+                 ON CONFLICT(id) DO UPDATE SET target_version = excluded.target_version",
+                [version],
+            )?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Marks a rebuild complete only after every dirty row has been indexed.
+    pub fn finish_reindex(&self, version: &str) -> Result<bool> {
+        let tx = self.db.unchecked_transaction()?;
+        let active: Option<String> = tx
+            .query_row(
+                "SELECT target_version FROM index_rebuild WHERE id = 1",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?
+            .flatten();
+        if active.as_deref() != Some(version) {
+            tx.commit()?;
+            return Ok(false);
+        }
+        let dirty: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM urls WHERE dirty = 1)",
+            [],
+            |r| r.get(0),
+        )?;
+        if dirty {
+            tx.commit()?;
+            return Ok(false);
+        }
+        tx.execute(
+            "UPDATE index_rebuild
+             SET target_version = NULL, completed_version = ?1
+             WHERE id = 1 AND target_version = ?1",
+            [version],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+
     /// The title of a stored page, without unpacking its text.
     pub fn title(&self, url: &str) -> Result<Option<String>> {
         let mut q = self
@@ -859,6 +928,25 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reindex_checkpoint_resumes_and_skips_completed_versions() {
+        let dir = std::env::temp_dir().join(format!("paida-reindex-{}", std::process::id()));
+        let store = Store::open(&dir).unwrap();
+
+        assert!(store.begin_reindex("v1").unwrap());
+        // A retry of the same version must not reset dirty progress.
+        assert!(store.begin_reindex("v1").unwrap());
+        assert!(store.finish_reindex("v1").unwrap());
+        assert!(!store.begin_reindex("v1").unwrap());
+
+        // A new version starts a fresh pass.
+        assert!(store.begin_reindex("v2").unwrap());
+        assert!(store.finish_reindex("v2").unwrap());
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn anchors_are_kept_once_per_site_and_reindex_the_target() {
