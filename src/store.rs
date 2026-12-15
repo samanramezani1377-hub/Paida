@@ -724,17 +724,18 @@ impl Store {
             )
             .optional()?;
 
-        if state.as_ref().and_then(|(_, completed)| completed.as_deref()) == Some(version) {
+        if state
+            .as_ref()
+            .and_then(|(_, completed)| completed.as_deref())
+            == Some(version)
+        {
             tx.commit()?;
             return Ok(false);
         }
 
         let active = state.as_ref().and_then(|(target, _)| target.as_deref());
         if active != Some(version) {
-            tx.execute(
-                "UPDATE urls SET dirty = 1 WHERE text_z IS NOT NULL",
-                [],
-            )?;
+            tx.execute("UPDATE urls SET dirty = 1 WHERE text_z IS NOT NULL", [])?;
             tx.execute(
                 "INSERT INTO index_rebuild(id, target_version, completed_version)
                  VALUES(1, ?1, NULL)
