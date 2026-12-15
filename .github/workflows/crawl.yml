@@ -92,8 +92,11 @@ jobs:
           # rebuild when it proves the current normalizer was already indexed.
           if [ -z "$stored" ] && [ -f data/normalizer.sha ]; then
             legacy=$(cat data/normalizer.sha)
-            current_hash=$(sha256sum src/normalize.rs | cut -d' ' -f1)
-            if [ "$legacy" = "$current_hash" ]; then
+            # Version 1 was introduced without changing normalization behavior.
+            # Remove only its two declaration lines to compare against the
+            # exact source that the legacy hash recorded.
+            legacy_source_hash=$(sed '/^\/\/\/ Increment only when indexed text produced by normalization changes semantically\.$/d; /^pub const NORMALIZER_VERSION: &str = "1";$/d' src/normalize.rs | sha256sum | cut -d' ' -f1)
+            if [ "$legacy" = "$legacy_source_hash" ]; then
               stored="$version"
               printf '%s\n' "$version" > "$marker"
             fi
