@@ -299,7 +299,8 @@ impl Store {
         if pending >= MAX_PENDING_GLOBAL {
             return Ok(());
         }
-        let mut insert = self.db
+        let mut insert = self
+            .db
             .prepare_cached("INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)")?;
         if insert.execute(params![url, host, depth])? > 0 {
             self.queued.borrow_mut().insert(host.to_string());
