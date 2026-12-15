@@ -34,8 +34,14 @@ def key(query, text):
 
 
 def score_all(results):
-    old = Path("previous/scores.json")
-    cache = json.loads(old.read_text()) if old.exists() else {}
+    previous = Path("previous/scores.json")
+    checkpoint = OUT / "scores.json"
+    cache = {}
+    if previous.exists():
+        cache.update(json.loads(previous.read_text(encoding="utf-8")))
+    if checkpoint.exists():
+        cache.update(json.loads(checkpoint.read_text(encoding="utf-8")))
+
     wanted = {
         key(r["query"], text): (r["query"], text)
         for r in results
@@ -43,18 +49,53 @@ def score_all(results):
         for text in passages(h)
     }
     todo = [k for k in wanted if k not in cache]
-    print(f"{len(wanted)} pairs, {len(todo)} not judged before", flush=True)
+    print(
+        f"{len(wanted)} pairs, {len(todo)} not judged before; "
+        "workers=2, batch_size=32, max_in_flight=64",
+        flush=True,
+    )
+
+    def save_checkpoint():
+        checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        temporary = checkpoint.with_suffix(".json.tmp")
+        temporary.write_text(
+            json.dumps(cache, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        temporary.replace(checkpoint)
+
     if todo:
+        import torch
         from sentence_transformers import CrossEncoder
 
-        model = CrossEncoder(MODEL, max_length=256)
-        for start in range(0, len(todo), 320):
-            batch = todo[start : start + 320]
-            scores = model.predict([wanted[k] for k in batch], batch_size=16)
-            cache.update({k: round(float(s), 4) for k, s in zip(batch, scores)})
-            print(f"judged {start + len(batch)}/{len(todo)}", flush=True)
-    return {k: cache[k] for k in wanted}
+        # Two CPU workers; one intra-op thread per worker avoids CPU oversubscription.
+        torch.set_num_threads(1)
+        model = CrossEncoder(MODEL, max_length=256, device="cpu")
+        pool = model.start_multi_process_pool(target_devices=["cpu", "cpu"])
+        try:
+            # Each wave feeds one 32-item chunk to each worker. The completed
+            # 64-item wave is checkpointed before any further work begins.
+            for start in range(0, len(todo), 64):
+                batch = todo[start : start + 64]
+                scores = model.predict(
+                    [wanted[k] for k in batch],
+                    batch_size=32,
+                    pool=pool,
+                    chunk_size=32,
+                    show_progress_bar=False,
+                )
+                cache.update({k: round(float(s), 4) for k, s in zip(batch, scores)})
+                save_checkpoint()
+                print(
+                    f"checkpoint saved: {min(start + len(batch), len(todo))}/{len(todo)}",
+                    flush=True,
+                )
+        finally:
+            model.stop_multi_process_pool(pool)
+    else:
+        save_checkpoint()
 
+    return {k: cache[k] for k in wanted}
 
 def measure(rows):
     n = max(len(rows), 1)
