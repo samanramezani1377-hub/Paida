@@ -19,7 +19,7 @@ technology: relevant in top 5 27/28, first result relevant 24/28, share of top 5
 news: relevant in top 5 29/29, first result relevant 27/29, share of top 5 relevant 0.83, MRR 0.966
 services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relevant 0.76, MRR 1.000
 same queries now: relevant in top 5 448/471, first result relevant 392/471, share of top 5 relevant 0.72, MRR 0.883
-before: relevant in top 5 448/471, first result relevant 391/471, share of top 5 relevant 0.72, MRR 0.882
+before: relevant in top 5 448/471, first result relevant 392/471, share of top 5 relevant 0.72, MRR 0.883
 lost: none
 gained: none
 ```
