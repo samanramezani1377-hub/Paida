@@ -51,6 +51,26 @@ def judged_queries():
             yield category, query, [a.strip() for a in accepted.split("|") if a.strip()]
 
 
+def query_set_integrity():
+    rows = list(judged_queries())
+    queries = [query for _, query, _ in rows]
+    duplicates = sorted(q for q, count in Counter(queries).items() if count > 1)
+    malformed = [
+        number for number, line in enumerate(
+            Path("queries/sample.tsv").read_text(encoding="utf-8").splitlines(), 1
+        )
+        if line.strip() and not line.startswith("#") and "\\t" not in line
+    ]
+    counts = Counter(category for category, _, _ in rows)
+    return [
+        f"evaluation queries {len(rows)}, unique {len(set(queries))}, "
+        f"duplicate query texts {len(duplicates)}, malformed rows {len(malformed)}",
+        "category counts: " + ", ".join(f"{name} {count}" for name, count in sorted(counts.items())),
+        "duplicate queries: " + ("; ".join(duplicates) if duplicates else "none"),
+        "malformed line numbers: " + (", ".join(map(str, malformed)) if malformed else "none"),
+    ]
+
+
 def run_queries():
     results = []
     for category, query, accepted in judged_queries():
@@ -196,6 +216,7 @@ def main():
     add_excerpts(db, results)
     sections = {
         "Overview": overview(db, results),
+        "Evaluation query set": query_set_integrity(),
         "Categories": categories(results),
         "Changes since the last report": changes(results),
         "Accepted sites with no page": missing_sites(db, results),
