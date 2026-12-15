@@ -469,7 +469,8 @@ impl SearchIndex {
             let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
                 continue;
             };
-            let Some((title, published, outbound_links, text_chars)) = store.ranking_info(url)? else {
+            let Some((title, published, outbound_links, text_chars)) = store.ranking_info(url)?
+            else {
                 continue;
             };
             let host = url::Url::parse(url)
