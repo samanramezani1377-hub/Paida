@@ -158,15 +158,21 @@ impl Store {
         }
         let outbound: i64 = db.query_row(
             "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'outbound_links'",
-            [], |r| r.get(0),
+            [],
+            |r| r.get(0),
         )?;
         if outbound == 0 {
-            db.execute_batch("ALTER TABLE urls ADD COLUMN outbound_links INTEGER NOT NULL DEFAULT 0;
-                              ALTER TABLE urls ADD COLUMN text_chars INTEGER NOT NULL DEFAULT 0;")?;
+            db.execute_batch(
+                "ALTER TABLE urls ADD COLUMN outbound_links INTEGER NOT NULL DEFAULT 0;
+                              ALTER TABLE urls ADD COLUMN text_chars INTEGER NOT NULL DEFAULT 0;",
+            )?;
         }
-        db.execute("UPDATE frontier_state SET pending = (
-            SELECT COUNT(*) FROM urls WHERE fetched_at IS NULL AND failures = 0
-        ) WHERE id = 1", [])?;
+        db.execute(
+            "UPDATE frontier_state SET pending = (
+                SELECT COUNT(*) FROM urls WHERE fetched_at IS NULL AND failures = 0
+             ) WHERE id = 1",
+            [],
+        )?;
         // Pages once dropped for having no text may have a usable title and
         // description: read them again, once.
         let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
@@ -255,17 +261,33 @@ impl Store {
     }
 
     pub fn enqueue(&self, url: &str, host: &str, depth: u32) -> Result<()> {
-        let exists: bool = self.db.query_row("SELECT EXISTS(SELECT 1 FROM urls WHERE url = ?1)", [url], |r| r.get(0))?;
-        if exists { return Ok(()); }
+        let exists: bool = self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM urls WHERE url = ?1)",
+            [url],
+            |r| r.get(0),
+        )?;
+        if exists {
+            return Ok(());
+        }
         let host_full: bool = self.db.query_row(
             "SELECT EXISTS(SELECT 1 FROM urls INDEXED BY urls_new
              WHERE host = ?1 AND fetched_at IS NULL AND failures = 0 LIMIT 1 OFFSET ?2)",
-            params![host, MAX_PENDING_PER_HOST - 1], |r| r.get(0))?;
-        if host_full { return Ok(()); }
-        let pending: i64 = self.db.query_row("SELECT pending FROM frontier_state WHERE id = 1", [], |r| r.get(0))?;
-        if pending >= MAX_PENDING_GLOBAL { return Ok(()); }
-        let mut insert = self.db.prepare_cached("INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)")?;
-        if insert.execute(params![url, host, depth])? > 0 { self.queued.borrow_mut().insert(host.to_string()); }
+            params![host, MAX_PENDING_PER_HOST - 1],
+            |r| r.get(0),
+        )?;
+        if host_full {
+            return Ok(());
+        }
+        let pending: i64 = self.db
+            .query_row("SELECT pending FROM frontier_state WHERE id = 1", [], |r| r.get(0))?;
+        if pending >= MAX_PENDING_GLOBAL {
+            return Ok(());
+        }
+        let mut insert = self.db
+            .prepare_cached("INSERT OR IGNORE INTO urls(url, host, depth) VALUES(?1, ?2, ?3)")?;
+        if insert.execute(params![url, host, depth])? > 0 {
+            self.queued.borrow_mut().insert(host.to_string());
+        }
         Ok(())
     }
 
@@ -610,8 +632,10 @@ impl Store {
                 doc.description,
                 text_z,
                 hash,
-                doc.published, now() + HOME_REFRESH_SECS,
-                doc.outbound_links as i64, doc.text_chars as i64
+                doc.published,
+                now() + HOME_REFRESH_SECS,
+                doc.outbound_links as i64,
+                doc.text_chars as i64
             ],
         )?;
         Ok(())
@@ -658,8 +682,11 @@ impl Store {
             rusqlite::Error::FromSqlConversionFailure(3, rusqlite::types::Type::Blob, Box::new(e))
         })?;
         let doc = Doc {
-            url: url.clone(), title: r.get(1)?, description: r.get(2)?,
-            text: String::from_utf8_lossy(&text).into_owned(), published: r.get(4)?,
+            url: url.clone(),
+            title: r.get(1)?,
+            description: r.get(2)?,
+            text: String::from_utf8_lossy(&text).into_owned(),
+            published: r.get(4)?,
             outbound_links: r.get::<_, i64>(5)?.max(0) as usize,
             text_chars: r.get::<_, i64>(6)?.max(0) as usize,
         };
@@ -705,9 +732,15 @@ impl Store {
             "SELECT title, published, outbound_links, text_chars FROM urls
              WHERE url = ?1 AND text_z IS NOT NULL",
         )?;
-        Ok(q.query_row([url], |r| Ok((r.get(0)?, r.get(1)?,
-            r.get::<_, i64>(2)?.max(0) as usize, r.get::<_, i64>(3)?.max(0) as usize
-        ))).optional()?)
+        Ok(q.query_row([url], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get::<_, i64>(2)?.max(0) as usize,
+                r.get::<_, i64>(3)?.max(0) as usize,
+            ))
+        })
+        .optional()?)
     }
 
     /// Records the words the site `source` uses to link to `target`. One text
