@@ -19,6 +19,7 @@ pub async fn probe(fetcher: &Fetcher, host: &str) -> (&'static str, String) {
         match fetcher.get(&url).await {
             Ok(Response::Redirect(next)) => url = next,
             Ok(Response::Status(s)) => return ("unreachable", format!("HTTP {s}")),
+            Ok(Response::Throttled(_)) => return ("unreachable", "HTTP 429 or 503".into()),
             Ok(Response::Page { body, charset, .. }) => {
                 let page = extract(&url, &decode(&body, charset.as_deref()));
                 let ms = started.elapsed().as_millis();

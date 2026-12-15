@@ -49,10 +49,14 @@ jobs:
           if (( minutes > 300 )); then minutes=300; fi
           end=$(( SECONDS + minutes * 60 ))
           batch=0
+          ulimit -n 65535 2>/dev/null || true
           while (( SECONDS < end )); do
-            # New sites found through links, every few batches.
-            if (( batch % 5 == 0 )); then ./target/release/paida expand --limit 100; fi
-            ./target/release/paida crawl --max-pages 2500 --max-depth 2 --concurrency 128 | tee batch.log
+            # Long batches: starting and ending one costs time. Each one adds
+            # the sites found through links and updates the index.
+            left=$(( (end - SECONDS + 59) / 60 ))
+            if (( left > 30 )); then left=30; fi
+            ./target/release/paida expand --limit 100
+            ./target/release/paida crawl --max-pages 1000000 --max-minutes "$left" --max-depth 2 --concurrency 384 --requests 192 | tee batch.log
             batch=$(( batch + 1 ))
             if grep -q '^attempted 0 URLs' batch.log; then break; fi
           done

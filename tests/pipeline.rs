@@ -108,3 +108,89 @@ async fn redirect_at_the_depth_limit_is_followed() {
     assert_eq!(store.stats().unwrap().pages, 2);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn failing_site_is_left_alone_after_three_failures() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}/", listener.local_addr().unwrap());
+    let broken = || async { StatusCode::INTERNAL_SERVER_ERROR };
+    let site = Router::new()
+        .route(
+            "/",
+            get(|| async {
+                html(r#"<title>خانه</title><body><a href="/a">a</a><a href="/b">b</a>
+                <a href="/c">c</a><a href="/d">d</a></body>"#)
+            }),
+        )
+        .route("/a", get(broken))
+        .route("/b", get(broken))
+        .route("/c", get(broken))
+        .route(
+            "/d",
+            get(|| async { html("<title>چهارم</title><body>صفحه سالم</body>") }),
+        );
+    tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
+
+    let dir = std::env::temp_dir().join(format!("paida-failing-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::open(&dir).unwrap();
+    crawl::add_seed(&store, &base).unwrap();
+    let opts = crawl::Options {
+        delay: Duration::ZERO,
+        ..Default::default()
+    };
+    crawl::crawl(&store, &Fetcher::new(true).unwrap(), &opts)
+        .await
+        .unwrap();
+    // The home page only: /d waits because /a, /b and /c failed in a row.
+    assert_eq!(store.stats().unwrap().pages, 1);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn robots_txt_is_kept_between_runs() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}/", listener.local_addr().unwrap());
+    let asked = Arc::new(AtomicUsize::new(0));
+    let counter = asked.clone();
+    let site = Router::new()
+        .route(
+            "/robots.txt",
+            get(move || {
+                let counter = counter.clone();
+                async move {
+                    counter.fetch_add(1, Ordering::SeqCst);
+                    "User-agent: *\nAllow: /"
+                }
+            }),
+        )
+        .route(
+            "/",
+            get(|| async { html("<title>خانه</title><body>صفحه اصلی</body>") }),
+        );
+    tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
+
+    let dir = std::env::temp_dir().join(format!("paida-robots-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::open(&dir).unwrap();
+    crawl::add_seed(&store, &base).unwrap();
+    let opts = crawl::Options {
+        delay: Duration::ZERO,
+        ..Default::default()
+    };
+    crawl::crawl(&store, &Fetcher::new(true).unwrap(), &opts)
+        .await
+        .unwrap();
+    assert_eq!(asked.load(Ordering::SeqCst), 1);
+
+    // A second run, with something due again, reads the kept copy.
+    crawl::add_seed(&store, &format!("{base}extra")).unwrap();
+    crawl::crawl(&store, &Fetcher::new(true).unwrap(), &opts)
+        .await
+        .unwrap();
+    assert_eq!(asked.load(Ordering::SeqCst), 1);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

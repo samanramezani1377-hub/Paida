@@ -29,8 +29,15 @@ enum Cmd {
         max_pages: usize,
         #[arg(long, default_value_t = 4)]
         max_depth: u32,
+        /// Sites in flight. Their pauses between requests use no request slot.
         #[arg(long, default_value_t = 32)]
         concurrency: usize,
+        /// Requests in flight at once
+        #[arg(long, default_value_t = 128)]
+        requests: usize,
+        /// Start no new work after this many minutes
+        #[arg(long)]
+        max_minutes: Option<u64>,
         #[arg(long, default_value_t = 1000)]
         delay_ms: u64,
         /// Do not crawl once the data directory is this large
@@ -95,6 +102,8 @@ async fn main() -> Result<()> {
             max_pages,
             max_depth,
             concurrency,
+            requests,
+            max_minutes,
             delay_ms,
             max_disk_gb,
         } => {
@@ -109,8 +118,10 @@ async fn main() -> Result<()> {
                 max_depth,
                 concurrency: concurrency.max(1),
                 delay: Duration::from_millis(delay_ms),
+                deadline: max_minutes.map(|m| Duration::from_secs(m * 60)),
             };
-            let n = crawl::crawl(&store, &Fetcher::new(false)?, &opts).await?;
+            let fetcher = Fetcher::new(false)?.limit_requests(requests);
+            let n = crawl::crawl(&store, &fetcher, &opts).await?;
             let changed = SearchIndex::open_current(&cli.data, &store)?.update(&store)?;
             println!("attempted {n} URLs, {changed} index changes");
         }

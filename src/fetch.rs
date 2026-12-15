@@ -7,7 +7,8 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail};
 use futures_util::StreamExt;
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
-use reqwest::header::{CONTENT_TYPE, LOCATION};
+use reqwest::header::{CONTENT_TYPE, LOCATION, RETRY_AFTER};
+use tokio::sync::Semaphore;
 use url::{Host, Url};
 
 pub const USER_AGENT: &str = "PaidaBot/0.1 (+https://github.com/samanramezani1377-hub/Paida)";
@@ -68,6 +69,8 @@ pub struct Fetcher {
     client: reqwest::Client,
     allow_private: bool,
     pub max_bytes: usize,
+    /// Requests in flight at once. A pause between requests takes no place.
+    limit: Arc<Semaphore>,
 }
 
 pub enum Response {
@@ -80,6 +83,9 @@ pub enum Response {
     },
     Redirect(Url),
     Status(u16),
+    /// 429 or 503: the site asks to be left alone, for this many seconds if it
+    /// says so.
+    Throttled(Option<u64>),
 }
 
 impl Fetcher {
@@ -98,7 +104,14 @@ impl Fetcher {
             client: builder.build()?,
             allow_private,
             max_bytes: 2 * 1024 * 1024,
+            limit: Arc::new(Semaphore::new(128)),
         })
+    }
+
+    /// At most `n` requests in flight, shared by every clone.
+    pub fn limit_requests(mut self, n: usize) -> Self {
+        self.limit = Arc::new(Semaphore::new(n.max(1)));
+        self
     }
 
     pub fn check_url(&self, url: &Url) -> Result<()> {
@@ -129,6 +142,7 @@ impl Fetcher {
     /// One request; redirects are returned to the caller to be vetted.
     pub async fn get(&self, url: &Url) -> Result<Response> {
         self.check_url(url)?;
+        let _place = self.limit.acquire().await?;
         let res = self.client.get(url.clone()).send().await?;
         let status = res.status();
         if status.is_redirection()
@@ -136,6 +150,14 @@ impl Fetcher {
         {
             let next = url.join(std::str::from_utf8(loc.as_bytes())?)?;
             return Ok(Response::Redirect(next));
+        }
+        if matches!(status.as_u16(), 429 | 503) {
+            let wait = res
+                .headers()
+                .get(RETRY_AFTER)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.trim().parse().ok());
+            return Ok(Response::Throttled(wait));
         }
         if !status.is_success() {
             return Ok(Response::Status(status.as_u16()));

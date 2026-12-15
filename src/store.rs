@@ -35,6 +35,10 @@ CREATE TABLE IF NOT EXISTS sitemap_runs(
   host TEXT PRIMARY KEY, next_fetch INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS redirect_hops(
   url TEXT PRIMARY KEY, hops INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS robots(
+  origin TEXT PRIMARY KEY, host TEXT NOT NULL, body BLOB NOT NULL,
+  fetched_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS robots_host ON robots(host);
 CREATE INDEX IF NOT EXISTS urls_fetched ON urls(host, hash)
   WHERE fetched_at IS NOT NULL;
 CREATE INDEX IF NOT EXISTS urls_due ON urls(next_fetch, depth);
@@ -58,6 +62,9 @@ const REVISIT_IN_TEN: usize = 3;
 
 /// Consecutive HTTP errors after which the stored copy of a page is dropped.
 const DROP_AFTER: i64 = 6;
+
+/// Longest robots.txt kept; what comes after is not read by crawlers either.
+const ROBOTS_MAX_BYTES: usize = 512 * 1024;
 
 /// Linking sites whose anchor text is indexed for one page.
 const MAX_ANCHORS: i64 = 20;
@@ -481,6 +488,42 @@ impl Store {
             params![host, now() + secs],
         )?;
         Ok(())
+    }
+
+    /// Leaves a site (with and without `www.`) alone for `secs` seconds.
+    pub fn postpone_site(&self, site: &str, secs: i64) -> Result<()> {
+        for host in twins(site) {
+            self.postpone_host(&host, secs)?;
+        }
+        Ok(())
+    }
+
+    /// Keeps the robots.txt of an origin (scheme + host + port); empty when
+    /// everything is allowed.
+    pub fn save_robots(&self, origin: &str, body: &[u8]) -> Result<()> {
+        let Some(host) = url::Url::parse(origin)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_string))
+        else {
+            return Ok(());
+        };
+        let body = body[..body.len().min(ROBOTS_MAX_BYTES)].to_vec();
+        let mut q = self.db.prepare_cached(
+            "INSERT OR REPLACE INTO robots(origin, host, body, fetched_at)
+             VALUES(?1, ?2, ?3, ?4)",
+        )?;
+        q.execute(params![origin, host, body, now()])?;
+        Ok(())
+    }
+
+    /// Saved robots.txt files of a site, fetched after `since`.
+    pub fn robots(&self, site: &str, since: i64) -> Result<Vec<(String, Vec<u8>)>> {
+        let [bare, www] = twins(site);
+        let mut q = self.db.prepare_cached(
+            "SELECT origin, body FROM robots WHERE host IN (?1, ?2) AND fetched_at > ?3",
+        )?;
+        let rows = q.query_map(params![bare, www, since], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     /// Saves a page. A copy of an already stored page is dropped.

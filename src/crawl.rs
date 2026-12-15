@@ -15,13 +15,15 @@ use crate::lang;
 use crate::priority::{self, Line};
 use crate::sitemap;
 use crate::spam;
-use crate::store::{Doc, Store};
+use crate::store::{Doc, Store, now};
 
 pub struct Options {
     pub max_pages: usize,
     pub max_depth: u32,
     pub concurrency: usize,
     pub delay: Duration,
+    /// No new work is started after this long.
+    pub deadline: Option<Duration>,
 }
 
 impl Default for Options {
@@ -31,6 +33,7 @@ impl Default for Options {
             max_depth: 4,
             concurrency: 32,
             delay: Duration::from_secs(1),
+            deadline: None,
         }
     }
 }
@@ -194,6 +197,8 @@ enum Outcome {
     Redirect(Url),
     Gone(u16, &'static str),
     Failed(String),
+    /// The site asks for a pause, for this many seconds if it says so.
+    Throttled(Option<u64>),
 }
 
 enum Rules {
@@ -204,30 +209,45 @@ enum Rules {
 }
 
 impl Rules {
-    async fn load(fetcher: &Fetcher, page: &Url) -> Self {
+    /// Rules from a kept robots.txt; an empty one allows everything.
+    fn from_body(body: &[u8]) -> Option<Self> {
+        if body.is_empty() {
+            return Some(Self::AllowAll);
+        }
+        Robot::new("PaidaBot", body)
+            .ok()
+            .map(|r| Self::Parsed(Box::new(r)))
+    }
+
+    /// The rules, and the robots.txt text to keep (empty when everything is
+    /// allowed). Nothing is kept when robots.txt could not be had.
+    async fn load(fetcher: &Fetcher, page: &Url) -> (Self, Option<Vec<u8>>) {
         let Ok(mut url) = get_robots_url(page.as_str())
             .map_err(|_| ())
             .and_then(|u| Url::parse(&u).map_err(|_| ()))
         else {
-            return Self::DenyAll("no robots.txt address".into());
+            return (Self::DenyAll("no robots.txt address".into()), None);
         };
         for _ in 0..5 {
             match fetcher.get(&url).await {
                 Ok(Response::Page { body, .. }) => {
                     return match Robot::new("PaidaBot", &body) {
-                        Ok(r) => Self::Parsed(Box::new(r)),
-                        Err(_) => Self::DenyAll("cannot be parsed".into()),
+                        Ok(r) => (Self::Parsed(Box::new(r)), Some(body)),
+                        Err(_) => (Self::DenyAll("cannot be parsed".into()), None),
                     };
                 }
                 Ok(Response::Redirect(next)) => url = next,
-                Ok(Response::Status(s)) if (400..500).contains(&s) && s != 429 => {
-                    return Self::AllowAll;
+                Ok(Response::Status(s)) if (400..500).contains(&s) => {
+                    return (Self::AllowAll, Some(Vec::new()));
                 }
-                Ok(Response::Status(s)) => return Self::DenyAll(format!("HTTP {s}")),
-                Err(e) => return Self::DenyAll(e.root_cause().to_string()),
+                Ok(Response::Status(s)) => return (Self::DenyAll(format!("HTTP {s}")), None),
+                Ok(Response::Throttled(_)) => {
+                    return (Self::DenyAll("HTTP 429 or 503".into()), None);
+                }
+                Err(e) => return (Self::DenyAll(e.root_cause().to_string()), None),
             }
         }
-        Self::DenyAll("too many redirects".into())
+        (Self::DenyAll("too many redirects".into()), None)
     }
 
     fn allowed(&self, url: &Url) -> bool {
@@ -254,6 +274,7 @@ async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
         Ok(Response::Redirect(next)) => Outcome::Redirect(normalize_url(next)),
         Ok(Response::Status(s @ (404 | 410))) => Outcome::Gone(s, "gone"),
         Ok(Response::Status(s)) => Outcome::Failed(format!("HTTP {s}")),
+        Ok(Response::Throttled(wait)) => Outcome::Throttled(wait),
         Ok(Response::Page {
             body,
             charset,
@@ -288,18 +309,58 @@ const WEIGHT_TURNS: u32 = 20;
 
 /// robots.txt rules per origin (scheme + host + port).
 type RuleCache = HashMap<String, Rules>;
+/// robots.txt files fetched, as (origin, text), to be kept.
+type Robots = Vec<(String, Vec<u8>)>;
+
+/// How long a kept robots.txt is used before it is fetched again.
+const ROBOTS_TTL_SECS: i64 = 24 * 3600;
+/// Failures in a row after which a site is left alone for a while.
+const MAX_FAILURES_IN_A_ROW: u32 = 3;
+const FAILING_PAUSE_SECS: i64 = 30 * 60;
+const THROTTLED_PAUSE_SECS: i64 = 15 * 60;
+/// Sitemaps read at once; the rest of the slots go to pages.
+const SITEMAP_TASKS: usize = 24;
+
+/// What one turn of a site brought back.
+struct HostRun {
+    results: Vec<(Url, u32, Outcome)>,
+    rules: RuleCache,
+    robots: Robots,
+    /// Seconds to leave the site alone, when it is failing or refusing.
+    pause: Option<i64>,
+}
+
+/// The kept rules of a site that are still fresh.
+fn saved_rules(store: &Store, site: &str) -> Result<RuleCache> {
+    let mut rules = RuleCache::new();
+    for (origin, body) in store.robots(site, now() - ROBOTS_TTL_SECS)? {
+        if let Some(r) = Rules::from_body(&body) {
+            rules.insert(origin, r);
+        }
+    }
+    Ok(rules)
+}
 
 async fn crawl_host(
     fetcher: Fetcher,
     jobs: Vec<(Url, u32)>,
     delay: Duration,
     mut rules: RuleCache,
-) -> (Vec<(Url, u32, Outcome)>, RuleCache) {
-    let mut out = Vec::new();
+) -> HostRun {
+    let mut run = HostRun {
+        results: Vec::new(),
+        rules: RuleCache::new(),
+        robots: Robots::new(),
+        pause: None,
+    };
+    let mut failures = 0;
     for (url, depth) in jobs {
         let origin = url.origin().ascii_serialization();
         if !rules.contains_key(&origin) {
-            let loaded = Rules::load(&fetcher, &url).await;
+            let (loaded, body) = Rules::load(&fetcher, &url).await;
+            if let Some(body) = body {
+                run.robots.push((origin.clone(), body));
+            }
             rules.insert(origin.clone(), loaded);
             tokio::time::sleep(delay).await;
         }
@@ -308,7 +369,7 @@ async fn crawl_host(
         if let Rules::DenyAll(why) = r {
             // One URL records it; the rest of the host waits.
             let why = format!("robots.txt unavailable: {why}");
-            out.push((url, depth, Outcome::Unreachable(why)));
+            run.results.push((url, depth, Outcome::Unreachable(why)));
             break;
         }
         let outcome = if !r.allowed(&url) {
@@ -318,15 +379,31 @@ async fn crawl_host(
             tokio::time::sleep(r.delay().map_or(delay, |d| d.max(delay))).await;
             outcome
         };
+        // The URL stays due; the site is left alone for a while.
+        if let Outcome::Throttled(wait) = outcome {
+            let secs = wait.map_or(THROTTLED_PAUSE_SECS, |s| (s.min(86_400) as i64).max(60));
+            run.pause = Some(secs);
+            break;
+        }
         let challenged = matches!(outcome, Outcome::Challenge(_));
-        out.push((url, depth, outcome));
+        failures = if matches!(outcome, Outcome::Failed(_)) {
+            failures + 1
+        } else {
+            0
+        };
+        run.results.push((url, depth, outcome));
+        if failures >= MAX_FAILURES_IN_A_ROW {
+            run.pause = Some(FAILING_PAUSE_SECS);
+            break;
+        }
         if slow || challenged {
             break;
         }
     }
     // An unreachable robots.txt may be temporary: ask again next time.
     rules.retain(|_, r| !matches!(r, Rules::DenyAll(_)));
-    (out, rules)
+    run.rules = rules;
+    run
 }
 
 const SITEMAP_FETCHES: usize = 10;
@@ -339,10 +416,16 @@ async fn read_sitemaps(
     mut fetcher: Fetcher,
     root: Url,
     delay: Duration,
-) -> (Option<Vec<Url>>, RuleCache) {
-    let rules = Rules::load(&fetcher, &root).await;
+    mut saved: RuleCache,
+) -> (Option<Vec<Url>>, RuleCache, Robots) {
+    let origin = root.origin().ascii_serialization();
+    let (rules, body) = match saved.remove(&origin) {
+        Some(rules) => (rules, None),
+        None => Rules::load(&fetcher, &root).await,
+    };
+    let robots: Robots = body.map(|b| (origin.clone(), b)).into_iter().collect();
     if matches!(rules, Rules::DenyAll(_)) {
-        return (None, RuleCache::new());
+        return (None, RuleCache::new(), robots);
     }
     let host = root.host_str().unwrap_or_default().to_string();
     let mut queue: Vec<Url> = match &rules {
@@ -394,8 +477,8 @@ async fn read_sitemaps(
         }
     }
     // Hand the rules on, so robots.txt is not fetched twice.
-    let cache = RuleCache::from([(root.origin().ascii_serialization(), rules)]);
-    (Some(pages), cache)
+    let cache = RuleCache::from([(origin, rules)]);
+    (Some(pages), cache, robots)
 }
 
 /// Queues the pages that a seed site lists in its sitemaps.
@@ -419,12 +502,12 @@ enum Done {
         host: String,
         pages: Option<Vec<Url>>,
         rules: RuleCache,
+        robots: Robots,
     },
     Batch {
         site: String,
         sent: usize,
-        results: Vec<(Url, u32, Outcome)>,
-        rules: RuleCache,
+        run: HostRun,
     },
 }
 
@@ -534,10 +617,16 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     let mut cache: HashMap<String, RuleCache> = HashMap::new();
     let mut busy: HashSet<String> = HashSet::new();
     let mut tasks = JoinSet::new();
+    let stop_at = opts.deadline.map(|d| started + d);
+    let over = || stop_at.is_some_and(|t| std::time::Instant::now() >= t);
     loop {
         // A site is busy while its sitemap is read, so it sees one request at a time.
         for _ in 0..pending.len() {
-            if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
+            if tasks.len() >= opts.concurrency
+                || reading >= SITEMAP_TASKS
+                || reserved >= opts.max_pages
+                || over()
+            {
                 break;
             }
             let Some(host) = pending.pop_front() else {
@@ -555,16 +644,22 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             busy.insert(site);
             reading += 1;
             let (fetcher, delay) = (fetcher.clone(), opts.delay);
+            let saved = saved_rules(store, site_key(&host))?;
             tasks.spawn(async move {
-                let (pages, rules) = read_sitemaps(fetcher, root, delay).await;
-                Done::Sitemap { host, pages, rules }
+                let (pages, rules, robots) = read_sitemaps(fetcher, root, delay, saved).await;
+                Done::Sitemap {
+                    host,
+                    pages,
+                    rules,
+                    robots,
+                }
             });
         }
         scheduling = std::time::Instant::now();
         // Sites busy with their sitemap go back in line after this round.
         let mut held = Vec::new();
         for _ in 0..line.len() {
-            if tasks.len() >= opts.concurrency || reserved >= opts.max_pages {
+            if tasks.len() >= opts.concurrency || reserved >= opts.max_pages || over() {
                 break;
             }
             let Some((at, site)) = line.pop() else {
@@ -590,16 +685,14 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             busy.insert(site.clone());
             let weight = site_weight(store, &mut weights, &site)?;
             store.save_turn(&site, line.served(&site, at, weight))?;
-            let rules = cache.remove(&site).unwrap_or_default();
+            let mut rules = cache.remove(&site).unwrap_or_default();
+            if rules.is_empty() {
+                rules = saved_rules(store, &site)?;
+            }
             let (fetcher, delay) = (fetcher.clone(), opts.delay);
             tasks.spawn(async move {
-                let (results, rules) = crawl_host(fetcher, jobs, delay, rules).await;
-                Done::Batch {
-                    site,
-                    sent,
-                    results,
-                    rules,
-                }
+                let run = crawl_host(fetcher, jobs, delay, rules).await;
+                Done::Batch { site, sent, run }
             });
         }
         for site in held {
@@ -609,9 +702,17 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         let Some(finished) = tasks.join_next().await else {
             break;
         };
-        let (site, sent, results, rules) = match finished? {
-            Done::Sitemap { host, pages, rules } => {
+        let (site, sent, run) = match finished? {
+            Done::Sitemap {
+                host,
+                pages,
+                rules,
+                robots,
+            } => {
                 let site = site_key(&host).to_string();
+                for (origin, body) in robots {
+                    store.save_robots(&origin, &body)?;
+                }
                 busy.remove(&site);
                 cache.entry(site).or_default().extend(rules);
                 match pages {
@@ -630,18 +731,20 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 }
                 continue;
             }
-            Done::Batch {
-                site,
-                sent,
-                results,
-                rules,
-            } => (site, sent, results, rules),
+            Done::Batch { site, sent, run } => (site, sent, run),
         };
+        let HostRun {
+            results,
+            rules,
+            robots,
+            pause,
+        } = run;
         // A slow site hands back the URLs it did not fetch.
         reserved -= sent - results.len();
         busy.remove(&site);
         // Back in line; it is dropped there if nothing is due.
         line.push(site.clone());
+        let pause = pause.map(|secs| (site.clone(), secs));
         cache.insert(site, rules);
         // One transaction for the batch instead of one for every link.
         store.begin()?;
@@ -734,7 +837,14 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 }
                 Outcome::Gone(status, why) => store.remove(url.as_str(), status, why)?,
                 Outcome::Failed(e) => store.fail(url.as_str(), &e)?,
+                Outcome::Throttled(_) => {}
             }
+        }
+        for (origin, body) in robots {
+            store.save_robots(&origin, &body)?;
+        }
+        if let Some((site, secs)) = pause {
+            store.postpone_site(&site, secs)?;
         }
         store.commit()?;
         enqueue_sites(store, &mut line);
