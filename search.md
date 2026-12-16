@@ -3,7 +3,7 @@
 ```
 hit@10 305/471, MRR 0.343
 known URLs 9572912, stored pages 1651493, waiting for the index 0
-query time with process start: p50 73 ms, p95 256 ms
+query time with process start: p50 74 ms, p95 138 ms
 queries with fewer than 10 results: 0
 most stored pages: dinu.ir 4265, mobilekomak.com 3484, ketabrah.com 3475, anardoni.com 3416, www.makufz.ir 3159, khabarpu.com 3143, www.darooyab.ir 3039, www.tahlilbazaar.com 3007, www.mpn101.com 2950, www.tejaratefarda.com 2801, asrkhabar.com 2646, www.snapptrip.com 2556, tejaratnews.com 2550, bahalmag.ir 2546, www.sharghdaily.com 2509
 most often first result: khabarpu.com 16, fidibo.com 15, sanjeshbroker.com 12, www.technolife.com 12, www.flytoday.ir 12, vista.ir 11, karboom.io 10, maktabkhooneh.org 10, arga-mag.com 9, www.chetor.com 8
@@ -43,7 +43,7 @@ services: hit@10 2/5, MRR 0.117
 ```
 now: hit@10 305/471, MRR 0.343
 before: hit@10 305/471, MRR 0.343
-worse: واکسن آنفولانزا: 8 -> 9
+worse: none
 better: none
 ```
 
@@ -744,7 +744,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
 ## Watched queries
 
 ```
-قیمت گوشی سامسونگ (10 results, 67 ms)
+قیمت گوشی سامسونگ (10 results, 78 ms)
   1. قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر | https://www.technolife.com/category/mobile/mobile-phone/brand-samsung
   2. قیمت گوشی سامسونگ | خرید گوشی سامسونگ 25 آذر | https://www.19kala.com/samsung-mobile-phones
   3. قیمت گوشی سامسونگ 24 آذر ⚡️ خرید جدیدترین موبایل samsung | https://gooshishop.com/category/mobile/brand-samsung
@@ -755,7 +755,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. قیمت گوشی سامسونگ جدید - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
   9. گلس سامسونگ، قیمت محافظ تمام صفحه گوشی سامسونگ | https://gooshishop.com/category/fullglassscreenprotector/brand-samsung
   10. خرید گوشی سامسونگ | لیست قیمت امروز گوشی Samsung | https://avaneed.com/product-category/mobile/samsung-phone/page/2/
-قیمت دلار امروز (10 results, 93 ms)
+قیمت دلار امروز (10 results, 109 ms)
   1. قیمت دلار امروز دوشنبه ۲۳ آذر ۱۴۰۵ | تابناک | https://tabnak.ir/fa/news/4208252/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%A7%D9%85%D8%B1%D9%88%D
   2. قیمت دلار امروز سه‌شنبه ۲۴ آذر ۱۴۰۵ | دیدار نیوز | https://www.didarnews.ir/fa/news/85937/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%A7%D9%85%D8%B1%D9
   3. قیمت دلار امروز سه‌شنبه ۲۴ آذر ۱۴۰۵/ افزایش قیمت دلار | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%B7%D9%84%D8%A7-%D8%A7%D8%B1
@@ -766,7 +766,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. آخرین قیمت دلار امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1422540-%D8%A2%D8%AE
   9. قیمت دلار امروز | نمودار قیمت لحظه ای دلار 24 آذر 1405 | https://royalclubb.com/charts/usd/
   10. قیمت دلار امروز شنبه ۲۱ آذر ۱۴۰۵ | تابناک | https://tabnak.ir/fa/news/4207797/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%A7%D9%85%D8%B1%D9%88%D
-نتایج لیگ برتر (10 results, 46 ms)
+نتایج لیگ برتر (10 results, 53 ms)
   1. نتایج لیگ برتر - جدیدترین و آخرین اخبار نتایج لیگ برتر | شهر خبر | https://www.shahrekhabar.com/tag/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%84%DB%8C%DA%AF-%D8%A8%D8%B1%D8%AA%D8%B1
   2. نتایج لیگ برتر فوتبال ایران – خبرگزاری ورزش ایران – ایپنا | https://www.ipna.ir/ipna-league-results/?status=live
   3. برنامه و نتایج لیگ برتر فوتبال, برنامه لیگ برتر, نتایج مسابقات | https://khabarpu.com/p/sport/iran-pro-league-game-schedule-and-results.html
@@ -777,7 +777,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. نتایج کامل هفته چهاردهم لیگ برتر فوتسال | https://snn.ir/fa/news/1505271/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%DA%A9%D8%A7%D9%85%D9%84-%D9%87%D9%81%D8%AA%D9%8
   9. نتایج هفته پنجم لیگ برتر تیراندازی | https://borna.news/fa/news/660/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%87%D9%81%D8%AA%D9%87-%D9%BE%D9%86%D8%AC%D9%8
   10. جدول لیگ برتر هفته شانزدهم ⚽ + برنامه و نتایج زنده بازی‌های امروز • مج | https://www.tasvirezendegi.com/persian-gulf-pro-league/
-خرید خودرو دست‌دوم (10 results, 101 ms)
+خرید خودرو دست‌دوم (10 results, 120 ms)
   1. خرید خودرو کارکرده | خرید خودرو دست دوم | خودرو۴۵ | https://khodro45.com/buy-car/?km=gt500
   2. قیمت طلا دست‌دوم امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023559/%D9%82%DB%8C%D9%85%D8%AA-%D8%B7%D9%84%D8%A7-%D8%AF%D8%B3%D8%AA-%D8%AF%D9%88
   3. زنگ خطر برای واردات خودرو دست‌دوم | آکادمی فارکس ایرانیان | آکادمی فار | https://iranianforexacademy.com/car-market/58127/
@@ -788,7 +788,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. گره واردات دست‌دوم‌ها باز شد؟ | https://smtnews.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-19/58309-%DA%AF%D8%B1%D9%87-%D9%88%
   9. سرمایه‌گذاران مجذوب بازار خودرو دست‌دوم آمریکا | پاسینیک | https://pasinic.com/674264/%d8%b3%d8%b1%d9%85%d8%a7%db%8c%d9%87%da%af%d8%b0%d8%a7%d8%b1%d8%a7%d9%86-%d9%85%d8%
   10. سرمایه‌گذاران مجذوب بازار خودرو دست‌دوم آمریکا | آکادمی فارکس ایرانیان | https://iranianforexacademy.com/car-market/57617/
-آموزش برنامه نویسی پایتون (10 results, 78 ms)
+آموزش برنامه نویسی پایتون (10 results, 99 ms)
   1. استخدام برنامه نویس پایتون - سفارش پروژه پایتون | https://www.karlancer.com/hire/python
   2. زبان برنامه نویسی پایتون چیست؟ از یادگیری تا درآمد | گیمفا | https://gamefa.com/1059096/%d8%b2%d8%a8%d8%a7%d9%86-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%86%d9%88%db%8c%d8
   3. اموزش برنامه نویسی پایتون | https://ptc.khu.ac.ir/land/python
@@ -799,7 +799,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. استخدام برنامه نویس پایتون در فارس (آذر 1405) | https://www.irantalent.com/jobs/python-developer-jobs-in-fars
   9. پروژه های برنامه نویسی با پایتون دورکاری برای فریلنسرها در کارلنسر | https://www.karlancer.com/jobs/python
   10. آموزش برنامه نویسی پایتون نماتک (جامع ترین دوره ویدیویی مهارتی) | https://namatek.com/course/PPT/
-ثبت نام کنکور (10 results, 86 ms)
+ثبت نام کنکور (10 results, 97 ms)
   1. نحوه ثبت نام کنکور ۱۴۰۴| آموزش قدم به قدم ثبت نام کنکور ۱۴۰۴ - چطور | https://www.chetor.com/321308-%d9%86%d8%ad%d9%88%d9%87-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%da%a9%d9%86%da%a
   2. 2 مرحله‌ای شدن ثبت‌نام کنکور 91 | https://www.seratnews.com/fa/news/38931/2-%D9%85%D8%B1%D8%AD%D9%84%D9%87%E2%80%8C%D8%A7%DB%8C-%D8%B4%D8%AF%D9%
   3. زمان ثبت نام کنکور سال 97 از اول بهمن شروع می شود | https://10omiha.ir/%d8%b2%d9%85%d8%a7%d9%86-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%da%a9%d9%86%da%a9%d9%88%d8%
@@ -810,7 +810,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. ثبت نام کنکور سراسری | https://www.heyvagroup.com/news/53/134/%D8%B4%D8%B1%D8%A7%DB%8C%D8%B7-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%
   9. کدهای لازم برای ثبت نام کنکور - دریافت کد مورد نیاز | https://www.heyvagroup.com/shownews/9561/%DA%A9%D8%AF%D9%87%D8%A7%DB%8C-%D9%84%D8%A7%D8%B2%D9%85-%D8%A8%D8%B1%
   10. تمدید مهلت ثبت نام کنکور ارشد 99 - سامانه دانشگاهیان | https://isic.ir/news/%d8%aa%d9%85%d8%af%db%8c%d8%af-%d9%85%d9%87%d9%84%d8%aa-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d
-وضعیت آب و هوا (10 results, 146 ms)
+وضعیت آب و هوا (10 results, 150 ms)
   1. وضعیت آب و هوا | https://jamejamonline.ir/fa/tags/29701/1/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%A2%D8%A8-%D9%88-%D9%87%D9%88%D8%A7
   2. وضعیت آب و هوا - خبرآنلاین | https://www.khabaronline.ir/tag/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA+%D8%A2%D8%A8+%D9%88+%D9%87%D9%88%D8%A7
   3. وضعیت آب و هوا امروز شنبه 21 آذر 1405 | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-5/1422285-%D9%88%D8%B6
@@ -821,7 +821,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. یک ابزار - نمایش وضعیت آب و هوا | http://www.1abzar.com/abzar/weather.php
   9. وضعیت آب و هوا | وبلاگ نویسان | https://chloroquine24.com/tools/abzar/weather.php
   10. وضعیت آب و هوا: تهران | https://www.ghatreh.com/weather/
-قیمت سکه طلا (10 results, 83 ms)
+قیمت سکه طلا (10 results, 86 ms)
   1. قیمت سکه، طلا امروز شنبه ۲۱ آذر ۱۴۰۵ +جدول | https://etedaal.ir/fa/news/1167/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9%87-%D8%B7%D9%84%D8%A7-%D8%A7%D9%85%D8
   2. خرید سکه طلا به قیمت 24 آذر خرید آنلاین سکه | https://gooshishop.com/category/gold_coin
   3. خرید سکه طلا | قیمت سکه طلا | https://zarminex.ir/gold-coin
@@ -832,7 +832,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. قیمت سکه و قیمت طلا امروز شنبه ۱۴ آذر ۱۴۰۵ | https://www.shia-news.com/fa/news/329378/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9%87-%D9%88-%D9%82%DB%8C%D9%85
   9. قیمت سکه امروز دوشنبه, ۲۳ آذر ۱۴۰۵ | قیمت خرید و فروش لحظه ای سکه آنلا | https://goldika.ir/coin
   10. قیمت طلا و سکه امروز دوشنبه ۲۳ آذر ۱۴۰۵/ کاهش قیمت طلا و سکه | https://www.shahrekhabar.com/news/179722164064412
-درمان سرماخوردگی کودکان (10 results, 56 ms)
+درمان سرماخوردگی کودکان (10 results, 68 ms)
   1. درمان سرماخوردگی کودک | https://niniban.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D9%88%D8%AF%DA%A9-13/43607-%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%D8%B3
   2. پنج روش درمان خانگی سرماخوردگی موثر و شفابخش | https://arga-mag.com/6314/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%ae%d8%a7%d9%86%da%af%db%8c-%d8%b3%d8%b1%d9%85%d8%
   3. درمان سرماخوردگی کودکان، طب سنتی چی میگه؟ | https://niniban.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D9%88%D8%AF%DA%A9-13/133851-%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%D8%B
@@ -843,7 +843,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. مراحل سرماخوردگی چیست؟ بررسی 3 مرحله و راه های درمان | پزشکت | https://pezeshket.com/salamat_jesm/infectious/%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%b3%d8%b1%d9%85%d8%a7%d8%ae%d9
   9. سرماخوردگی - مشرق نیوز | https://www.mashreghnews.ir/tag/%D8%B3%D8%B1%D9%85%D8%A7%D8%AE%D9%88%D8%B1%D8%AF%DA%AF%DB%8C
   10. چه چیز‌هایی واقعاً برای درمان سرماخوردگی مفید هستند؟ | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-16/903265-%DA%86%
-رزرو هتل مشهد (10 results, 47 ms)
+رزرو هتل مشهد (10 results, 58 ms)
   1. رزرو هتل مشهد - هتل های مشهد تا 80% تخفیف و پشتیبانی 24ساعته | فلای تو | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%D9%85%D8%B4%D9%87%D8%AF
   2. رزرو هتل مشهد قسطی - ۲۴۷ هتل مشهد از ۴۵۵ هزار تومان! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%D9%85%D8%B4%D9%87%D8%AF
   3. رزرو هتل مشهد تا 90٪تخفیف، بهترین قیمت هتل های مشهد | اقامت24 | https://www.eghamat24.com/MashhadHotels.html
@@ -854,7 +854,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. هتل آپارتمان های مشهد - رزرو هتل آپارتمان های مشهد | اقامت24 | https://www.eghamat24.com/MashhadHotels/ApartmentsHotels.html
   9. هتل های مشهد؛ رزرو 300 هتل در مشهد تا 75٪ تخفیف و قیمت مناسب | https://utravs.com/hotel/Mashhad-htl
   10. رزرو هتل آبان در مشهد | علی بابا | https://www.alibaba.ir/hotel/ir-mashhad/mashhad-aban
-بازی استقلال پرسپولیس (10 results, 62 ms)
+بازی استقلال پرسپولیس (10 results, 71 ms)
   1. تاریخ و ساعت دقیق بازی دربی استقلال و پرسپولیس 1405 | https://namnak.com/tehran-derby-1401.p56453
   2. آخرین اخبار دربی استقلال و پرسپولیس - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D8%AF%D8%B1%D8%A8%DB%8C+%28%D8%B4%D9%87%D8%B1%D8%A2%D9%88%D8%B1%D8%AF%29
   3. لیست اخراجی‌ های استقلال و پرسپولیس | https://www.khabarfoori.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-173/3116363-%D9%84%DB%8C%D8%B3%D
@@ -865,7 +865,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. استقلال و پرسپولیس از یک زاویه زخم خوردند+عکس | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/1288742-%D8%A7%D8%B3%D8%AA%D9%82
   9. پیام استقلال به سپاهان و پرسپولیس با شکست شمس آذر | https://tejaratnews.com/%d9%be%db%8c%d8%a7%d9%85-%d8%a7%d8%b3%d8%aa%d9%82%d9%84%d8%a7%d9%84-%d8%a8%d9%87-%d8%b
   10. شاهرخ بیانی پیشکسوت استقلال : در آن زمان پرسپولیس هم تیم خوبی داشت | https://parsfootball.com/na/2516731/%d8%b4%d8%a7%d9%87%d8%b1%d8%ae-%d8%a8%db%8c%d8%a7%d9%86%db%8c-%d9%be%db%8c
-اخبار هوش مصنوعی (10 results, 81 ms)
+اخبار هوش مصنوعی (10 results, 99 ms)
   1. آخرین اخبار هوش مصنوعی, معرفی, آموزش و پرامپت هوش مصنوعی | https://khabarpu.com/tags/technology/artificial-intelligence-news.html
   2. هوش مصنوعی، گوگل و ماشین حساب | https://vista.ir/2612/231/dt6oi/%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C-%DA%AF%D9%88%DA%AF%D9%
   3. هوش مصنوعی پشت دیوار محدودیت‌ها | https://vista.ir/2612/286/gc0jo/%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C-%D9%BE%D8%B4%D8%AA-%D8
@@ -876,7 +876,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. هوش مصنوعی | https://www.eghtesadonline.com/fa/tags/4094/1/%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C
   9. مقاله‌های اخبار هوش مصنوعی | هوش نو | https://hoosheno.com/blog/category/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1%20%D9%87%D9%88%D8%B4%20%D9%85%D8%B5%D9%86%D9
   10. هوش مصنوعی - به روزترین اخبار مربوط به هوش مصنوعی در جهان و ایران | دی | https://digiato.com/topic/tech/artificial-intelligence
-طرز تهیه قورمه (10 results, 37 ms)
+طرز تهیه قورمه (10 results, 44 ms)
   1. طرز تهیه قورمه سبزی غذای خوشمزه ایرانی | http://hasti-li.ir/2017/ghormeh-sabzi.html
   2. طرز تهیه قورمه سبزی خانگی و مجلسی با تصاویر مرحله ای | https://namnak.com/%D9%82%D9%88%D8%B1%D9%85%D9%87-%D8%B3%D8%A8%D8%B2%DB%8C.p18517
   3. طرز تهیه قورمه سبزی مجلسی + قورمه سبزی رژیمی | https://kermany.com/%d9%82%d9%88%d8%b1%d9%85%d9%87-%d8%b3%d8%a8%d8%b2%db%8cq/
@@ -887,7 +887,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. طرز تهیه خورشت قورمه سبزی جا افتاده و مجلسی با گوشت و مرغ | https://peyvandham.ir/259-khoresh-ghormeh-sabzi/
   9. مواد لازم خورش قورمه سبزی و طرز تهیه خورشت قورمه سبزی مجلسی | https://nezareha.com/468/%d8%ae%d9%88%d8%b1%d8%b4%d8%aa-%d9%82%d9%88%d8%b1%d9%85%d9%87-%d8%b3%d8%a8%d8%b2%db%8
   10. خورش قورمه سبزی | تهیه و پخت این خورش خوشمزه | https://hasti-li.ir/2019/%d8%ae%d9%88%d8%b1%d8%b4-%d9%82%d9%88%d8%b1%d9%85%d9%87-%d8%b3%d8%a8%d8%b2%db%8c-%d9%
-دانلود کتاب رمان (10 results, 53 ms)
+دانلود کتاب رمان (10 results, 59 ms)
   1. دانلود کتاب رمان صوتی | دانلود فارسی | https://download.ir/topics/book/roman/
   2. معرفی و دانلود کتاب رمان مصور آخرین داستان دوزخ ضحاک pdf + خلاصه رایگا | https://taaghche.com/book/97069/%D8%B1%D9%85%D8%A7%D9%86-%D9%85%D8%B5%D9%88%D8%B1-%D8%A2%D8%AE%D8%B1%DB%8C%D9%
   3. معرفی و دانلود کتاب رمان مصور آخرین داستان طلوع جمشید (جلد ۱) pdf + خل | https://taaghche.com/book/56020/%D8%B1%D9%85%D8%A7%D9%86-%D9%85%D8%B5%D9%88%D8%B1-%D8%A2%D8%AE%D8%B1%DB%8C%D9%
@@ -898,7 +898,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. دانلود برنامه دنیای رمان ۱۰۰۰+ رمان عاشقانه و طنز اندروید | بازار | https://cafebazaar.ir/app/com.knst.romandooni
   9. دانلود کتاب‌های رمان و داستان | https://www.ketabnak.com/cat/10/%D8%B1%D9%85%D8%A7%D9%86-%D9%88-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86
   10. رمان نامه های معبد خاموش پارت ۱ – معرفی کتاب | https://elevatorsoud.ir/%d8%b1%d9%85%d8%a7%d9%86-%d9%86%d8%a7%d9%85%d9%87-%d9%87%d8%a7%db%8c-%d9%85%d8%b9%d8%a
-استخدام برنامه نویس تهران (10 results, 67 ms)
+استخدام برنامه نویس تهران (10 results, 77 ms)
   1. استخدام برنامه نویس کوبول (Cobol) با بهترین قیمت | https://www.karlancer.com/hire/cobol-programming
   2. استخدام برنامه نویس پایتون در تهران (آذر 1405) | https://www.irantalent.com/jobs/python-developer-jobs-in-tehran
   3. استخدام برنامه نویس دات نت | https://www.karlancer.com/hire/net-framework
@@ -909,7 +909,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. استخدام برنامه نویس پایتون Python - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/keyword/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87%20%D9%86%D9%88%DB%8C%D8%B3%20%D9%BE%D8%
   9. استخدام برنامه نویس | آگهی‌های استخدام برنامه نویس آذر ۱۴۰۵ | Quera | https://quera.org/magnet/jobs
   10. استخدام برنامه نویس لاراول (Laravel) | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9
-اینترنت همراه اول (10 results, 83 ms)
+اینترنت همراه اول (10 results, 103 ms)
   1. کد اینترنت همراه اول؛ استعلام مانده و خرید بسته - زومیت | https://www.zoomit.ir/mobile-learning/409044-mci-internet-inquiry-code/
   2. آموزش فعالسازی اینترنت همراه اول در انواع گوشی ها | https://arga-mag.com/9986/%d9%81%d8%b9%d8%a7%d9%84%d8%b3%d8%a7%d8%b2%db%8c-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%8
   3. دانلود برنامه اینترنت همراه اول (غیررسمی) اندروید | بازار | https://cafebazaar.ir/app/ir.imapay.irmci_internet_pack
@@ -920,7 +920,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. کد لغو تمدید خودکار اینترنت همراه اول | https://gooyatech.com/laghve-tamdid-khodkar-hamrah-aval/
   9. مقایسه تعرفه اینترنت اپراتورهای، اینترنت همراه اول یا ایرانسل؟ | https://pishkhan24.com/blog/%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D8%A7%DB%8C%D9%86%D8%AA%D8%B1%D9%86%D8%AA/
   10. هدیه اینترنتی همراه اول در ا | https://biznews.ir/news/economical/%d9%87%d8%af%db%8c%d9%87-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%86%d8%aa%db%8c-%
-قيمت گوشي (10 results, 60 ms)
+قيمت گوشي (10 results, 81 ms)
   1. قیمت گوشی امروز ⚡️ خرید گوشی موبایل به قیمت روز 24 آذر | https://gooshishop.com/category/mobile
   2. قیمت گوشی آنر با بالاترین تنوع امروز 23 آذر - خرید گوشی honor | https://www.technolife.com/category/mobile/mobile-phone/brand-honor
   3. قیمت گوشی پوکو شیائومی امروز 23 آذر ؛ خرید گوشی poco | https://www.technolife.com/category/mobile/mobile-phone/brand-poco
@@ -931,7 +931,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. قیمت گوشی سامسونگ A26 | https://avaneed.com/product/ava-3071/%DA%AF%D9%88%D8%B4%DB%8C-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%D8%B3%D8%A
   9. قیمت گوشی موبایل سامسونگ | خرید انواع گوشی موبایل سامسونگ Samsung 📱 (آ | https://farnaa.com/category/mobile/samsung
   10. قیمت گوشی | https://aftabnews.ir/fa/tags/79377/1/%D9%82%DB%8C%D9%85%D8%AA-%DA%AF%D9%88%D8%B4%DB%8C
-کتاب‌های روانشناسی (10 results, 53 ms)
+کتاب‌های روانشناسی (10 results, 59 ms)
   1. کتاب های روانشناسی | دانلود کتاب های روانشناسی | https://fidibo.com/ebooks/psychology
   2. کتاب صوتی روانشناسی | دانلود کتاب های صوتی روانشناسی | https://fidibo.com/audiobooks/psychology
   3. روانشناسی | ایران کتاب | https://www.iranketab.ir/tag/327-psychology
@@ -942,7 +942,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. کتاب‌های روانشناسی جرم | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B1%D9%88%D8%A7%D9%86%D8%B4%D9%86%D8%A7%D8%B3%DB%8C-%D8
   9. میگنا - کتاب مقدمات روانشناسی اریکسون ارائه شد | https://www.migna.ir/news/44105/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D9%82%D8%AF%D9%85%D8%A7%D8%AA-%D8%B1%D9%88%D8%
   10. کتاب «روان‌شناسی انرژی» تجدید چاپ شد - ایبنا | https://www.ibna.ir/news/510649/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B1%D9%88%D8%A7%D9%86-%D8%B4%D9%86%D8%A7%D8%B3%DB%
-کتابهای روانشناسی (10 results, 43 ms)
+کتابهای روانشناسی (10 results, 60 ms)
   1. کتاب های روانشناسی | دانلود کتاب های روانشناسی | https://fidibo.com/ebooks/psychology
   2. کتاب صوتی روانشناسی | دانلود کتاب های صوتی روانشناسی | https://fidibo.com/audiobooks/psychology
   3. روانشناسی | ایران کتاب | https://www.iranketab.ir/tag/327-psychology
@@ -953,7 +953,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. کتاب‌های روانشناسی جرم | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B1%D9%88%D8%A7%D9%86%D8%B4%D9%86%D8%A7%D8%B3%DB%8C-%D8
   9. میگنا - کتاب مقدمات روانشناسی اریکسون ارائه شد | https://www.migna.ir/news/44105/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D9%82%D8%AF%D9%85%D8%A7%D8%AA-%D8%B1%D9%88%D8%
   10. کتاب «روان‌شناسی انرژی» تجدید چاپ شد - ایبنا | https://www.ibna.ir/news/510649/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B1%D9%88%D8%A7%D9%86-%D8%B4%D9%86%D8%A7%D8%B3%DB%
-می‌خوام ماشین بخرم (10 results, 76 ms)
+می‌خوام ماشین بخرم (10 results, 98 ms)
   1. با یک میلیارد چه ماشینی بخریم؟ (۱۴۰۵) | https://khodro45.com/mag/1billion-toman-cars/
   2. دانلود بازی ‏‏‏الی اسپرت : ماشین باز برای اندروید | مایکت | https://myket.ir/app/com.medrick.cv
   3. کارشناسی خودرو: راهنمای جامع کارشناسی تخصصی بخش‌های مختلف ماشین | https://bimeh.com/mag/car-inspection/
@@ -964,7 +964,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. معاینه فنی خودرو - نوبت دهی معاینه فنی ماشین- آذر 1405 | https://khodro45.com/mag/car-technical-inspection/
   9. خرید نرم افزار اجیل و پاستیل و سبزی وسایل خونگی - شبکه دانش مالی هلو | | https://qa.holoo.co.ir/22988/
   10. مراحل و مدارک لازم برای احراز محل سکونت برای تعویض پلاک - مجله آیتول | https://itoll.com/news/verification-residence-of-the-car-owner/
-چطوری وزن کم کنیم (10 results, 111 ms)
+چطوری وزن کم کنیم (10 results, 127 ms)
   1. چطور می شود بدون رژیم خیلی سخت وزن کم کرد؟ | شنوتو | https://shenoto.com/album/podcast/2254/%DA%86%D8%B7%D9%88%D8%B1-%D9%85%DB%8C-%D8%B4%D9%88%D8%AF-%D8%A8%D8%AF%D
   2. برای کم کردن وزن نیازی نیست با پنیر خداحافظی کنید - اطلاعات آنلاین | https://www.ettelaat.com/news/183368/%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%85-%DA%A9%D8%B1%D8%AF%D9%86-%D9%88%D8%
   3. علت وزن کم کردن نوزاد | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D9%86%D9%88%D8%B2%D8%A7%D8%AF-11/239225-%D8%B9%D9%84%D8%AA-%D9%88%D8%B
@@ -975,7 +975,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. چگونه در عرض یک هفته پنج کیلو از وزن خود را کم کنیم؟ - مواد غذایی OAB | https://oab.ir/blog/lose-five-kilos-in-one-week/
   9. پس انداز طلا با درآمد کم – چطور با پول کم طلا بخریم؟ | https://hamrahgold.com/blog/save-gold-low-income
   10. کاهش وزن با رژیم کتوژنیک | در رژیم کتو چقدر وزن کم میکنیم؟ | https://kermany.com/weight-loss-with-ketogenic-diet/
-بهترین گوشی تا ۲۰ میلیون (10 results, 134 ms)
+بهترین گوشی تا ۲۰ میلیون (10 results, 154 ms)
   1. راهنمای خرید گوشی تا 20 میلیون تومان - تکنولایف | https://www.technolife.com/blog/%da%af%d9%88%d8%b4%db%8c-%d8%aa%d8%a7-20-%d9%85%db%8c%d9%84%db%8c%d9%88%d9%86/
   2. معرفی ۵ تا از بهترین گوشی سامسونگ تا ۲۰ میلیون | اسنپ‌پی | https://snapppay.ir/mag/best-samsung-phones-under-20m/
   3. بهترین گوشی تا 25 میلیون تومان | راهنمای خرید گوشی تا 25 میلیون | https://www.technolife.com/blog/%da%af%d9%88%d8%b4%db%8c-%d8%aa%d8%a7-25-%d9%85%db%8c%d9%84%db%8c%d9%88%d9%86/
@@ -986,7 +986,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. بهترین گوشی تا ۳۰ میلیون تومان + راهنمای یک انتخاب دقیق | https://bazarganisib.com/mag/the-best-phone-under-30-million-tomans/
   9. بهترین اسپیکر تا ۲۰ میلیون تومان؛ راهنمای خرید برای هر نوع نیاز | فروش | https://avaneed.com/blog/the-best-speaker-under-20-million-tomans/
   10. معرفی بهترین گوشی گیمینگ تا 100 میلیون | سال 1405 | https://iranmojo.com/blog/tech/best-gaming-phone/
-قیمت دلارر (10 results, 58 ms)
+قیمت دلارر (10 results, 77 ms)
   1. قیمت طلا امروز در ایران - نرخ لحظه ای بازار Gold | https://bitpin.ir/academy/live/
   2. قیمت سکه امروز | نرخ لحظه‌ای سکه امامی، بهار آزادی و نیم‌سکه | https://bitpin.ir/academy/live/coin/
   3. قبل و بعد از آنکه استارلینک متولد شود – پایگاه مثبت نیوز | https://mosbatnews.ir/%d9%82%d8%a8%d9%84-%d9%88-%d8%a8%d8%b9%d8%af-%d8%a7%d8%b2-%d8%a2%d9%86%da%a9%d9%87-%d8%a
@@ -997,7 +997,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. قیمت طلا آنلاین | قیمت طلا امروز 23 آذر 1405 | https://invi.ir/gold-price
   9. قیمت روز خودرو «یکشنبه ۲۲ آذر» قیمت ماشین کارخانه و بازار | https://khodro45.com/pricing/
   10. قیمت طلا امروز ۲۳ آذر | قیمت هر گرم طلا با نمودار | https://exiraz.com/gold-price
-گوشی سامسونک (10 results, 51 ms)
+گوشی سامسونک (10 results, 70 ms)
   1. قیمت هندزفری سامسونگ - خرید انواع ایرپاد سامسونک (گلکسی بادز) | https://www.technolife.com/category/audio-devices/earphones/brand-samsung
   2. قیمت گوشی سامسونگ galaxy M12 ظرفیت 32 رم 2 گیگ | https://farnaa.com/product/30678/mobile/samsung-galaxy-m12-dual-sim-32gb-and-2gb-ram-mobile-phone
   3. بررسی گوشی زد فلیپ ۶ ؛ تست گیمینگ و تست دوربین! | https://plazadigital.ir/blog/review/mobile-phone-review/z-flip-6-review/
@@ -1008,7 +1008,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. نگاهی به کهکشانی جدید سامسونگ Galaxy S5 | یک پزشک | https://www.1pezeshk.com/archives/2014/02/galaxy-s5-handson.html
   9. عرضه سرویس جدید دانلود موسیقی نوکیا | https://www.ictpress.ir/news/184/%D8%B9%D8%B1%D8%B6%D9%87_%D8%B3%D8%B1%D9%88%DB%8C%D8%B3_%D8%AC%D8%AF%DB%8C%D8
   10. برچسب چیست؟ روش اصولی استفاده از Tag یا برچسب گذاری | https://websima.com/mag/%D8%A8%D8%B1%DA%86%D8%B3%D8%A8-%DA%AF%D8%B0%D8%A7%D8%B1%DB%8C/
-آموزش پایتن (10 results, 33 ms)
+آموزش پایتن (10 results, 40 ms)
   1. آموزش iOS ، آموزش آیفون ، آموزش آیپد | تک تیپ | https://techtip.ir/category/%d8%a2%d9%85%d9%88%d8%b2%d8%b4/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-ios/
   2. آموزش | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-308
   3. مدیریت یکپارچه آموزش | https://learning.khu.ac.ir/
@@ -1019,7 +1019,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. آموزش مجازی جایگزین آموزش حضوری نمی‌شود | https://www.javanonline.ir/fa/news/1396031/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%85%D8%AC%D8%A7%D8%B2%DB%8C-%D8%A
   9. آموزش | https://markazi.iqna.ir/fa/tags/7/1/%D8%A2%D9%85%D9%88%D8%B2%D8%B4
   10. آموزش و پرورش | https://shayanews.com/fa/tags/705/1/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%88-%D9%BE%D8%B1%D9%88%D8%B1%D8%B4
-هتل ارزون مشهد (10 results, 61 ms)
+هتل ارزون مشهد (10 results, 75 ms)
   1. هتل آپارتمان و هتل ارزان قیمت در مشهد که 3 وعده غذایی دارند کدامند؟ | https://ofogheeghtesad.com/tourism/content/475037/
   2. هتل ذاکر مشهد | رزرو با ۲۶% تخفیف و لیست قیمت با اقامت24 | https://www.eghamat24.com/MashhadHotels/ZakerHotel.html
   3. هتل تبرک مشهد | رزرو با ۳۵% تخفیف و لیست قیمت با اقامت24 | https://www.eghamat24.com/MashhadHotels/TabarokHotel.html
@@ -1030,7 +1030,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. دانلود برنامه ‏‏مِستر بلیط|خرید بلیط سفر و رزرو هتل برای اندروید | مای | https://myket.ir/app/com.mrbilit.app
   9. بلیط اتوبوس مشهد با تخفیف ویژه - پایانه ها | https://www.payaneha.com/pages/363/%D8%A8%D9%84%DB%8C%D8%B7-%D8%A7%D8%AA%D9%88%D8%A8%D9%88%D8%B3-%D9%85%D8%B4%
   10. نکاتی برای رزرو هوشمندانه هتل در شیراز برای سفر خانوادگی | https://eghtesadjournal.com/tourism-economy/262522/
-چرا اینترنت قطع است (10 results, 178 ms)
+چرا اینترنت قطع است (10 results, 162 ms)
   1. اینترنت همراه اول امروز قطع شده است؟ │ آخرین وضعیت اختلال، قطعی و کاهش | https://vista.ir/2612/524/gw2dv/%D8%A7%DB%8C%D9%86%D8%AA%D8%B1%D9%86%D8%AA-%D9%87%D9%85%D8%B1%D8%A7%D9%87-%D8%
   2. وضعیت اینترنت رایتل امروز دوشنبه ۲۳ آذر ۱۴۰۵ │ آیا اختلال شبکه و قطعی  | https://vista.ir/2612/524/2doc8/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%A7%DB%8C%D9%86%D8%AA%D8%B1%D9%86%D8%AA-%D8%
   3. نحوه ترید در زمان بحران، جنگ و قطع اینترنت + مدیریت معاملات | https://fa.trendo.com/how-to-trade-during-crisis-and-internet-outage/
@@ -1041,7 +1041,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. چرا TD-LTE بهترین اینترنت خانگی است؟ - مبین‌نت | https://mobinnet.ir/b/5476/%da%86%d8%b1%d8%a7-td-lte-%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%a7%db%8c%d9%86%d
   9. چگونه مصرف اینترنت آزاد همراه اول را قطع کنیم؟ | تک کده | https://tech-kade.ir/educational-and-general/119202/
   10. چرا صدای گوشی سامسونگ قطع شده و چطوری مشکل را حل کنیم ؟ | اسنپ‌پی | https://snapppay.ir/mag/why-samsung-phone-sound-not-working/
-فرق رم و حافظه داخلی (10 results, 129 ms)
+فرق رم و حافظه داخلی (10 results, 139 ms)
   1. فرق بین رم و حافظه داخلی و کارت حافظه در گوشی‌ اندروید چیست؟ | https://gooyatech.com/ram-vs-sd-card-in-smartphone/
   2. حافظه‌های رم 6 گیگابایتی سامسونگ | https://toranji.ir/2015/09/09/%d8%b3%d8%a7%d9%85%d8%b3%d9%88%d9%86%da%af-%d8%a8%d8%a7-%d9%85%d8%b9%d8%b1%d9%81
   3. تعمیر حافظه گوشی؛ فرق RAM، حافظه داخلی و کارت حافظه | https://smart-service.ir/phone-ram-repair
@@ -1052,7 +1052,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. پردازنده Core Ultra چیست؟ فرق Core Ultra 5 و 7 با i7 | https://iranatech.com/intel-core-ultra-guide/
   9. خرید و قیمت رم ریدر ایکس پی مدل XP-610P - مبیت | https://www.mobit.ir/product/%D8%B1%D9%85-%D8%B1%DB%8C%D8%AF%D8%B1--%D8%A7%DB%8C%DA%A9%D8%B3-%D9%BE%DB%8C-%D9%
   10. خرید گوشی 256 گیگ حافظه 💾📱 با قیمت مناسب 💰 + گارانتی معتبر ✅ از فرنا ( | https://farnaa.com/classify/mobile/phones-256-gb
-ساعت کاری بانک ها (10 results, 87 ms)
+ساعت کاری بانک ها (10 results, 109 ms)
   1. ساعت کاری بانک | https://www.eghtesadonline.com/fa/tags/6034/1/%D8%B3%D8%A7%D8%B9%D8%AA-%DA%A9%D8%A7%D8%B1%DB%8C-%D8%A8%D8%A7%D
   2. ساعت کاری بانک ها | https://shayanews.com/fa/tags/809/1/%D8%B3%D8%A7%D8%B9%D8%AA-%DA%A9%D8%A7%D8%B1%DB%8C-%D8%A8%D8%A7%D9%86%DA%A9
   3. ساعت کاری بانک‌ها - ایمنا | https://www.imna.ir/tag/%D8%B3%D8%A7%D8%B9%D8%AA+%DA%A9%D8%A7%D8%B1%DB%8C+%D8%A8%D8%A7%D9%86%DA%A9%E2%80%8C%D9
@@ -1063,7 +1063,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. ساعت کاری جدید بانک ها اعلام شد | https://www.titrekootah.ir/fa/news/36453/%D8%B3%D8%A7%D8%B9%D8%AA-%DA%A9%D8%A7%D8%B1%DB%8C-%D8%AC%D8%AF%DB%8C%
   9. ساعت کاری بانک ها امروز دوشنبه ۲۳ آذر ۱۴۰۵ ؛ بانک های دولتی |اینتیتر | https://khabarpu.com/b.htm?u=%D8%B3%D8%A7%D8%B9%D8%AA-%DA%A9%D8%A7%D8%B1%DB%8C-%D8%A8%D8%A7%D9%86%DA%A9-%D9%87
   10. اعلام ساعت کاری جدید بانک‌ها و ادارات | https://www.tahlilbazaar.com/news/444456/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%B3%D8%A7%D8%B9%D8%AA-%DA%A9%D8%A7%
-دیجی کالا (10 results, 42 ms)
+دیجی کالا (10 results, 50 ms)
   1. استخدام دیجی کالا - جدیدترین آگهی های استخدام در دیجی کالا | جاب‌ویژن | https://jobvision.ir/companies/412/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%AF%DB%8C%D8%AC%DB%8C-%DA%A9%
   2. دیجی کالا آماده ورود به بورس - اکوموتیو | https://ecomotive.ir/1397/06/26/digikala-is-ready-to-enter-the-stock-exchange/
   3. طراحی سایت مشابه دیجی کالا | قالب دیجی کالا | پرتال | https://www.portal.ir/website-design-similar-to-digikala
@@ -1074,7 +1074,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. لیست فرصت های جدید استخدام در دیجی کالا | https://jobvision.ir/blog/latest-job-openings-digikala/
   9. استخدام دیجی کالا(استخدام منشی خانم در دیجی کالا) – استخدام ایران | https://tabletvitrin.ir/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d8%af%db%8c%d8%ac%db%8c-%da%a9%d8%a7%d9%84
   10. پرفروش ترین محصولات دیجی کالا | بلاگ تخفیفان | https://takhfifan.com/blog/the-best-selling-products-of-digikala/
-ورزش سه (10 results, 61 ms)
+ورزش سه (10 results, 67 ms)
   1. بله | کانال ورزش سه | https://ble.ir/varzesh3
   2. مرجع فوتبال و ورزش | ورزش سه | https://www.varzesh3.ir/
   3. ورزش سه؛ معرفی و آخرین اخبار | تابناک | https://tabnak.ir/fa/tags/legacy-tag-198370/
@@ -1085,7 +1085,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. سایت ورزش سه – سایت های برتر | https://www.converse--shoes.com/tag/%d8%b3%d8%a7%db%8c%d8%aa-%d9%88%d8%b1%d8%b2%d8%b4-%d8%b3%d9%87/
   9. نتایج زنده مسابقات فوتبال را در ورزش سه ببینید - خبرآنلاین | https://www.khabaronline.ir/news/2313762/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D8%B2%D9%86%D8%AF%D9%87-%D9%85%D8%B3%
   10. دسترسی به اخبار و اطلاعات ورزشی با آدرس جدید ورزش سه | https://www.bartarinha.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-123
-خبرگزاری ایسنا (10 results, 40 ms)
+خبرگزاری ایسنا (10 results, 47 ms)
   1. خبرگزاری ایسنا | https://yasouj.iqna.ir/fa/tags/2914/1/%D8%AE%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1%DB%8C-%D8%A7%DB%8C%D8%B3%D9%8
   2. خبرگزاری ایسنا | ISNA News Agency | https://trendstech.ir/author/isna/
   3. خبرگزاری ایسنا - دانشگاه اردکان | https://www.ardakan.ac.ir/en/w/-9-15
@@ -1096,7 +1096,7 @@ varzesh3.com: seed=yes known=20 fetched=0 | robots.txt unavailable: failed to lo
   8. خبرگزاری ایسنا Archives - جشنواره فیلم دینی اشراق | https://film.eshragh.ir/tag/%D8%AE%D8%A8%D8%B1%DA%AF%D8%B2%D8%A7%D8%B1%DB%8C-%D8%A7%DB%8C%D8%B3%D9%86%D8%A7/
   9. گفتگو علی بهرمند رئیس اتحادیه صنف قنادان تهران با خبرگزاری ایسنا : | ا | https://www.ghannadan.ir/asnaf/2015/117/
   10. گفتگو علی بهرمند رئیس اتحادیه صنف قنادان تهران با خبرگزاری ایسنا | اتح | https://www.ghannadan.ir/asnaf/2014/98/
-python tutorial (10 results, 35 ms)
+python tutorial (10 results, 43 ms)
   1. Learn Python – Interactive Python Tutorial – دانشگاه صنعتی کرمانشاه | https://kut.ac.ir/forums/forum/learn-python-interactive-python-tutorial/
   2. FastAPI Tutorial in Visual Studio Code | https://code.visualstudio.com/docs/python/tutorial-fastapi
   3. Python and Finance: An Introductory Programming Tutorial | Toptal® | https://www.toptal.com/management-consultants/financial-modelers/python-and-finance
@@ -1107,7 +1107,7 @@ python tutorial (10 results, 35 ms)
   8. How To Install the Anaconda Python Distribution | DigitalOcean | https://www.digitalocean.com/community/tutorial-collections/how-to-install-the-anaconda-python-distribution
   9. TeamCity tutorial: How to run command line scripts | https://www.jetbrains.com/teamcity/tutorials/general/running-command-line-scripts/
   10. How to Configure, Build and Test Python Projects | https://www.jetbrains.com/teamcity/tutorials/tests/python-build-configure-test/
-iphone 17 (10 results, 48 ms)
+iphone 17 (10 results, 60 ms)
   1. iPhone 17: Everything We Know | MacRumors | https://www.macrumors.com/roundup/iphone-17/
   2. iPhone 17 Pro: Everything We Know | MacRumors | https://www.macrumors.com/roundup/iphone-17-pro/
   3. کدام مدل آیفون ۱۷ مناسب شماست؟ iPhone 17 Pro Max یا iPhone 17 Air؟ – س | https://www.converse--shoes.com/%da%a9%d8%af%d8%a7%d9%85-%d9%85%d8%af%d9%84-%d8%a2%db%8c%d9%81%d9%88%d9%86-%db
@@ -1118,7 +1118,7 @@ iphone 17 (10 results, 48 ms)
   8. خرید آیفون 17، قیمت سری آیفون iPhone 17 | https://gooshishop.com/category/mobile/brand-apple/%D8%A2%DB%8C%D9%81%D9%88%D9%86-17
   9. I've tried every iPhone 17 model, and my golden rule for upgrading is  | https://www.zdnet.com/article/ive-tried-every-iphone-17-model-and-my-golden-rule-for-upgrading-is-changing-in-
   10. iPhone 17 | خرید آیفون ۱۷ از آیفونچی | تکنوپی | https://store.technopay.ir/category/digital/phone/iphone/iphone-17-%D8%AE%D8%B1%DB%8C%D8%AF-%D8%A2%DB%8C%D9%81
-خرید (10 results, 36 ms)
+خرید (10 results, 47 ms)
   1. خرید خودرو صفر | خرید ماشین صفر | خودرو۴۵ | https://khodro45.com/buy-car/?km=500
   2. خرید خودرو | خرید ماشین کارشناسی شده | خودرو۴۵ | https://khodro45.com/buy-car/
   3. خرید اتریوم | بهترین نرخ خرید و فروش اتریوم | https://arzdigital.com/buy/ethereum/
@@ -1129,7 +1129,7 @@ iphone 17 (10 results, 48 ms)
   8. خرید خانه | https://www.eghtesadonline.com/fa/tags/4023/1/%D8%AE%D8%B1%DB%8C%D8%AF-%D8%AE%D8%A7%D9%86%D9%87
   9. خرید جوراب برای همه | https://www.beytoote.com/mode/dress-formal/buy1-socks2.html
   10. خرید قسطی نقره آنلاین؛ شرایط و اقساط خرید نقره | کاریزما | https://charisma.ir/installment-silver
-تهران (10 results, 31 ms)
+تهران (10 results, 33 ms)
   1. تهران | https://shayanews.com/fa/tags/703/1/%D8%AA%D9%87%D8%B1%D8%A7%D9%86
   2. تهران | https://www.tahlilbazaar.com/service/ProvincialEconomy/Tehran
   3. تهران | https://www.didarnews.ir/fa/tags/19302/1/%D8%AA%D9%87%D8%B1%D8%A7%D9%86
@@ -1140,7 +1140,7 @@ iphone 17 (10 results, 48 ms)
   8. رزرو هتل تهران - تا 88% تخفیف هتل های تهران | علی بابا | https://www.alibaba.ir/hotel/ir-tehran
   9. پلیس تهران | https://www.didarnews.ir/fa/tags/34297/1/%D9%BE%D9%84%DB%8C%D8%B3-%D8%AA%D9%87%D8%B1%D8%A7%D9%86
   10. تهران - مشرق نیوز | https://www.mashreghnews.ir/tag/%D8%AA%D9%87%D8%B1%D8%A7%D9%86
-قیمت طلا امروز چند است (10 results, 144 ms)
+قیمت طلا امروز چند است (10 results, 166 ms)
   1. قیمت دلار، طلا و سکه امروز سه‌شنبه ۲۴ آذر ۱۴۰۵ | دلار بازار آزاد امروز | https://www.eghtesadonline.com/fa/news/2181741/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D8%B7%D9%84%
   2. قیمت طلا و سکه امروز جمعه ۲۰ آذر ۱۴۰۵ / قیمت طلا چند ؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148538-%D9%82%DB
   3. قیمت طلا و سکه امروز چهارشنبه ۱۸ آذر ۱۴۰۵ / قیمت طلا چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148066-%D9%82%DB
@@ -1151,7 +1151,7 @@ iphone 17 (10 results, 48 ms)
   8. قیمت لحظه ای طلا و سکه امروز چند؟ | پنجشنبه 19 آذر | https://bitpin.ir/academy/gold-coin-tether-price-10-dec-2026/
   9. قیمت طلا و سکه امروز جمعه ۲۰ آذر ۱۴۰۵ | طلای دست دوم گرمی چند؟ | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-23/1421811-%D9%82%DB%8C%D9%8
   10. قیمت طلا امروز ۲۰ آذر ۱۴۰۵ چند؟/ طلا ثانیه ای پایین می آید | https://www.alef.ir/news/4050920036.html
-چگونه پاسپورت بگیرم (10 results, 125 ms)
+چگونه پاسپورت بگیرم (10 results, 112 ms)
   1. برای تمدید پاسپورت چه مدارکی لازم است؟ مراحل و هزینه ها | https://bimeh.com/mag/passport-extension/
   2. چرا پاسپورت برای ترجمه رسمی مدارک شما لازم است؟ | وبلاگ ترجمیک | https://tarjomic.com/blog/2019/02/17/%da%86%d8%b1%d8%a7-%d9%be%d8%a7%d8%b3%d9%be%d9%88%d8%b1%d8%aa-%d8%a8%d8%b
   3. گرفتن پاسپورت زیارتی بدون پایان خدمت ۱۴۰۵ - گذرنامه بدون وثیقه - شرایط | https://www.heyvalaw.com/web/articles/view/5930/%DA%AF%D8%B1%D9%81%D8%AA%D9%86-%D9%BE%D8%A7%D8%B3%D9%BE%D9%88%
@@ -1162,7 +1162,7 @@ iphone 17 (10 results, 48 ms)
   8. چگونه صدور و ارسال کارت خودرو را پیگیری کنیم؟ | https://ghabzino.com/blog/payment-way/car-card-inquiry/
   9. ثبت نام صرافی کیف پول من + آموزش تصویری ثبت نام برای اتباع | سنجش بروک | https://sanjeshbroker.com/blog/signup-kifpool-exchange
   10. اجاره خودروی لوکس در دبی | قیمت اجاره ماشین‌های لاکچری دبی | https://www.saadatrent.com/uae/dubai-luxury-car-rental
-بهترین رستوران تهران (10 results, 63 ms)
+بهترین رستوران تهران (10 results, 72 ms)
   1. رستوران غرب تهران کجا بریم؟ معرفی بهترین رستوران در غرب تهران - رستورا | https://orkidehrestaurant.com/blog/%d8%b1%d8%b3%d8%aa%d9%88%d8%b1%d8%a7%d9%86-%d8%ba%d8%b1%d8%a8-%d8%aa%d9%87%
   2. بهترین رستوران با موسیقی زنده تهران | معرفی ۹ رستوران با موسیقی | https://safarmarket.com/blog/attractions/iran/tehran/best-restaurants-live-music-tehran
   3. رستوران مکزیکی در تهران؛ ۸ رستوران در غرب، شمال و شرق تهران | https://takhfifan.com/blog/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d8%b1%d8%b3%d8%aa%d9%88%d8%b1%d8%a7%d9%86-%d9%85%da
@@ -1173,7 +1173,7 @@ iphone 17 (10 results, 48 ms)
   8. رستوران روبل تهران آدرس، عکس ها و شماره ی تلفن رستوران | همگردی | https://hamgardi.com/fa/Restaurant/852-%d8%b1%d8%b3%d8%aa%d9%88%d8%b1%d8%a7%d9%86-%d8%b1%d9%88%d8%a8%d9%84
   9. مشاهده تخفیف های بهترین رستوران ایتالیایی تهران در نت برگ | https://netbarg.com/trend/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B1%D8%B3%D8%AA%D9%88%D8%B1%D8%A7%D9%86-%D8%
   10. کافه رستوران بی بای تهران آدرس، عکس ها و شماره ی تلفن رستوران | همگردی | https://hamgardi.com/fa/Restaurant/740-%da%a9%d8%a7%d9%81%d9%87-%d8%b1%d8%b3%d8%aa%d9%88%d8%b1%d8%a7%d9%86-%d8
-لپ تاب ارزان (10 results, 75 ms)
+لپ تاب ارزان (10 results, 88 ms)
   1. بهترین لپ تاپ های گیمینگ 2025، راهنمای خرید لب تاب گیم - تکنولایف | https://www.technolife.com/blog/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%84%d9%be-%d8%aa%d8%a7%d9%be-%d9%87%d8
   2. قیمت لپ تاپ، خرید لپ تاپ | فالنیک | https://falnic.com/shop/laptops
   3. خرید لپ تاپ ایسر - لیست قیمت روز انواع لپتاپ acer | https://www.technolife.com/category/laptop-equipment/laptop/brand-acer
@@ -1184,7 +1184,7 @@ iphone 17 (10 results, 48 ms)
   8. بهترین مارک لپ تاپ، بررسی و معرفی بهترین برند لپ تاپ [2025🔥] | https://plazadigital.ir/blog/buy-guide/laptop-buying-guide/the-best-laptop-brands/
   9. انواع آگهی‌های خرید، فروش و قیمت لپ تاپ و کامپیوتر | شیپور | https://www.sheypoor.com/s/iran/laptop-computer
   10. بهترین مدل لپ تاپ ورک استیشن - لپ تاپ ورک استیشن HP - ماهان شبکه ایران | https://mahanshabake.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%d8%af%d9%84-%d9%84%d9%be-%d8%aa%d8%a7%d9%
-قمیت خودرو (10 results, 40 ms)
+قمیت خودرو (10 results, 48 ms)
   1. پیش بینی قمیت خودرو های تولید داخل در بازار بر اساس مدل سیستم داینامیک | https://jtd.iranjournals.ir/article_253372.html
   2. آیا آبان ماه 99 نقطه بازگشت افزایش قیمت خودرو است ؟ | http://tikabzar.com/%D8%A2%DB%8C%D8%A7-%D8%A2%D8%A8%D8%A7%D9%86-%D9%85%D8%A7%D9%87-99-%D9%86%D9%82%D8%B7%D9%87
   3. قمیت طلا و سکه امروز پنج شنبه ۱۹ آذر ۱۴۰۵ | https://aftabnews.ir/fa/news/1082750/%D9%82%D9%85%DB%8C%D8%AA-%D8%B7%D9%84%D8%A7-%D9%88-%D8%B3%DA%A9%D9%87-%D8
@@ -1195,7 +1195,7 @@ iphone 17 (10 results, 48 ms)
   8. تاکید قالیباف بر حفاظت از سفره مردم و تنظیم‌گری بازار خودرو | خبرگزاری | https://fa.shafaqna.com/news/2418000/
   9. مسئول کنترل بازار خودرو کیست؟ | https://www.iranjib.ir/shownews/1313/%D9%85%D8%B3%D8%A6%D9%88%D9%84-%DA%A9%D9%86%D8%AA%D8%B1%D9%84-%D8%A8%D8%A
   10. قیمت روز خودرو؛ نوسان در بازار خودرو | سایت خبری اتحادیه خودرو تهران | https://www.uead.ir/%d9%82%db%8c%d9%85%d8%aa-%d8%b1%d9%88%d8%b2-%d8%ae%d9%88%d8%af%d8%b1%d9%88%d8%9b-%d9%86%d9
-استخدم تهران (10 results, 50 ms)
+استخدم تهران (10 results, 55 ms)
   1. تبييض المنطقة التناسلية الأنثوية - کلینیک بین المللی پوست و مو زیبایی  | https://cliniczafaranieh.ir/portfolio/%d8%aa%d8%a8%d9%8a%d9%8a%d8%b6-%d8%a7%d9%84%d9%85%d9%86%d8%b7%d9%82%d8%a
   2. صفحه اصلی - کلینیک بین المللی پوست و مو زیبایی زعفرانیه | https://cliniczafaranieh.ir/
   3. تبييض المنطقة التناسلية الأنثوية - کلینیک پوست مو زیبایی تخصصی تجریش | https://clinictajrish.ir/portfolio/%d8%aa%d8%a8%d9%8a%d9%8a%d8%b6-%d8%a7%d9%84%d9%85%d9%86%d8%b7%d9%82%d8%a9-%
@@ -1206,7 +1206,7 @@ iphone 17 (10 results, 48 ms)
   8. ما سبب انتفاخ العيون؟ - کلینیک تخصصی پوست مو زیبایی فرحزاد | https://clinicfarahzad.ir/%d8%a7%d9%86%d8%aa%d9%81%d8%a7%d8%ae-%d8%a7%d9%84%d8%b9%d9%8a%d9%88%d9%86/
   9. ما هي عملية شد الذراعين؟ - کلینیک تخصصی پوست مو زیبایی فرحزاد | https://clinicfarahzad.ir/%d9%85%d8%a7-%d9%87%d9%8a-%d8%b9%d9%85%d9%84%d9%8a%d8%a9-%d8%b4%d8%af-%d8%a7%d9%84%d
   10. رویارویی بریلویه با دیوبندیه در پنجاب پاکستان (1947- 2015م./1366- 1436 | https://hiq.bou.ac.ir/article_71635.html
-آموزش زبان انگلیسی رایگان (10 results, 78 ms)
+آموزش زبان انگلیسی رایگان (10 results, 90 ms)
   1. اپلیکیشن Englishwithdr.m برای آموزش زبان انگلیسی رایگان ios | https://anardoni.com/ios/app/comvesammanoochehrzadenew
   2. وبینار رایگان “معلمان و هوش مصنوعی: شراکتی نو در آموزش زبان انگلیسی” ب | https://english4all.ir/%d9%88%d8%a8%db%8c%d9%86%d8%a7%d8%b1-%d8%b1%d8%a7%db%8c%da%af%d8%a7%d9%86-%d9%85%d8%b9%
   3. پادکست آموزش زبان انگلیسی؛ معرفی 10 پادکست آموزش زبان - زومیت | https://www.zoomit.ir/podcast/388011-podcasts-for-learning-english/
@@ -1217,7 +1217,7 @@ iphone 17 (10 results, 48 ms)
   8. فیلم آموزش امواج الیوت به زبان اصلی ( انگلیسی ) | آموزش موج شماری الیو | https://chartiran.com/%D9%81%DB%8C%D9%84%D9%85-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A7%D9%85%D9%88%D8%A7%D8%AC-%
   9. دانلود کتاب آموزش زبان رایگان | دانلود فارسی | https://download.ir/topics/book/language/
   10. خرید و دانلود کتاب‌های صوتی زبان انگلیسی + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B5%D9%88%D8%AA%DB%8C-%D8%A7%D9%86%DA%AF%D9%84%DB%8C
-كتاب يادگيري پايتون (10 results, 76 ms)
+كتاب يادگيري پايتون (10 results, 63 ms)
   1. زبان برنامه نویسی پایتون چیست؟ از یادگیری تا درآمد | گیمفا | https://gamefa.com/1059096/%d8%b2%d8%a8%d8%a7%d9%86-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%86%d9%88%db%8c%d8
   2. کتاب یادگیری ماشین به زبان ساده با پایتون اثر لوئیز جی سرانو از نشر دا | https://ketabrah.com/book/109731-%DA%A9%D8%AA%D8%A7%D8%A8-%DB%8C%D8%A7%D8%AF%DA%AF%DB%8C%D8%B1%DB%8C-%D9%85%D8
   3. گنجینه بهترین کتاب های آموزش پایتون فارسی و انگلیسی | https://radmaniran.ir/blog/the-best-python-learning-books/
@@ -1228,7 +1228,7 @@ iphone 17 (10 results, 48 ms)
   8. چگونه کدهای زبان برنامه نویسی پایتون را کامنت کنیم؟ کامنت گذاشتن در پا | https://techtip.ir/%da%a9%d8%a7%d9%85%d9%86%d8%aa-%da%a9%d8%b1%d8%af%d9%86-%da%a9%d8%af-%d9%be%d8%a7%db%8c%d8%
   9. سریعترین راه یادگیری پایتون + 8 نکته افزایش سرعت یادگیری | https://bahalmag.ir/%d8%b3%d8%b1%db%8c%d8%b9%d8%aa%d8%b1%db%8c%d9%86-%d8%b1%d8%a7%d9%87-%db%8c%d8%a7%d8%af%da%
   10. کتاب ماجراجویی با پایتون اثر محمدمهدی قائمی از نشر دانشگاهی کیان | کتا | https://ketabrah.com/book/109722-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%A7%D8%AC%D8%B1%D8%A7%D8%AC%D9%88%DB%8C%DB%
-می شود گوشی قسطی خرید (10 results, 101 ms)
+می شود گوشی قسطی خرید (10 results, 123 ms)
   1. خرید قسطی گوشی، گوشی اقساطی بدون چک و پیش پرداخت | https://gooshishop.com/landing/buynowpaylater
   2. وام خرید گوشی؛ خرید قسطی گوشی بدون پیش پرداخت | https://azkivam.com/category/digital/mobile/
   3. خرید قسطی کدام گوشی به صرفه است؟ - پلازا | https://www.plaza.ir/635184/which-phone-is-more-economical-to-buy-on-installments
@@ -1239,7 +1239,7 @@ iphone 17 (10 results, 48 ms)
   8. معرفی بهترین وب‌سایت‌ها برای خرید گوشی قسطی | https://vatanemrooz.ir/fa/news/422039/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D9%
   9. از کجا طلا بخریم؟ راهنمای خرید مطمئن و خرید طلا قسطی | https://www.alef.ir/news/4050921046.html
   10. 2. اپل برای خریداران قسطی آیفون خط‌ونشان کشید / گوشی در صورت نپرداختن  | https://www.eghtesadonline.com/fa/news/2181066/2-%D8%A7%D9%BE%D9%84-%D8%A8%D8%B1%D8%A7%DB%8C-%D8%AE%D8%B1%DB%8
-خانه اجاره ای در کرج (10 results, 142 ms)
+خانه اجاره ای در کرج (10 results, 161 ms)
   1. اجاره روزانه آپارتمان و خانه مبله در کرج از ۱.۴ میلیون تومان بین ۲۴ وا | https://www.shab.ir/search/city/%DA%A9%D8%B1%D8%AC?apartment=1
   2. اجاره ویلا و سوئیت در کرج | روزانه و ماهانه | میهمان شو | https://www.mihmansho.com/property/alb/karaj
   3. بازار داغ اجاره کانتینر انباری در تهران و کرج | https://www.namehnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-2/741740-%D8%A8%D8%A7%D8%B2%D8%A7%
@@ -1250,7 +1250,7 @@ iphone 17 (10 results, 48 ms)
   8. اجاره انبار در کرج برای کالا و اثاثیه؛ بررسی مزایا و شرایط | اقتصاد گس | https://eghtesadgostar.com/commerce-and-customs/309855/
   9. ویدیو | اجاره‌نشینی در تهران؛ خانه‌ای کوچک با هزینه‌ای بزرگ | https://www.parsnews.com/%D8%A8%D8%AE%D8%B4-%D9%BE%D8%A7%D8%B1%D8%B3-%D9%BE%D9%84%D8%A7%D8%B3-52/703603-%D9%88
   10. شب | اجاره ویلا در شمال، رزرو سوئیت و اقامتگاه در سراسر ایران | https://www.shab.ir/
-دکتر خوب برای کمر درد (10 results, 107 ms)
+دکتر خوب برای کمر درد (10 results, 125 ms)
   1. این علائم کمر درد را جدی بگیرید | https://www.khabarfoori.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-11/3116722-%D
   2. بهترین دکتر و متخصص کمر درد در تهران + رزرو نوبت اینترنتی | https://www.darmankade.com/d/Tehran/back-pain/
   3. آیا مشکلات روده باعث کمر درد می شوند؟ - دکتر سعید نجاری | https://hivalaser.com/blog/bowel-problems-back-pain/
@@ -1261,7 +1261,7 @@ iphone 17 (10 results, 48 ms)
   8. دکتر متخصص طب تسکینی و درد، بهترین پزشکان طب تسکینی و درد | پذیرش24 | https://www.paziresh24.com/s/ir/palliative-care/
   9. لیست دکتر دیسک کمر ؛ نوبت آنلاین متخصص دیسک کمر | روبرا | https://roobera.com/fields/disease/lumbar-disc/
   10. بهترین روش برای باریک کردن کمر - دکتر جان آمل | https://clinicamol.ir/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%b1%d9%88%d8%b4-%d8%a8%d8%b1%d8%a7%db%8c-%d8%a8%
-فرق دیابت نوع ۱ و ۲ (10 results, 183 ms)
+فرق دیابت نوع ۱ و ۲ (10 results, 218 ms)
   1. فرق دیابت نوع یک و دو + جدول مقایسه تفاوت دیابت نوع 1 و 2 | https://kermany.com/%d8%aa%d9%81%d8%a7%d9%88%d8%aa-%d8%a8%db%8c%d9%86-%d8%af%db%8c%d8%a7%d8%a8%d8%aa-%d9%86%d9
   2. آکاربوز چیست و چه فرقی با دیگر داروهای دیابت نوع ۲ دارد؟ – مجله سلامت  | https://doctoreto.com/blog/acarbose/
   3. آشنایی با انواع دیابت ( دیابت نوع 1، دیابت نوع 2) - دکترنکست | https://drnext.ir/blog/diabetes/
@@ -1272,7 +1272,7 @@ iphone 17 (10 results, 48 ms)
   8. فرق سه نوع کینوا با یکدیگر - ویتامین ها - اسید فولیک - فیبر - بافت - ر | https://oab.ir/blog/difference-between-three-types-of-quinoa/
   9. وضعیت دیابت در ایران؛ آمار، دلایل و راه‌های پیشگیری | https://oab.ir/blog/diabetes-in-iran/
   10. دیابت شیرین یا دیابت ملیتوس چیست؟ علائم، انواع، علت و درمان | https://roobera.com/mag/diabetes-mellitus/
-iran news (10 results, 36 ms)
+iran news (10 results, 42 ms)
   1. Iran News | Qom news | https://www.qomnews.ir/en/Iran_news
   2. جار » IRAN NEWS | https://www.jaaar.com/kiosk/archives/iran-news
   3. قالب خبری ایران نیوز | قالب مجله ای Iran news | https://www.zhaket.com/web/irannews-wordpress-theme
@@ -1283,7 +1283,7 @@ iran news (10 results, 36 ms)
   8. Latest news on Iran | Cointelegraph | https://cointelegraph.com/tags/iran
   9. War With Iran | Fox News | https://www.foxnews.com/category/politics/defense/wars/war-with-iran
   10. Arya News Agency - Iraq closes Kurdistan border crossings with Iran | https://www.aryanews.com/en/News/120261211233531715/raq-closes-urdistan-border-crossings-with-ran
-digikala (10 results, 30 ms)
+digikala (10 results, 40 ms)
   1. معرفی و دانلود برنامه دیجی کالا (Digikala) - خرید آنلاین! - موبایل کمک | https://mobilekomak.com/howto/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d8%af%db%8c
   2. ورود به سایت دیجی کالا digikala.com, فروشگاه اینترنتی دیجیکالا | https://khabarpu.com/s/www.digikala.com.htm
   3. دانلود دیجی کالا 3.2.4 فروشگاه DigiKala برای اندروید | https://soft98.ir/android/app-persian/14017-%D8%AF%DB%8C%D8%AC%DB%8C-%DA%A9%D8%A7%D9%84%D8%A7.html
@@ -1294,7 +1294,7 @@ digikala (10 results, 30 ms)
   8. دانلود Digikala 2.4.60 برنامه فروشگاه اینترنتی دیجی کالا اندروید | https://www.gfxwiki.com/digikala/
   9. دانلود و نصب آخرین نسخه نرم افزار فروشگاه دیجی کالا Digikala 3.1.1 برا | https://www.p30afzar.com/digikala/
   10. دانلود اپلیکیشن دیجی کالا (Digikala)؛ نصب آخرین بروزرسانی | بازار | https://cafebazaar.ir/app/com.digikala
-aparat (10 results, 33 ms)
+aparat (10 results, 31 ms)
   1. معرفی و دانلود برنامه آپارات (Aparat) -اشتراک گذاری ویدیو - موبایل کمک | https://mobilekomak.com/howto/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d8%a2%d9%be
   2. Aparat.com – سایت های برتر | https://www.converse--shoes.com/aparat-com/
   3. Download Aparat App for Android | Bazaar | https://cafebazaar.ir/app/com.aparat?l=en
@@ -1305,7 +1305,7 @@ aparat (10 results, 33 ms)
   8. بایگانی‌ها Aparat 2 دانلود اندروید - دانلود بازی اندروید | http://www.yeezy-supply.com/tag/aparat-2-%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%d8%a7%d9%86%d8%af%d8%b1%d9%88%d
   9. دانلود مستقیم آخرین نسخه برنامه Aparat 4.1.7 – نرم افزار آپارات برای ا | https://wblogs.ir/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%d9%85%d8%b3%d8%aa%d9%82%db%8c%d9%85-%d8%a2%d8%ae%d8%b1
   10. آپارات شورتس | Aparat shorts برای آیفون - اپ استور ایرانی سیبجو | https://sibjo.ir/app/aparatshorts/
-samsung a56 (10 results, 38 ms)
+samsung a56 (10 results, 46 ms)
   1. Samsung Galaxy A56 5G | Specs & Colours | Samsung Africa | https://www.samsung.com/africa_en/smartphones/galaxy-a/galaxy-a56-5g-awesome-light-gray-128gb-sm-a566bzavafb/
   2. Samsung Galaxy A56, A36 & A26 5G – Free Gifts with Purchase | Nigeria  | https://www.samsung.com/africa_en/offer/nigeria-buy-and-get-aseries-promo-2025/terms/
   3. محافظ صفحه نمایش موبایل میتوبل مدل Samsung Galaxy S24 FE-A56-A36 | https://lipak.com/categories/glass-and-frame/lp-samsung-galaxy-s24-fe-a56-a36-mietubl-glass-screen-protector/
@@ -1316,7 +1316,7 @@ samsung a56 (10 results, 38 ms)
   8. گوشی موبایل سامسونگ گوشی موبايل سامسونگ Galaxy A56 5G ظرفیت 128 گیگابا | https://meghdadit.com/product/135901/samsung-galaxy-a56-5g-128-8gb-vietnam/
   9. مقایسه گلکسی A36 با گلکسی A56 - پلازا دیجیتال | https://plazadigital.ir/blog/comparison/mobile-comparison/compare-galaxy-a36-and-galaxy-a56/
   10. تعویض باتری سامسونگ A56 | https://smart-service.ir/samsung-a56-battery-replacement
-۲۰۶ (10 results, 23 ms)
+۲۰۶ (10 results, 28 ms)
   1. پژو 206، مشخصات پژو 206 و بررسی تخصصی – همراه مکانیک | https://www.hamrah-mechanic.com/carreview/irankhodro/peugeot206/
   2. پژو 206 صندوقدار، مشخصات پژو 206 صندوقدار و بررسی تخصصی – همراه مکانیک | https://www.hamrah-mechanic.com/carreview/irankhodro/peugeot206sedan/
   3. پژو 206 - جدیدترین و آخرین اخبار پژو 206 | شهر خبر | https://www.shahrekhabar.com/tag/%D9%BE%DA%98%D9%88-206
@@ -1327,7 +1327,7 @@ samsung a56 (10 results, 38 ms)
   8. فیلم / ۲۰۶، مرسدس بنز را سوسک کرد | https://www.titrekootah.ir/fa/news/37807/%D9%81%DB%8C%D9%84%D9%85-%DB%B2%DB%B0%DB%B6-%D9%85%D8%B1%D8%B3%D8%AF%
   9. تعقیب دو ۲۰۶ تقویت شده توسط پلیس + فیلم | https://www.titrekootah.ir/fa/news/39796/%D8%AA%D8%B9%D9%82%DB%8C%D8%A8-%D8%AF%D9%88-%DB%B2%DB%B0%DB%B6-%D8%AA
   10. انواع پژو 206 صندوقدار - پدال | https://www.pedal.ir/ikco/293-%D8%A7%D9%86%D9%88%D8%A7%D8%B9-%D9%BE%DA%98%D9%88-206-%D8%B5%D9%86%D8%AF%D9%88%D
-دلار (10 results, 34 ms)
+دلار (10 results, 37 ms)
   1. دلار | https://shayanews.com/fa/tags/252/1/%D8%AF%D9%84%D8%A7%D8%B1
   2. دلار | https://www.didarnews.ir/fa/tags/1249/1/%D8%AF%D9%84%D8%A7%D8%B1
   3. دلار | https://www.shia-news.com/fa/tags/600/1/%D8%AF%D9%84%D8%A7%D8%B1
@@ -1338,7 +1338,7 @@ samsung a56 (10 results, 38 ms)
   8. قیمت دلار | https://eghtesaad24.ir/fa/tags/412/1/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1
   9. قیمت دلار | https://www.rouydad24.ir/fa/tags/28848/1/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1
   10. قیمت دلار | شبکه اطلاع‌ رسانی طلا و ارز | https://www.tgju.org/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1
-یلدا (10 results, 29 ms)
+یلدا (10 results, 36 ms)
   1. یلدا | https://www.shia-news.com/fa/tags/57538/1/%DB%8C%D9%84%D8%AF%D8%A7
   2. شب یلدا | https://shayanews.com/fa/tags/573/1/%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7
   3. متن تبریک شب یلدا | https://www.beytoote.com/fun/visual/text-happy3-yalda.html
@@ -1349,7 +1349,7 @@ samsung a56 (10 results, 38 ms)
   8. شب یلدا یعنی چه؟ (معنی یلدا و میوه‌های شب یلدا) - چطور | https://www.chetor.com/332023-%d8%b4%d8%a8-%db%8c%d9%84%d8%af%d8%a7-%db%8c%d8%b9%d9%86%db%8c-%da%86%d9%87/
   9. آجیل شب یلدا | https://www.didarnews.ir/fa/tags/29366/1/%D8%A2%D8%AC%DB%8C%D9%84-%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7
   10. جشنواره یلدا - قدس آنلاین | https://www.qudsonline.ir/tag/%D8%AC%D8%B4%D9%86%D9%88%D8%A7%D8%B1%D9%87+%DB%8C%D9%84%D8%AF%D8%A7
-سامانه ثنا (10 results, 88 ms)
+سامانه ثنا (10 results, 49 ms)
   1. ورود به سایت ثنا قوه قضائیه sana.adliran.ir, ثبت نام سامانه ثنا | https://khabarpu.com/s/www.sana.adliran.ir.htm
   2. وکیل سامانه ثنا: لیست بهترین وکلای سامانه ثنا آنلاین و تلفنی | بنیاد و | https://www.bonyadvokala.com/lawyers/%D9%88%DA%A9%DB%8C%D9%84-%D8%B3%D8%A7%D9%85%D8%A7%D9%86%D9%87-%D8%AB%D9%8
   3. ورود به سامانه ثنا بدون دریافت پیامک با استفاده از رمزساز | https://shenasname.ir/news/85332-%d9%88%d8%b1%d9%88%d8%af-%d8%a8%d9%87-%d8%b3%d8%a7%d9%85%d8%a7%d9%86%d9%87-%d
@@ -1360,7 +1360,7 @@ samsung a56 (10 results, 38 ms)
   8. اتصال آرای کمیسیون ماده 100 به سامانه ثنا | مجله گولت | https://golet.ir/%d8%a7%d8%aa%d8%b5%d8%a7%d9%84-%d8%a2%d8%b1%d8%a7%db%8c-%da%a9%d9%85%db%8c%d8%b3%db%8c%d9%88%
   9. امکان تعیین رمز شخصی توسط کاربران به سامانه ثنا اضافه شد | https://khouznews.ir/fa/news/340240/%D8%A7%D9%85%DA%A9%D8%A7%D9%86-%D8%AA%D8%B9%DB%8C%DB%8C%D9%86-%D8%B1%D9%85
   10. آموزش ثبت نام سامانه ثنا و مشاهده ابلاغیه‌های قضایی | https://gooyatech.com/eblaghiyeh-ghazei-samaneh-sana/
-کارت ملی هوشمند (10 results, 66 ms)
+کارت ملی هوشمند (10 results, 76 ms)
   1. ورود به سایت کارت ملی هوشمند ncr.ir + راهنما و اخبار کارت ملی | https://khabarpu.com/s/www.ncr.ir.htm
   2. آخرین مهلت اعلام شده برای ثبت نام کارت ملی هوشمند | https://myalamto.ir/%d9%85%d9%87%d9%84%d8%aa-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%da%a9%d8%a7%d8%b1%d8%aa-%d
   3. بال‌های نامتوازن کارت ملی هوشمند - پیوست | https://peivast.com/p/14212
@@ -1371,7 +1371,7 @@ samsung a56 (10 results, 38 ms)
   8. پیگیری کارت ملی هوشمند با کد ملی و کد رهگیری - مشرق نیوز | https://www.mashreghnews.ir/news/1857912/%D9%BE%DB%8C%DA%AF%DB%8C%D8%B1%DB%8C-%DA%A9%D8%A7%D8%B1%D8%AA-%D9%85%
   9. رشد 347 درصدی صدور کارت ملی هوشمند در تنکابن – خبرگذاری خوزستان | https://sabzikala96.ir/%d8%b1%d8%b4%d8%af-347-%d8%af%d8%b1%d8%b5%d8%af%db%8c-%d8%b5%d8%af%d9%88%d8%b1-%da%a9%d
   10. كارت ملی هوشمند چیست و چگونه می توان آن را دریافت کرد؟ | https://manicard.com/national-smart-card/
-یارانه (10 results, 30 ms)
+یارانه (10 results, 36 ms)
   1. یارانه | https://shayanews.com/fa/tags/293/1/%DB%8C%D8%A7%D8%B1%D8%A7%D9%86%D9%87
   2. ورود به سایت هدفمندی یارانه hadafmandi.ir+راهنما +اخبار یارانه و کالاب | https://khabarpu.com/s/www.hadafmandi.ir.htm
   3. ورود به سایت یارانه 10 yaraneh10.mcls.gov.ir, سایت اعتراض یارانه | https://khabarpu.com/s/www.yaraneh10.mcls.gov.ir.htm
@@ -1382,7 +1382,7 @@ samsung a56 (10 results, 38 ms)
   8. یارانه نقدی | https://www.namehnews.com/tags/%DB%8C%D8%A7%D8%B1%D8%A7%D9%86%D9%87_%D9%86%D9%82%D8%AF%DB%8C
   9. واریز یارانه تشویقی 1 میلیون و 860 تومانی بحساب یارانه بگیران | با کد  | https://www.namehnews.com/%D8%A8%D8%AE%D8%B4-%DA%AF%D9%88%DA%AF%D9%84-%D9%86%DB%8C%D9%88%D8%B2-66/741375-%D9%8
   10. زمان واریز یارانه آبان ماه 92 | https://www.iranjib.ir/shownews/1869/%D8%B2%D9%85%D8%A7%D9%86-%D9%88%D8%A7%D8%B1%DB%8C%D8%B2-%DB%8C%D8%A7%D8%B
-سجام (10 results, 38 ms)
+سجام (10 results, 44 ms)
   1. سجام چیست؟ سامانه سجام بورس چیست؟ آموزش کامل ثبت نام در سجام | https://chartiran.com/sejam/
   2. ثبت نام در سجام | 8 اطلاعات کاربردی درباره سجام | https://midassarmaye.com/%d8%b3%d8%a7%d9%85%d8%a7%d9%86%d9%87-%d8%b3%d8%ac%d8%a7%d9%85-%d9%88-%da%a9%d8%a7%d8%
   3. ورود به سایت سجام بورس sejam.ir +راهنما سامانه سجام کد بورسی | https://khabarpu.com/s/www.sejam.ir.htm
@@ -1393,7 +1393,7 @@ samsung a56 (10 results, 38 ms)
   8. ثبت نام سجام | ثبت نام سجام غیر حضوری - احراز هویت | https://www.samanehha.com/web/4173/%D8%AB%D8%A8%D8%AA-%D9%86%D8%A7%D9%85-%D8%B3%D8%AC%D8%A7%D9%85
   9. سجام | آموزش مفید | https://learning.emofid.com/encyclopedia/%d8%b3%d8%ac%d8%a7%d9%85/
   10. سامانه سجام چیست و نحوه ثبت نام در سجام چگونه است؟ | کیان دیجیتال | https://kiandigital.com/blog/%D8%B3%D8%A7%D9%85%D8%A7%D9%86%D9%87-%D8%B3%D8%AC%D8%A7%D9%85
-همتا (10 results, 35 ms)
+همتا (10 results, 43 ms)
   1. ورود به سایت همتا hamta.ntsw.ir +راهنما رجیستری سامانه همتا | https://khabarpu.com/s/www.hamta.ntsw.ir.htm
   2. مفهوم شبکه‌ی همتا به همتا (Peer to Peer) در ارزهای دیجیتال - انفجاریا | https://enfejaria.com/%d9%85%d9%81%d9%87%d9%88%d9%85-%d8%b4%d8%a8%da%a9%d9%87%db%8c-%d9%87%d9%85%d8%aa%d8%a7-%
   3. ورود به سایت آموزش همتا hamtainfo.ntsw.ir, راهنمای رجیستری همتا | https://khabarpu.com/s/www.hamtainfo.ntsw.ir.htm
@@ -1404,7 +1404,7 @@ samsung a56 (10 results, 38 ms)
   8. دانلود همتا (طرح ثبت تلفن همراه) | اناردونی | https://anardoni.com/ios/app/combehnamhamta
   9. همتا- سامانه رجیستری گوشی‌های هوشمند | Hamta | https://hamyab24.ir/blog/hamta-system-phone-registry-tutorial/
   10. P2P در ال بانک | راهنمای معاملات همتا به همتا در Lbank | https://l-learn.com/p2p-transactions-lbank/
-بلیط (10 results, 30 ms)
+بلیط (10 results, 36 ms)
   1. بلیط هواپیما کیش، بلیط چارتر کیش، بلیط ارزان کیش | علی بابا | https://www.alibaba.ir/flights-to-kish
   2. بلیط قطار | خرید بلیط قطار | https://safarmarket.com/trains
   3. بلیط هواپیما - خرید بلیط هواپیما | علی‌بابا | https://www.alibaba.ir/
@@ -1415,7 +1415,7 @@ samsung a56 (10 results, 38 ms)
   8. بلیط کیش (بلیط هواپیما کیش) با ارزانترین قیمت | https://safarmarket.com/flights/kish
   9. بلیط کیش - ارزان ترین قیمت بلیط هواپیما کیش |تریپ | https://www.trip.ir/flight/kish
   10. بلیط کشتی | مستر بلیط سامانه خرید اینترنتی بلیط کشتی | https://mrbilit.com/ship-ticket
-آب و هوای رشت فردا (10 results, 123 ms)
+آب و هوای رشت فردا (10 results, 119 ms)
   1. آب و هوای رشت امروز و فردا | هواشهر | https://havashahr.ir/weather/gilan/rasht/
   2. وضعیت هوای فردای رشت، گیلان، ۲۵ آذر ۱۴۰۵ | هواشهر | https://havashahr.ir/weather/gilan/rasht/tomorrow/
   3. آب و هوا | https://irdc.ir/fa/weather
@@ -1426,7 +1426,7 @@ samsung a56 (10 results, 38 ms)
   8. آب و هوا | https://shayanews.com/fa/weather
   9. آب و هوا | https://kayhan.ir/fa/weather
   10. آب و هوا | https://iqna.ir/fa/weather
-نتیجه بازی امشب (10 results, 161 ms)
+نتیجه بازی امشب (10 results, 90 ms)
   1. ساعت بازی امشب بارسلونا و مالاگا؛ در آستانه رکورد ۱۳۴ ساله | https://namnak.com/barcelona-malaga-match-historic-record.p126426
   2. ریال مادرید و اوساسونا امشب - ایمنا | https://www.imna.ir/tag/%D8%B1%DB%8C%D8%A7%D9%84+%D9%85%D8%A7%D8%AF%D8%B1%DB%8C%D8%AF+%D9%88+%D8%A7%D9%88%D8%B
   3. ویدیو| تمام گل‌های بازی بارسلونا - منچسترسیتی به بهانه تقابل امشب/ به  | https://www.khabarvarzeshi.com/news/565997/%D9%88%DB%8C%D8%AF%DB%8C%D9%88-%D8%AA%D9%85%D8%A7%D9%85-%DA%AF%D9%8
@@ -1437,7 +1437,7 @@ samsung a56 (10 results, 38 ms)
   8. نتیجه بازی ناپولی مقابل میلان 1-1 - سری آ ایتالیا - 22 آذر 1405 | خلاص | https://www.varzesh3.ir/football/match/476405/%D8%A8%D8%A7%D8%B2%DB%8C-%D9%86%D8%A7%D9%BE%D9%88%D9%84%DB%8C-%D
   9. ویدیو| تساوی جذاب ۴-۴ چلسی و منچسترسیتی/ به بهانه تقابل امشب دو تیم -  | https://www.khabarvarzeshi.com/news/566349/%D9%88%DB%8C%D8%AF%DB%8C%D9%88-%D8%AA%D8%B3%D8%A7%D9%88%DB%8C-%D8%A
   10. نتیجه‌ی بازی ایران و چین و همکاری بی‌نظیر تیم ملی ایران در جام ملت‌های | https://dinu.ir/%d8%a8%d8%a7%d8%b2%db%8c-%d8%a7%db%8c%d8%b1%d8%a7%d9%86-%d9%88-%da%86%db%8c%d9%86-%d8%af%d8%b1
-فیلم خوب معرفی کن (10 results, 212 ms)
+فیلم خوب معرفی کن (10 results, 155 ms)
   1. معرفی و بررسی فیلم زیبا صدایم کن | پلازا | https://www.plaza.ir/621261/call-me-ziba-plot-cast-review
   2. معرفی فیلم | https://www.rouydad24.ir/fa/tags/52393/1/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-%D9%81%DB%8C%D9%84%D9%85
   3. بهترین فیلم‌های حال خوب کن برای مقابله با افسردگی | https://zoomlife.ir/culture/2491-feel-good-movie-to-treat-depression.html
