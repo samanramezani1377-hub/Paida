@@ -245,7 +245,9 @@ def main() -> int:
         """, (THRESHOLD,))
         for row in cursor:
             try:
-                body = decoder.decompress(row["text_z"]).decode("utf-8", errors="replace")
+                import io
+                with decoder.stream_reader(io.BytesIO(row["text_z"])) as reader:
+                    body = reader.read().decode("utf-8", errors="replace")
             except Exception:
                 body = ""
             reason, recomputed = explain_score(row["host"], row["title"], body, row["spam"])
