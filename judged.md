@@ -1,20 +1,21 @@
 ## Summary
 
 ```
-relevant in top 5 464/471, first result relevant 432/471, share of top 5 relevant 0.86, MRR 0.946
-time-sensitive queries 137; first result: current-year evidence 82, older-year evidence 11, undated 44, no result 0
+relevant in top 5 464/471, first result relevant 431/471, share of top 5 relevant 0.86, MRR 0.944
+time-sensitive queries 137; first result: current-year evidence 83, older-year evidence 12, undated 42, no result 0
+spam domains in top 5: 0
 economy: relevant in top 5 45/46, first result relevant 42/46, share of top 5 relevant 0.90, MRR 0.946
 shopping: relevant in top 5 43/44, first result relevant 35/44, share of top 5 relevant 0.75, MRR 0.871
 cars: relevant in top 5 31/33, first result relevant 28/33, share of top 5 relevant 0.76, MRR 0.881
 jobs: relevant in top 5 32/32, first result relevant 30/32, share of top 5 relevant 0.83, MRR 0.969
 programming and courses: relevant in top 5 41/42, first result relevant 40/42, share of top 5 relevant 0.83, MRR 0.958
-health: relevant in top 5 43/43, first result relevant 42/43, share of top 5 relevant 0.94, MRR 0.988
+health: relevant in top 5 43/43, first result relevant 42/43, share of top 5 relevant 0.95, MRR 0.988
 books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.93, MRR 0.969
-video: relevant in top 5 20/20, first result relevant 18/20, share of top 5 relevant 0.75, MRR 0.950
+video: relevant in top 5 20/20, first result relevant 18/20, share of top 5 relevant 0.74, MRR 0.950
 travel: relevant in top 5 34/35, first result relevant 34/35, share of top 5 relevant 0.92, MRR 0.971
 sport: relevant in top 5 28/29, first result relevant 27/29, share of top 5 relevant 0.90, MRR 0.948
 education: relevant in top 5 25/25, first result relevant 22/25, share of top 5 relevant 0.82, MRR 0.923
-daily life: relevant in top 5 36/36, first result relevant 36/36, share of top 5 relevant 0.92, MRR 1.000
+daily life: relevant in top 5 36/36, first result relevant 35/36, share of top 5 relevant 0.91, MRR 0.979
 technology: relevant in top 5 28/28, first result relevant 25/28, share of top 5 relevant 0.87, MRR 0.935
 news: relevant in top 5 29/29, first result relevant 26/29, share of top 5 relevant 0.92, MRR 0.948
 services: relevant in top 5 5/5, first result relevant 4/5, share of top 5 relevant 0.88, MRR 0.867
@@ -23,19 +24,19 @@ freshness shopping: current 15, old 0, undated 9, no_result 0
 freshness cars: current 12, old 2, undated 4, no_result 0
 freshness video: current 3, old 0, undated 1, no_result 0
 freshness sport: current 1, old 1, undated 7, no_result 0
-freshness education: current 9, old 4, undated 5, no_result 0
+freshness education: current 10, old 5, undated 3, no_result 0
 freshness technology: current 1, old 2, undated 3, no_result 0
 freshness news: current 9, old 1, undated 8, no_result 0
-same queries now: relevant in top 5 464/471, first result relevant 432/471, share of top 5 relevant 0.86, MRR 0.946
-before: relevant in top 5 465/471, first result relevant 424/471, share of top 5 relevant 0.84, MRR 0.937
-lost: قیمت نیسان آبی; خرید ماشین دست دوم ارزان; نتایج فوتبال دیشب
-gained: کارآموزی برنامه نویسی; نمونه سوال امتحان نهایی
+same queries now: relevant in top 5 464/471, first result relevant 431/471, share of top 5 relevant 0.86, MRR 0.944
+before: relevant in top 5 464/471, first result relevant 432/471, share of top 5 relevant 0.86, MRR 0.946
+lost: none
+gained: none
 ```
 
 ## Freshness audit (explicit or inferred Jalali date evidence)
 
 ```
-time-sensitive queries 137; first result: current-year evidence 82, older-year evidence 11, undated 44, no result 0
+time-sensitive queries 137; first result: current-year evidence 83, older-year evidence 12, undated 42, no result 0
 top five contain at least one current-year date: 129/137
 undated: قیمت بیت کوین | year=- source=- | خرید بیت کوین | فروش بیت کوین | قیمت بیت کوین | نمودار بیت کوین
 undated: شاخص بورس امروز | year=- source=- | شاخص بورس امروز از ۱۰ میلیون واحد عبور کرد - ایمنا
@@ -47,7 +48,7 @@ undated: نتایج لیگ برتر | year=- source=- | نتایج لیگ برت
 undated: جدول لیگ برتر فوتبال | year=- source=- | یک ابزار - جدول لیگ برتر فوتبال ایران و جهان
 undated: اخبار تیم ملی والیبال | year=- source=- | انتخابی دور از هیاهو؛ وقتی فدراسیون والیبال اجازه نداد نیمکت تیم ملی به میدان دلالی تبدیل شود - پارس
 undated: اخبار کشتی | year=- source=- | آخرین اخبار - کشتی آزاد
-undated: ثبت نام کنکور | year=- source=- | تاریخ ثبت نام کنکور 98
+old: ثبت نام کنکور | year=1404 source=title | نحوه ثبت نام کنکور ۱۴۰۴| آموزش قدم به قدم ثبت نام کنکور ۱۴۰۴ - چطور
 old: انتخاب رشته دانشگاه | year=1400 source=excerpt | انتخاب رشته کنکور آزاد | سیر تا پیاز انتخاب رشته دانشگاه آزاد | موسسه موفقیت
 old: منابع کنکور تجربی | year=1398 source=excerpt | منابع کنکور تجربی چیست؟ - آموزشگاه موفقیت 🔵
 undated: اخبار هوش مصنوعی | year=- source=- | آخرین اخبار هوش مصنوعی, معرفی, آموزش و پرامپت هوش مصنوعی
@@ -88,7 +89,6 @@ undated: نتایج فوتبال دیشب | year=- source=- | اخبار فوت�
 old: ثبت نام مدارس | year=1401 source=title | ثبت نام مدارس تیز هوشان 1401
 undated: نتایج ارشد | year=- source=- | تغییر زمان اعلام نتایج دانشگاه شاهد آزمون ارشد علوم پزشکی
 undated: ثبت نام فنی و حرفه ای | year=- source=- | ورود به سایت پورتال فنی حرفه ای portaltvto.com +راهنما ثبت نام
-undated: آزمون نظام مهندسی | year=- source=- | تاریخ آزمون نظام مهندسی بهمن 97
 old: پردازنده جدید | year=1393 source=excerpt | پردازنده های جدید اینتل آمدند (مشخصات کامل+ قیمت) - سخت افزار مگ
 undated: اخبار سلامت | year=- source=- | آخرین اخبار - سلامت
 undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ - جدیدترین و آخرین اخبار انتخاب ترامپ | شهر خبر
@@ -421,11 +421,11 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 نشانه های کمبود ویتامین دی چه هستند؟ - روزیاتو | https://rooziato.com/201627803/%d9%86%d8%b4%d8%a7%d9%86%d9%87-%d9%87%d8%a7%db%8c-%da%a9%d9%85%d8%a8%d9%88%d8%a
   0.98 کمبود ویتامین دی و راه‌های جبران آن | https://www.actoverco.com/%da%a9%d9%85%d8%a8%d9%88%d8%af-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%af%db%
 درمان گوش درد
-  0.97 درمان گوش درد با سیر - دانلود فیلم سریال جدید | https://cymbaltarx.com/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%da%af%d9%88%d8%b4-%d8%af%d8%b1%d8%af-%d8%a8%d8%a7-%d8%b
   0.96 راه های درمان گوش درد و بررسی علل ایجاد گوش درد | https://arga-mag.com/13229/%da%af%d9%88%d8%b4-%d8%af%d8%b1%d8%af
   0.97 درمان گوش درد با گلاب ، سریع ترین راه درمان گوش درد | درس هاب | https://darshub.ir/fa/2847/treatment-of-earache-with-rose-water/
   0.97 درمان گوش درد با سیر – می سی نو | گردشگری آنلاین | https://www.niceanma.com/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%da%af%d9%88%d8%b4-%d8%af%d8%b1%d8%af-%d8%a8%d8%a7-%d8
   0.91 درمان گوش درد با پیاز – می سی نو | گردشگری آنلاین | https://www.niceanma.com/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%da%af%d9%88%d8%b4-%d8%af%d8%b1%d8%af-%d8%a8%d8%a7-%d9
+  0.95 درمان گوش درد با پیاز – سایبرمسلم | ارائه خدمات امنیتی در ایران | https://lopid24.com/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%da%af%d9%88%d8%b4-%d8%af%d8%b1%d8%af-%d8%a8%d8%a7-%d9%be%d
 مشاوره پزشکی آنلاین
   0.99 مشاوره پزشکی آنلاین | دکتر آنلاین همراه با ویزیت آنلاین | مشاوره با پز | https://doctoreto.com/doctors/telehealth
   0.87 مشاوره با دکتر آنلاین چشم پزشکی آنلاین، پزشک متخصص آنلاین چشم پزشکی جه | https://www.paziresh24.com/s/ir/ophthalmology/?turn_type=consult
@@ -472,8 +472,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.51 سریال قانون - Umthetho 2026 | https://myket.ir/video/v-A49BNXNQT1/umthetho
   0.11 معرفی و دانلود بهترین سریال های ایرانی در سال 1404 | https://uupload.ir/mag/%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B3%D8%B1%
   0.11 کانال سریالها - مرجع سریال - نماشا | https://www.namasha.com/3rialha
-  0.02 دانلود فیلم سریال جدید - صفحه 29 از 1030 - ام بی فیلم | https://cymbaltarx.com/page/29/
-  0.01 دانلود فیلم سریال جدید - صفحه 20 از 1030 - ام بی فیلم | http://cymbaltarx.com/page/20/
+  0.05 دانلود زیرنویس فیلم و سریال | 98 زیرنویس | زیرنویس فارسی | https://98subtitles.com/page/5/
+  0.04 نگاهی به سریال های پلیسی ایرانی از گذشته تا کنون | پلازا | https://www.plaza.ir/263848/best-iranian-police-tv-series
 انیمیشن دوبله فارسی
   0.99 انیمیشن دوبله فارسی | مایکت | https://myket.ir/video/animation/persian-dub
   0.97 دانلود انیمیشن دوبله فارسی Capture the Flag 2015 – باران فیلم | https://downloadvision.ir/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%d8%a7%d9%86%db%8c%d9%85%db%8c%d8%b4%d9%86-%d8%
@@ -565,11 +565,11 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 آخرین اخبار کشتی | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%B4%D8%AA%DB%8C-68
   0.60 اسطوره کشتی روسیه در خانه کشتی ایران(عکس) | ورزش سه | https://www.varzesh3.ir/news/2451723/%D8%A7%D8%B3%D8%B7%D9%88%D8%B1%D9%87-%DA%A9%D8%B4%D8%AA%DB%8C-%D8%B1%D9%8
 ثبت نام کنکور
-  0.98 تاریخ ثبت نام کنکور 98 | http://comprarbaclofensinreceta.com/45856/tarikh-sabte-nam-konkoor-98/
   0.96 نحوه ثبت نام کنکور ۱۴۰۴| آموزش قدم به قدم ثبت نام کنکور ۱۴۰۴ - چطور | https://www.chetor.com/321308-%d9%86%d8%ad%d9%88%d9%87-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%da%a9%d9%86%da%a
   0.96 2 مرحله‌ای شدن ثبت‌نام کنکور 91 | https://www.seratnews.com/fa/news/38931/2-%D9%85%D8%B1%D8%AD%D9%84%D9%87%E2%80%8C%D8%A7%DB%8C-%D8%B4%D8%AF%D9%
   0.97 زمان ثبت نام کنکور سال 97 از اول بهمن شروع می شود | https://10omiha.ir/%d8%b2%d9%85%d8%a7%d9%86-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%da%a9%d9%86%da%a9%d9%88%d8%
   0.87 زمان پایان مهلت ثبت نام کنکور فراگیر | https://www.seratnews.com/fa/news/39615/%D8%B2%D9%85%D8%A7%D9%86-%D9%BE%D8%A7%DB%8C%D8%A7%D9%86-%D9%85%D9%87%D
+  1.00 آغاز ثبت نام کنکور از صبح شنبه | وبنا | https://webna.ir/3780/%d8%a2%d8%ba%d8%a7%d8%b2-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%da%a9%d9%86%da%a9%d9%88%
 نتایج کنکور سراسری
   0.71 کنکور سراسری ۱۴۰۵ | https://aftabnews.ir/fa/tags/252889/1/%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%B3%D8%B1%D8%A7%D8%B3%D8%B1%DB%8C-1405
   0.83 نتایج کنکور - جدیدترین و آخرین اخبار نتایج کنکور | شهر خبر | https://www.shahrekhabar.com/tag/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%DA%A9%D9%86%DA%A9%D9%88%D8%B1
@@ -619,11 +619,11 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.81 نکات طرز پخت و تهیه سالاد ماکارونی مرغ ساده و شیک | https://namnak.com/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF-%D9%85%D8%A7%DA%A9%D8%A7%D8%B1%D9%88%D9%86%DB%8C-%D9%85%D8%B
   1.00 طرز تهیه ماکارونی ساده مرحله به مرحله با رمز و راز های پخت | https://namnak.com/%D9%85%D8%A7%DA%A9%D8%A7%D8%B1%D9%88%D9%86%DB%8C-%D8%B3%D8%A7%D8%AF%D9%87.p28206
 تعبیر خواب
-  0.68 تعبیر خواب پرده | http://comprarbaclofensinreceta.com/57616/tabirkhab-parde/
-  0.27 تعبیر خواب برف | https://cymbaltarx.com/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d8%a8%d8%b1%d9%81/
-  0.55 تعبیر خواب عروسک | http://comprarbaclofensinreceta.com/58747/tabirkhab-arosak/
   0.41 تعبیر خواب ببر-تعبیر خواب جنگیدن با ببر | https://hasti-li.ir/2018/tabir-khab-babr.html
-  0.46 تعبیر خواب گربه - دانلود فیلم سریال جدید تعبیر خواب گربه | https://cymbaltarx.com/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%da%af%d8%b1%d8%a8%d9%87/
+  0.36 تعبیر خواب شمش طلا | https://myalamto.ir/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d8%b4%d9%85%d8%b4-%d8%b7%d9%84%d8
+  0.39 تعبیر خواب مرگ | https://hasti-li.ir/2019/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d9%85%d8%b1%da%af.html
+  0.71 تعبیر خواب بالا آوردن؛ تعبیر خواب استفراغ چیست و چه پیامی دارد؟ - چطور | https://www.chetor.com/332695-%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d8%a8%d8%a7%d9%84%d8%a7
+  0.98 تعبیر خواب | تعبیر خواب کامل و دقیق به صورت آنلاین - ستاره | https://setare.com/fa/news/10875/%D8%AA%D8%B9%D8%A8%DB%8C%D8%B1-%D8%AE%D9%88%D8%A7%D8%A8-%D8%AA%D8%B9%D8%A8%DB
 نگهداری از گل آپارتمانی
   0.88 10 فایده نگهداری از گل‌ آپارتمانی - باغ گل رضوان | https://www.rezvangol.ir/the-benefits-of-keeping-flowers-and-houseplants/
   0.97 گل آپارتمانی مارانتا و شرایط نگهداری از آن | https://www.irannaz.com/maranta-and-storage-conditions-of-mud-flats.html
@@ -1119,9 +1119,9 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 علائم کم خونی
   0.79 کم خونی میکروسیتیک: 5 نوع کم خونی، علائم و درمان | پزشکت | https://pezeshket.com/salamat_jesm/khoon_encology/%da%a9%d9%85-%d8%ae%d9%88%d9%86%db%8c-%d9%85%db%8c%da%a9%d8%
   1.00 علائم کم خونی چیست؟ + ۱۴ علائم شایع کم‌خونی فقر آهن | مجله هومکا | https://www.homeca.ir/mag/healthy-life/general-health/anemia-symptoms
-  0.17 علائم بیماری قند خون چیست | http://comprarbaclofensinreceta.com/64023/alayem-bimari-ghand-khon-chist/
   0.86 علایم کم خونی و راه های موثر برای مبارزه با کم خونی | https://arga-mag.com/3290/%d8%b9%d9%84%d8%a7%db%8c%d9%85-%da%a9%d9%85-%d8%ae%d9%88%d9%86%db%8c
   0.99 علائم کم خونی | انواع کم خونی - کودکان - بارداری - تغذیه - کمبود آهن - | https://oab.ir/blog/anemia-symptoms/
+  0.80 شایعترین علائم کم خونی در کودکان | https://www.ninisite.com/article/1490/%D8%B4%D8%A7%DB%8C%D8%B9%D8%AA%D8%B1%DB%8C%D9%86-%D8%B9%D9%84%D8%A7%D9%8
 درمان آفت دهان
   0.97 روش های درمان آفت دهان کودک – می سی نو | گردشگری آنلاین | https://www.niceanma.com/%d8%b1%d9%88%d8%b4-%d9%87%d8%a7%db%8c-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%a2%d9%81%d8%
   0.98 روش های درمان آفت دهان کودک – سایبرمسلم | ارائه خدمات امنیتی در ایران | https://lopid24.com/%d8%b1%d9%88%d8%b4-%d9%87%d8%a7%db%8c-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%a2%d9%81%d8%aa-%d
@@ -1202,10 +1202,10 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 دانلود کتاب‌های آشپزی و خانه‌داری | https://www.ketabnak.com/cat/583/%D8%A2%D8%B4%D9%BE%D8%B2%DB%8C-%D9%88-%D8%AE%D8%A7%D9%86%D9%87%E2%80%8C%D8%AF
 فیلم سینمایی جدید ایرانی
   0.97 فیلم های جدید ایرانی ۱۴۰۵ | لیست فیلم سینمایی ایرانی جدید پرطرفدار (آذ | https://www.chetor.com/307821-%d9%84%db%8c%d8%b3%d8%aa-%d9%81%db%8c%d9%84%d9%85%d9%87%d8%a7%db%8c-%d8%a7%db%8c
-  0.94 فیلم ایرانی - دانلود فیلم سریال جدید | https://cymbaltarx.com/category/%d9%81%db%8c%d9%84%d9%85-%d8%a7%db%8c%d8%b1%d8%a7%d9%86%db%8c/
   0.98 فیلم سینمایی | https://shayanews.com/fa/tags/569/1/%D9%81%DB%8C%D9%84%D9%85-%D8%B3%DB%8C%D9%86%D9%85%D8%A7%DB%8C%DB%8C
   0.14 «بازجویی یک جنایت»؛ بازخوانی یک فیلم از سینمای دهه ۶۰ | https://vista.ir/2612/216/ae4l5/%C2%AB%D8%A8%D8%A7%D8%B2%D8%AC%D9%88%DB%8C%DB%8C-%DB%8C%DA%A9-%D8%AC%D9%86%D8%
   0.64 دانلود فیلم های سینمایی ایرانی و خارجی | دانلود فارسی | https://download.ir/topics/film/cinema-movie/
+  0.02 بهترین فیلم سینمایی ایرانی عاشقانه از نگاه مردم | پلازا | https://www.plaza.ir/242479/best-iranian-romance-movies
 مستند حیات وحش
   0.94 مستند حیات وحش / اشتهای ترسناک اژدهای کومودو | https://shayanews.com/fa/news/504581/%D9%85%D8%B3%D8%AA%D9%86%D8%AF-%D8%AD%DB%8C%D8%A7%D8%AA-%D9%88%D8%AD%D8%B
   0.96 مستند حیات وحش / عقاب مارخور سراغ یکی از خطرناک‌ترین مارهای آفریقا رفت | https://shayanews.com/fa/news/504493/%D9%85%D8%B3%D8%AA%D9%86%D8%AF-%D8%AD%DB%8C%D8%A7%D8%AA-%D9%88%D8%AD%D8%B
@@ -1426,14 +1426,14 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 شب یلدا | https://shayanews.com/fa/tags/573/1/%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7
   1.00 شب یلدا | https://vananews.com/fa/tags/63981/1/%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7
   1.00 شب یلدا | https://www.didarnews.ir/fa/tags/29611/1/%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7
-  0.99 فلسفه شب یلدا | https://viagraofferwithoutdoctor.com/falsafe-shab-yalda/
   1.00 شب یلدا - خبرآنلاین | https://www.khabaronline.ir/tag/%D8%B4%D8%A8+%DB%8C%D9%84%D8%AF%D8%A7
+  0.99 متن تبریک شب یلدا | https://www.beytoote.com/fun/visual/text-happy3-yalda.html
 دکوراسیون آشپزخانه
   0.99 دنیای مد > دکوراسیون آشپزخانه | https://namnak.com/c83-%D8%AF%DA%A9%D9%88%D8%B1%D8%A7%D8%B3%DB%8C%D9%88%D9%86-%D8%A2%D8%B4%D9%BE%D8%B2%D8%AE%D
-  1.00 دکوراسیون آشپزخانه | https://viagraofferwithoutdoctor.com/category/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a2%d8
   0.90 عکس های دکوراسیون آشپزخانه کوچک مدرن و زیبا | https://arga-mag.com/29975/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a2%d8%b4%d9%be%d8%b2%d8%
   0.69 عکس های دکوراسیون آشپزخانه سبز جدید و مدرن | https://arga-mag.com/11728/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a2%d8%b4%d9%be%d8%b2%d8%
   0.83 نکات کلیدی برای خرید صندلی اپن در دکوراسیون آشپزخانه | https://www.khabarfoori.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A8%DA%A9-%D8%B2%D9%86%D8%AF%DA%AF%DB%8C-11/3116459-%D
+  0.83 عکس های دکوراسیون آشپزخانه با طرح چوب سفید – مدلینگ | https://efanet8.ir/%d8%b9%da%a9%d8%b3-%d9%87%d8%a7%db%8c-%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%8
 اسم پسر ایرانی
   0.68 اسم پسر با ژ شیک و لیست نام های پسرانه جدید امسال | https://namnak.com/baby-boy-name-with-j.p91161
   0.98 فهرست کامل اسم پسر اصیل ایرانی با معنی؛ آریایی، لاکچری و خاص - ستاره | https://setare.com/fa/news/8603/%d9%81%d9%87%d8%b1%d8%b3%d8%aa-%da%a9%d8%a7%d9%85%d9%84-%d8%a7%d8%b3%d9%85-%d9
@@ -1796,10 +1796,10 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.98 لوازم تحریر| خرید لوازم تحریر با تخفیف و پرداخت قسطی| سی بوک | https://www.30book.com/category/bts-35/%D9%84%D9%88%D8%A7%D8%B2%D9%85-%D8%AA%D8%AD%D8%B1%DB%8C%D8%B1
 خرید اسباب بازی
   0.88 اسباب بازی، خرید جدیدترین اسباب بازی از گوشی شاپ | https://gooshishop.com/category/toy
-  0.95 خرید اسباب بازی لگو و پازل رونزبرگر در فروشگاه فرابازی | farabazi.com | https://cymbaltarx.com/farabazicom/
   0.47 تعمیر اسباب بازی با کمترین قیمت - تعمیر اسباب بازی کنترلی | https://www.komakkar.com/repair-toy
   0.20 مقالات اسباب بازی - زومجی | https://www.zoomg.ir/toy-articles/
   0.90 خرید قسطی اسباب بازی بدون پیش پرداخت و ضامن | https://azkivam.com/category/art-culture/toys/
+  0.96 قیمت و خرید اسباب بازی پسرانه و دخترانه شیک و جدید | https://esam.ir/search/%D8%A7%D8%B3%D8%A8%D8%A7%D8%A8-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%88-%D8%B3%D8%B1%DA%AF%D8%B1
 خرید عسل طبیعی
   0.98 عسل طبیعی چگونه است؟ راهنمای تشخیص عسل اصل و خرید مطمئن | https://bahalmag.ir/natural-honey-guide/
   0.72 خواص عسل طبیعی را بهتر بشناسید | https://arga-mag.com/91367/%d8%ae%d9%88%d8%a7%d8%b5-%d8%b9%d8%b3%d9%84
@@ -2105,7 +2105,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   1.00 آموزش پریمیر [به رویای تدوین نزدیک شوید!] + مدرک فنی | https://radmaniran.ir/course/premiere-tutorial/
   0.99 دوره آموزش پریمیر رایگان | شروع یادگیری Premiere از صفر - دانشجویار | https://www.daneshjooyar.com/free-premiere/
   0.99 دوره آموزش پریمیر (Premiere Pro) ؛ از صفر تا تدوین حرفه‌ای | https://www.novin.com/academy/premiere-pro/
-  0.90 زمان یادگیری پریمیر چقدر است؟ (مسیر یادگیری پریمیر) - دانلود فیلم سریا | https://cymbaltarx.com/%d8%b2%d9%85%d8%a7%d9%86-%db%8c%d8%a7%d8%af%da%af%db%8c%d8%b1%db%8c-%d9%be%d8%b1%db%8c%
+  0.87 زمان یادگیری پریمیر چقدر است؟ (مسیر یادگیری پریمیر) - دانلود کده | https://downloadkade.com/archives/36345/%D8%B2%D9%85%D8%A7%D9%86-%DB%8C%D8%A7%D8%AF%DA%AF%DB%8C%D8%B1%DB%8C-%D
 آموزش حسابداری
   0.91 آموزش سرفصل های حسابداری | https://www.parmisit.com/item/1354-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%B3%D8%B1%D9%81%D8%B5%D9%84-%D9%87%D8%A7%
   0.68 آموزشگاه حسابداری فردیس - بهترین کلاس آموزش حسابداری در فردیس | بهترین | https://behtarino.com/r/%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DA%AF%D8%A7%D9%87-%D8%AD%D8%B3%D8%A7%D8%A8%D8%AF%D8%A7%
@@ -2273,7 +2273,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.94 خرید و دانلود کتاب‌های شعر نو + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B4%D8%B9%D8%B1-%D9%86%D9%88
   0.99 دانلود کتاب‌های شعر نو فارسی | https://www.ketabnak.com/cat/115/%D8%B4%D8%B9%D8%B1-%D9%86%D9%88-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C
   0.84 خرید و دانلود کتاب‌های صوتی شعر نو + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B4%D8%B9%D8%B1-%D9%86%D9%88-%D8%B5%D9%88%D8%AA%DB%8
-  0.61 شعر عاشقانه نو | http://comprarbaclofensinreceta.com/62165/sherasheghane-no/
+  1.00 شعر نو | ایران کتاب | https://www.iranketab.ir/tag/511-shereno
 کتاب فلسفه
   0.99 کتاب های فلسفه و عرفان | دانلود کتاب های فلسفه و عرفان | https://fidibo.com/ebooks/philosophy
   0.75 خرید و دانلود کتاب‌های فلسفه مدرن + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%81%D9%84%D8%B3%D9%81%D9%87-%D9%85%D8%AF%D8%B1%D9%86
@@ -2341,11 +2341,11 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.91 تماشای رایگان فیلم کمدی ایرانی و خارجی بدون نیاز به دانلود | مایکت | https://myket.ir/video/movies/comedy
   0.97 معرفی سینمایی کمدی ایرانی 1405| 6 فیلم | https://iranmojo.com/blog/movies/iranian-comedy-movies-2026/
 فیلم خارجی دوبله فارسی
-  1.00 فیلم خارجی دوبله - دانلود فیلم سریال جدید | https://cymbaltarx.com/category/%d9%81%db%8c%d9%84%d9%85-%d8%ae%d8%a7%d8%b1%d8%ac%db%8c-%d8%af%d9%88%d8%a8%d9%
   0.88 دانلود فیلم و سریال دوبله فارسی | https://www.irandooble.com/
-  0.88 دانلود فیلم خارجی پیش به سوی غرب ۲۰۱۵ با دوبله فارسی - دانلود فیلم سری | https://cymbaltarx.com/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%d9%81%db%8c%d9%84%d9%85-%d8%ae%d8%a7%d8%b1%d8%ac%
   0.99 دانلود فیلم خارجی با دوبله یا زیرنویس فارسی [با تماشا آنلاین] | مایکت | https://myket.ir/video/movie
   0.33 دانلود فیلم مهره های سوخته The Throwaways 2015 دوبله فارسی | http://www.irandooble.com/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%d9%81%db%8c%d9%84%d9%85-%d9%85%d9%87%d8%b1%d9%
+  0.89 تماشای رایگان بهترین فیلم‌های ترسناک خارجی با دوبله یا زیرنویس فارسی | | https://myket.ir/video/movies/horror
+  0.68 دانلود برنامه گپ فیلم - تماشای فیلم و سریال دوبله اندروید | بازار | https://cafebazaar.ir/app/com.gapfilm.app
 سریال پلیسی
   0.88 سریال پلیسی ایرانی | https://jamejamonline.ir/fa/tags/567580/1/%D8%B3%D8%B1%DB%8C%D8%A7%D9%84-%D9%BE%D9%84%DB%8C%D8%B3%DB%8C-%D8%A7
   0.52 نگاهی به سریال های پلیسی ایرانی از گذشته تا کنون | پلازا | https://www.plaza.ir/263848/best-iranian-police-tv-series
@@ -2635,11 +2635,11 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.95 ثبت نام آزمون وکالت قوه قضائیه سال ۱۴۰۵ | https://shenasname.ir/vekalat/84526-%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d9%8
   0.67 آغاز توزیع کارت آزمون وکالت از ۱۵ آبان | https://www.iqna.ir/fa/news/4245292/%D8%A2%D8%BA%D8%A7%D8%B2-%D8%AA%D9%88%D8%B2%DB%8C%D8%B9-%DA%A9%D8%A7%D8%B1
 آزمون نظام مهندسی
-  0.99 تاریخ آزمون نظام مهندسی بهمن 97 | http://comprarbaclofensinreceta.com/45829/tarikh-azmoon-nezam-mohandesi-bahman-97/
   0.97 منابع آزمون نظام مهندسی ۱۴۰۵ | https://shenasname.ir/azmon/83515-%d9%85%d9%86%d8%a7%d8%a8%d8%b9-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d9%86%d8%b8%d
   1.00 منابع آزمون نظام مهندسی عمران نظارت ۱۴۰۳ | https://shenasname.ir/inbr/62220-%d9%85%d9%86%d8%a7%d8%a8%d8%b9-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d9%86%d8%b8%d8
   0.99 آزمون نظام مهندسی ۱۴۰۵ | سوالات و پاسخنامه + زمان نتایج | https://iranestekhdam.ir/%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d9%86%d8%b8%d8%
   0.99 رشته های آزمون نظام مهندسی - رشته های مجاز ۱۴۰۵ | https://www.heyvagroup.com/shownews/9919/%D8%B1%D8%B4%D8%AA%D9%87-%D9%87%D8%A7%DB%8C-%D9%86%D8%B8%D8%A7%D9%85-
+  0.99 ثبت نام آزمون نظام مهندسی - دانلود دفترچه ۱۴۰۵ - تاریخ جدید | https://www.samanehha.com/web/4274/%D8%AB%D8%A8%D8%AA-%D9%86%D8%A7%D9%85-%D8%A2%D8%B2%D9%85%D9%88%D9%86-%D9%86
 سوالات کنکور سال قبل
   0.09 تعداد سؤالات کنکور 1405؛ کنکور چند سؤال دارد؟ | https://www.paytakhteketab.com/blog/%d8%aa%d8%b9%d8%af%d8%a7%d8%af-%d8%b3%d9%88%d8%a7%d9%84%d8%a7%d8%aa-%da%a9
   0.26 پاسخ به ۲۸ سوال مهم داوطلبان کنکور سراسری ۹۸ - چطور | https://www.chetor.com/163106-%d8%b3%d9%88%d8%a7%d9%84-%d9%85%d9%87%d9%85-%da%a9%d9%86%da%a9%d9%88%d8%b1-%d8%b
@@ -2751,15 +2751,15 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
 چیدمان اتاق خواب
   0.96 چیدمان اتاق خواب با استفاده از متد های روز طراحی دکوراسیون | https://arga-mag.com/51394/%da%86%db%8c%d8%af%d9%85%d8%a7%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%ae%d9%88%d8%a7%d8
   0.40 اشتباهات رایجی که والدین هنگام چیدمان اتاق خواب نوزاد مرتکب می شوند | https://khabarpu.com/rp/1660812276.htm
-  0.98 چیدمان اتاق خواب کوچک؛ مسیر باز، تخت و استفاده از ارتفاع – نایکی | کفش | https://canadianpharmaceuticalsplus.com/%da%86%db%8c%d8%af%d9%85%d8%a7%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%ae%d
   1.00 بهترین چیدمان در اتاق خواب - تشک طبی خوابالو | https://khabaloo.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%da%86%db%8c%d8%af%d9%85%d8%a7%d9%86-%d8%af%d8%b1-%d
   0.06 عکس های دکوراسیون اتاق خواب دخترانه جدید و مدرن | https://arga-mag.com/3410/%d8%af%da%a9%d9%88%d8%b1%d8%a7%d8%b3%db%8c%d9%88%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%
+  0.30 داشتن دکوراسیون اتاق خواب شیک با 14 ترفند مهم! آپدیت 1402 - مبلیران |  | https://www.mobliranasl.com/bedroom-decoration/
 مدل مو
   0.87 مدل مو مردانه + مدل مو پسرانه + مو مردانه ترند سال 2024 - 1403 شیک و ل | https://rouzegareno.com/%D9%85%D8%AF%D9%84-%D9%85%D9%88-%D9%85%D8%B1%D8%AF%D8%A7%D9%86%D9%87-%D9%85%D8%AF%D9%8
   0.95 مدل مو، رنگ مو و آموزش آرایش مو | بیتوته | https://www.beytoote.com/attire/hair-attire/
-  1.00 مدل مو | https://viagraofferwithoutdoctor.com/category/%d9%85%d8%af%d9%84-%d9%85%d9%88/
   0.92 مدل مو مردانه | https://www.parsnaz.com/tag/%d9%85%d8%af%d9%84-%d9%85%d9%88-%d9%85%d8%b1%d8%af%d8%a7%d9%86%d9%87
   0.96 جدیدترین و شیک ترین مدل مو 2024 - 1403 و مدل بافت و آرایش مو کوتاه و ب | https://rouzegareno.com/category/hairstyle/
+  0.95 مدل مو زنانه | https://www.parsnaz.com/tag/%d9%85%d8%af%d9%84-%d9%85%d9%88-%d8%b2%d9%86%d8%a7%d9%86%d9%87
 بررسی گوشی سامسونگ
   0.17 قیمت گوشی سامسونگ - خرید جدیدترین مدل های گوشی سامسونگ 23 آذر | https://www.technolife.com/category/mobile/mobile-phone/brand-samsung
   0.06 قیمت گوشی سامسونگ - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
