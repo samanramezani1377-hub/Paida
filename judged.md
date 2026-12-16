@@ -28,7 +28,7 @@ freshness education: current 10, old 5, undated 3, no_result 0
 freshness technology: current 1, old 2, undated 3, no_result 0
 freshness news: current 9, old 1, undated 8, no_result 0
 same queries now: relevant in top 5 464/471, first result relevant 431/471, share of top 5 relevant 0.86, MRR 0.944
-before: relevant in top 5 464/471, first result relevant 432/471, share of top 5 relevant 0.86, MRR 0.946
+before: relevant in top 5 464/471, first result relevant 431/471, share of top 5 relevant 0.86, MRR 0.944
 lost: none
 gained: none
 ```
@@ -202,8 +202,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.24 قیمت گوشی پوکو شیائومی امروز 23 آذر ؛ خرید گوشی poco | https://www.technolife.com/category/mobile/mobile-phone/brand-poco
   0.49 قیمت گوشی شیائومی امروز 23 آذر - خرید جدیدترین مدل های گوشی شیائومی | https://www.technolife.com/category/mobile/mobile-phone/brand-xiaomi
   0.96 قیمت انواع گوشی آیفون، شیائومی و سامسونگ امروز دوشنبه ۲۳ آذر ۱۴۰۵ - سل | https://salameno.com/news/100340720/%d9%82%db%8c%d9%85%d8%aa-%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%da%af%d9%88%d8%b4
-  0.82 خرید گوشی پوکو، قیمت گوشی Poco شیائومی 24 آذر | https://gooshishop.com/category/mobile/brand-poco
   0.35 قیمت گوشی شیائومی + خرید انواع موبایل شیائومی 📱 (آذر 24) | https://farnaa.com/category/mobile/xiaomi
+  0.82 خرید گوشی پوکو، قیمت گوشی Poco شیائومی 24 آذر | https://gooshishop.com/category/mobile/brand-poco
 خرید لپ تاپ دانشجویی
   0.15 تخفیف بلک فرایدی لپ تاپ 💻 خرید قسطی انواع لپ تاپ با تخفیف فوق العاده! | https://www.technolife.com/landings/blackfriday-laptop
   0.48 قیمت لپ تاپ، خرید لپ تاپ | فالنیک | https://falnic.com/shop/laptops
@@ -464,8 +464,8 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 کتاب رایگان | دانلود رایگان کتاب‌های الکترونیکی و PDF | https://fidibo.com/ebooks/freebooks
 تماشای آنلاین فیلم ایرانی
   0.99 اهمیت تماشای آنلاین جدید‌ترین فیلم و سریال‌های ایرانی | https://khabarpu.com/rp/1648359232.htm
-  0.92 دانلود نماوا | تماشای آنلاین فیلم و سریال | https://myket.ir/app/com.shatelland.namava.mobile
   0.97 دانلود برنامه فیلم آنلاین | دانلود و تماشای فیلم اندروید | بازار | https://cafebazaar.ir/app/ir.filmo.app
+  0.92 دانلود نماوا | تماشای آنلاین فیلم و سریال | https://myket.ir/app/com.shatelland.namava.mobile
   0.87 تماشای رایگان بهترین و خاطره‌انگیز‌ترین فیلم‌های ایرانی در مایکت | https://myket.ir/video/movies/iran
   0.96 ورود به سایت تماشاخونه tmk.ir, تماشای آنلاین فیلم و سریال+راهنما | https://khabarpu.com/s/www.tmk.ir.htm
 دانلود سریال ایرانی قانونی
@@ -1883,7 +1883,7 @@ undated: اخبار انتخابات | year=- source=- | انتخاب ترامپ
   0.99 استعلام خلافی خودرو با پلاک + گرفتن خلافی خودرو (رایگان)! | https://khodroshop.ir/khalafikhodro1.html
   0.93 استعلام خلافی خودرو با پلاک و کد ملی رایگان | https://khodro45.com/mag/free-car-fines-inquiry/
   0.87 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://khabarpu.com/rp/1691316738.htm
-  0.69 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://borna.news/fa/news/1506388/%D9%86%D8%AD%D9%88%D9%87-%D9%BE%D8%B1%D8%AF%D8%A7%D8%AE%D8%AA-%D8%AE%D9%84%
+  0.84 استعلام خلافی خودرو - مشاهده آنلاین خلافی راهور 120 | https://ghabzino.com/blog/driving-offense/%D8%B1%D9%88%D8%B4-%D9%87%D8%A7%DB%8C-%D8%A7%D8%B3%D8%AA%D8%B9%D9%84
 معاینه فنی
   0.88 معاینه فنی خودرو - نوبت دهی معاینه فنی ماشین- آذر 1405 | https://khodro45.com/mag/car-technical-inspection/
   0.62 معاینه فنی بیهقی | گرفتن نوبت مرکز معاینه فنی بیهقی | https://bimeh.com/mag/technical-diagnosis-online-appointment/
