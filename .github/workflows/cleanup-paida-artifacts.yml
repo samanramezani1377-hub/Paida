@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: [".github/workflows/cleanup-paida-artifacts.yml"]
   workflow_run:
-    workflows: ["Crawl", "Measure"]
+    workflows: ["Crawl", "Measure", "Spam Scan"]
     types: [completed]
   workflow_dispatch:
 
