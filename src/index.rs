@@ -504,7 +504,12 @@ impl SearchIndex {
                 score *= authority(inbound);
             }
             // Below every honest match, but still findable.
-            if demote_spam && spam::is_spam_signals(&host, &title, text_chars, outbound_links) {
+            if demote_spam
+                && (spam::is_spam(&host, &title)
+                    || spam::is_link_farm(text_chars, outbound_links)
+                    || store.is_spam_page(url)?
+                    || store.is_spam_site(&host)?)
+            {
                 tier = 2;
             }
             ranked.push((tier, site, (score, host, url.to_string())));

@@ -49,6 +49,12 @@ enum Cmd {
         #[arg(long, default_value_t = 100)]
         limit: usize,
     },
+    /// Score stored pages for spam and judge their sites
+    SpamScan {
+        /// Stop after this many minutes; the next run goes on from there
+        #[arg(long, default_value_t = 10)]
+        max_minutes: u64,
+    },
     /// Rebuild the index from stored text
     Reindex,
     Search {
@@ -127,6 +133,19 @@ async fn main() -> Result<()> {
         }
         Cmd::Expand { limit } => {
             println!("added {} seeds", crawl::expand(&store, limit)?);
+        }
+        Cmd::SpamScan { max_minutes } => {
+            let end = std::time::Instant::now() + Duration::from_secs(max_minutes * 60);
+            let mut scanned = 0;
+            while std::time::Instant::now() < end {
+                let n = store.scan_spam(2_000)?;
+                if n == 0 {
+                    break;
+                }
+                scanned += n;
+            }
+            let sites = store.refresh_spam_sites()?;
+            println!("spam scan: {scanned} pages scored, {sites} spam sites");
         }
         Cmd::Reindex => {
             let n = SearchIndex::open(&cli.data)?.rebuild(&store)?;

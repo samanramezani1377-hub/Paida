@@ -154,6 +154,9 @@ pub fn expand(store: &Store, limit: usize) -> Result<usize> {
         if added >= limit {
             break;
         }
+        if store.is_spam_site(&host)? {
+            continue;
+        }
         // Skip a `www.` or bare twin of a site already being crawled.
         let twin = match host.strip_prefix("www.") {
             Some(bare) => bare.to_string(),
@@ -544,7 +547,8 @@ fn follow(store: &Store, url: &Url, depth: u32, max_depth: u32, from: &str) -> R
         return Ok(());
     };
     // Links to seeds count too: ranking uses them.
-    if !same_site(host, from) {
+    // A spam site's links must not raise anyone's rank.
+    if !same_site(host, from) && !spam::is_spam_host(from) {
         store.link_hosts(host, site_key(from))?;
     }
     if !store.is_seed(host)? {
@@ -614,6 +618,12 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     drop_foreign_sites(store)?;
     for host in BLOCKED_SITES {
         store.reject_host(host)?;
+    }
+    // Sites seeded before their names were known as spam. Their pages stay.
+    for host in store.hosts()? {
+        if spam::is_spam_host(&host) && !store.is_trusted(&host)? {
+            store.reject_host(&host)?;
+        }
     }
     // Seed hosts whose sitemaps are still to be read.
     let mut pending: VecDeque<String> = if opts.max_depth == 0 {

@@ -105,6 +105,10 @@ jobs:
             ./target/release/paida reindex
             printf '%s\n' "$version" > "$marker"
           fi
+      # Pages saved before scoring existed are caught up a little each run.
+      - name: spam scan
+        shell: bash
+        run: ./target/release/paida spam-scan --max-minutes 10 | sed 's/^/::notice::/'
       # The next two steps also run after a failure or a cancel, but never when
       # the old data was not restored. GitHub allows about 5 minutes after a
       # cancel.

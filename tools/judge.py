@@ -17,6 +17,16 @@ MODEL = "BAAI/bge-reranker-v2-m3"
 RELEVANT = 0.5
 TOP = 5
 OUT = Path("judged")
+# Keep in step with HOST_MARKS in src/spam.rs. The model reads only the words,
+# so it rates a fluent page on a hijacked domain as relevant.
+SPAM_HOST = re.compile(
+    "backlink|1xbet|xborobet|shartbandi|onlinecasino|viagra|(?<!spe)(?<!so)cialis|"
+    "levitra|baclofen|cymbalta|tramadol|canadianpharm|withoutdoctor|withoutprescription"
+)
+
+
+def is_spam_url(url):
+    return bool(SPAM_HOST.search(url.split("/")[2].lower() if "//" in url else ""))
 # Queries likely to need current information. Freshness is audited separately
 # from semantic relevance so the two signals are never conflated.
 TIMELY = (
@@ -276,7 +286,10 @@ def main():
         raise ValueError("Duplicate query texts found in report/results.json")
     scores = score_all(results)
     for r in results:
-        r["scores"] = [max(scores[key(r["query"], t)] for t in passages(h)) for h in r["hits"]]
+        r["scores"] = [
+            0.0 if is_spam_url(h["url"]) else max(scores[key(r["query"], t)] for t in passages(h))
+            for h in r["hits"]
+        ]
         r["first"] = next((i for i, s in enumerate(r["scores"], 1) if s >= RELEVANT), None)
         r["time_sensitive"] = is_time_sensitive(r["query"])
         r["freshness"] = [freshness_evidence(h) for h in r["hits"]]
@@ -284,6 +297,8 @@ def main():
     for r in results:
         groups[r["category"]].append(r)
     summary = [measure(results), freshness_audit(results)[0]]
+    spam_hits = sum(is_spam_url(h["url"]) for r in results for h in r["hits"])
+    summary.append(f"spam domains in top {TOP}: {spam_hits}")
     summary += [f"{name}: {measure(rows)}" for name, rows in groups.items()]
     summary += [
         f"freshness {name}: " + ", ".join(
