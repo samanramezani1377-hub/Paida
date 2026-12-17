@@ -1206,7 +1206,8 @@ impl Store {
 
         // Second pass: calculate site scores with only healthy inbound sites.
         sums = (0..names.len()).map(|_| Sum::default()).collect();
-        for (page_id, (url, site, title, page_spam, page_quality, _, _)) in pages.iter().enumerate() {
+        for (page_id, (url, site, title, page_spam, page_quality, _, _)) in pages.iter().enumerate()
+        {
             let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
             let weight = spam::page_weight(inbound_counts[page_id], home);
             let sum = &mut sums[*site];
