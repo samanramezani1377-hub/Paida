@@ -151,6 +151,14 @@ def main() -> int:
     write_csv(out / "page-review.csv", PAGE_FIELDS, list(unique.values()))
 
     site_total = conn.execute("SELECT COUNT(*) FROM site_ratings").fetchone()[0]
+    simhash_pages, exact_hash_duplicates, sites_with_exact_duplicates = conn.execute(
+        """SELECT COUNT(*), COALESCE(SUM(n - distinct_hashes),0),
+                  SUM(CASE WHEN n > distinct_hashes THEN 1 ELSE 0 END)
+           FROM (
+             SELECT host, COUNT(*) AS n, COUNT(DISTINCT simhash) AS distinct_hashes
+             FROM urls WHERE text_z IS NOT NULL AND simhash IS NOT NULL GROUP BY host
+           )"""
+    ).fetchone()
     rated_trusted = conn.execute(
         "SELECT COUNT(*) FROM site_ratings WHERE host IN (SELECT host FROM trusted_hosts)"
     ).fetchone()[0]
@@ -169,13 +177,22 @@ def main() -> int:
             (low, high),
         ).fetchone()[0]
     site_rows = conn.execute(
-        """SELECT host, spam, quality, pages, trust, distrust, copied
-           FROM site_ratings
-           ORDER BY CASE WHEN spam >= 25 THEN 0 ELSE 1 END, quality ASC, spam DESC, host
+        """SELECT s.host, s.spam, s.quality, s.pages, s.trust, s.distrust, s.copied,
+                  COALESCE(h.simhash_pages,0) AS simhash_pages,
+                  COALESCE(h.exact_hash_duplicates,0) AS exact_hash_duplicates
+           FROM site_ratings s
+           LEFT JOIN (
+             SELECT host, COUNT(*) AS simhash_pages,
+                    COUNT(*) - COUNT(DISTINCT simhash) AS exact_hash_duplicates
+             FROM urls WHERE text_z IS NOT NULL AND simhash IS NOT NULL GROUP BY host
+           ) h ON h.host = s.host
+           ORDER BY CASE WHEN s.spam >= 25 THEN 0 ELSE 1 END,
+                    s.quality ASC, s.spam DESC, s.host
            LIMIT 250"""
     )
     site_fields = (
         "host", "spam", "quality", "pages", "trust", "distrust", "copied",
+        "simhash_pages", "exact_hash_duplicates",
         "trusted", "review_reason", "human_label", "review_notes",
     )
     sites = []
@@ -187,6 +204,7 @@ def main() -> int:
                 else "high spam and high quality" if row["spam"] >= 25 and row["quality"] >= 70
                 else "high spam" if row["spam"] >= 25
                 else "low quality" if row["quality"] < 25
+                else "exact SimHash duplicates" if row["exact_hash_duplicates"] > 0
                 else ""
             ),
             "human_label": "", "review_notes": "",
@@ -201,6 +219,9 @@ def main() -> int:
         "trusted_sites": len(trusted),
         "rated_sites_total": site_total,
         "rated_trusted_sites": rated_trusted,
+        "simhash_pages": simhash_pages or 0,
+        "exact_hash_duplicate_pages": exact_hash_duplicates or 0,
+        "sites_with_exact_hash_duplicates": sites_with_exact_duplicates or 0,
         "site_spam_bands": site_spam_bands,
         "site_quality_bands": site_quality_bands,
         "site_review_rows": len(sites),
@@ -226,6 +247,9 @@ def main() -> int:
         f"- Pending pages: {pending or 0:,}",
         f"- Trusted sites: {len(trusted):,}",
         f"- Rated sites: {site_total:,}",
+        f"- Pages with SimHash: {simhash_pages or 0:,}",
+        f"- Exact SimHash duplicate page instances: {exact_hash_duplicates or 0:,}",
+        f"- Sites with exact SimHash duplicates: {sites_with_exact_duplicates or 0:,}",
         "",
         "## Page score distribution",
         "",
