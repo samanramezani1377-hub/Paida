@@ -406,12 +406,42 @@ impl Store {
             if !self.is_seed(&host)? {
                 continue;
             }
-            let found = self.due_for_host(&host, now, limit)?;
+            let found = self.due_for_host(&host, now, limit, None)?;
             rows.extend(found.into_iter().enumerate());
         }
-        rows.sort_by_key(|(n, (_, depth))| (*n, *depth));
+        rows.sort_by_key(|(n, (_, depth, _))| (*n, *depth));
         rows.truncate(limit);
-        Ok(rows.into_iter().map(|(_, row)| row).collect())
+        Ok(rows.into_iter().map(|(_, (url, depth, _))| (url, depth)).collect())
+    }
+
+    /// Due URLs with an explicit revisit quota. Returns the number of revisits
+    /// actually selected, so the global scheduler can keep its 30/60/10 split.
+    pub fn due_site_balanced(
+        &self,
+        site: &str,
+        limit: usize,
+        revisit_limit: usize,
+    ) -> Result<(Vec<(String, u32)>, usize)> {
+        let now = now();
+        let mut rows = Vec::new();
+        let mut revisit_left = revisit_limit;
+        for host in twins(site) {
+            if !self.is_seed(&host)? {
+                continue;
+            }
+            let found = self.due_for_host(&host, now, limit, Some(revisit_left))?;
+            let used = found.iter().filter(|(_, _, revisit)| *revisit).count();
+            revisit_left = revisit_left.saturating_sub(used);
+            rows.extend(found.into_iter().enumerate());
+        }
+        rows.sort_by_key(|(n, (_, depth, _))| (*n, *depth));
+        rows.truncate(limit);
+        let revisits = rows.iter().filter(|(_, (_, _, revisit))| *revisit).count();
+        let urls = rows
+            .into_iter()
+            .map(|(_, (url, depth, _))| (url, depth))
+            .collect();
+        Ok((urls, revisits))
     }
 
     /// The first URL queued for a host, normally its seed.
@@ -443,6 +473,27 @@ impl Store {
             .unwrap_or(false))
     }
 
+    /// Remaining first-look requests for a discovered (non-trusted) domain.
+    /// Attempts include successful responses and recorded failures.
+    pub fn new_domain_remaining(&self, site: &str, trial_requests: usize) -> Result<usize> {
+        let [bare, www] = twins(site);
+        let trusted: bool = self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM trusted_hosts WHERE host IN (?1, ?2))",
+            params![&bare, &www],
+            |r| r.get(0),
+        )?;
+        if trusted {
+            return Ok(0);
+        }
+        let attempts: i64 = self.db.query_row(
+            "SELECT COUNT(*) FROM urls
+             WHERE host IN (?1, ?2) AND (fetched_at IS NOT NULL OR failures > 0)",
+            params![&bare, &www],
+            |r| r.get(0),
+        )?;
+        Ok(trial_requests.saturating_sub(attempts.max(0) as usize))
+    }
+
     /// Records that the site `source` links to `target`.
     pub fn link_hosts(&self, target: &str, source: &str) -> Result<()> {
         self.db.execute(
@@ -471,7 +522,13 @@ impl Store {
     /// Due URLs of one host. Stored and failed pages keep a share of the
     /// places, or a long queue of new links would mean nothing is ever read
     /// again. Pages that were dropped only fill what is left over.
-    fn due_for_host(&self, host: &str, now: i64, limit: usize) -> Result<Vec<(String, u32)>> {
+    fn due_for_host(
+        &self,
+        host: &str,
+        now: i64,
+        limit: usize,
+        revisit_limit: Option<usize>,
+    ) -> Result<Vec<(String, u32, bool)>> {
         let row =
             |r: &rusqlite::Row| -> rusqlite::Result<(String, u32)> { Ok((r.get(0)?, r.get(1)?)) };
         let mut revisit_query = self.db.prepare_cached(
@@ -497,16 +554,28 @@ impl Store {
             .query_map(params![host, now, limit as i64], row)?
             .collect::<rusqlite::Result<Vec<_>>>()?;
 
-        let share = (limit * REVISIT_IN_TEN / 10).max(1).min(revisits.len());
+        let share = revisit_limit
+            .unwrap_or_else(|| (limit * REVISIT_IN_TEN / 10).max(1))
+            .min(revisits.len());
         let spare = revisits.split_off(share);
         // A due home page leads. Otherwise a new URL does, so a slow site,
         // which gets one request a turn, still grows.
         let lead = usize::from(revisits.first().is_none_or(|r| r.1 > 0)).min(new.len());
         let rest = new.split_off(lead);
-        let mut out = new;
-        out.append(&mut revisits);
-        out.extend(rest.into_iter().take(limit.saturating_sub(out.len())));
-        out.extend(spare.into_iter().take(limit.saturating_sub(out.len())));
+        let mut out: Vec<(String, u32, bool)> =
+            new.into_iter().map(|(url, depth)| (url, depth, false)).collect();
+        out.extend(revisits.into_iter().map(|(url, depth)| (url, depth, true)));
+        out.extend(
+            rest.into_iter()
+                .take(limit.saturating_sub(out.len()))
+                .map(|(url, depth)| (url, depth, false)),
+        );
+        out.extend(
+            spare
+                .into_iter()
+                .take(limit.saturating_sub(out.len()))
+                .map(|(url, depth)| (url, depth, true)),
+        );
         out.truncate(limit);
         if out.len() < limit {
             let mut dropped = self.db.prepare_cached(
@@ -517,7 +586,8 @@ impl Store {
             )?;
             let left = (limit - out.len()) as i64;
             for found in dropped.query_map(params![host, now, left], row)? {
-                out.push(found?);
+                let (url, depth) = found?;
+                out.push((url, depth, false));
             }
         }
         Ok(out)
@@ -533,8 +603,8 @@ impl Store {
         let mut rows = Vec::new();
         for host in hosts.query_map([], |r| r.get::<_, String>(0))? {
             let host = host?;
-            let found = self.due_for_host(&host, now, per_host)?;
-            for (n, (url, depth)) in found.into_iter().enumerate() {
+            let found = self.due_for_host(&host, now, per_host, None)?;
+            for (n, (url, depth, _)) in found.into_iter().enumerate() {
                 rows.push((n, depth, url, host.clone()));
             }
         }
@@ -1527,6 +1597,36 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_domains_get_five_trial_requests_but_trusted_seeds_do_not() {
+        let dir = std::env::temp_dir().join(format!("paida-domain-trial-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+
+        store.add_seed("new.ir", "https://new.ir/").unwrap();
+        assert_eq!(store.new_domain_remaining("new.ir", 5).unwrap(), 5);
+
+        let doc = Doc {
+            url: "https://new.ir/".into(),
+            title: "t".into(),
+            description: String::new(),
+            text: "x".into(),
+            published: None,
+            outbound_links: 0,
+            ext_links: None,
+            text_chars: 1,
+        };
+        store.save_page(&doc, 200).unwrap();
+        assert_eq!(store.new_domain_remaining("www.new.ir", 5).unwrap(), 4);
+
+        store.add_seed("trusted.ir", "https://trusted.ir/").unwrap();
+        store.trust_host("trusted.ir").unwrap();
+        assert_eq!(store.new_domain_remaining("trusted.ir", 5).unwrap(), 0);
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn reindex_checkpoint_resumes_and_skips_completed_versions() {
