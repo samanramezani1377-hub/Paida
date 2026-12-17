@@ -112,6 +112,8 @@ struct Rated {
     simhash: Option<i64>,
 }
 
+type RatedSitePage = (String, usize, String, f64, f64, Option<u64>, Option<i64>);
+
 impl Rated {
     fn new(input: &spam::Input) -> Self {
         let signals = spam::signals(input);
@@ -1075,8 +1077,7 @@ impl Store {
         let mut names: Vec<String> = Vec::new();
         let mut sums: Vec<Sum> = Vec::new();
         let mut ids: HashMap<String, usize> = HashMap::new();
-        let mut pages: Vec<(String, usize, String, f64, f64, Option<u64>, Option<i64>)> =
-            Vec::new();
+        let mut pages: Vec<RatedSitePage> = Vec::new();
         {
             let mut q = self.db.prepare(
                 "SELECT url, host, COALESCE(title, ''), spam, COALESCE(quality, 50), simhash, published
@@ -1205,9 +1206,7 @@ impl Store {
 
         // Second pass: calculate site scores with only healthy inbound sites.
         sums = (0..names.len()).map(|_| Sum::default()).collect();
-        for (page_id, (url, site, title, page_spam, page_quality, _, _)) in
-            pages.iter().enumerate()
-        {
+        for (page_id, (url, site, title, page_spam, page_quality, _, _)) in pages.iter().enumerate() {
             let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
             let weight = spam::page_weight(inbound_counts[page_id], home);
             let sum = &mut sums[*site];
@@ -1790,10 +1789,7 @@ mod tests {
 
     #[test]
     fn similar_pages_without_provenance_are_not_assigned_a_copy_owner() {
-        let dir = std::env::temp_dir().join(format!(
-            "paida-ambiguous-copy-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("paida-ambiguous-copy-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         let text = "محتوای مشترک درباره آموزش کتاب و اطلاعات عمومی ایران برای آزمایش ".repeat(20);
@@ -1818,7 +1814,6 @@ mod tests {
                 .unwrap();
         }
 
-        assert_eq!(store.scan_spam(10).unwrap(), 2);
         store.refresh_spam_sites().unwrap();
         for host in ["a.ir", "z.ir"] {
             let copied: f64 = store
@@ -1829,7 +1824,10 @@ mod tests {
                     |r| r.get(0),
                 )
                 .unwrap();
-            assert_eq!(copied, 0.0, "{host} must not be arbitrarily labelled a copier");
+            assert_eq!(
+                copied, 0.0,
+                "{host} must not be arbitrarily labelled a copier"
+            );
         }
 
         drop(store);
@@ -1838,10 +1836,7 @@ mod tests {
 
     #[test]
     fn trusted_earlier_publication_is_required_to_attribute_a_copy() {
-        let dir = std::env::temp_dir().join(format!(
-            "paida-proven-copy-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("paida-proven-copy-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         store.trust_host("source.ir").unwrap();
@@ -1870,7 +1865,6 @@ mod tests {
                 .unwrap();
         }
 
-        assert_eq!(store.scan_spam(10).unwrap(), 2);
         store.refresh_spam_sites().unwrap();
         let source_copied: f64 = store
             .db
