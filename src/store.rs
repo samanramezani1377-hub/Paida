@@ -936,9 +936,14 @@ impl Store {
                              THEN 1 ELSE 0 END)
              FROM urls WHERE text_z IS NOT NULL",
         )?;
-        Ok(q.query_row(params![spam::SIGNALS_VERSION, spam::VERSION], |r| {
-            Ok((r.get::<_, i64>(0)?, r.get::<_, Option<i64>>(1)?.unwrap_or(0)))
-        })?)
+        Ok(
+            q.query_row(params![spam::SIGNALS_VERSION, spam::VERSION], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, Option<i64>>(1)?.unwrap_or(0),
+                ))
+            })?,
+        )
     }
 
     /// Reads the text of pages whose signals are missing or old.
@@ -1154,9 +1159,9 @@ impl Store {
              DELETE FROM paida_page_targets;",
         )?;
         {
-            let mut insert = self.db.prepare_cached(
-                "INSERT OR IGNORE INTO paida_healthy_sources(host) VALUES(?1)",
-            )?;
+            let mut insert = self
+                .db
+                .prepare_cached("INSERT OR IGNORE INTO paida_healthy_sources(host) VALUES(?1)")?;
             for name in names.iter().chain(trusted.iter()) {
                 if trusted.contains(name)
                     || (!preliminary_bad.contains(name) && !spam::is_spam_host(name))
@@ -1195,9 +1200,7 @@ impl Store {
 
         // Second pass: calculate site scores with only healthy inbound sites.
         sums = (0..names.len()).map(|_| Sum::default()).collect();
-        for (page_id, (url, site, title, page_spam, page_quality, _)) in
-            pages.iter().enumerate()
-        {
+        for (page_id, (url, site, title, page_spam, page_quality, _)) in pages.iter().enumerate() {
             let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
             let weight = spam::page_weight(inbound_counts[page_id], home);
             let sum = &mut sums[*site];
@@ -1447,13 +1450,12 @@ impl Store {
 
     /// Number of healthy, independent sites linking to `site`.
     pub fn inbound_sites(&self, site: &str) -> Result<i64> {
-        let mut q = self.db.prepare_cached(
-            "SELECT DISTINCT source FROM host_links WHERE target IN (?1, ?2)",
-        )?;
-        let rows = q.query_map(
-            [site.to_string(), format!("www.{site}")],
-            |r| r.get::<_, String>(0),
-        )?;
+        let mut q = self
+            .db
+            .prepare_cached("SELECT DISTINCT source FROM host_links WHERE target IN (?1, ?2)")?;
+        let rows = q.query_map([site.to_string(), format!("www.{site}")], |r| {
+            r.get::<_, String>(0)
+        })?;
         let mut count = 0_i64;
         for row in rows {
             let source = row?;
@@ -1675,7 +1677,7 @@ mod tests {
                         url,
                         title: "سایت شرط بندی".into(),
                         description: String::new(),
-                        text: "سایت شرط بندی با بونوس و ضریب بالا ".repeat(10),
+                        text: format!("سایت شرط بندی با بونوس و ضریب بالا {} ", n).repeat(10),
                         published: None,
                         outbound_links: 0,
                         ext_links: None,
@@ -1689,8 +1691,11 @@ mod tests {
         let target_spam = "https://target.ir/spam";
         let target_clean = "https://target.ir/clean";
         for (url, text) in [
-            (target_spam, "سایت شرط بندی با بونوس و ضریب بالا ".repeat(10)),
-            (target_clean, "محتوای عمومی درباره کتاب و آموزش در ایران".to_string()),
+            (target_spam, "سایت شرط بندی با بونوس و ضریب بالا نسخه هدف ".repeat(10)),
+            (
+                target_clean,
+                "محتوای عمومی درباره کتاب و آموزش در ایران".to_string(),
+            ),
         ] {
             store.enqueue(url, "target.ir", 1).unwrap();
             store
@@ -1710,11 +1715,18 @@ mod tests {
                 .unwrap();
         }
 
-        store.add_anchor(target_spam, "spamlink.ir", "شرط بندی").unwrap();
-        store.add_anchor(target_clean, "trusted.ir", "آموزش").unwrap();
+        store
+            .add_anchor(target_spam, "spamlink.ir", "شرط بندی")
+            .unwrap();
+        store
+            .add_anchor(target_clean, "trusted.ir", "آموزش")
+            .unwrap();
         store.link_hosts("target.ir", "spamlink.ir").unwrap();
         store.link_hosts("target.ir", "trusted.ir").unwrap();
-        store.db.execute("UPDATE urls SET score_v = NULL", []).unwrap();
+        store
+            .db
+            .execute("UPDATE urls SET score_v = NULL", [])
+            .unwrap();
 
         assert_eq!(store.scan_spam(100).unwrap(), 8);
         assert!(store.refresh_spam_sites().unwrap() >= 1);
@@ -1737,20 +1749,18 @@ mod tests {
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .unwrap();
-        let (site_spam, site_quality, trust, distrust, copied): (f64, f64, f64, f64, f64) =
-            store
-                .db
-                .query_row(
-                    "SELECT spam, quality, trust, distrust, copied
-                     FROM site_ratings WHERE host = 'target.ir'",
-                    [],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
-                )
-                .unwrap();
+        let (site_spam, site_quality, trust, distrust, copied): (f64, f64, f64, f64, f64) = store
+            .db
+            .query_row(
+                "SELECT spam, quality, trust, distrust, copied
+                 FROM site_ratings WHERE host = 'target.ir'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .unwrap();
 
         let expected_spam = spam::site_spam((p1 + 2.0 * p2) / 13.0, distrust);
-        let expected_quality =
-            spam::site_quality((q1 + 2.0 * q2 + 500.0) / 13.0, trust, 0.0, 0.0);
+        let expected_quality = spam::site_quality((q1 + 2.0 * q2 + 500.0) / 13.0, trust, 0.0, 0.0);
         assert!((site_spam - expected_spam).abs() < 0.01);
         assert!((site_quality - expected_quality).abs() < 0.01);
         assert_eq!(copied, 0.0);

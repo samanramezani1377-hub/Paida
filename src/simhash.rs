@@ -117,8 +117,16 @@ mod tests {
     fn three_bit_neighbours_pair() {
         let mut pairs = Vec::new();
         near_pairs(&[Some(0), Some(7), Some(15)], |a, b| pairs.push((a, b)));
-        assert!(pairs.iter().any(|&(a, b)| (a == 0 && b == 1) || (a == 1 && b == 0)));
-        assert!(!pairs.iter().any(|&(a, b)| (a == 0 && b == 2) || (a == 2 && b == 0)));
+        assert!(
+            pairs
+                .iter()
+                .any(|&(a, b)| (a == 0 && b == 1) || (a == 1 && b == 0))
+        );
+        assert!(
+            !pairs
+                .iter()
+                .any(|&(a, b)| (a == 0 && b == 2) || (a == 2 && b == 0))
+        );
     }
 
     #[test]
