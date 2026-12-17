@@ -37,6 +37,8 @@ pub struct Page {
     pub description: String,
     pub text: String,
     pub links: Vec<Url>,
+    /// Links to other hosts outside menus, footers and sidebars.
+    pub ext_links: usize,
     /// Links to other hosts with the words used for them.
     pub anchors: Vec<(Url, String)>,
     /// Publication or last change date, in days since the Unix epoch.
@@ -76,6 +78,7 @@ impl Page {
         self.apply_directives(list);
         if self.nofollow {
             self.links.clear();
+            self.ext_links = 0;
             self.anchors.clear();
         }
     }
@@ -362,6 +365,9 @@ pub fn extract(base: &Url, html: &str) -> Page {
             page.anchors.push((url.clone(), text));
         }
         if seen.insert(url.to_string()) {
+            if url.host_str() != base.host_str() && !a.ancestors().any(is_boilerplate) {
+                page.ext_links += 1;
+            }
             page.links.push(url);
         }
     }

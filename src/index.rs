@@ -464,10 +464,10 @@ impl SearchIndex {
         let today = now() / 86_400;
         let mut seen = HashSet::new();
         let mut titles = HashSet::new();
-        let demote_spam = !spam::asks_about_it(&terms);
+        let about_subject = spam::asks_about_it(&terms);
         let mut links: HashMap<String, i64> = HashMap::new();
         let mut ranked = Vec::new();
-        for (mut tier, mut score, address) in found {
+        for (tier, mut score, address) in found {
             if !seen.insert(address) {
                 continue;
             }
@@ -475,8 +475,7 @@ impl SearchIndex {
             let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
                 continue;
             };
-            let Some((title, published, outbound_links, text_chars)) = store.ranking_info(url)?
-            else {
+            let Some((title, published, ..)) = store.ranking_info(url)? else {
                 continue;
             };
             let host = url::Url::parse(url)
@@ -503,15 +502,7 @@ impl SearchIndex {
             if self.use_links {
                 score *= authority(inbound);
             }
-            // Below every honest match, but still findable.
-            if demote_spam
-                && (spam::is_spam(&host, &title)
-                    || spam::is_link_farm(text_chars, outbound_links)
-                    || store.is_spam_page(url)?
-                    || store.is_spam_site(&host)?)
-            {
-                tier = 2;
-            }
+            score *= store.rank_factor(url, &host, about_subject)?;
             ranked.push((tier, site, (score, host, url.to_string())));
         }
         // Stable, so equal scores keep the index order.

@@ -1,18 +1,33 @@
-//! Spam detection in three layers: the host name, the words of one page, and
-//! the share of bad pages on a site. Spam is never deleted, only ranked below
-//! every honest match and, for spam host names, no longer crawled.
+//! Spam and quality scores. One formula scores every page: each signal has a
+//! strength from 0 to 1 and a weight. Sites are the weighted mean of their
+//! pages. Ranking only multiplies by the stored numbers; nothing is deleted.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use crate::normalize::for_query;
 
-/// A page score from here up is spam.
+/// Raise this when the formula or a signal changes: stored pages are rescored.
+pub const VERSION: i64 = 2;
+/// A page score from here up counts as spam in reports.
 pub const THRESHOLD: u8 = 70;
-/// A site is spam when it has at least this many spam pages...
-pub const SITE_MIN_BAD: i64 = 5;
-/// ...and they are at least this percentage of its scanned pages.
-pub const SITE_BAD_PERCENT: i64 = 30;
+/// A site score from here up is not taken as a new seed.
+pub const SITE_SPAM: f64 = 25.0;
+/// Weight of neutral evidence, so a few pages cannot condemn a site.
+pub const SITE_PRIOR: f64 = 10.0;
+
+// Starting weights, set by hand. They are not learned from labelled data.
+const BASE: f64 = -4.0;
+const W_HOST: f64 = 7.0;
+const W_TITLE: f64 = 3.0;
+const W_BETTING: f64 = 3.0;
+const W_INVITE: f64 = 3.0;
+const W_DRUGS: f64 = 5.0;
+const W_STUFFING: f64 = 4.0;
+const W_LINKS: f64 = 4.0;
+const W_NEWS: f64 = -1.5;
+/// Words around a betting phrase in which an invitation counts.
+const NEAR: usize = 15;
 
 /// Phrases that mark a doorway page when found in its title.
 const TITLE_PHRASES: [&str; 6] = [
@@ -52,7 +67,10 @@ const BETTING_PHRASES: [&str; 6] = [
     "شرط بندی فوتبال",
 ];
 /// Words that invite the reader to play.
-const BAIT_PHRASES: [&str; 5] = [
+const BAIT_PHRASES: [&str; 8] = [
+    "ثبت نام کنید",
+    "واریز کنید",
+    "کلیک کنید",
     "بونوس",
     "ضریب",
     "شارژ حساب",
@@ -70,18 +88,39 @@ const DRUG_PHRASES: [&str; 6] = [
 ];
 /// Frequent words that say nothing about keyword stuffing.
 const COMMON_WORDS: [&str; 8] = ["است", "این", "برای", "تومان", "قیمت", "شود", "های", "خرید"];
-/// A query with one of these words is about the subject itself.
-const SUBJECT_WORDS: [&str; 10] = [
-    "بک",
+/// Words of reporting and warning.
+const NEWS_PHRASES: [&str; 6] = [
+    "پلیس",
+    "دستگیر",
+    "کلاهبرداری",
+    "غیرقانونی",
+    "خبرگزاری",
+    "اعلام کرد",
+];
+/// A query with one of these is about the subject itself.
+const SUBJECT_PHRASES: [&str; 11] = [
+    "بک لینک",
     "بکلینک",
     "رپورتاژ",
     "سئو",
-    "شرط",
+    "شرط بندی",
     "کازینو",
     "قمار",
     "ویاگرا",
+    "سیالیس",
     "viagra",
     "cialis",
+];
+/// English words that contain a drug name.
+const HOST_INNOCENT: [&str; 8] = [
+    "specialis",
+    "socialis",
+    "commercialis",
+    "officialis",
+    "financialis",
+    "artificialis",
+    "racialis",
+    "provincialis",
 ];
 
 fn padded(phrases: &[&str]) -> Vec<String> {
@@ -91,31 +130,22 @@ fn padded(phrases: &[&str]) -> Vec<String> {
         .collect()
 }
 
-// Normalised once: these run for every page and search candidate.
+// Normalised once: these run for every page.
 static TITLES: LazyLock<Vec<String>> = LazyLock::new(|| padded(&TITLE_PHRASES));
 static BETTING: LazyLock<Vec<String>> = LazyLock::new(|| padded(&BETTING_PHRASES));
 static BAIT: LazyLock<Vec<String>> = LazyLock::new(|| padded(&BAIT_PHRASES));
 static DRUGS: LazyLock<Vec<String>> = LazyLock::new(|| padded(&DRUG_PHRASES));
+static NEWS: LazyLock<Vec<String>> = LazyLock::new(|| padded(&NEWS_PHRASES));
+static SUBJECTS: LazyLock<Vec<String>> = LazyLock::new(|| padded(&SUBJECT_PHRASES));
 static COMMON: LazyLock<Vec<String>> =
     LazyLock::new(|| COMMON_WORDS.iter().flat_map(|w| for_query(w)).collect());
-static SUBJECTS: LazyLock<Vec<String>> =
-    LazyLock::new(|| SUBJECT_WORDS.iter().flat_map(|w| for_query(w)).collect());
 
 pub fn is_spam_host(host: &str) -> bool {
-    // "specialist" and "socialism" contain a drug name.
-    let host = host
-        .to_ascii_lowercase()
-        .replace("specialis", "")
-        .replace("socialis", "");
-    HOST_MARKS.iter().any(|m| host.contains(m))
-}
-
-pub fn is_spam(host: &str, title: &str) -> bool {
-    if is_spam_host(host) {
-        return true;
+    let mut host = host.to_ascii_lowercase();
+    for word in HOST_INNOCENT {
+        host = host.replace(word, " ");
     }
-    let title = format!(" {} ", for_query(title).join(" "));
-    TITLES.iter().any(|p| title.contains(p.as_str()))
+    HOST_MARKS.iter().any(|m| host.contains(m))
 }
 
 fn hits(text: &str, phrases: &[String]) -> usize {
@@ -125,29 +155,83 @@ fn hits(text: &str, phrases: &[String]) -> usize {
         .sum()
 }
 
-/// How sure we are that a page is spam, from 0 to 100, judged by its words.
-pub fn page_score(host: &str, title: &str, text: &str) -> u8 {
-    if is_spam(host, title) {
-        return 100;
-    }
-    let words = for_query(&format!("{title} {text}"));
-    if words.is_empty() {
-        return 0;
-    }
-    let joined = format!(" {} ", words.join(" "));
-    // Matches per thousand words.
-    let dense = |n: usize, per_thousand: usize| n * 1_000 >= words.len() * per_thousand;
+/// Everything a page is judged by.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Input<'a> {
+    pub host: &'a str,
+    pub title: &'a str,
+    pub description: &'a str,
+    pub text: &'a str,
+    pub published: bool,
+    /// All links, menus included.
+    pub links: usize,
+    /// Links to other hosts from the content itself. Unknown for old pages.
+    pub ext_links: Option<usize>,
+}
 
-    let betting = hits(&joined, &BETTING);
-    if betting >= 5 && dense(betting, 5) && hits(&joined, &BAIT) >= 2 {
-        return 100;
+/// Invitations to play that stand near a betting phrase.
+fn invitations(words: &[String]) -> usize {
+    let mut near = vec![false; words.len()];
+    let size = words.len();
+    for start in 0..size {
+        let window = format!(" {} ", words[start..size.min(start + 4)].join(" "));
+        if BETTING.iter().any(|p| window.starts_with(p.as_str())) {
+            let end = size.min(start + NEAR);
+            near[start.saturating_sub(NEAR)..end].fill(true);
+        }
     }
-    let drugs = hits(&joined, &DRUGS);
-    // A Persian page that sells drugs in English has been broken into.
-    let persian = text.chars().any(|c| ('\u{0600}'..='\u{06ff}').contains(&c));
-    if persian && drugs >= 3 && dense(drugs, 3) {
-        return 90;
+    let marked: Vec<&str> = words
+        .iter()
+        .zip(near)
+        .map(|(w, n)| if n { w.as_str() } else { "|" })
+        .collect();
+    hits(&format!(" {} ", marked.join(" ")), &BAIT)
+}
+
+fn link_signal(input: &Input) -> f64 {
+    let chars = input.text.chars().count().max(1) as f64;
+    match input.ext_links {
+        Some(n) => {
+            let n = n as f64;
+            (n / 25.0).min(1.0) * (n * 1_000.0 / chars / 25.0).min(1.0)
+        }
+        // Old pages only know all links, menus included: weaker evidence.
+        None if input.links >= 45 && chars < 1_500.0 => 0.5,
+        None => 0.0,
     }
+}
+
+/// Spam score of a page, 0 to 100.
+pub fn page_score(input: &Input) -> u8 {
+    let words = for_query(&format!("{} {}", input.title, input.text));
+    let joined = format!(" {} ", words.join(" "));
+    let title = format!(" {} ", for_query(input.title).join(" "));
+    let per_thousand = |n: usize| n as f64 * 1_000.0 / words.len().max(1) as f64;
+    // Strength grows with both the number of matches and their density.
+    let strength = |n: usize, enough: f64, dense: f64| {
+        (n as f64 / enough).min(1.0) * (per_thousand(n) / dense).min(1.0)
+    };
+
+    let host = f64::from(u8::from(is_spam_host(input.host)));
+    let titled = f64::from(u8::from(TITLES.iter().any(|p| title.contains(p.as_str()))));
+    let betting_hits = hits(&joined, &BETTING);
+    let betting = strength(betting_hits, 3.0, 10.0);
+    // An invitation without the subject is every shop and university.
+    let invite = if betting_hits > 0 {
+        (invitations(&words) as f64 / 3.0).min(1.0)
+    } else {
+        0.0
+    };
+    let persian = input
+        .text
+        .chars()
+        .any(|c| ('\u{0600}'..='\u{06ff}').contains(&c));
+    let drugs = if persian {
+        strength(hits(&joined, &DRUGS), 3.0, 3.0)
+    } else {
+        0.0
+    };
+    let mut stuffing = 0.0;
     if words.len() >= 300 {
         let mut counts: HashMap<&str, usize> = HashMap::new();
         for word in &words {
@@ -156,85 +240,133 @@ pub fn page_score(host: &str, title: &str, text: &str) -> u8 {
             }
         }
         let top = counts.values().copied().max().unwrap_or(0);
-        // One word making up an eighth of a long page is stuffing.
-        if top * 8 >= words.len() {
-            return 70;
-        }
+        let share = top as f64 / words.len() as f64;
+        stuffing = ((share - 0.06) / 0.08).clamp(0.0, 1.0);
     }
-    0
+    let news = (hits(&joined, &NEWS) as f64 / 2.0).min(1.0);
+
+    let z = BASE
+        + W_HOST * host
+        + W_TITLE * titled
+        + W_BETTING * betting
+        + W_INVITE * invite
+        + W_DRUGS * drugs
+        + W_STUFFING * stuffing
+        + W_LINKS * link_signal(input)
+        // Reporting words cannot excuse a bad host name or bad links.
+        + W_NEWS * news * betting.max(titled);
+    let p = 100.0 / (1.0 + (-z).exp());
+    // The base alone is not evidence.
+    if p < 5.0 { 0 } else { p.round() as u8 }
 }
 
-/// Pages that are mostly links.
-pub fn is_link_farm(text_chars: usize, outbound_links: usize) -> bool {
-    let thin_link_farm = outbound_links >= 45 && text_chars < 1_500;
-    let dense_links = outbound_links >= 25
-        && text_chars > 0
-        && outbound_links.saturating_mul(1_000) / text_chars.max(1) >= 25;
-    let very_thin = outbound_links >= 12 && text_chars < 250;
-    thin_link_farm || dense_links || very_thin
+/// Content quality of a page, 0 to 100, from cheap signs of real writing.
+pub fn quality(input: &Input) -> u8 {
+    let words = for_query(input.text);
+    let depth = (words.len() as f64 / 300.0).min(1.0);
+    // Variety of the first words, so long pages are not marked down.
+    let sample = &words[..words.len().min(300)];
+    let unique: HashSet<&String> = sample.iter().collect();
+    let variety = if sample.len() < 30 {
+        0.0
+    } else {
+        ((unique.len() as f64 / sample.len() as f64 - 0.2) / 0.4).clamp(0.0, 1.0)
+    };
+    let title = input.title.trim().chars().count();
+    let titled = f64::from(u8::from((10..=120).contains(&title)));
+    let description = input.description.trim();
+    let described = f64::from(u8::from(
+        !description.is_empty() && description != input.title.trim(),
+    ));
+    let dated = f64::from(u8::from(input.published));
+    let q = 0.35 * depth + 0.30 * variety + 0.15 * titled + 0.10 * described + 0.10 * dated;
+    (q * 100.0).round() as u8
 }
 
-/// Whether the scanned pages of a site condemn the whole site.
-pub fn is_spam_site(checked: i64, bad: i64) -> bool {
-    bad >= SITE_MIN_BAD && bad * 100 >= checked * SITE_BAD_PERCENT
+/// How much a page matters to its site's score.
+pub fn page_weight(linking_sites: i64, home: bool) -> f64 {
+    let weight = 1.0 + (1.0 + linking_sites.max(0) as f64).log2();
+    if home { weight * 2.0 } else { weight }
+}
+
+/// What the ranking score is multiplied by. `page` and `site` are spam scores,
+/// the qualities are 0 to 100 with 50 as unknown.
+pub fn rank_factor(page: f64, site: f64, page_quality: f64, site_quality: f64) -> f32 {
+    let unit = |v: f64| (v / 100.0).clamp(0.0, 1.0);
+    // Squared: weak suspicion costs little, near certainty costs a lot.
+    let spam = (1.0 - 0.9 * unit(page).powi(2)) * (1.0 - 0.5 * unit(site));
+    let quality = 1.0 + 0.2 * (unit(page_quality) - 0.5) + 0.2 * (unit(site_quality) - 0.5);
+    (spam * quality) as f32
 }
 
 pub fn asks_about_it(terms: &[String]) -> bool {
-    terms.iter().any(|t| SUBJECTS.contains(t))
+    let query = format!(" {} ", terms.join(" "));
+    SUBJECTS.iter().any(|p| query.contains(p.as_str()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn doorway_pages_are_recognised() {
-        assert!(is_spam(
-            "a.com",
-            "خرید بک لینک و رپورتاژ برای کلمه کلیدی قیمت گوشی"
-        ));
-        assert!(is_spam("behtarinbacklink.com", "قیمت گوشی"));
-        assert!(!is_spam("digiato.com", "قیمت گوشی سامسونگ"));
-        assert!(is_link_farm(100, 50));
-        assert!(is_link_farm(500, 25));
-        assert!(!is_link_farm(8_000, 30));
-        assert!(asks_about_it(&for_query("خرید بک لینک")));
-        assert!(!asks_about_it(&for_query("قیمت گوشی")));
+    fn page<'a>(title: &'a str, text: &'a str) -> Input<'a> {
+        Input {
+            host: "a.ir",
+            title,
+            text,
+            ..Input::default()
+        }
     }
 
     #[test]
-    fn hijacked_drug_domains_are_recognised() {
-        for host in [
-            "cymbaltarx.com",
-            "comprarbaclofensinreceta.com",
-            "viagraofferwithoutdoctor.com",
-            "canadianpharmaceuticalsplus.com",
-        ] {
+    fn inviting_casino_pages_score_high() {
+        let casino = "سایت شرط بندی با بونوس و ضریب بالا ".repeat(10);
+        assert!(page_score(&page("صفحه", &casino)) >= THRESHOLD);
+        let drugs = format!("متن فارسی {}", "buy viagra without prescription ".repeat(5));
+        assert!(page_score(&page("صفحه", &drugs)) >= THRESHOLD);
+    }
+
+    #[test]
+    fn news_about_betting_is_not_spam() {
+        let news = format!(
+            "پلیس یک سایت شرط بندی را بست. {}",
+            "گزارش خبرنگار از شهر تهران درباره این پرونده ".repeat(5)
+        );
+        assert!(page_score(&page("کشف سایت شرط بندی", &news)) < 50);
+        assert_eq!(page_score(&page("آموزش", "متن کوتاه و سالم")), 0);
+    }
+
+    #[test]
+    fn host_names_match_without_innocent_words() {
+        for host in ["cymbaltarx.com", "behtarinbacklink.com", "buycialis.com"] {
             assert!(is_spam_host(host), "{host}");
         }
-        for host in ["specialist.ir", "socialism.ir", "darooyab.ir"] {
+        for host in ["specialist.ir", "socialism.ir", "commercialism.ir"] {
             assert!(!is_spam_host(host), "{host}");
         }
     }
 
     #[test]
-    fn page_words_are_scored() {
-        let casino = "سایت شرط بندی با بونوس و ضریب بالا ".repeat(10);
-        assert!(page_score("a.ir", "صفحه", &casino) >= THRESHOLD);
-        let news = format!(
-            "پلیس یک سایت شرط بندی را بست. {}",
-            "گزارش خبرنگار از شهر تهران درباره این پرونده ".repeat(5)
-        );
-        assert!(page_score("a.ir", "خبر", &news) < THRESHOLD);
-        let injected = format!("متن فارسی {}", "buy viagra without prescription ".repeat(5));
-        assert!(page_score("a.ir", "صفحه", &injected) >= THRESHOLD);
-        assert_eq!(page_score("a.ir", "آموزش", "متن کوتاه و سالم"), 0);
+    fn only_content_links_make_a_link_farm() {
+        let mut input = page("دسته بندی", "فهرست کالا");
+        input.links = 100;
+        input.ext_links = Some(0);
+        assert_eq!(page_score(&input), 0);
+        input.ext_links = Some(60);
+        assert!(page_score(&input) >= 50);
     }
 
     #[test]
-    fn a_site_needs_enough_bad_pages() {
-        assert!(!is_spam_site(4, 4));
-        assert!(!is_spam_site(100, 10));
-        assert!(is_spam_site(10, 5));
+    fn common_words_do_not_switch_penalties_off() {
+        assert!(asks_about_it(&for_query("خرید بک لینک")));
+        assert!(!asks_about_it(&for_query("شرط معدل دانشگاه")));
+        assert!(!asks_about_it(&for_query("بک آپ گوشی")));
+    }
+
+    #[test]
+    fn rank_factor_falls_with_spam_and_rises_with_quality() {
+        assert!(rank_factor(0.0, 0.0, 50.0, 50.0) == 1.0);
+        assert!(rank_factor(95.0, 0.0, 50.0, 50.0) < 0.3);
+        assert!(rank_factor(30.0, 0.0, 50.0, 50.0) > 0.9);
+        assert!(rank_factor(0.0, 0.0, 90.0, 90.0) > 1.0);
     }
 }

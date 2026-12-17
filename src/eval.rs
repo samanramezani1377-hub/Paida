@@ -31,7 +31,14 @@ pub fn run(index: &SearchIndex, store: &Store, text: &str) -> Result<String> {
         let hits = index.search(store, query, 0, TOP)?;
         spam_hits += hits
             .iter()
-            .filter(|h| spam::is_spam(&h.host, &h.title))
+            .filter(|h| {
+                let input = spam::Input {
+                    host: &h.host,
+                    title: &h.title,
+                    ..Default::default()
+                };
+                spam::page_score(&input) >= spam::THRESHOLD
+            })
             .count();
         match hits
             .iter()

@@ -98,6 +98,7 @@ pub fn run(data: &Path, pages: usize, queries: usize) -> Result<Report> {
             text: rng.text(WORDS_PER_PAGE),
             published: None,
             outbound_links: 0,
+            ext_links: None,
             text_chars: 0,
         };
         store.save_page(&doc, 200)?;

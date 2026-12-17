@@ -215,6 +215,7 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             text: "محتوای عمومی وب‌سایت و اطلاعات پایه".into(),
             published: None,
             outbound_links: 0,
+            ext_links: None,
             text_chars: 0,
         },
         Doc {
@@ -224,6 +225,7 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             text: "محتوای راهنمای دیگر".into(),
             published: None,
             outbound_links: 0,
+            ext_links: None,
             text_chars: 0,
         },
         Doc {
@@ -233,6 +235,7 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             text: "مقدمه‌ای طولانی و نامرتبط برای صفحه. سپس راهنمای خرید کتاب و معرفی فروشگاه‌های شیراز در این بخش آمده است. ادامه محتوای صفحه نیز اطلاعات تکمیلی دارد.".into(),
             published: None,
             outbound_links: 0,
+            ext_links: None,
             text_chars: 0,
         },
         Doc {
@@ -242,6 +245,7 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
             text: "این صفحه فقط درباره کتاب است و اطلاعات دیگری ندارد.".into(),
             published: None,
             outbound_links: 0,
+            ext_links: None,
             text_chars: 0,
         },
     ];
@@ -271,6 +275,7 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
                 text: "محتوای نمونه برای دامنه فارسی".into(),
                 published: None,
                 outbound_links: 0,
+                ext_links: None,
                 text_chars: 0,
             },
             200,

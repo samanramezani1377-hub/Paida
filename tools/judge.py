@@ -20,7 +20,8 @@ OUT = Path("judged")
 # Keep in step with HOST_MARKS in src/spam.rs. The model reads only the words,
 # so it rates a fluent page on a hijacked domain as relevant.
 SPAM_HOST = re.compile(
-    "backlink|1xbet|xborobet|shartbandi|onlinecasino|viagra|(?<!spe)(?<!so)cialis|"
+    "backlink|1xbet|xborobet|shartbandi|onlinecasino|viagra|"
+    "(?<!spe)(?<!so)(?<!commer)(?<!offi)(?<!finan)(?<!artifi)(?<!ra)(?<!provin)cialis|"
     "levitra|baclofen|cymbalta|tramadol|canadianpharm|withoutdoctor|withoutprescription"
 )
 

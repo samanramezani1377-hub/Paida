@@ -843,6 +843,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                     } else {
                         let outbound_links = page.links.len();
                         let text_chars = page.text.chars().count();
+                        let ext_links = Some(page.ext_links);
                         let doc = Doc {
                             url: url.to_string(),
                             title: page.title,
@@ -850,6 +851,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                             text: page.text,
                             published: page.published,
                             outbound_links,
+                            ext_links,
                             text_chars,
                         };
                         if preferred {

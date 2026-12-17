@@ -125,6 +125,8 @@ pub struct Doc {
     /// Publication or last change date, in days since the Unix epoch.
     pub published: Option<i64>,
     pub outbound_links: usize,
+    /// Links to other hosts from the content itself; `None` when unknown.
+    pub ext_links: Option<usize>,
     pub text_chars: usize,
 }
 
@@ -177,6 +179,27 @@ impl Store {
              CREATE INDEX IF NOT EXISTS urls_unscanned ON urls(url)
                WHERE spam IS NULL AND text_z IS NOT NULL;
              CREATE INDEX IF NOT EXISTS urls_spam ON urls(host, spam) WHERE spam IS NOT NULL;",
+        )?;
+        let rated: i64 = db.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'score_v'",
+            [],
+            |r| r.get(0),
+        )?;
+        if rated == 0 {
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 ALTER TABLE urls ADD COLUMN quality INTEGER;
+                 ALTER TABLE urls ADD COLUMN ext_links INTEGER;
+                 ALTER TABLE urls ADD COLUMN score_v INTEGER;
+                 COMMIT;",
+            )?;
+        }
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS site_scores(
+               host TEXT PRIMARY KEY, spam REAL NOT NULL, quality REAL NOT NULL,
+               pages INTEGER NOT NULL);
+             CREATE INDEX IF NOT EXISTS urls_score_v ON urls(COALESCE(score_v, 0))
+               WHERE text_z IS NOT NULL;",
         )?;
         // Pages once dropped for having no text may have a usable title and
         // description: read them again, once.
@@ -634,13 +657,25 @@ impl Store {
             self.remove(&copy, status, "duplicate content")?;
         }
         let text_z = zstd::encode_all(doc.text.as_bytes(), 9)?;
-        let score = spam::page_score(&host_of(&doc.url), &doc.title, &doc.text);
+        let host = host_of(&doc.url);
+        let input = spam::Input {
+            host: &host,
+            title: &doc.title,
+            description: &doc.description,
+            text: &doc.text,
+            published: doc.published.is_some(),
+            links: doc.outbound_links,
+            ext_links: doc.ext_links,
+        };
+        let score = spam::page_score(&input);
+        let quality = spam::quality(&input);
         self.db.execute(
             "UPDATE urls SET fetched_at = ?2,
                next_fetch = CASE WHEN depth = 0 THEN ?10 ELSE ?3 END, status = ?4, failures = 0,
                error = NULL, title = ?5, description = ?6, text_z = ?7,
                dirty = CASE WHEN hash IS ?8 AND description IS ?6 THEN dirty ELSE 1 END,
-               hash = ?8, published = ?9, outbound_links = ?11, text_chars = ?12, spam = ?13
+               hash = ?8, published = ?9, outbound_links = ?11, text_chars = ?12, spam = ?13,
+               quality = ?14, ext_links = ?15, score_v = ?16
              WHERE url = ?1",
             params![
                 doc.url,
@@ -655,7 +690,10 @@ impl Store {
                 now() + HOME_REFRESH_SECS,
                 doc.outbound_links as i64,
                 doc.text_chars as i64,
-                score
+                score,
+                quality,
+                doc.ext_links.map(|n| n as i64),
+                spam::VERSION
             ],
         )?;
         Ok(())
@@ -708,6 +746,7 @@ impl Store {
             text: String::from_utf8_lossy(&text).into_owned(),
             published: r.get(4)?,
             outbound_links: r.get::<_, i64>(5)?.max(0) as usize,
+            ext_links: None,
             text_chars: r.get::<_, i64>(6)?.max(0) as usize,
         };
         Ok((url, Some(doc)))
@@ -832,15 +871,28 @@ impl Store {
         .optional()?)
     }
 
-    /// Scores up to `limit` pages stored before pages were scored on saving.
+    /// Scores up to `limit` pages not yet scored by the current formula.
     /// Returns how many were scored.
     pub fn scan_spam(&self, limit: usize) -> Result<usize> {
-        let rows: Vec<(String, String, Vec<u8>)> = {
+        type Row = (String, String, String, Vec<u8>, bool, i64, Option<i64>);
+        let rows: Vec<Row> = {
             let mut q = self.db.prepare_cached(
-                "SELECT url, COALESCE(title, ''), text_z FROM urls
-                 WHERE spam IS NULL AND text_z IS NOT NULL LIMIT ?1",
+                "SELECT url, COALESCE(title, ''), COALESCE(description, ''), text_z,
+                        published IS NOT NULL, outbound_links, ext_links
+                 FROM urls
+                 WHERE text_z IS NOT NULL AND COALESCE(score_v, 0) < ?2 LIMIT ?1",
             )?;
-            let rows = q.query_map([limit as i64], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+            let rows = q.query_map(params![limit as i64, spam::VERSION], |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                    r.get(6)?,
+                ))
+            })?;
             rows.collect::<rusqlite::Result<_>>()?
         };
         if rows.is_empty() {
@@ -849,19 +901,32 @@ impl Store {
         // Unpacking and normalising is the slow part: use every core.
         let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
         let size = rows.len().div_ceil(workers);
-        let scores: Vec<(&str, u8)> = std::thread::scope(|scope| {
+        let scores: Vec<(&str, u8, u8)> = std::thread::scope(|scope| {
             let tasks: Vec<_> = rows
                 .chunks(size)
                 .map(|chunk| {
                     scope.spawn(move || {
                         chunk
                             .iter()
-                            .map(|(url, title, text_z)| {
+                            .map(|(url, title, description, text_z, published, links, ext)| {
                                 // A damaged text is judged by its title.
                                 let text = zstd::decode_all(text_z.as_slice()).unwrap_or_default();
                                 let text = String::from_utf8_lossy(&text);
-                                let score = spam::page_score(&host_of(url), title, &text);
-                                (url.as_str(), score)
+                                let host = host_of(url);
+                                let input = spam::Input {
+                                    host: &host,
+                                    title,
+                                    description,
+                                    text: &text,
+                                    published: *published,
+                                    links: (*links).max(0) as usize,
+                                    ext_links: ext.map(|n| n.max(0) as usize),
+                                };
+                                (
+                                    url.as_str(),
+                                    spam::page_score(&input),
+                                    spam::quality(&input),
+                                )
                             })
                             .collect::<Vec<_>>()
                     })
@@ -874,34 +939,66 @@ impl Store {
         });
         let tx = self.db.unchecked_transaction()?;
         {
-            let mut update = tx.prepare_cached("UPDATE urls SET spam = ?2 WHERE url = ?1")?;
-            for (url, score) in &scores {
-                update.execute(params![url, score])?;
+            let mut update = tx.prepare_cached(
+                "UPDATE urls SET spam = ?2, quality = ?3, score_v = ?4 WHERE url = ?1",
+            )?;
+            for (url, score, quality) in &scores {
+                update.execute(params![url, score, quality, spam::VERSION])?;
             }
         }
         tx.commit()?;
         Ok(scores.len())
     }
 
-    /// Counts the spam pages of every site again. Returns the sites judged spam.
+    /// Scores every site again from its pages. Returns the sites judged spam.
     pub fn refresh_spam_sites(&self) -> Result<usize> {
-        let tx = self.db.unchecked_transaction()?;
-        tx.execute("DELETE FROM site_spam", [])?;
-        tx.execute(
-            "INSERT INTO site_spam(host, checked, bad)
-             SELECT host, COUNT(*), SUM(spam >= ?1) FROM urls
-             WHERE spam IS NOT NULL GROUP BY host HAVING SUM(spam >= ?1) > 0",
-            [spam::THRESHOLD],
-        )?;
-        tx.commit()?;
-        let mut q = self.db.prepare("SELECT host FROM site_spam")?;
-        let hosts = q
-            .query_map([], |r| r.get::<_, String>(0))?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
-        let mut bad = 0;
-        for host in hosts {
-            bad += usize::from(self.is_spam_site(&host)?);
+        #[derive(Default)]
+        struct Sum {
+            weight: f64,
+            spam: f64,
+            quality: f64,
+            pages: i64,
+            titles: std::collections::HashSet<String>,
         }
+        let mut sites: std::collections::HashMap<String, Sum> = Default::default();
+        {
+            let mut q = self.db.prepare(
+                "SELECT url, host, COALESCE(title, ''), spam, quality,
+                        (SELECT COUNT(*) FROM anchors WHERE target = urls.url)
+                 FROM urls WHERE text_z IS NOT NULL AND score_v = ?1",
+            )?;
+            let mut rows = q.query([spam::VERSION])?;
+            while let Some(r) = rows.next()? {
+                let url: String = r.get(0)?;
+                let home = url::Url::parse(&url).is_ok_and(|u| u.path() == "/");
+                let weight = spam::page_weight(r.get(5)?, home);
+                let sum = sites.entry(r.get(1)?).or_default();
+                sum.weight += weight;
+                sum.spam += weight * r.get::<_, f64>(3)?;
+                sum.quality += weight * r.get::<_, f64>(4)?;
+                sum.pages += 1;
+                sum.titles.insert(r.get(2)?);
+            }
+        }
+        let tx = self.db.unchecked_transaction()?;
+        tx.execute("DELETE FROM site_scores", [])?;
+        let mut bad = 0;
+        {
+            let mut insert = tx.prepare(
+                "INSERT INTO site_scores(host, spam, quality, pages) VALUES(?1, ?2, ?3, ?4)",
+            )?;
+            for (host, sum) in sites {
+                let total = sum.weight + spam::SITE_PRIOR;
+                let score = sum.spam / total;
+                // Pages that share titles make a weaker site.
+                let repeated = 1.0 - sum.titles.len() as f64 / sum.pages as f64;
+                let quality = ((sum.quality + 50.0 * spam::SITE_PRIOR) / total - 30.0 * repeated)
+                    .clamp(0.0, 100.0);
+                bad += usize::from(score >= spam::SITE_SPAM);
+                insert.execute(params![host, score, quality, sum.pages])?;
+            }
+        }
+        tx.commit()?;
         Ok(bad)
     }
 
@@ -912,19 +1009,45 @@ impl Store {
         }
         let mut q = self
             .db
-            .prepare_cached("SELECT checked, bad FROM site_spam WHERE host = ?1")?;
-        let counts: Option<(i64, i64)> = q
-            .query_row([host], |r| Ok((r.get(0)?, r.get(1)?)))
-            .optional()?;
-        Ok(counts.is_some_and(|(checked, bad)| spam::is_spam_site(checked, bad)))
+            .prepare_cached("SELECT 1 FROM site_scores WHERE host = ?1 AND spam >= ?2")?;
+        Ok(q.exists(params![host, spam::SITE_SPAM])?)
     }
 
-    /// Whether the words of this stored page mark it as spam.
-    pub fn is_spam_page(&self, url: &str) -> Result<bool> {
+    /// What the ranking score of a page is multiplied by. Reads only stored
+    /// numbers. `about_subject` is a query that asks for the subject itself.
+    pub fn rank_factor(&self, url: &str, host: &str, about_subject: bool) -> Result<f32> {
         let mut q = self
             .db
-            .prepare_cached("SELECT 1 FROM urls WHERE url = ?1 AND spam >= ?2")?;
-        Ok(q.exists(params![url, spam::THRESHOLD])?)
+            .prepare_cached("SELECT spam, quality FROM urls WHERE url = ?1 AND score_v = ?2")?;
+        let page: Option<(f64, f64)> = q
+            .query_row(params![url, spam::VERSION], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?;
+        let mut q = self
+            .db
+            .prepare_cached("SELECT spam, quality FROM site_scores WHERE host = ?1")?;
+        let site: Option<(f64, f64)> = q
+            .query_row([host], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?;
+        let (mut page_spam, page_quality) = page.unwrap_or((0.0, 50.0));
+        let (mut site_spam, site_quality) = site.unwrap_or((0.0, 50.0));
+        let bad_host = spam::is_spam_host(host);
+        // Not yet scored: the host name is still known.
+        if bad_host && page.is_none() {
+            page_spam = 95.0;
+        }
+        // Who asks about the subject gets its pages, except from bad hosts.
+        if about_subject && !bad_host {
+            page_spam = 0.0;
+        }
+        if self.is_trusted(host)? {
+            site_spam = 0.0;
+        }
+        Ok(spam::rank_factor(
+            page_spam,
+            site_spam,
+            page_quality,
+            site_quality,
+        ))
     }
 
     /// Records the words the site `source` uses to link to `target`. One text
@@ -1063,6 +1186,7 @@ mod tests {
             text: "x".into(),
             published: None,
             outbound_links: 0,
+            ext_links: None,
             text_chars: 1,
         };
         store.save_page(&doc, 200).unwrap();
@@ -1112,6 +1236,7 @@ mod tests {
             text: "x".into(),
             published: Some(20_000),
             outbound_links: 0,
+            ext_links: None,
             text_chars: 0,
         };
         store.save_page(&doc, 200).unwrap();
@@ -1143,6 +1268,7 @@ mod tests {
             text: "x".into(),
             published: None,
             outbound_links: 0,
+            ext_links: None,
             text_chars: 0,
         };
         store.save_page(&doc, 200).unwrap();
@@ -1214,20 +1340,29 @@ mod tests {
             store.enqueue(&url, "bad.ir", 1).unwrap();
             let doc = super::Doc {
                 url,
-                title: format!("خرید بک لینک {n}"),
+                title: format!("سایت شرط بندی {n}"),
                 description: String::new(),
-                text: format!("متن {n}"),
+                text: "سایت شرط بندی با بونوس و ضریب بالا ".repeat(10 + n),
                 published: None,
                 outbound_links: 0,
+                ext_links: None,
                 text_chars: 5,
             };
             store.save_page(&doc, 200).unwrap();
         }
-        store.db.execute("UPDATE urls SET spam = NULL", []).unwrap();
+        store
+            .db
+            .execute("UPDATE urls SET score_v = NULL", [])
+            .unwrap();
         assert_eq!(store.scan_spam(100).unwrap(), 6);
         assert_eq!(store.scan_spam(100).unwrap(), 0);
         assert_eq!(store.refresh_spam_sites().unwrap(), 1);
-        assert!(store.is_spam_page("https://bad.ir/0").unwrap());
+        assert!(
+            store
+                .rank_factor("https://bad.ir/0", "bad.ir", false)
+                .unwrap()
+                < 0.2
+        );
         assert!(store.is_spam_site("bad.ir").unwrap());
         store.trust_host("bad.ir").unwrap();
         assert!(!store.is_spam_site("bad.ir").unwrap());
