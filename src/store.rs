@@ -1223,20 +1223,16 @@ impl Store {
         }
 
         // Static spam hosts remain bad even if no page from them is stored.
+        // Anti-TrustRank seeds must be independent of the page-score
+        // aggregate. A site cannot become an origin of graph distrust merely
+        // because the same page signals already raised its site score above
+        // the threshold; that would count one observation twice. Only explicit
+        // high-confidence host rules seed distrust. Page-derived suspicion
+        // still affects the site's direct spam score and source eligibility.
         let bad: HashSet<String> = links
             .iter()
             .flat_map(|(source, target)| [source, target])
             .filter(|site| spam::is_spam_host(site) && !trusted.contains(*site))
-            .chain(
-                names
-                    .iter()
-                    .zip(&sums)
-                    .filter(|(name, sum)| {
-                        !trusted.contains(*name)
-                            && sum.spam / (sum.weight + spam::SITE_PRIOR) >= spam::SITE_SPAM
-                    })
-                    .map(|(name, _)| name),
-            )
             .cloned()
             .collect();
         let standings = graph::standings(&links, &trusted, &bad);
