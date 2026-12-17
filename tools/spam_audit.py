@@ -151,6 +151,23 @@ def main() -> int:
     write_csv(out / "page-review.csv", PAGE_FIELDS, list(unique.values()))
 
     site_total = conn.execute("SELECT COUNT(*) FROM site_ratings").fetchone()[0]
+    rated_trusted = conn.execute(
+        "SELECT COUNT(*) FROM site_ratings WHERE host IN (SELECT host FROM trusted_hosts)"
+    ).fetchone()[0]
+    site_spam_bands = {}
+    site_quality_bands = {}
+    for low, high, label in [
+        (0, 24, "0-24"), (25, 49, "25-49"), (50, 69, "50-69"),
+        (70, 89, "70-89"), (90, 100, "90-100"),
+    ]:
+        site_spam_bands[label] = conn.execute(
+            "SELECT COUNT(*) FROM site_ratings WHERE spam BETWEEN ? AND ?",
+            (low, high),
+        ).fetchone()[0]
+        site_quality_bands[label] = conn.execute(
+            "SELECT COUNT(*) FROM site_ratings WHERE quality BETWEEN ? AND ?",
+            (low, high),
+        ).fetchone()[0]
     site_rows = conn.execute(
         """SELECT host, spam, quality, pages, trust, distrust, copied
            FROM site_ratings
@@ -183,6 +200,9 @@ def main() -> int:
         "pending_pages": pending or 0,
         "trusted_sites": len(trusted),
         "rated_sites_total": site_total,
+        "rated_trusted_sites": rated_trusted,
+        "site_spam_bands": site_spam_bands,
+        "site_quality_bands": site_quality_bands,
         "site_review_rows": len(sites),
         "signals_version": SIGNALS_VERSION,
         "score_version": SCORE_VERSION,
@@ -213,6 +233,16 @@ def main() -> int:
         "|---|---:|",
     ]
     lines.extend(f"| {band} | {count:,} |" for band, count in score_bands.items())
+    lines.extend([
+        "", "## Site spam distribution", "",
+        "| Site spam score | Sites |", "|---|---:|",
+    ])
+    lines.extend(f"| {band} | {count:,} |" for band, count in site_spam_bands.items())
+    lines.extend([
+        "", "## Site quality distribution", "",
+        "| Site quality score | Sites |", "|---|---:|",
+    ])
+    lines.extend(f"| {band} | {count:,} |" for band, count in site_quality_bands.items())
     lines.extend([
         "", "## Stored signal prevalence", "",
         "| Signal | Pages with signal |", "|---|---:|",
