@@ -411,7 +411,10 @@ impl Store {
         }
         rows.sort_by_key(|(n, (_, depth, _))| (*n, *depth));
         rows.truncate(limit);
-        Ok(rows.into_iter().map(|(_, (url, depth, _))| (url, depth)).collect())
+        Ok(rows
+            .into_iter()
+            .map(|(_, (url, depth, _))| (url, depth))
+            .collect())
     }
 
     /// Due URLs with an explicit revisit quota. Returns the number of revisits
@@ -562,8 +565,10 @@ impl Store {
         // which gets one request a turn, still grows.
         let lead = usize::from(revisits.first().is_none_or(|r| r.1 > 0)).min(new.len());
         let rest = new.split_off(lead);
-        let mut out: Vec<(String, u32, bool)> =
-            new.into_iter().map(|(url, depth)| (url, depth, false)).collect();
+        let mut out: Vec<(String, u32, bool)> = new
+            .into_iter()
+            .map(|(url, depth)| (url, depth, false))
+            .collect();
         out.extend(revisits.into_iter().map(|(url, depth)| (url, depth, true)));
         out.extend(
             rest.into_iter()

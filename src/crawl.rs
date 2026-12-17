@@ -740,8 +740,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                 held.push(site);
                 continue;
             }
-            let limit = (if new_active { BATCH - 1 } else { BATCH })
-                .min(opts.max_pages - reserved);
+            let limit = (if new_active { BATCH - 1 } else { BATCH }).min(opts.max_pages - reserved);
             let mut jobs = Vec::new();
             if new_active {
                 let (due, _) = store.due_site_balanced(&site, limit, limit / 3)?;
@@ -924,7 +923,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         }
         busy.remove(&site);
         let pause = pause.map(|secs| (site.clone(), secs));
-        cache.insert(site, rules);
+        cache.insert(site.clone(), rules);
         // One transaction for the batch instead of one for every link.
         store.begin()?;
         for (url, depth, outcome) in results {
@@ -1041,9 +1040,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             store.postpone_site(&site, secs)?;
         }
         store.commit()?;
-        if new_domain
-            && store.new_domain_remaining(&site, NEW_DOMAIN_TRIAL_REQUESTS)? > 0
-        {
+        if new_domain && store.new_domain_remaining(&site, NEW_DOMAIN_TRIAL_REQUESTS)? > 0 {
             new_line.push(site.clone());
         } else {
             line.push(site.clone());
