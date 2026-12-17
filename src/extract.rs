@@ -109,7 +109,7 @@ fn squash(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// Menus, sidebars and other parts that repeat on every page of a site.
+/// Menus, sidebars, ads and other non-editorial page chrome.
 fn is_boilerplate(node: ego_tree::NodeRef<Node>) -> bool {
     let Some(e) = node.value().as_element() else {
         return false;
@@ -140,12 +140,33 @@ fn is_boilerplate(node: ego_tree::NodeRef<Node>) -> bool {
         .into_iter()
         .chain(e.attr("id"))
         .flat_map(str::split_whitespace)
+        .map(|name| name.to_ascii_lowercase())
         .any(|name| {
             matches!(
-                name,
+                name.as_str(),
                 "sidebar" | "widget-area" | "breadcrumb" | "breadcrumbs"
+                    | "site-header" | "site-footer" | "site-navigation"
+                    | "primary-navigation" | "secondary-navigation"
+                    | "mobile-navigation" | "mobile-menu" | "desktop-menu"
+                    | "cookie-banner" | "cookie-notice" | "cookie-consent"
+                    | "advertisement" | "advertising" | "ad-container"
+                    | "ad-wrapper" | "adsbygoogle" | "social-share"
+                    | "share-buttons" | "related-posts" | "related-content"
+                    | "recommended-posts" | "newsletter" | "newsletter-box"
+                    | "popup" | "modal" | "sticky-header"
             )
         })
+        || e.attr("class")
+            .into_iter()
+            .chain(e.attr("id"))
+            .flat_map(str::split_whitespace)
+            .map(|name| name.to_ascii_lowercase())
+            .any(|name| {
+                ["-sidebar", "sidebar-", "-widget", "widget-", "-menu", "menu-",
+                 "-banner", "banner-", "-advert", "advert-", "-promo", "promo-"]
+                    .iter()
+                    .any(|part| name.contains(part))
+            })
 }
 
 /// The text of the marked main area if there is a usable one, else of the body
