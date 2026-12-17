@@ -1158,10 +1158,7 @@ mod tests {
             Some(QueueKind::Established)
         );
         assert_eq!(next_queue(false, true, 1, 8, 0), None);
-        assert_eq!(
-            next_queue(false, true, 0, 8, 0),
-            Some(QueueKind::Trial)
-        );
+        assert_eq!(next_queue(false, true, 0, 8, 0), Some(QueueKind::Trial));
     }
 
     #[test]

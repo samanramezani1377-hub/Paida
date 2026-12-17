@@ -340,8 +340,18 @@ impl Store {
                 )?;
             }
             db.execute_batch(
-                "UPDATE hosts
-                 SET discovery_state = CASE WHEN seed = 0 THEN 1 ELSE 0 END,
+                "UPDATE hosts AS h
+                 SET discovery_state = CASE
+                       WHEN h.seed = 0 AND EXISTS (
+                         SELECT 1 FROM hosts AS twin
+                         WHERE twin.host = CASE
+                           WHEN h.host LIKE 'www.%' THEN substr(h.host, 5)
+                           ELSE 'www.' || h.host
+                         END AND twin.seed = 1
+                       ) THEN 0
+                       WHEN h.seed = 0 THEN 1
+                       ELSE 0
+                     END,
                      trial_requests = 0;
                  PRAGMA user_version = 6;
                  COMMIT;",
@@ -1704,7 +1714,8 @@ mod tests {
                host TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0,
                availability TEXT NOT NULL DEFAULT 'unchecked',
                checked_at INTEGER, check_detail TEXT);
-             INSERT INTO hosts(host, seed) VALUES('old-seed.ir', 1), ('old-discovery.ir', 0);
+             INSERT INTO hosts(host, seed) VALUES
+               ('old-seed.ir', 1), ('www.old-seed.ir', 0), ('old-discovery.ir', 0);
              PRAGMA user_version = 5;",
         )
         .unwrap();
@@ -1712,13 +1723,14 @@ mod tests {
 
         let store = Store::open(&dir).unwrap();
         assert!(!store.is_trial_domain("old-seed.ir").unwrap());
+        assert!(!store.is_trial_domain("www.old-seed.ir").unwrap());
         assert!(store.is_trial_domain("old-discovery.ir").unwrap());
         assert!(!store.is_seed("old-discovery.ir").unwrap());
         let hosts: i64 = store
             .db
             .query_row("SELECT COUNT(*) FROM hosts", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(hosts, 2);
+        assert_eq!(hosts, 3);
 
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();
@@ -1729,7 +1741,9 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("paida-balanced-due-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
-        store.add_seed("balanced.ir", "https://balanced.ir/").unwrap();
+        store
+            .add_seed("balanced.ir", "https://balanced.ir/")
+            .unwrap();
 
         for i in 0..3 {
             let url = if i == 0 {
@@ -1737,20 +1751,24 @@ mod tests {
             } else {
                 format!("https://balanced.ir/old{i}")
             };
-            store.enqueue(&url, "balanced.ir", if i == 0 { 0 } else { 1 }).unwrap();
-            store.save_page(
-                &Doc {
-                    url,
-                    title: format!("old {i}"),
-                    description: String::new(),
-                    text: format!("متن قدیمی صفحه شماره {i}"),
-                    published: None,
-                    outbound_links: 0,
-                    ext_links: None,
-                    text_chars: 20,
-                },
-                200,
-            ).unwrap();
+            store
+                .enqueue(&url, "balanced.ir", if i == 0 { 0 } else { 1 })
+                .unwrap();
+            store
+                .save_page(
+                    &Doc {
+                        url,
+                        title: format!("old {i}"),
+                        description: String::new(),
+                        text: format!("متن قدیمی صفحه شماره {i}"),
+                        published: None,
+                        outbound_links: 0,
+                        ext_links: None,
+                        text_chars: 20,
+                    },
+                    200,
+                )
+                .unwrap();
         }
         for i in 0..6 {
             store
@@ -1784,7 +1802,9 @@ mod tests {
         // Link discovery is explicit and survives promotion into the crawl queue.
         store.discover_host("fresh.ir").unwrap();
         assert!(store.is_trial_domain("fresh.ir").unwrap());
-        store.add_discovered_seed("fresh.ir", "https://fresh.ir/").unwrap();
+        store
+            .add_discovered_seed("fresh.ir", "https://fresh.ir/")
+            .unwrap();
         assert!(store.is_trial_domain("www.fresh.ir").unwrap());
 
         // Trial progress is based on attempted HTTP requests, not URL counts.
