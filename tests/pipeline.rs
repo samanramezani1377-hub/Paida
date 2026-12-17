@@ -311,3 +311,47 @@ fn search_improves_domain_matching_partial_precision_and_snippets() {
 
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn stemming_keeps_words_apart_and_ranks_the_written_form_first() {
+    let dir = std::env::temp_dir().join(format!("paida-stemming-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::open(&dir).unwrap();
+    let pages = [
+        ("phone.ir", "گوشی موبایل"),
+        ("ear.ir", "درد گوش"),
+        ("one.ir", "راهنمای کاربر"),
+        ("many.ir", "راهنمای کاربران"),
+    ];
+    for (host, title) in pages {
+        let url = format!("https://{host}/");
+        store.add_seed(host, &url).unwrap();
+        let doc = Doc {
+            url,
+            title: title.into(),
+            description: String::new(),
+            text: format!("{title} در این صفحه"),
+            published: None,
+            outbound_links: 0,
+            ext_links: None,
+            text_chars: 0,
+        };
+        store.save_page(&doc, 200).unwrap();
+    }
+    let index = SearchIndex::open(&dir).unwrap();
+    index.update(&store).unwrap();
+    let urls = |query: &str| -> Vec<String> {
+        index
+            .search(&store, query, 0, 10)
+            .unwrap()
+            .into_iter()
+            .map(|hit| hit.url)
+            .collect()
+    };
+
+    assert_eq!(urls("گوشی"), ["https://phone.ir/"]);
+    assert_eq!(urls("گوش"), ["https://ear.ir/"]);
+    assert_eq!(urls("کاربران"), ["https://many.ir/", "https://one.ir/"]);
+
+    std::fs::remove_dir_all(dir).unwrap();
+}

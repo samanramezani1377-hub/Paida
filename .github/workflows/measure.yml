@@ -18,7 +18,8 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # A normalizer change reindexes every stored page within this.
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal && rustup default stable

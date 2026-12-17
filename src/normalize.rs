@@ -3,59 +3,115 @@
 use std::collections::HashMap;
 
 /// Increment only when indexed text produced by normalization changes semantically.
-pub const NORMALIZER_VERSION: &str = "1";
+pub const NORMALIZER_VERSION: &str = "2";
 
 pub const ZWNJ: char = '\u{200c}';
 
 const PREFIXES: [&str; 2] = ["می", "نمی"];
 const SUFFIXES: [&str; 5] = ["ها", "های", "هایی", "تر", "ترین"];
-const NOMINAL_SUFFIXES: [&str; 8] = ["هایی", "های", "ترین", "ها", "تر", "ان", "ات", "ی"];
-const VERB_SUFFIXES: [&str; 9] = ["اند", "ند", "یم", "ید", "ام", "ای", "م", "ی", "د"];
-const VERB_ROOTS: [&str; 22] = [
+
+// Stemming is deliberately light. A missed match costs far less than a wrong
+// one: "ی", "ان" and "ات" are part of too many words ("گوشی", "تهران", "نبات")
+// to be cut by rule, so only listed plurals lose them.
+
+/// Past stems, safe to recognise without the "می" prefix.
+const PAST_ROOTS: [&str; 12] = [
     "رفت",
     "کرد",
     "گفت",
     "شد",
-    "آمد",
+    "امد",
     "دید",
     "داشت",
     "بود",
     "برد",
-    "خوان",
     "نوشت",
     "گذاشت",
     "خواست",
-    "توان",
-    "دان",
-    "دار",
-    "گیر",
-    "کن",
-    "گو",
-    "رو",
-    "آور",
-    "ساز",
 ];
-const STEM_EXCEPTIONS: [&str; 20] = [
-    "ایران",
-    "ایرانی",
-    "تنها",
-    "رها",
-    "خیلی",
-    "یعنی",
-    "برای",
-    "روی",
-    "یکی",
-    "حتی",
-    "ولی",
-    "موسیقی",
-    "فارسی",
-    "عربی",
-    "انگلیسی",
-    "روسی",
-    "ترکی",
-    "فرانسوی",
-    "آلمانی",
-    "ایتالیایی",
+/// Present stems, too short or ambiguous ("رود", "دارم") without the prefix.
+const PRESENT_ROOTS: [&str; 10] = [
+    "خوان", "توان", "دان", "دار", "گیر", "کن", "گو", "رو", "اور", "ساز",
+];
+const PREFIXED_ENDINGS: [&str; 9] = ["اند", "ند", "یم", "ید", "ام", "ای", "م", "ی", "د"];
+const PAST_ENDINGS: [&str; 5] = ["ند", "یم", "ید", "م", "د"];
+/// Words that only look like a past verb with an ending.
+const NOT_VERBS: [&str; 1] = ["شدید"];
+/// Words whose final "ها" is not a plural.
+const HA_WORDS: [&str; 6] = ["تنها", "انتها", "اشتها", "منها", "گرانبها", "پربها"];
+/// Words whose final "ای" is not a long vowel followed by the linking "ی".
+const AY_WORDS: [&str; 1] = ["برای"];
+/// Adjectives whose "تر" may be written joined. Elsewhere it is usually part of
+/// the word ("کامپیوتر", "فیلتر", "لیتر").
+const ADJECTIVES: [&str; 24] = [
+    "بزرگ",
+    "کوچک",
+    "ارزان",
+    "گران",
+    "سریع",
+    "قوی",
+    "ضعیف",
+    "ساده",
+    "جدید",
+    "قدیمی",
+    "راحت",
+    "سخت",
+    "اسان",
+    "بالا",
+    "پایین",
+    "سبک",
+    "سنگین",
+    "بلند",
+    "کوتاه",
+    "مناسب",
+    "مهم",
+    "زیبا",
+    "دقیق",
+    "محبوب",
+];
+/// Common plurals in "ان" and "ات", in their normalised spelling.
+const PLURALS: [(&str, &str); 41] = [
+    ("کاربران", "کاربر"),
+    ("مشتریان", "مشتری"),
+    ("دانشجویان", "دانشجو"),
+    ("پزشکان", "پزشک"),
+    ("کودکان", "کودک"),
+    ("نوزادان", "نوزاد"),
+    ("بیماران", "بیمار"),
+    ("زنان", "زن"),
+    ("مردان", "مرد"),
+    ("جوانان", "جوان"),
+    ("معلمان", "معلم"),
+    ("کارمندان", "کارمند"),
+    ("کارگران", "کارگر"),
+    ("مدیران", "مدیر"),
+    ("متخصصان", "متخصص"),
+    ("مهندسان", "مهندس"),
+    ("نویسندگان", "نویسنده"),
+    ("بازیگران", "بازیگر"),
+    ("بازیکنان", "بازیکن"),
+    ("رانندگان", "راننده"),
+    ("فروشندگان", "فروشنده"),
+    ("سالمندان", "سالمند"),
+    ("داوطلبان", "داوطلب"),
+    ("درختان", "درخت"),
+    ("گیاهان", "گیاه"),
+    ("حیوانات", "حیوان"),
+    ("محصولات", "محصول"),
+    ("خدمات", "خدمت"),
+    ("امکانات", "امکان"),
+    ("مقالات", "مقاله"),
+    ("نکات", "نکته"),
+    ("قطعات", "قطعه"),
+    ("موضوعات", "موضوع"),
+    ("سوالات", "سوال"),
+    ("تغییرات", "تغییر"),
+    ("تعمیرات", "تعمیر"),
+    ("تولیدات", "تولید"),
+    ("ترکیبات", "ترکیب"),
+    ("خصوصیات", "خصوصیت"),
+    ("نظرات", "نظر"),
+    ("ازمایشات", "ازمایش"),
 ];
 
 fn map_char(c: char) -> Option<char> {
@@ -77,51 +133,78 @@ fn map_char(c: char) -> Option<char> {
     })
 }
 
-/// Conservative Persian suffix stripping shared by indexing and querying.
-/// Verb endings are stripped only from prefixed verbs or recognised verb roots,
-/// avoiding false stemming of nouns such as "خرید" and compounds such as "دست‌دوم".
-fn stem(word: &str) -> Option<&str> {
-    if STEM_EXCEPTIONS.contains(&word) {
+/// Removes a plural or comparative ending written joined to its word.
+fn strip_attached(word: &str) -> Option<&str> {
+    let long_enough = |rest: &&str| rest.chars().count() >= 3;
+    let ha_word = HA_WORDS.iter().any(|w| {
+        word.strip_prefix(w)
+            .is_some_and(|rest| matches!(rest, "" | "ی" | "یی"))
+    });
+    if ha_word {
         return None;
     }
-    let prefixed_verb = word.starts_with("می") || word.starts_with("نمی");
-    let prefixed_root = if prefixed_verb {
-        VERB_SUFFIXES.iter().find_map(|suffix| {
-            let root = word.strip_suffix(suffix)?.trim_end_matches(ZWNJ);
-            let base = root
-                .strip_prefix("نمی")
-                .or_else(|| root.strip_prefix("می"))?;
-            VERB_ROOTS.contains(&base).then_some(root)
-        })
-    } else {
-        None
-    };
-    if let Some(root) = prefixed_root {
-        return Some(root);
-    }
-    let unprefixed_root = if prefixed_verb {
-        None
-    } else {
-        VERB_SUFFIXES
-            .iter()
-            .find_map(|suffix| word.strip_suffix(suffix))
-            .filter(|root| VERB_ROOTS.contains(root))
-    };
-    if let Some(root) = unprefixed_root {
-        return Some(root);
-    }
-    NOMINAL_SUFFIXES
+    ["هایی", "های", "ها", "ترین"]
         .iter()
-        .find_map(|suffix| word.strip_suffix(suffix))
-        .map(|rest| rest.trim_end_matches(ZWNJ))
-        .filter(|rest| rest.chars().count() >= 3)
+        .find_map(|suffix| word.strip_suffix(suffix).filter(long_enough))
+        .or_else(|| {
+            word.strip_suffix("تر")
+                .filter(|rest| ADJECTIVES.contains(rest))
+        })
+        // The linking "ی" after a long vowel: "راهنمای", "هوای".
+        .or_else(|| {
+            word.strip_suffix('ی')
+                .filter(|rest| rest.ends_with('ا') && long_enough(rest))
+                .filter(|_| !AY_WORDS.contains(&word))
+        })
 }
 
-fn stemmed(word: String) -> String {
-    match stem(&word) {
-        Some(s) => s.to_string(),
-        None => word,
+/// The stem of a verb form.
+fn verb_stem(word: &str) -> Option<&str> {
+    if let Some(bare) = word.strip_prefix("نمی").or_else(|| word.strip_prefix("می")) {
+        let prefix = word.len() - bare.len();
+        return PREFIXED_ENDINGS.iter().find_map(|ending| {
+            let root = bare.strip_suffix(ending)?;
+            (PAST_ROOTS.contains(&root) || PRESENT_ROOTS.contains(&root))
+                .then(|| &word[..prefix + root.len()])
+        });
     }
+    if NOT_VERBS.contains(&word) {
+        return None;
+    }
+    PAST_ENDINGS.iter().find_map(|ending| {
+        word.strip_suffix(ending)
+            .filter(|root| PAST_ROOTS.contains(root))
+    })
+}
+
+/// The stem of a word, joined, shared by indexing and querying. A ZWNJ before
+/// a suffix marks it as a suffix for certain, so it is read before it is lost.
+fn stem(word: &str) -> Option<String> {
+    let mut base = word;
+    while let Some(rest) = SUFFIXES
+        .iter()
+        .find_map(|suffix| base.strip_suffix(suffix)?.strip_suffix(ZWNJ))
+    {
+        base = rest;
+    }
+    let joined = base.replace(ZWNJ, "");
+    // "حرفه‌ای": an adjective ending, not a plural or a linking "ی".
+    let adjective = base
+        .strip_suffix("ای")
+        .is_some_and(|rest| rest.ends_with(ZWNJ));
+    let mut out = match strip_attached(&joined) {
+        Some(rest) if !adjective => rest,
+        _ => &joined,
+    };
+    if let Some((_, singular)) = PLURALS.iter().find(|(plural, _)| *plural == out) {
+        out = singular;
+    }
+    out = verb_stem(out).unwrap_or(out);
+    (out != word.replace(ZWNJ, "")).then(|| out.to_string())
+}
+
+fn stemmed(word: &str) -> String {
+    stem(word).unwrap_or_else(|| word.replace(ZWNJ, ""))
 }
 
 /// Words, with ZWNJ kept inside compounds ("می روم" and "می‌روم" become equal).
@@ -163,9 +246,7 @@ pub fn for_index(input: &str) -> String {
         } else {
             Vec::new()
         };
-        let singular = stem(&joined)
-            .filter(|s| parts.as_slice() != [*s])
-            .map(str::to_string);
+        let singular = stem(&word).filter(|s| parts.as_slice() != [s.as_str()]);
         let parts: Vec<String> = parts.into_iter().map(str::to_string).collect();
         out.push(joined);
         out.extend(singular);
@@ -177,10 +258,24 @@ pub fn for_index(input: &str) -> String {
 /// Query terms: compounds are searched in their joined form only, plurals as
 /// their singular.
 pub fn for_query(input: &str) -> Vec<String> {
-    words(input)
-        .iter()
-        .map(|w| stemmed(w.replace(ZWNJ, "")))
-        .collect()
+    words(input).iter().map(|w| stemmed(w)).collect()
+}
+
+/// The words of a query as written (joined), keyed by their stem, where the two
+/// differ. Pages using the same form as the query should rank first.
+pub fn query_surfaces(input: &str) -> HashMap<String, Vec<String>> {
+    let mut out: HashMap<String, Vec<String>> = HashMap::new();
+    for word in words(input) {
+        let surface = word.replace(ZWNJ, "");
+        let term = stemmed(&word);
+        if term != surface {
+            let forms = out.entry(term).or_default();
+            if !forms.contains(&surface) {
+                forms.push(surface);
+            }
+        }
+    }
+    out
 }
 
 /// Compounds written with a ZWNJ in the query, keyed by their joined form, so
@@ -194,7 +289,7 @@ pub fn compound_parts(input: &str) -> HashMap<String, Vec<String>> {
                 .filter(|p| !p.is_empty() && !PREFIXES.contains(p) && !SUFFIXES.contains(p))
                 .map(str::to_string)
                 .collect();
-            (parts.len() > 1).then(|| (stemmed(word.replace(ZWNJ, "")), parts))
+            (parts.len() > 1).then(|| (stemmed(word), parts))
         })
         .collect()
 }
@@ -205,7 +300,7 @@ mod tests {
 
     #[test]
     fn arabic_letters_and_digits() {
-        assert_eq!(for_query("كتابي ۱۴۰۵ ٢٠"), ["کتاب", "1405", "20"]);
+        assert_eq!(for_query("كتابي ۱۴۰۵ ٢٠"), ["کتابی", "1405", "20"]);
     }
 
     #[test]
@@ -232,13 +327,50 @@ mod tests {
     }
 
     #[test]
-    fn plural_indefinite_and_nisba_suffixes() {
+    fn endings_that_belong_to_the_word_are_kept() {
+        for word in [
+            "گوشی",
+            "تهران",
+            "ساختمان",
+            "درمان",
+            "ابان",
+            "ایرانی",
+            "نبات",
+            "کامپیوتر",
+            "فیلتر",
+            "انتهای",
+            "تنهایی",
+            "رود",
+            "شدید",
+            "دارم",
+        ] {
+            assert_eq!(for_query(word), [word], "{word}");
+            assert_eq!(for_index(word), word, "{word}");
+        }
+    }
+
+    #[test]
+    fn listed_plurals_and_comparatives_are_stemmed() {
         assert_eq!(for_index("کاربران"), "کاربران کاربر");
-        assert_eq!(for_query("کاربران"), ["کاربر"]);
-        assert_eq!(for_query("کتابی"), ["کتاب"]);
-        assert_eq!(for_query("ورزشی"), ["ورزش"]);
-        assert_eq!(for_query("ایرانی"), ["ایرانی"]);
-        assert_eq!(for_query("ایران"), ["ایران"]);
+        assert_eq!(for_query("محصولات"), ["محصول"]);
+        for word in ["بزرگ‌ترین", "بزرگترین", "بزرگتر", "بزرگ‌ترین‌ها"]
+        {
+            assert_eq!(for_query(word), ["بزرگ"], "{word}");
+        }
+        assert_eq!(for_query("گوشی‌ها گوشیهای"), ["گوشی", "گوشی"]);
+    }
+
+    #[test]
+    fn linking_ye_is_removed_but_not_from_words_that_own_it() {
+        assert_eq!(for_query("راهنمای هوای"), ["راهنما", "هوا"]);
+        assert_eq!(for_query("برای حرفه‌ای"), ["برای", "حرفهای"]);
+    }
+
+    #[test]
+    fn query_surfaces_keep_the_written_form() {
+        let surfaces = query_surfaces("کاربران گوشی");
+        assert_eq!(surfaces.len(), 1);
+        assert_eq!(surfaces["کاربر"], ["کاربران"]);
     }
 
     #[test]

@@ -11,7 +11,7 @@ use crate::normalize::for_query;
 /// stored signals, without reading any text.
 pub const VERSION: i64 = 3;
 /// Raise this when a signal changes: stored pages are read again.
-pub const SIGNALS_VERSION: i64 = 1;
+pub const SIGNALS_VERSION: i64 = 2;
 /// A page score from here up counts as spam in reports.
 pub const THRESHOLD: u8 = 70;
 /// A site score from here up is not taken as a new seed.

@@ -14,7 +14,7 @@ use tantivy::schema::{
 use tantivy::{Index, TantivyDocument, Term, doc};
 
 use crate::fresh;
-use crate::normalize::{NORMALIZER_VERSION, compound_parts, for_index, for_query};
+use crate::normalize::{NORMALIZER_VERSION, compound_parts, for_index, for_query, query_surfaces};
 use crate::spam;
 use crate::store::{Store, now};
 
@@ -337,6 +337,7 @@ impl SearchIndex {
         &self,
         terms: &[String],
         parts: &HashMap<String, Vec<String>>,
+        surfaces: &HashMap<String, Vec<String>>,
         each: Occur,
         minimum_should_match: usize,
     ) -> BooleanQuery {
@@ -359,6 +360,17 @@ impl SearchIndex {
                     (Occur::Should, boosted)
                 })
                 .collect();
+            // The stem finds other forms; the form as written counts again, so
+            // pages that use it rank higher.
+            for form in surfaces.get(term).into_iter().flatten() {
+                for (field, boost) in fields {
+                    let q = Box::new(TermQuery::new(
+                        Term::from_field_text(field, form),
+                        IndexRecordOption::WithFreqs,
+                    ));
+                    any_field.push((Occur::Should, Box::new(BoostQuery::new(q, boost * 1.5))));
+                }
+            }
             // "دست‌دوم" must also find pages that write "دست دوم".
             if let Some(words) = parts.get(term) {
                 for (field, boost) in fields {
@@ -382,8 +394,13 @@ impl SearchIndex {
     }
 
     /// Every word must match, with a bonus for the exact phrase.
-    fn full_query(&self, terms: &[String], parts: &HashMap<String, Vec<String>>) -> BooleanQuery {
-        let all: Box<dyn Query> = Box::new(self.query(terms, parts, Occur::Must, 0));
+    fn full_query(
+        &self,
+        terms: &[String],
+        parts: &HashMap<String, Vec<String>>,
+        surfaces: &HashMap<String, Vec<String>>,
+    ) -> BooleanQuery {
+        let all: Box<dyn Query> = Box::new(self.query(terms, parts, surfaces, Occur::Must, 0));
         let mut clauses = vec![(Occur::Must, all)];
         if terms.len() > 1 {
             let phrases = [
@@ -423,6 +440,7 @@ impl SearchIndex {
         let mut terms = for_query(raw);
         terms.truncate(16);
         let parts = compound_parts(raw);
+        let surfaces = query_surfaces(raw);
         let exact_domain = exact_domain(raw);
         if terms.is_empty() || size == 0 {
             return Ok(Vec::new());
@@ -446,14 +464,19 @@ impl SearchIndex {
             );
         }
         found.extend(
-            collect(&self.full_query(&terms, &parts))?
+            collect(&self.full_query(&terms, &parts, &surfaces))?
                 .into_iter()
                 .map(|(score, address)| (0, score, address)),
         );
         // Always collected: duplicate removal can leave few of the full matches.
         if terms.len() > 1 {
-            let partial =
-                collect(&self.query(&terms, &parts, Occur::Should, partial_minimum(terms.len())))?;
+            let partial = collect(&self.query(
+                &terms,
+                &parts,
+                &surfaces,
+                Occur::Should,
+                partial_minimum(terms.len()),
+            ))?;
             found.extend(
                 partial
                     .into_iter()
