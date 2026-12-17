@@ -124,17 +124,19 @@ def main() -> int:
 
     fp_rows = conn.execute(
         base_sql + """ AND spam >= 70 AND
-          (COALESCE(quality,50) >= 70 OR substr(signals,8,1) > x'00')
+          (COALESCE(quality,50) >= 70 OR substr(signals,8,1) > x'00'
+           OR host IN (SELECT host FROM trusted_hosts))
           ORDER BY url LIMIT 50""",
     )
     candidates.extend(
-        page_record(row, "possible false positive: high quality or news signal")
+        page_record(row, "possible false positive: trusted host, high quality or news signal")
         for row in fp_rows
     )
 
     fn_rows = conn.execute(
         base_sql + """ AND spam < 70 AND signals IS NOT NULL
           AND (substr(signals,1,1) >= x'80' OR substr(signals,2,1) >= x'80'
+               OR substr(signals,3,1) >= x'80' OR substr(signals,4,1) >= x'80'
                OR substr(signals,5,1) >= x'80' OR substr(signals,7,1) >= x'c0')
           ORDER BY url LIMIT 50""",
     )
