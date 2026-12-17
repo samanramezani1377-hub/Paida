@@ -7,8 +7,11 @@ use std::sync::LazyLock;
 
 use crate::normalize::for_query;
 
-/// Raise this when the formula or a signal changes: stored pages are rescored.
-pub const VERSION: i64 = 2;
+/// Raise this when a weight changes: scores are worked out again from the
+/// stored signals, without reading any text.
+pub const VERSION: i64 = 3;
+/// Raise this when a signal changes: stored pages are read again.
+pub const SIGNALS_VERSION: i64 = 1;
 /// A page score from here up counts as spam in reports.
 pub const THRESHOLD: u8 = 70;
 /// A site score from here up is not taken as a new seed.
@@ -29,14 +32,13 @@ const W_NEWS: f64 = -1.5;
 /// Words around a betting phrase in which an invitation counts.
 const NEAR: usize = 15;
 
-/// Phrases that mark a doorway page when found in its title.
-const TITLE_PHRASES: [&str; 6] = [
+/// Titles of link sellers. Betting titles are not listed: their words already
+/// count in the text, and news uses them too.
+const TITLE_PHRASES: [&str; 4] = [
     "خرید بک لینک",
     "خرید بکلینک",
     "خرید رپورتاژ",
     "برای کلمه کلیدی",
-    "سایت شرط بندی",
-    "سایت پیش بینی فوتبال با ضریب",
 ];
 /// Parts of host names used by link sellers, betting and drug spam. Hijacked
 /// and expired domains keep such names while showing unrelated Persian text.
@@ -201,8 +203,15 @@ fn link_signal(input: &Input) -> f64 {
     }
 }
 
-/// Spam score of a page, 0 to 100.
-pub fn page_score(input: &Input) -> u8 {
+/// The signals of a page, each from 0 to 255. They are stored, so they also say
+/// why a page got its score.
+pub type Signals = [u8; 8];
+/// The names of the signals, in order.
+pub const SIGNAL_NAMES: [&str; 8] = [
+    "host", "title", "betting", "invite", "drugs", "stuffing", "links", "news",
+];
+
+pub fn signals(input: &Input) -> Signals {
     let words = for_query(&format!("{} {}", input.title, input.text));
     let joined = format!(" {} ", words.join(" "));
     let title = format!(" {} ", for_query(input.title).join(" "));
@@ -245,6 +254,23 @@ pub fn page_score(input: &Input) -> u8 {
     }
     let news = (hits(&joined, &NEWS) as f64 / 2.0).min(1.0);
 
+    [
+        host,
+        titled,
+        betting,
+        invite,
+        drugs,
+        stuffing,
+        link_signal(input),
+        news,
+    ]
+    .map(|v| (v * 255.0).round() as u8)
+}
+
+/// Spam score, 0 to 100, of a page with these signals.
+pub fn score(signals: &Signals) -> u8 {
+    let [host, titled, betting, invite, drugs, stuffing, links, news] =
+        signals.map(|v| f64::from(v) / 255.0);
     let z = BASE
         + W_HOST * host
         + W_TITLE * titled
@@ -252,12 +278,16 @@ pub fn page_score(input: &Input) -> u8 {
         + W_INVITE * invite
         + W_DRUGS * drugs
         + W_STUFFING * stuffing
-        + W_LINKS * link_signal(input)
+        + W_LINKS * links
         // Reporting words cannot excuse a bad host name or bad links.
         + W_NEWS * news * betting.max(titled);
     let p = 100.0 / (1.0 + (-z).exp());
     // The base alone is not evidence.
     if p < 5.0 { 0 } else { p.round() as u8 }
+}
+
+pub fn page_score(input: &Input) -> u8 {
+    score(&signals(input))
 }
 
 /// Content quality of a page, 0 to 100, from cheap signs of real writing.
@@ -287,6 +317,17 @@ pub fn quality(input: &Input) -> u8 {
 pub fn page_weight(linking_sites: i64, home: bool) -> f64 {
     let weight = 1.0 + (1.0 + linking_sites.max(0) as f64).log2();
     if home { weight * 2.0 } else { weight }
+}
+
+/// The spam score of a site, from the mean of its pages and the distrust its
+/// own links earn (0 to 1).
+pub fn site_spam(pages: f64, distrust: f64) -> f64 {
+    100.0 * (1.0 - (1.0 - pages / 100.0) * (1.0 - 0.4 * distrust))
+}
+
+/// The quality of a site. `repeated` and `copied` are shares of its pages.
+pub fn site_quality(pages: f64, trust: f64, repeated: f64, copied: f64) -> f64 {
+    (pages + 15.0 * trust - 30.0 * repeated - 30.0 * copied).clamp(0.0, 100.0)
 }
 
 /// What the ranking score is multiplied by. `page` and `site` are spam scores,

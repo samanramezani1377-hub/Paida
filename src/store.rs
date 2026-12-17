@@ -9,7 +9,10 @@ use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
 
+use crate::graph;
+use crate::normalize::for_query;
 use crate::priority::SiteStats;
+use crate::simhash;
 use crate::spam;
 
 const SCHEMA: &str = "
@@ -96,6 +99,32 @@ fn address_variants(url: &str) -> [String; 4] {
 fn twins(host: &str) -> [String; 2] {
     let bare = host.strip_prefix("www.").unwrap_or(host);
     [bare.to_string(), format!("www.{bare}")]
+}
+
+/// Everything worked out from the content of a page.
+struct Rated {
+    signals: spam::Signals,
+    spam: u8,
+    quality: u8,
+    simhash: Option<i64>,
+}
+
+impl Rated {
+    fn new(input: &spam::Input) -> Self {
+        let signals = spam::signals(input);
+        Self {
+            signals,
+            spam: spam::score(&signals),
+            quality: spam::quality(input),
+            // SQLite integers are signed: the same bits are kept.
+            simhash: simhash::simhash(&for_query(input.text)).map(|h| h as i64),
+        }
+    }
+}
+
+/// `example.ir` and `www.example.ir` are one site.
+fn site_of(host: &str) -> &str {
+    host.strip_prefix("www.").unwrap_or(host)
 }
 
 fn host_of(url: &str) -> String {
@@ -194,11 +223,28 @@ impl Store {
                  COMMIT;",
             )?;
         }
+        let signalled: i64 = db.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'signals'",
+            [],
+            |r| r.get(0),
+        )?;
+        if signalled == 0 {
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 ALTER TABLE urls ADD COLUMN signals BLOB;
+                 ALTER TABLE urls ADD COLUMN simhash INTEGER;
+                 ALTER TABLE urls ADD COLUMN sig_v INTEGER;
+                 COMMIT;",
+            )?;
+        }
         db.execute_batch(
-            "CREATE TABLE IF NOT EXISTS site_scores(
+            "CREATE TABLE IF NOT EXISTS site_ratings(
                host TEXT PRIMARY KEY, spam REAL NOT NULL, quality REAL NOT NULL,
-               pages INTEGER NOT NULL);
+               pages INTEGER NOT NULL, trust REAL NOT NULL, distrust REAL NOT NULL,
+               copied REAL NOT NULL);
              CREATE INDEX IF NOT EXISTS urls_score_v ON urls(COALESCE(score_v, 0))
+               WHERE text_z IS NOT NULL;
+             CREATE INDEX IF NOT EXISTS urls_sig_v ON urls(COALESCE(sig_v, 0))
                WHERE text_z IS NOT NULL;",
         )?;
         // Pages once dropped for having no text may have a usable title and
@@ -667,15 +713,15 @@ impl Store {
             links: doc.outbound_links,
             ext_links: doc.ext_links,
         };
-        let score = spam::page_score(&input);
-        let quality = spam::quality(&input);
+        let rated = Rated::new(&input);
         self.db.execute(
             "UPDATE urls SET fetched_at = ?2,
                next_fetch = CASE WHEN depth = 0 THEN ?10 ELSE ?3 END, status = ?4, failures = 0,
                error = NULL, title = ?5, description = ?6, text_z = ?7,
                dirty = CASE WHEN hash IS ?8 AND description IS ?6 THEN dirty ELSE 1 END,
                hash = ?8, published = ?9, outbound_links = ?11, text_chars = ?12, spam = ?13,
-               quality = ?14, ext_links = ?15, score_v = ?16
+               quality = ?14, ext_links = ?15, score_v = ?16, signals = ?17, simhash = ?18,
+               sig_v = ?19
              WHERE url = ?1",
             params![
                 doc.url,
@@ -690,10 +736,13 @@ impl Store {
                 now() + HOME_REFRESH_SECS,
                 doc.outbound_links as i64,
                 doc.text_chars as i64,
-                score,
-                quality,
+                rated.spam,
+                rated.quality,
                 doc.ext_links.map(|n| n as i64),
-                spam::VERSION
+                spam::VERSION,
+                rated.signals,
+                rated.simhash,
+                spam::SIGNALS_VERSION
             ],
         )?;
         Ok(())
@@ -871,18 +920,24 @@ impl Store {
         .optional()?)
     }
 
-    /// Scores up to `limit` pages not yet scored by the current formula.
-    /// Returns how many were scored.
+    /// Brings up to `limit` stored pages up to date with the signals and the
+    /// formula. Returns how many were scored.
     pub fn scan_spam(&self, limit: usize) -> Result<usize> {
+        let read = self.read_pages(limit)?;
+        Ok(read + self.rescore(limit - read)?)
+    }
+
+    /// Reads the text of pages whose signals are missing or old.
+    fn read_pages(&self, limit: usize) -> Result<usize> {
         type Row = (String, String, String, Vec<u8>, bool, i64, Option<i64>);
         let rows: Vec<Row> = {
             let mut q = self.db.prepare_cached(
                 "SELECT url, COALESCE(title, ''), COALESCE(description, ''), text_z,
                         published IS NOT NULL, outbound_links, ext_links
                  FROM urls
-                 WHERE text_z IS NOT NULL AND COALESCE(score_v, 0) < ?2 LIMIT ?1",
+                 WHERE text_z IS NOT NULL AND COALESCE(sig_v, 0) < ?2 LIMIT ?1",
             )?;
-            let rows = q.query_map(params![limit as i64, spam::VERSION], |r| {
+            let rows = q.query_map(params![limit as i64, spam::SIGNALS_VERSION], |r| {
                 Ok((
                     r.get(0)?,
                     r.get(1)?,
@@ -901,7 +956,7 @@ impl Store {
         // Unpacking and normalising is the slow part: use every core.
         let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
         let size = rows.len().div_ceil(workers);
-        let scores: Vec<(&str, u8, u8)> = std::thread::scope(|scope| {
+        let rated: Vec<(&str, Rated)> = std::thread::scope(|scope| {
             let tasks: Vec<_> = rows
                 .chunks(size)
                 .map(|chunk| {
@@ -922,11 +977,7 @@ impl Store {
                                     links: (*links).max(0) as usize,
                                     ext_links: ext.map(|n| n.max(0) as usize),
                                 };
-                                (
-                                    url.as_str(),
-                                    spam::page_score(&input),
-                                    spam::quality(&input),
-                                )
+                                (url.as_str(), Rated::new(&input))
                             })
                             .collect::<Vec<_>>()
                     })
@@ -940,17 +991,53 @@ impl Store {
         let tx = self.db.unchecked_transaction()?;
         {
             let mut update = tx.prepare_cached(
-                "UPDATE urls SET spam = ?2, quality = ?3, score_v = ?4 WHERE url = ?1",
+                "UPDATE urls SET spam = ?2, quality = ?3, score_v = ?4, signals = ?5,
+                   simhash = ?6, sig_v = ?7 WHERE url = ?1",
             )?;
-            for (url, score, quality) in &scores {
-                update.execute(params![url, score, quality, spam::VERSION])?;
+            for (url, r) in &rated {
+                update.execute(params![
+                    url,
+                    r.spam,
+                    r.quality,
+                    spam::VERSION,
+                    r.signals,
+                    r.simhash,
+                    spam::SIGNALS_VERSION
+                ])?;
             }
         }
         tx.commit()?;
-        Ok(scores.len())
+        Ok(rated.len())
     }
 
-    /// Scores every site again from its pages. Returns the sites judged spam.
+    /// Applies new weights to stored signals.
+    fn rescore(&self, limit: usize) -> Result<usize> {
+        let rows: Vec<(String, spam::Signals)> = {
+            let mut q = self.db.prepare_cached(
+                "SELECT url, signals FROM urls
+                 WHERE text_z IS NOT NULL AND COALESCE(score_v, 0) < ?2
+                   AND sig_v = ?3 LIMIT ?1",
+            )?;
+            let rows = q.query_map(
+                params![limit as i64, spam::VERSION, spam::SIGNALS_VERSION],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )?;
+            rows.collect::<rusqlite::Result<_>>()?
+        };
+        let tx = self.db.unchecked_transaction()?;
+        {
+            let mut update =
+                tx.prepare_cached("UPDATE urls SET spam = ?2, score_v = ?3 WHERE url = ?1")?;
+            for (url, signals) in &rows {
+                update.execute(params![url, spam::score(signals), spam::VERSION])?;
+            }
+        }
+        tx.commit()?;
+        Ok(rows.len())
+    }
+
+    /// Rates every site again from its pages, its copies and its links. Returns
+    /// the sites judged spam.
     pub fn refresh_spam_sites(&self) -> Result<usize> {
         #[derive(Default)]
         struct Sum {
@@ -958,48 +1045,151 @@ impl Store {
             spam: f64,
             quality: f64,
             pages: i64,
-            titles: std::collections::HashSet<String>,
+            titles: HashSet<String>,
+            /// Pages that nearly repeat another page of the same site.
+            repeated: i64,
+            /// Pages that nearly repeat a page of a better placed site.
+            copied: i64,
         }
-        let mut sites: std::collections::HashMap<String, Sum> = Default::default();
+        let mut names: Vec<String> = Vec::new();
+        let mut sums: Vec<Sum> = Vec::new();
+        let mut ids: HashMap<String, usize> = HashMap::new();
+        let mut owners: Vec<usize> = Vec::new();
+        let mut hashes: Vec<Option<u64>> = Vec::new();
         {
             let mut q = self.db.prepare(
-                "SELECT url, host, COALESCE(title, ''), spam, quality,
+                "SELECT url, host, COALESCE(title, ''), spam, COALESCE(quality, 50), simhash,
                         (SELECT COUNT(*) FROM anchors WHERE target = urls.url)
-                 FROM urls WHERE text_z IS NOT NULL AND score_v = ?1",
+                 FROM urls WHERE text_z IS NOT NULL AND spam IS NOT NULL ORDER BY url",
             )?;
-            let mut rows = q.query([spam::VERSION])?;
+            let mut rows = q.query([])?;
             while let Some(r) = rows.next()? {
                 let url: String = r.get(0)?;
+                let host: String = r.get(1)?;
+                let site = site_of(&host);
+                let id = *ids.entry(site.to_string()).or_insert_with(|| {
+                    names.push(site.to_string());
+                    sums.push(Sum::default());
+                    names.len() - 1
+                });
                 let home = url::Url::parse(&url).is_ok_and(|u| u.path() == "/");
-                let weight = spam::page_weight(r.get(5)?, home);
-                let sum = sites.entry(r.get(1)?).or_default();
+                let weight = spam::page_weight(r.get(6)?, home);
+                let sum = &mut sums[id];
                 sum.weight += weight;
                 sum.spam += weight * r.get::<_, f64>(3)?;
                 sum.quality += weight * r.get::<_, f64>(4)?;
                 sum.pages += 1;
                 sum.titles.insert(r.get(2)?);
+                owners.push(id);
+                hashes.push(r.get::<_, Option<i64>>(5)?.map(|h| h as u64));
             }
         }
+
+        let trusted: HashSet<String> = self
+            .strings("SELECT host FROM trusted_hosts")?
+            .iter()
+            .map(|h| site_of(h).to_string())
+            .collect();
+        let links: Vec<(String, String)> = {
+            let mut q = self.db.prepare("SELECT source, target FROM host_links")?;
+            let rows = q.query_map([], |r| {
+                let source: String = r.get(0)?;
+                let target: String = r.get(1)?;
+                Ok((site_of(&source).to_string(), site_of(&target).to_string()))
+            })?;
+            rows.collect::<rusqlite::Result<_>>()?
+        };
+        // Bad by their name or by their own pages.
+        let bad: HashSet<String> = links
+            .iter()
+            .flat_map(|(a, b)| [a, b])
+            .filter(|s| spam::is_spam_host(s))
+            .chain(
+                names
+                    .iter()
+                    .zip(&sums)
+                    .filter(|(_, s)| s.spam / (s.weight + spam::SITE_PRIOR) >= spam::SITE_SPAM)
+                    .map(|(n, _)| n),
+            )
+            .filter(|s| !trusted.contains(*s))
+            .cloned()
+            .collect();
+        let standings = graph::standings(&links, &trusted, &bad);
+
+        // The copy on the better placed site is taken as the original.
+        let mut inbound: HashMap<&str, i64> = HashMap::new();
+        for (source, target) in &links {
+            if source != target {
+                *inbound.entry(target.as_str()).or_default() += 1;
+            }
+        }
+        let place = |site: usize| {
+            let name = names[site].as_str();
+            (
+                trusted.contains(name),
+                inbound.get(name).copied().unwrap_or(0),
+                std::cmp::Reverse(site),
+            )
+        };
+        let mut repeated = vec![false; owners.len()];
+        let mut copied = vec![false; owners.len()];
+        simhash::near_pairs(&hashes, |a, b| {
+            let (x, y) = (owners[a], owners[b]);
+            if x == y {
+                repeated[a.max(b)] = true;
+            } else if place(x) < place(y) {
+                copied[a] = true;
+            } else {
+                copied[b] = true;
+            }
+        });
+        for (page, &site) in owners.iter().enumerate() {
+            sums[site].repeated += i64::from(repeated[page]);
+            sums[site].copied += i64::from(copied[page]);
+        }
+
         let tx = self.db.unchecked_transaction()?;
-        tx.execute("DELETE FROM site_scores", [])?;
-        let mut bad = 0;
+        tx.execute("DELETE FROM site_ratings", [])?;
+        let mut judged = 0;
         {
             let mut insert = tx.prepare(
-                "INSERT INTO site_scores(host, spam, quality, pages) VALUES(?1, ?2, ?3, ?4)",
+                "INSERT INTO site_ratings(host, spam, quality, pages, trust, distrust, copied)
+                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             )?;
-            for (host, sum) in sites {
+            for (name, sum) in names.iter().zip(&sums) {
+                let standing = standings.get(name).copied().unwrap_or_default();
                 let total = sum.weight + spam::SITE_PRIOR;
-                let score = sum.spam / total;
-                // Pages that share titles make a weaker site.
-                let repeated = 1.0 - sum.titles.len() as f64 / sum.pages as f64;
-                let quality = ((sum.quality + 50.0 * spam::SITE_PRIOR) / total - 30.0 * repeated)
-                    .clamp(0.0, 100.0);
-                bad += usize::from(score >= spam::SITE_SPAM);
-                insert.execute(params![host, score, quality, sum.pages])?;
+                let score = spam::site_spam(sum.spam / total, standing.distrust);
+                let pages = sum.pages as f64;
+                let same_title = 1.0 - sum.titles.len() as f64 / pages;
+                let repeated = same_title.max(sum.repeated as f64 / pages);
+                let copied = sum.copied as f64 / pages;
+                let quality = spam::site_quality(
+                    (sum.quality + 50.0 * spam::SITE_PRIOR) / total,
+                    standing.trust,
+                    repeated,
+                    copied,
+                );
+                judged += usize::from(score >= spam::SITE_SPAM && !trusted.contains(name));
+                insert.execute(params![
+                    name,
+                    score,
+                    quality,
+                    sum.pages,
+                    standing.trust,
+                    standing.distrust,
+                    copied
+                ])?;
             }
         }
         tx.commit()?;
-        Ok(bad)
+        Ok(judged)
+    }
+
+    fn strings(&self, sql: &str) -> Result<Vec<String>> {
+        let mut q = self.db.prepare(sql)?;
+        let rows = q.query_map([], |r| r.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     /// Judged by the pages of the site. Seed file hosts are never condemned.
@@ -1009,24 +1199,25 @@ impl Store {
         }
         let mut q = self
             .db
-            .prepare_cached("SELECT 1 FROM site_scores WHERE host = ?1 AND spam >= ?2")?;
-        Ok(q.exists(params![host, spam::SITE_SPAM])?)
+            .prepare_cached("SELECT 1 FROM site_ratings WHERE host = ?1 AND spam >= ?2")?;
+        Ok(q.exists(params![site_of(host), spam::SITE_SPAM])?)
     }
 
     /// What the ranking score of a page is multiplied by. Reads only stored
     /// numbers. `about_subject` is a query that asks for the subject itself.
     pub fn rank_factor(&self, url: &str, host: &str, about_subject: bool) -> Result<f32> {
-        let mut q = self
-            .db
-            .prepare_cached("SELECT spam, quality FROM urls WHERE url = ?1 AND score_v = ?2")?;
+        // A score of an older formula counts until the page is scored again.
+        let mut q = self.db.prepare_cached(
+            "SELECT spam, COALESCE(quality, 50) FROM urls WHERE url = ?1 AND spam IS NOT NULL",
+        )?;
         let page: Option<(f64, f64)> = q
-            .query_row(params![url, spam::VERSION], |r| Ok((r.get(0)?, r.get(1)?)))
+            .query_row([url], |r| Ok((r.get(0)?, r.get(1)?)))
             .optional()?;
         let mut q = self
             .db
-            .prepare_cached("SELECT spam, quality FROM site_scores WHERE host = ?1")?;
+            .prepare_cached("SELECT spam, quality FROM site_ratings WHERE host = ?1")?;
         let site: Option<(f64, f64)> = q
-            .query_row([host], |r| Ok((r.get(0)?, r.get(1)?)))
+            .query_row([site_of(host)], |r| Ok((r.get(0)?, r.get(1)?)))
             .optional()?;
         let (mut page_spam, page_quality) = page.unwrap_or((0.0, 50.0));
         let (mut site_spam, site_quality) = site.unwrap_or((0.0, 50.0));
@@ -1361,7 +1552,7 @@ mod tests {
             store
                 .rank_factor("https://bad.ir/0", "bad.ir", false)
                 .unwrap()
-                < 0.2
+                < 0.4
         );
         assert!(store.is_spam_site("bad.ir").unwrap());
         store.trust_host("bad.ir").unwrap();

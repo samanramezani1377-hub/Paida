@@ -607,7 +607,11 @@ fn site_weight(
         *left -= 1;
         return Ok(*weight);
     }
-    let weight = priority::weight(&store.site_stats(site)?);
+    let mut weight = priority::weight(&store.site_stats(site)?);
+    // Read rarely, not never: a cleaned up site can earn its way back.
+    if store.is_spam_site(site)? {
+        weight *= 0.2;
+    }
     weights.insert(site.to_string(), (weight, WEIGHT_TURNS));
     Ok(weight)
 }
