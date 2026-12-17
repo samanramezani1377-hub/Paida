@@ -1450,16 +1450,19 @@ impl Store {
 
     /// Number of healthy, independent sites linking to `site`.
     pub fn inbound_sites(&self, site: &str) -> Result<i64> {
-        let mut q = self
-            .db
-            .prepare_cached("SELECT DISTINCT source FROM host_links WHERE target IN (?1, ?2)")?;
-        let rows = q.query_map([site.to_string(), format!("www.{site}")], |r| {
-            r.get::<_, String>(0)
-        })?;
+        let mut q = self.db.prepare_cached(
+            "SELECT DISTINCT source FROM host_links
+             WHERE target IN (?1, ?2)
+               AND (source IN (SELECT host FROM trusted_hosts)
+                    OR source NOT IN (SELECT host FROM site_ratings WHERE spam >= ?3))",
+        )?;
+        let rows = q.query_map(
+            params![site.to_string(), format!("www.{site}"), spam::SITE_SPAM],
+            |r| r.get::<_, String>(0),
+        )?;
         let mut count = 0_i64;
         for row in rows {
-            let source = row?;
-            if !spam::is_spam_host(&source) && !self.is_spam_site(&source)? {
+            if !spam::is_spam_host(&row?) {
                 count += 1;
             }
         }
@@ -1691,7 +1694,10 @@ mod tests {
         let target_spam = "https://target.ir/spam";
         let target_clean = "https://target.ir/clean";
         for (url, text) in [
-            (target_spam, "سایت شرط بندی با بونوس و ضریب بالا نسخه هدف ".repeat(10)),
+            (
+                target_spam,
+                "سایت شرط بندی با بونوس و ضریب بالا نسخه هدف ".repeat(10),
+            ),
             (
                 target_clean,
                 "محتوای عمومی درباره کتاب و آموزش در ایران".to_string(),

@@ -54,7 +54,7 @@ jobs:
         id: scan
         shell: bash
         env:
-          MINUTES: ${{ inputs.minutes || 300 }}
+          MINUTES: ${{ github.event.inputs.minutes || 300 }}
         run: |
           set -euo pipefail
           minutes=${MINUTES%.*}
