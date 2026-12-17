@@ -1805,7 +1805,7 @@ mod tests {
                 .save_page(
                     &Doc {
                         url,
-                        title: "راهنمای مشترک".into(),
+                        title: format!("راهنمای مشترک {host}"),
                         description: String::new(),
                         text: text.clone(),
                         published: None,
@@ -1857,7 +1857,7 @@ mod tests {
                 .save_page(
                     &Doc {
                         url,
-                        title: "راهنمای مشترک".into(),
+                        title: format!("راهنمای مشترک {host}"),
                         description: String::new(),
                         text: text.clone(),
                         published: Some(published),
