@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS anchors(
   PRIMARY KEY(target, source));
 CREATE TABLE IF NOT EXISTS hosts(
   host TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0,
+  discovery_state INTEGER NOT NULL DEFAULT 0,
+  trial_requests INTEGER NOT NULL DEFAULT 0,
   availability TEXT NOT NULL DEFAULT 'unchecked', checked_at INTEGER,
   check_detail TEXT);
 CREATE TABLE IF NOT EXISTS urls(
@@ -312,6 +314,39 @@ impl Store {
                  COMMIT;",
             )?;
         }
+        // Persist discovery status independently of fetch count. Legacy
+        // seeded hosts remain established; legacy unseeded candidates enter
+        // the first-look trial queue once, without rewriting URL data.
+        if version < 6 {
+            let discovery_state: i64 = db.query_row(
+                "SELECT COUNT(*) FROM pragma_table_info('hosts') WHERE name = 'discovery_state'",
+                [],
+                |r| r.get(0),
+            )?;
+            let trial_requests: i64 = db.query_row(
+                "SELECT COUNT(*) FROM pragma_table_info('hosts') WHERE name = 'trial_requests'",
+                [],
+                |r| r.get(0),
+            )?;
+            db.execute_batch("BEGIN IMMEDIATE;")?;
+            if discovery_state == 0 {
+                db.execute_batch(
+                    "ALTER TABLE hosts ADD COLUMN discovery_state INTEGER NOT NULL DEFAULT 0;",
+                )?;
+            }
+            if trial_requests == 0 {
+                db.execute_batch(
+                    "ALTER TABLE hosts ADD COLUMN trial_requests INTEGER NOT NULL DEFAULT 0;",
+                )?;
+            }
+            db.execute_batch(
+                "UPDATE hosts
+                 SET discovery_state = CASE WHEN seed = 0 THEN 1 ELSE 0 END,
+                     trial_requests = 0;
+                 PRAGMA user_version = 6;
+                 COMMIT;",
+            )?;
+        }
         Ok(Self {
             db,
             queued: RefCell::default(),
@@ -367,11 +402,41 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// Explicit seeds are established sites, not discovery trials.
     pub fn add_seed(&self, host: &str, url: &str) -> Result<()> {
+        let [bare, www] = twins(host);
         self.db.execute(
-            "INSERT INTO hosts(host, seed) VALUES(?1, 1)
-             ON CONFLICT(host) DO UPDATE SET seed = 1",
+            "INSERT INTO hosts(host, seed, discovery_state, trial_requests)
+             VALUES(?1, 1, 0, 0)
+             ON CONFLICT(host) DO UPDATE SET
+               seed = 1, discovery_state = 0, trial_requests = 0",
             [host],
+        )?;
+        self.db.execute(
+            "UPDATE hosts SET discovery_state = 0, trial_requests = 0
+             WHERE host IN (?1, ?2)",
+            params![&bare, &www],
+        )?;
+        self.enqueue(url, host, 0)
+    }
+
+    /// A host found through links, a sitemap, or a redirect enters the trial
+    /// queue. An already seeded site keeps its existing classification.
+    pub fn add_discovered_seed(&self, host: &str, url: &str) -> Result<()> {
+        let [bare, www] = twins(host);
+        let state: i64 = self.db.query_row(
+            "SELECT COALESCE(MAX(discovery_state), 1)
+             FROM hosts WHERE host IN (?1, ?2)",
+            params![&bare, &www],
+            |r| r.get(0),
+        )?;
+        self.db.execute(
+            "INSERT INTO hosts(host, seed, discovery_state, trial_requests)
+             VALUES(?1, 1, ?2, 0)
+             ON CONFLICT(host) DO UPDATE SET
+               seed = 1,
+               discovery_state = MAX(hosts.discovery_state, excluded.discovery_state)",
+            params![host, state],
         )?;
         self.enqueue(url, host, 0)
     }
@@ -417,14 +482,14 @@ impl Store {
             .collect())
     }
 
-    /// Due URLs with an explicit revisit quota. Returns the number of revisits
-    /// actually selected, so the global scheduler can keep its 30/60/10 split.
+    /// Due URLs with an explicit revisit quota. The boolean marks URLs selected
+    /// from the revisit queue, allowing actual request ratios to be measured.
     pub fn due_site_balanced(
         &self,
         site: &str,
         limit: usize,
         revisit_limit: usize,
-    ) -> Result<(Vec<(String, u32)>, usize)> {
+    ) -> Result<Vec<(String, u32, bool)>> {
         let now = now();
         let mut rows = Vec::new();
         let mut revisit_left = revisit_limit;
@@ -439,12 +504,10 @@ impl Store {
         }
         rows.sort_by_key(|(n, (_, depth, _))| (*n, *depth));
         rows.truncate(limit);
-        let revisits = rows.iter().filter(|(_, (_, _, revisit))| *revisit).count();
-        let urls = rows
+        Ok(rows
             .into_iter()
-            .map(|(_, (url, depth, _))| (url, depth))
-            .collect();
-        Ok((urls, revisits))
+            .map(|(_, (url, depth, revisit))| (url, depth, revisit))
+            .collect())
     }
 
     /// The first URL queued for a host, normally its seed.
@@ -459,10 +522,21 @@ impl Store {
             .optional()?)
     }
 
-    /// Hosts found through links are recorded but only crawled once seeded.
+    /// Hosts found through links are recorded as discovery candidates.
     pub fn discover_host(&self, host: &str) -> Result<()> {
-        self.db
-            .execute("INSERT OR IGNORE INTO hosts(host) VALUES(?1)", [host])?;
+        let [bare, www] = twins(host);
+        let state: i64 = self.db.query_row(
+            "SELECT COALESCE(MAX(discovery_state), 1)
+             FROM hosts WHERE host IN (?1, ?2)",
+            params![&bare, &www],
+            |r| r.get(0),
+        )?;
+        self.db.execute(
+            "INSERT INTO hosts(host, discovery_state) VALUES(?1, ?2)
+             ON CONFLICT(host) DO UPDATE SET
+               discovery_state = MAX(hosts.discovery_state, excluded.discovery_state)",
+            params![host, state],
+        )?;
         Ok(())
     }
 
@@ -476,25 +550,41 @@ impl Store {
             .unwrap_or(false))
     }
 
-    /// Remaining first-look requests for a discovered (non-trusted) domain.
-    /// Attempts include successful responses and recorded failures.
-    pub fn new_domain_remaining(&self, site: &str, trial_requests: usize) -> Result<usize> {
+    /// Whether a host is still in its explicit first-look discovery state.
+    pub fn is_trial_domain(&self, site: &str) -> Result<bool> {
         let [bare, www] = twins(site);
-        let trusted: bool = self.db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM trusted_hosts WHERE host IN (?1, ?2))",
+        Ok(self.db.query_row(
+            "SELECT EXISTS(
+                SELECT 1 FROM hosts
+                WHERE host IN (?1, ?2) AND discovery_state = 1
+             )",
             params![&bare, &www],
             |r| r.get(0),
-        )?;
-        if trusted {
-            return Ok(0);
+        )?)
+    }
+
+    /// Count only requests that actually started in the HTTP worker.
+    pub fn record_trial_attempt(
+        &self,
+        site: &str,
+        attempted: usize,
+        trial_limit: usize,
+    ) -> Result<()> {
+        if attempted == 0 {
+            return Ok(());
         }
-        let attempts: i64 = self.db.query_row(
-            "SELECT COUNT(*) FROM urls
-             WHERE host IN (?1, ?2) AND (fetched_at IS NOT NULL OR failures > 0)",
-            params![&bare, &www],
-            |r| r.get(0),
+        let [bare, www] = twins(site);
+        self.db.execute(
+            "UPDATE hosts
+             SET trial_requests = MIN(?3, trial_requests + ?4),
+                 discovery_state = CASE
+                   WHEN MIN(?3, trial_requests + ?4) >= ?3 THEN 2
+                   ELSE discovery_state
+                 END
+             WHERE host IN (?1, ?2) AND discovery_state = 1",
+            params![&bare, &www, trial_limit as i64, attempted as i64],
         )?;
-        Ok(trial_requests.saturating_sub(attempts.max(0) as usize))
+        Ok(())
     }
 
     /// Records that the site `source` links to `target`.
@@ -592,7 +682,7 @@ impl Store {
             let left = (limit - out.len()) as i64;
             for found in dropped.query_map(params![host, now, left], row)? {
                 let (url, depth) = found?;
-                out.push((url, depth, false));
+                out.push((url, depth, true));
             }
         }
         Ok(out)
@@ -1604,30 +1694,122 @@ mod tests {
     use super::*;
 
     #[test]
-    fn new_domains_get_five_trial_requests_but_trusted_seeds_do_not() {
+    fn legacy_hosts_get_explicit_discovery_state_without_losing_rows() {
+        let dir = std::env::temp_dir().join(format!("paida-host-migration-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let db = Connection::open(dir.join("paida.db")).unwrap();
+        db.execute_batch(
+            "CREATE TABLE hosts(
+               host TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0,
+               availability TEXT NOT NULL DEFAULT 'unchecked',
+               checked_at INTEGER, check_detail TEXT);
+             INSERT INTO hosts(host, seed) VALUES('old-seed.ir', 1), ('old-discovery.ir', 0);
+             PRAGMA user_version = 5;",
+        )
+        .unwrap();
+        drop(db);
+
+        let store = Store::open(&dir).unwrap();
+        assert!(!store.is_trial_domain("old-seed.ir").unwrap());
+        assert!(store.is_trial_domain("old-discovery.ir").unwrap());
+        assert!(!store.is_seed("old-discovery.ir").unwrap());
+        let hosts: i64 = store
+            .db
+            .query_row("SELECT COUNT(*) FROM hosts", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(hosts, 2);
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn established_batches_keep_three_revisits_and_six_new_pages() {
+        let dir = std::env::temp_dir().join(format!("paida-balanced-due-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        store.add_seed("balanced.ir", "https://balanced.ir/").unwrap();
+
+        for i in 0..3 {
+            let url = if i == 0 {
+                "https://balanced.ir/".to_string()
+            } else {
+                format!("https://balanced.ir/old{i}")
+            };
+            store.enqueue(&url, "balanced.ir", if i == 0 { 0 } else { 1 }).unwrap();
+            store.save_page(
+                &Doc {
+                    url,
+                    title: format!("old {i}"),
+                    description: String::new(),
+                    text: format!("متن قدیمی صفحه شماره {i}"),
+                    published: None,
+                    outbound_links: 0,
+                    ext_links: None,
+                    text_chars: 20,
+                },
+                200,
+            ).unwrap();
+        }
+        for i in 0..6 {
+            store
+                .enqueue(&format!("https://balanced.ir/new{i}"), "balanced.ir", 1)
+                .unwrap();
+        }
+        store
+            .db
+            .execute("UPDATE urls SET next_fetch = 1", [])
+            .unwrap();
+
+        let due = store.due_site_balanced("balanced.ir", 9, 3).unwrap();
+        assert_eq!(due.len(), 9);
+        assert_eq!(due.iter().filter(|(_, _, revisit)| *revisit).count(), 3);
+        assert_eq!(due.iter().filter(|(_, _, revisit)| !*revisit).count(), 6);
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn only_explicitly_discovered_hosts_enter_and_complete_trial_state() {
         let dir = std::env::temp_dir().join(format!("paida-domain-trial-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
 
-        store.add_seed("new.ir", "https://new.ir/").unwrap();
-        assert_eq!(store.new_domain_remaining("new.ir", 5).unwrap(), 5);
+        // A regular seed remains established regardless of its page count.
+        store.add_seed("old.ir", "https://old.ir/").unwrap();
+        assert!(!store.is_trial_domain("old.ir").unwrap());
 
-        let doc = Doc {
-            url: "https://new.ir/".into(),
-            title: "t".into(),
-            description: String::new(),
-            text: "x".into(),
-            published: None,
-            outbound_links: 0,
-            ext_links: None,
-            text_chars: 1,
-        };
-        store.save_page(&doc, 200).unwrap();
-        assert_eq!(store.new_domain_remaining("www.new.ir", 5).unwrap(), 4);
+        // Link discovery is explicit and survives promotion into the crawl queue.
+        store.discover_host("fresh.ir").unwrap();
+        assert!(store.is_trial_domain("fresh.ir").unwrap());
+        store.add_discovered_seed("fresh.ir", "https://fresh.ir/").unwrap();
+        assert!(store.is_trial_domain("www.fresh.ir").unwrap());
 
-        store.add_seed("trusted.ir", "https://trusted.ir/").unwrap();
-        store.trust_host("trusted.ir").unwrap();
-        assert_eq!(store.new_domain_remaining("trusted.ir", 5).unwrap(), 0);
+        // Trial progress is based on attempted HTTP requests, not URL counts.
+        store.record_trial_attempt("fresh.ir", 4, 5).unwrap();
+        assert!(store.is_trial_domain("fresh.ir").unwrap());
+        store.record_trial_attempt("www.fresh.ir", 1, 5).unwrap();
+        assert!(!store.is_trial_domain("fresh.ir").unwrap());
+
+        // Explicit seed-file promotion overrides discovery status.
+        store.discover_host("manual.ir").unwrap();
+        store.add_seed("manual.ir", "https://manual.ir/").unwrap();
+        assert!(!store.is_trial_domain("manual.ir").unwrap());
+
+        // A www/bare alias inherits the existing site's state, not a new trial.
+        store.add_seed("alias.ir", "https://alias.ir/").unwrap();
+        store
+            .add_discovered_seed("www.alias.ir", "https://www.alias.ir/")
+            .unwrap();
+        assert!(!store.is_trial_domain("alias.ir").unwrap());
+
+        // Sitemap/redirect discovery can seed a host directly.
+        store
+            .add_discovered_seed("direct.ir", "https://direct.ir/")
+            .unwrap();
+        assert!(store.is_trial_domain("direct.ir").unwrap());
 
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();

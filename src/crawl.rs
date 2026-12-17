@@ -165,7 +165,7 @@ pub fn expand(store: &Store, limit: usize) -> Result<usize> {
         if !worth_seeding(&host, links) || store.is_seed(&twin)? {
             continue;
         }
-        add_seed(store, &host)?;
+        store.add_discovered_seed(&host, &format!("https://{host}/"))?;
         added += 1;
     }
     Ok(added)
@@ -316,6 +316,8 @@ async fn visit(fetcher: &Fetcher, url: &Url) -> Outcome {
 const BATCH: usize = 10;
 /// A discovered domain gets this many page requests before joining normal crawl.
 const NEW_DOMAIN_TRIAL_REQUESTS: usize = 5;
+/// Page requests per established-site turn while discovery trials are active.
+const ESTABLISHED_TRIAL_BATCH: usize = BATCH - 1;
 /// With a longer crawl delay than this, a task fetches only one URL.
 const SLOW_DELAY: Duration = Duration::from_secs(2);
 
@@ -343,6 +345,8 @@ struct HostRun {
     results: Vec<(Url, u32, Outcome)>,
     /// Page-queue slots consumed, including throttled requests.
     attempted: usize,
+    /// Of the attempted URLs, those selected from the revisit queue.
+    attempted_revisits: usize,
     rules: RuleCache,
     robots: Robots,
     /// Seconds to leave the site alone, when it is failing or refusing.
@@ -362,20 +366,24 @@ fn saved_rules(store: &Store, site: &str) -> Result<RuleCache> {
 
 async fn crawl_host(
     fetcher: Fetcher,
-    jobs: Vec<(Url, u32)>,
+    jobs: Vec<(Url, u32, bool)>,
     delay: Duration,
     mut rules: RuleCache,
 ) -> HostRun {
     let mut run = HostRun {
         results: Vec::new(),
         attempted: 0,
+        attempted_revisits: 0,
         rules: RuleCache::new(),
         robots: Robots::new(),
         pause: None,
     };
     let mut failures = 0;
-    for (url, depth) in jobs {
+    for (url, depth, revisit) in jobs {
         run.attempted += 1;
+        if revisit {
+            run.attempted_revisits += 1;
+        }
         let origin = url.origin().ascii_serialization();
         if !rules.contains_key(&origin) {
             let (loaded, body) = Rules::load(&fetcher, &url).await;
@@ -521,7 +529,7 @@ fn queue_sitemap_pages(store: &Store, host: &str, pages: Vec<Url>, max_depth: u3
             && !store.is_seed(h)?
             && !store.is_foreign(h)?
         {
-            store.add_seed(h, url.join("/")?.as_str())?;
+            store.add_discovered_seed(h, url.join("/")?.as_str())?;
         }
         follow(store, &url, 1, max_depth, host)?;
     }
@@ -595,13 +603,41 @@ fn same_site(a: &str, b: &str) -> bool {
 fn enqueue_sites(store: &Store, new_line: &mut Line, line: &mut Line) -> Result<()> {
     for host in store.take_queued() {
         let site = site_key(&host).to_string();
-        if store.new_domain_remaining(&site, NEW_DOMAIN_TRIAL_REQUESTS)? > 0 {
+        if store.is_trial_domain(&site)? {
             new_line.push(site);
         } else {
             line.push(site);
         }
     }
     Ok(())
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum QueueKind {
+    Established,
+    Trial,
+}
+
+/// Choose a queue using page-request weights, not task or batch counts.
+/// A trial request is due after nine established requests. If no established
+/// work remains, trials may use otherwise idle capacity.
+fn next_queue(
+    established_ready: bool,
+    trial_ready: bool,
+    established_inflight: usize,
+    established_reserved: usize,
+    trial_reserved: usize,
+) -> Option<QueueKind> {
+    if trial_ready && established_reserved / 9 > trial_reserved {
+        return Some(QueueKind::Trial);
+    }
+    if established_ready {
+        return Some(QueueKind::Established);
+    }
+    if trial_ready && established_inflight == 0 {
+        return Some(QueueKind::Trial);
+    }
+    None
 }
 
 /// A site's weight, remembered for some turns.
@@ -659,7 +695,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     for (_, host, _) in store.due(1, usize::MAX)? {
         let site = site_key(&host).to_string();
         if seen.insert(site.clone()) {
-            if store.new_domain_remaining(&site, NEW_DOMAIN_TRIAL_REQUESTS)? > 0 {
+            if store.is_trial_domain(&site)? {
                 new_sites.push(site);
             } else {
                 sites.push(site);
@@ -677,16 +713,36 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     let mut reserved_new = 0;
     let mut existing_inflight = 0;
     let mut new_inflight = 0;
+    let mut actual_revisits = 0usize;
+    let mut actual_new_pages = 0usize;
+    let mut actual_new_domains = 0usize;
     let mut cache: HashMap<String, RuleCache> = HashMap::new();
     let mut busy: HashSet<String> = HashSet::new();
     let mut tasks = JoinSet::new();
     let stop_at = opts.deadline.map(|d| started + d);
     let over = || stop_at.is_some_and(|t| std::time::Instant::now() >= t);
+    let mut sitemap_turn = true;
     loop {
+        // Sitemaps must not occupy every worker while page queues are ready.
+        // With one worker, alternate sitemap and page work rather than starving
+        // either class; with more workers, reserve most slots for page batches.
+        let page_work_waiting =
+            !line.is_empty() || !new_line.is_empty() || existing_inflight > 0 || new_inflight > 0;
+        let sitemap_limit = if page_work_waiting {
+            if opts.concurrency == 1 {
+                let allow = sitemap_turn;
+                sitemap_turn = !sitemap_turn;
+                if allow { 1 } else { 0 }
+            } else {
+                SITEMAP_TASKS.min((opts.concurrency / 4).max(1))
+            }
+        } else {
+            SITEMAP_TASKS.min(opts.concurrency)
+        };
         // A site is busy while its sitemap is read, so it sees one request at a time.
         for _ in 0..pending.len() {
             if tasks.len() >= opts.concurrency
-                || reading >= SITEMAP_TASKS
+                || reading >= sitemap_limit
                 || reserved >= opts.max_pages
                 || over()
             {
@@ -722,141 +778,129 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             });
         }
         scheduling = std::time::Instant::now();
-        // While trial domains are waiting, nine established-site requests
-        // earn one trial-domain request. A nine-URL established batch also
-        // makes its revisit quota exactly three, preserving the global 30/60/10
-        // split even when the run is limited by time rather than max_pages.
-        let new_active = !new_line.is_empty() || new_inflight > 0;
+        // Fill every available task slot. Queue selection is weighted by
+        // page requests (9 established : 1 trial), while each site's own Line
+        // continues to enforce its quality/volume weight.
         let mut held = Vec::new();
-        let existing_turns = line.len();
-        for _ in 0..existing_turns {
-            if tasks.len() >= opts.concurrency || reserved >= opts.max_pages || over() {
-                break;
-            }
-            let Some((at, site)) = line.pop() else {
+        let mut held_new = Vec::new();
+        while tasks.len() < opts.concurrency && reserved < opts.max_pages && !over() {
+            let choice = next_queue(
+                !line.is_empty(),
+                !new_line.is_empty(),
+                existing_inflight,
+                reserved_existing,
+                reserved_new,
+            );
+            let Some(choice) = choice else {
                 break;
             };
-            if busy.contains(&site) {
-                held.push(site);
-                continue;
-            }
-            let limit = (if new_active { BATCH - 1 } else { BATCH }).min(opts.max_pages - reserved);
-            let mut jobs = Vec::new();
-            if new_active {
-                let (due, _) = store.due_site_balanced(&site, limit, limit / 3)?;
-                for (url, depth) in due {
-                    match Url::parse(&url) {
-                        Ok(parsed) => jobs.push((parsed, depth)),
-                        Err(e) => store.fail(&url, &e.to_string())?,
+            match choice {
+                QueueKind::Established => {
+                    let Some((at, site)) = line.pop() else {
+                        break;
+                    };
+                    if busy.contains(&site) {
+                        held.push(site);
+                        continue;
                     }
-                }
-            } else {
-                for (url, depth) in store.due_site(&site, limit)? {
-                    match Url::parse(&url) {
-                        Ok(parsed) => jobs.push((parsed, depth)),
-                        Err(e) => store.fail(&url, &e.to_string())?,
+                    let trial_active = !new_line.is_empty() || new_inflight > 0;
+                    let limit = (if trial_active {
+                        ESTABLISHED_TRIAL_BATCH
+                    } else {
+                        BATCH
+                    })
+                    .min(opts.max_pages - reserved);
+                    let revisit_limit = match limit {
+                        9 | 10 => 3,
+                        n => n * 3 / 10,
+                    };
+                    let due = store.due_site_balanced(&site, limit, revisit_limit)?;
+                    let mut jobs = Vec::with_capacity(due.len());
+                    for (url, depth, revisit) in due {
+                        match Url::parse(&url) {
+                            Ok(parsed) => jobs.push((parsed, depth, revisit)),
+                            Err(e) => store.fail(&url, &e.to_string())?,
+                        }
                     }
+                    if jobs.is_empty() {
+                        continue;
+                    }
+                    let sent = jobs.len();
+                    reserved += sent;
+                    reserved_existing += sent;
+                    existing_inflight += sent;
+                    busy.insert(site.clone());
+                    let weight = site_weight(store, &mut weights, &site)?;
+                    let next = line.served(&site, at, weight);
+                    store.save_turn(&site, next)?;
+                    new_line.sync_turn(&site, next);
+                    let mut rules = cache.remove(&site).unwrap_or_default();
+                    if rules.is_empty() {
+                        rules = saved_rules(store, &site)?;
+                    }
+                    let (fetcher, delay) = (fetcher.clone(), opts.delay);
+                    tasks.spawn(async move {
+                        let run = crawl_host(fetcher, jobs, delay, rules).await;
+                        Done::Batch {
+                            site,
+                            sent,
+                            new_domain: false,
+                            run,
+                        }
+                    });
                 }
-            }
-            // Nothing due: the site comes back when it gets a new URL.
-            if jobs.is_empty() {
-                continue;
-            }
-            let sent = jobs.len();
-            reserved += sent;
-            reserved_existing += sent;
-            existing_inflight += sent;
-            busy.insert(site.clone());
-            let weight = site_weight(store, &mut weights, &site)?;
-            store.save_turn(&site, line.served(&site, at, weight))?;
-            let mut rules = cache.remove(&site).unwrap_or_default();
-            if rules.is_empty() {
-                rules = saved_rules(store, &site)?;
-            }
-            let (fetcher, delay) = (fetcher.clone(), opts.delay);
-            tasks.spawn(async move {
-                let run = crawl_host(fetcher, jobs, delay, rules).await;
-                Done::Batch {
-                    site,
-                    sent,
-                    new_domain: false,
-                    run,
+                QueueKind::Trial => {
+                    let Some((at, site)) = new_line.pop() else {
+                        break;
+                    };
+                    if busy.contains(&site) {
+                        held_new.push(site);
+                        continue;
+                    }
+                    if !store.is_trial_domain(&site)? {
+                        line.push(site);
+                        continue;
+                    }
+                    // One URL per trial turn keeps the global 10% share
+                    // independent of the number of URLs found for that host.
+                    let mut jobs = Vec::new();
+                    for (url, depth) in store.due_site(&site, 1)? {
+                        match Url::parse(&url) {
+                            Ok(parsed) => jobs.push((parsed, depth, false)),
+                            Err(e) => store.fail(&url, &e.to_string())?,
+                        }
+                    }
+                    if jobs.is_empty() {
+                        continue;
+                    }
+                    let sent = jobs.len();
+                    reserved += sent;
+                    reserved_new += sent;
+                    new_inflight += sent;
+                    busy.insert(site.clone());
+                    let weight = site_weight(store, &mut weights, &site)?;
+                    let next = new_line.served(&site, at, weight);
+                    store.save_turn(&site, next)?;
+                    line.sync_turn(&site, next);
+                    let mut rules = cache.remove(&site).unwrap_or_default();
+                    if rules.is_empty() {
+                        rules = saved_rules(store, &site)?;
+                    }
+                    let (fetcher, delay) = (fetcher.clone(), opts.delay);
+                    tasks.spawn(async move {
+                        let run = crawl_host(fetcher, jobs, delay, rules).await;
+                        Done::Batch {
+                            site,
+                            sent,
+                            new_domain: true,
+                            run,
+                        }
+                    });
                 }
-            });
-            if new_active {
-                break;
             }
         }
         for site in held {
             line.push(site);
-        }
-
-        // Trial domains get one request per nine established requests while
-        // established work exists. If there is no established work, they can
-        // use the otherwise idle capacity, but still only five trial requests
-        // per domain.
-        let mut held_new = Vec::new();
-        for _ in 0..new_line.len() {
-            if tasks.len() >= opts.concurrency || reserved >= opts.max_pages || over() {
-                break;
-            }
-            let Some((at, site)) = new_line.pop() else {
-                break;
-            };
-            if busy.contains(&site) {
-                held_new.push(site);
-                continue;
-            }
-            let trial_left = store.new_domain_remaining(&site, NEW_DOMAIN_TRIAL_REQUESTS)?;
-            if trial_left == 0 {
-                line.push(site);
-                continue;
-            }
-            let existing_work = !line.is_empty() || existing_inflight > 0;
-            let allowed = if existing_work {
-                (reserved_existing / 9).saturating_sub(reserved_new)
-            } else {
-                opts.max_pages - reserved
-            };
-            if allowed == 0 {
-                held_new.push(site);
-                continue;
-            }
-            let limit = BATCH
-                .min(trial_left)
-                .min(allowed)
-                .min(opts.max_pages - reserved);
-            let mut jobs = Vec::new();
-            for (url, depth) in store.due_site(&site, limit)? {
-                match Url::parse(&url) {
-                    Ok(parsed) => jobs.push((parsed, depth)),
-                    Err(e) => store.fail(&url, &e.to_string())?,
-                }
-            }
-            if jobs.is_empty() {
-                continue;
-            }
-            let sent = jobs.len();
-            reserved += sent;
-            reserved_new += sent;
-            new_inflight += sent;
-            busy.insert(site.clone());
-            let weight = site_weight(store, &mut weights, &site)?;
-            store.save_turn(&site, new_line.served(&site, at, weight))?;
-            let mut rules = cache.remove(&site).unwrap_or_default();
-            if rules.is_empty() {
-                rules = saved_rules(store, &site)?;
-            }
-            let (fetcher, delay) = (fetcher.clone(), opts.delay);
-            tasks.spawn(async move {
-                let run = crawl_host(fetcher, jobs, delay, rules).await;
-                Done::Batch {
-                    site,
-                    sent,
-                    new_domain: true,
-                    run,
-                }
-            });
         }
         for site in held_new {
             new_line.push(site);
@@ -907,10 +951,17 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         let HostRun {
             results,
             attempted,
+            attempted_revisits,
             rules,
             robots,
             pause,
         } = run;
+        if new_domain {
+            actual_new_domains += attempted;
+        } else {
+            actual_revisits += attempted_revisits;
+            actual_new_pages += attempted.saturating_sub(attempted_revisits);
+        }
         // Only release slots for URLs that were not attempted. A 429/503 is
         // still a real request and must consume one slot from max_pages.
         reserved -= sent - attempted;
@@ -926,6 +977,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         cache.insert(site.clone(), rules);
         // One transaction for the batch instead of one for every link.
         store.begin()?;
+        if new_domain {
+            store.record_trial_attempt(&site, attempted, NEW_DOMAIN_TRIAL_REQUESTS)?;
+        }
         for (url, depth, outcome) in results {
             match outcome {
                 Outcome::Page(page, status) => {
@@ -999,7 +1053,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         && (same_site(from, to) || to.ends_with(".ir"))
                         && !store.is_foreign(to)?
                     {
-                        store.add_seed(to, next.as_str())?;
+                        store.add_discovered_seed(to, next.as_str())?;
                     }
                     // A redirect is not a step deeper into the site. Its own
                     // count ends loops and endless chains.
@@ -1040,7 +1094,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             store.postpone_site(&site, secs)?;
         }
         store.commit()?;
-        if new_domain && store.new_domain_remaining(&site, NEW_DOMAIN_TRIAL_REQUESTS)? > 0 {
+        if new_domain && store.is_trial_domain(&site)? {
             new_line.push(site.clone());
         } else {
             line.push(site.clone());
@@ -1048,12 +1102,13 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         enqueue_sites(store, &mut new_line, &mut line)?;
     }
     eprintln!("scheduler: {scheduled:.1?} of {:.1?}", started.elapsed());
-    let allocated = reserved_existing + reserved_new;
+    let allocated = actual_revisits + actual_new_pages + actual_new_domains;
     if allocated > 0 {
         eprintln!(
-            "page-request allocation: established={reserved_existing} ({:.1}%), new-domain={reserved_new} ({:.1}%)",
-            reserved_existing as f64 * 100.0 / allocated as f64,
-            reserved_new as f64 * 100.0 / allocated as f64,
+            "page URL attempts: revisits={actual_revisits} ({:.1}%), new-pages={actual_new_pages} ({:.1}%), new-domains={actual_new_domains} ({:.1}%)",
+            actual_revisits as f64 * 100.0 / allocated as f64,
+            actual_new_pages as f64 * 100.0 / allocated as f64,
+            actual_new_domains as f64 * 100.0 / allocated as f64,
         );
     }
     Ok(reserved)
@@ -1062,7 +1117,8 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
 #[cfg(test)]
 mod tests {
     use super::{
-        RuleCache, Url, crawl_host, extract, is_challenge, read_sitemaps, same_site, worth_seeding,
+        QueueKind, RuleCache, Url, crawl_host, extract, is_challenge, next_queue, read_sitemaps,
+        same_site, worth_seeding,
     };
     use crate::fetch::Fetcher;
     use axum::Router;
@@ -1073,6 +1129,40 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
+
+    #[test]
+    fn weighted_scheduler_interleaves_without_serializing_batches() {
+        let mut established = 0usize;
+        let mut trial = 0usize;
+        let mut tasks = 0usize;
+        while tasks < 10 {
+            match next_queue(true, true, 0, established, trial).unwrap() {
+                QueueKind::Established => established += 9,
+                QueueKind::Trial => trial += 1,
+            }
+            tasks += 1;
+        }
+        // Ten task slots contain five 9-page established batches and five
+        // single-page trials: 45:5 requests, not 5:5 tasks.
+        assert_eq!((established, trial), (45, 5));
+    }
+
+    #[test]
+    fn busy_or_empty_trial_queue_never_blocks_established_work() {
+        assert_eq!(
+            next_queue(true, true, 0, 0, 0),
+            Some(QueueKind::Established)
+        );
+        assert_eq!(
+            next_queue(true, false, 1, 8, 0),
+            Some(QueueKind::Established)
+        );
+        assert_eq!(next_queue(false, true, 1, 8, 0), None);
+        assert_eq!(
+            next_queue(false, true, 0, 8, 0),
+            Some(QueueKind::Trial)
+        );
+    }
 
     #[test]
     fn challenge_detection_covers_common_interstitials() {
@@ -1222,8 +1312,8 @@ mod tests {
             tokio::spawn(async move { axum::serve(listener, site).await.unwrap() });
 
             let jobs = vec![
-                (Url::parse(&format!("{root}a")).unwrap(), 1),
-                (Url::parse(&format!("{root}b")).unwrap(), 1),
+                (Url::parse(&format!("{root}a")).unwrap(), 1, false),
+                (Url::parse(&format!("{root}b")).unwrap(), 1, false),
             ];
             let run = crawl_host(
                 Fetcher::new(true).unwrap(),

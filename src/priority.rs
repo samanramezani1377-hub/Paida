@@ -112,6 +112,12 @@ impl Line {
         self.next.insert(site.to_string(), next);
         next
     }
+
+    /// Keeps the other scheduling line's saved position current when a site
+    /// moves between established and discovery-trial queues.
+    pub fn sync_turn(&mut self, site: &str, next: i64) {
+        self.next.insert(site.to_string(), next);
+    }
 }
 
 #[cfg(test)]
@@ -134,6 +140,19 @@ mod tests {
         assert!(weight(&site(100, 90, 0.0)) > weight(&site(100, 10, 0.0)));
         assert!(weight(&site(100, 90, 0.0)) > weight(&site(100, 90, 0.9)));
         assert!(weight(&site(1_000_000, 0, 1.0)) >= MIN_WEIGHT);
+    }
+
+    #[test]
+    fn synced_turn_survives_moving_between_scheduling_lines() {
+        let mut established = Line::default();
+        let mut trial = Line::default();
+        established.start(vec!["site".into()]);
+        let (at, site) = established.pop().unwrap();
+        let next = established.served(&site, at, 0.5);
+
+        trial.sync_turn(&site, next);
+        trial.push(site.clone());
+        assert_eq!(trial.pop(), Some((next, site)));
     }
 
     #[test]
