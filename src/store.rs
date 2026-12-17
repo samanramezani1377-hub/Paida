@@ -301,6 +301,17 @@ impl Store {
                  COMMIT;",
             )?;
         }
+        // Text read while class names were matched by substring (from
+        // 2026-12-17 19:38:46 UTC) may be missing its main content: make those
+        // pages due again. What is stored stays until the new read replaces it.
+        if version < 5 {
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 UPDATE urls SET next_fetch = 0 WHERE fetched_at >= 1797536326;
+                 PRAGMA user_version = 5;
+                 COMMIT;",
+            )?;
+        }
         Ok(Self {
             db,
             queued: RefCell::default(),

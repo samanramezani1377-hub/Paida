@@ -144,29 +144,38 @@ fn is_boilerplate(node: ego_tree::NodeRef<Node>) -> bool {
         .any(|name| {
             matches!(
                 name.as_str(),
-                "sidebar" | "widget-area" | "breadcrumb" | "breadcrumbs"
-                    | "site-header" | "site-footer" | "site-navigation"
-                    | "primary-navigation" | "secondary-navigation"
-                    | "mobile-navigation" | "mobile-menu" | "desktop-menu"
-                    | "cookie-banner" | "cookie-notice" | "cookie-consent"
-                    | "advertisement" | "advertising" | "ad-container"
-                    | "ad-wrapper" | "adsbygoogle" | "social-share"
-                    | "share-buttons" | "related-posts" | "related-content"
-                    | "recommended-posts" | "newsletter" | "newsletter-box"
-                    | "popup" | "modal" | "sticky-header"
+                "sidebar"
+                    | "widget-area"
+                    | "breadcrumb"
+                    | "breadcrumbs"
+                    | "site-header"
+                    | "site-footer"
+                    | "site-navigation"
+                    | "primary-navigation"
+                    | "secondary-navigation"
+                    | "mobile-navigation"
+                    | "mobile-menu"
+                    | "desktop-menu"
+                    | "cookie-banner"
+                    | "cookie-notice"
+                    | "cookie-consent"
+                    | "advertisement"
+                    | "advertising"
+                    | "ad-container"
+                    | "ad-wrapper"
+                    | "adsbygoogle"
+                    | "social-share"
+                    | "share-buttons"
+                    | "related-posts"
+                    | "related-content"
+                    | "recommended-posts"
+                    | "newsletter"
+                    | "newsletter-box"
+                    | "popup"
+                    | "modal"
+                    | "sticky-header"
             )
         })
-        || e.attr("class")
-            .into_iter()
-            .chain(e.attr("id"))
-            .flat_map(str::split_whitespace)
-            .map(|name| name.to_ascii_lowercase())
-            .any(|name| {
-                ["-sidebar", "sidebar-", "-widget", "widget-", "-menu", "menu-",
-                 "-banner", "banner-", "-advert", "advert-", "-promo", "promo-"]
-                    .iter()
-                    .any(|part| name.contains(part))
-            })
 }
 
 /// The text of the marked main area if there is a usable one, else of the body
@@ -460,6 +469,18 @@ mod tests {
         );
         assert!(p.text.starts_with("عنوان"));
         assert!(!p.text.contains("تبلیغ"));
+    }
+
+    #[test]
+    fn wrappers_with_widget_or_sidebar_in_their_names_keep_their_text() {
+        let base = Url::parse("https://a.ir/").unwrap();
+        let p = extract(
+            &base,
+            r#"<body><div class="no-sidebar"><div class="elementor-widget elementor-widget-text-editor">
+            <div class="elementor-widget-container"><p>متن اصلی</p></div></div></div>
+            <div class="has-sidebar"><p>ادامه</p></div><div class="widget-area">کنار</div></body>"#,
+        );
+        assert_eq!(p.text, "متن اصلی ادامه");
     }
 
     #[test]
