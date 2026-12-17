@@ -37,7 +37,7 @@ gained: none
 
 ```
 time-sensitive queries 137; first result: current-year evidence 85, older-year evidence 12, undated 40, no result 0
-top five contain at least one current-year date: 130/137
+top five contain at least one current-year date: 129/137
 undated: قیمت بیت کوین | year=- source=- | خرید بیت کوین | فروش بیت کوین | قیمت بیت کوین | نمودار بیت کوین
 undated: شاخص بورس امروز | year=- source=- | صعود سنگین شاخص بورس امروز دوشنبه
 old: نرخ تورم ایران | year=1399 source=excerpt | نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه
@@ -198,8 +198,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.93 قیمت گوشی شیائومی - قیمت روز گوشی شیائومی - سخت افزار مگ | https://sakhtafzarmag.com/%d9%82%db%8c%d9%85%d8%aa-%da%af%d9%88%d8%b4%db%8c-%d8%b4%db%8c%d8%a7%d8%a6%d9%88%d9%
 خرید لپ تاپ دانشجویی
   1.00 بهترین لپ تاپ دانشجویی کدام است؟ + راهنمای خرید | https://blog.technopay.ir/buying-student-laptop-guide/
-  0.48 قیمت لپ تاپ، خرید لپ تاپ | فالنیک | https://falnic.com/shop/laptops
   0.99 راھنمای کامل خرید لپ تاپ مناسب دانشجویی در سال 2025 - مجله اینترنتی آپ | https://uploadkon.ir/blog/%d8%b1%d8%a7%da%be%d9%86%d9%85%d8%a7%db%8c-%da%a9%d8%a7%d9%85%d9%84-%d8%ae%d8%b1%db%
+  0.48 قیمت لپ تاپ، خرید لپ تاپ | فالنیک | https://falnic.com/shop/laptops
   0.15 تخفیف بلک فرایدی لپ تاپ 💻 خرید قسطی انواع لپ تاپ با تخفیف فوق العاده! | https://www.technolife.com/landings/blackfriday-laptop
   0.98 ویژگیهای لپ تاپ مناسب برای دانش آموزان | https://jalebfa.ir/%d9%88%db%8c%da%98%da%af%db%8c%d9%87%d8%a7%db%8c-%d9%84%d8%a8-%d8%aa%d8%a7%d9%be-%d9%85%d9%
 قیمت یخچال فریزر
@@ -914,8 +914,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   1.00 سایت فروش فوق العاده سایپا | https://www.fardanews.com/tags/%D8%B3%D8%A7%DB%8C%D8%AA_%D9%81%D8%B1%D9%88%D8%B4_%D9%81%D9%88%D9%82_%D8%A7%D9%
   0.99 شرایط جدید فروش فوق العاده سایپا اعلام شد؛ نوع خودرو، قیمت و زمان تحوی | https://www.tinn.ir/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-63/328693-%D8%B4%D8%B1%D8%A7%DB%8C%D8%B7
   0.97 پیش فروش و فروش فوق العاده سایپا نیسان وانت در آذر 1401 - سپند خودرو | https://sepandkhodro.com/blog/%d9%be%db%8c%d8%b4-%d9%81%d8%b1%d9%88%d8%b4-%d9%88-%d9%81%d8%b1%d9%88%d8%b4-%d9%
-  1.00 شرایط ثبت‌نام فروش فوق العاده سایپا اردیبهشت ۱۴۰۵ + جزئیات و جدول | مج | https://appreview.ir/%d8%b4%d8%b1%d8%a7%db%8c%d8%b7-%d8%ab%d8%a8%d8%aa%d9%86%d8%a7%d9%85-%d9%81%d8%b1%d9%88%d8
   1.00 شرایط ثبت‌نام فروش فوق العاده سایپا اسفند 1404+ جدول - انرژی خودرو | https://energykhodro.com/factories-and-automotive-industry/87715/
+  1.00 شرایط ثبت‌نام فروش فوق العاده سایپا اردیبهشت ۱۴۰۵ + جزئیات و جدول | مج | https://appreview.ir/%d8%b4%d8%b1%d8%a7%db%8c%d8%b7-%d8%ab%d8%a8%d8%aa%d9%86%d8%a7%d9%85-%d9%81%d8%b1%d9%88%d8
 قیمت موتورسیکلت
   0.28 آخرین اخبار موتورسیکلت, قیمت موتورسیکلت, مشخصات انواع موتورسیکلت | https://khabarpu.com/tags/cars/motorcycle.html
   1.00 قیمت موتورسیکلت در یک‌سال اخیر ۴ برابر شده - حیات | https://hayat.ir/news/316247/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D9%88%D8%AA%D9%88%D8%B1%D8%B3%DB%8C%DA%A9%D9%84%D
@@ -1521,7 +1521,7 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   1.00 آخرین اخبار - خودرو | https://vista.ir/t/3/%D8%AE%D9%88%D8%AF%D8%B1%D9%88
   1.00 اخبار خودرو | https://www.eghtesadonline.com/fa/tags/3787/1/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%AE%D9%88%D8%AF%D8%B1%D9%88
   1.00 اخبار خودرو | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-
-  0.99 اخبار خودرو گجت نیوز 🚗 | https://gadgetnews.net/category/vehicles/car/
+  0.95 انرژی خودرو | اخبار خودرو | https://energykhodro.com/
 هواشناسی فردا
   0.99 پیش‌بینی هواشناسی فردا چهارشنبه ۱۸ آذر 1405 /وضعیت هوای تهران چگونه اس | https://7sobh.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-67/60181718-%D9%BE%DB%8C%D8%B4
   0.88 کاهش شدید دمای هوا؛ تهران یخ می‌زند +هواشناسی فردا ۱۹ آذر - اطلاعات آن | https://www.ettelaat.com/news/182921/%DA%A9%D8%A7%D9%87%D8%B4-%D8%B4%D8%AF%DB%8C%D8%AF-%D8%AF%D9%85%D8%A7%DB%8
@@ -1605,7 +1605,7 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.84 اخبار قیمت آهن | https://www.ghatreh.com/news/subcat/iron-%D9%82%DB%8C%D9%85%D8%AA%20%D8%A2%D9%87%D9%86/0/20
   0.98 قیمت آهن و فلزات | بازار بازتاب | https://baztab.ir/market/metals/
   0.41 خبر " پیش بینی قیمت آهن آلات در سال ۲۰۲۷ " | انبار سازه | https://anbarsazeh.com/materials-facilities-maintenance-and-equipment/2026/102423/
-  0.98 قیمت آهن آلات | https://www.tahlilbazaar.com/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%A2%D9%87%D9%86+%D8%A2%D9%84%D8%A7%D8%AA
+  0.15 پیش بینی قیمت آهن آلات در سال ۲۰۲۷ | امروز سرمایه | امروز سرمایه | https://asreeghtesad.com/industry-mining-trade/168361/
 قیمت میلگرد
   0.98 قیمت میلگرد کلاف | خرید میلگرد کلاف (24 آذر) | https://ahanonline.com/product-category/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D
   0.53 بررسی قیمت میلگرد زاگرس و قیمت میلگرد ابرکوه و قیمت میلگرد اصفهان | https://khabarpu.com/rp/1658291417.htm
@@ -1752,10 +1752,10 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.08 از فرش ماشینی تا فرش چاپی؛ چرا فرشینه حسن نیا انتخابی متفاوت برای خانه | https://parsfootball.com/na/2523164/%d8%a7%d8%b2-%d9%81%d8%b1%d8%b4-%d9%85%d8%a7%d8%b4%db%8c%d9%86%db%8c-%d8%a
 قیمت تخت خواب
   0.97 قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی | https://sofamobl.com/product-category/double-bed/
+  0.35 خرید و قیمت تخت خواب دو نفره اسپرت، جدید و مدرن - دکوچید | https://decochid.com/tag/%D8%AA%D8%AE%D8%AA-%D8%AE%D9%88%D8%A7%D8%A8-%D8%AF%D9%88-%D9%86%D9%81%D8%B1%D9%87/
   0.15 مونتاژ تخت خواب کودک، یک نفره و دونفره در افسریه با کمترین قیمت | https://www.komakkar.com/bed-assembly/afsariyeh
   0.18 مونتاژ تخت خواب کودک، یک نفره و دونفره در اهواز با کمترین قیمت | https://www.komakkar.com/bed-assembly/ahvaz
-  0.94 خرید تخت نوزاد و کودک | قیمت + مدل جدید تخت خواب کودک 2026 | https://sofamobl.com/product-category/baby-bed/
-  0.24 خرید و لیست قیمت تخت ماساژ امروز (۲۵ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D8%AA%D8%AE%D8%AA-%D9%85%D8%A7%D8%B3%D8%A
+  0.96 تخت دو طبقه | خرید و قیمت تخت خواب دو طبقه و چند منظوره - دکوچید | https://decochid.com/tag/%D8%AA%D8%AE%D8%AA-%D8%AF%D9%88-%D8%B7%D8%A8%D9%82%D9%87-%D9%88-%DA%86%D9%86%D8%AF-%D
 خرید عطر مردانه
   0.99 خرید عطر مردانه اصل | فروشگاه عطر ادکلن لیلیوم | https://liliome.com/tag/%d8%ae%d8%b1%db%8c%d8%af-%d8%b9%d8%b7%d8%b1-%d9%85%d8%b1%d8%af%d8%a7%d9%86%d9%87-%d8%a
   1.00 خرید عطر مردانه با دوام + خرید اقساطی عطر مردانه معروف برند | https://rochi.ir/product-cat/men-fragrances
@@ -2274,8 +2274,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.94 برترین کتاب های موفقیت ؛ تغییرات مثبت در زندگی | مجله پی جو | https://payju.ir/content/%D8%A8%D8%B1%D8%AA%D8%B1%DB%8C%D9%86-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%87%D8%A7%DB%8C-%D9%
 کتاب شعر نو
   1.00 معرفی بهترین کتاب های شعر نو | https://www.irannaz.com/%d9%85%d8%b9%d8%b1%d9%81%db%8c-%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%da%a9%d8%aa%d8%a7
-  0.94 خرید و دانلود کتاب‌های شعر نو + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B4%D8%B9%D8%B1-%D9%86%D9%88
   1.00 خرید، معرفی و دانلود بهترین کتاب‌های شعر نو | https://fidibo.com/tags/6-%D8%B4%D8%B9%D8%B1-%D9%86%D9%88
+  0.94 خرید و دانلود کتاب‌های شعر نو + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B4%D8%B9%D8%B1-%D9%86%D9%88
   0.99 دانلود کتاب‌های شعر نو فارسی | https://www.ketabnak.com/cat/115/%D8%B4%D8%B9%D8%B1-%D9%86%D9%88-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C
   0.84 خرید و دانلود کتاب‌های صوتی شعر نو + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B4%D8%B9%D8%B1-%D9%86%D9%88-%D8%B5%D9%88%D8%AA%DB%8
 کتاب فلسفه
@@ -2850,8 +2850,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.97 سلامت نیوز - اخبار بین الملل | https://www.salamatnews.com/service/NewsHealth/InternationalHealth
 اخبار حوادث
   0.46 آخرین اخبار - حوادث بروجرد | https://vista.ir/t/2/%D8%AD%D9%88%D8%A7%D8%AF%D8%AB+%D8%A8%D8%B1%D9%88%D8%AC%D8%B1%D8%AF
-  1.00 آخرین اخبار - حوادث | https://vista.ir/t/2/%D8%AD%D9%88%D8%A7%D8%AF%D8%AB
   1.00 اخبار حوادث | https://noandish.com/fa/tags/163/1/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%AD%D9%88%D8%A7%D8%AF%D8%AB
+  1.00 آخرین اخبار - حوادث | https://vista.ir/t/2/%D8%AD%D9%88%D8%A7%D8%AF%D8%AB
   1.00 اخبار حوادث | https://www.mizanonline.ir/fa/tags/52864/1/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%AD%D9%88%D8%A7%D8%AF%D8%AB
   1.00 اخبار حوادث - جدیدترین و آخرین اخبار حوادث | https://www.shahrekhabar.com/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%AD%D9%88%D8%A7%D8%AF%D8%AB
 اخبار ورزشی امروز
