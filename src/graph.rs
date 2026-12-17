@@ -55,7 +55,10 @@ pub fn standings(
     for _ in 0..ROUNDS {
         let mut next: Vec<f64> = restart.iter().map(|r| (1.0 - DAMPING) * r).collect();
         for &(source, target) in &edges {
-            next[target] += DAMPING * trust[source] / out[source] as f64;
+            // A site already judged bad cannot pass on trust it received.
+            if !bad.contains(names[source]) {
+                next[target] += DAMPING * trust[source] / out[source] as f64;
+            }
         }
         trust = next;
     }
@@ -102,6 +105,19 @@ pub fn standings(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bad_sites_cannot_pass_trust_to_their_outbound_links() {
+        let links = vec![
+            ("good".to_string(), "bad".to_string()),
+            ("bad".to_string(), "downstream".to_string()),
+        ];
+        let trusted = HashSet::from(["good".to_string()]);
+        let bad = HashSet::from(["bad".to_string()]);
+        let standing = standings(&links, &trusted, &bad);
+        assert!(standing["bad"].trust > 0.0);
+        assert_eq!(standing["downstream"].trust, 0.0);
+    }
 
     #[test]
     fn trust_flows_forward_and_distrust_backward() {

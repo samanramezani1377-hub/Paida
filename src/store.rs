@@ -927,6 +927,20 @@ impl Store {
         Ok(read + self.rescore(limit - read)?)
     }
 
+    /// Counts pages and pages that still need the current spam formula/signals.
+    pub fn spam_scan_status(&self) -> Result<(i64, i64)> {
+        let mut q = self.db.prepare_cached(
+            "SELECT COUNT(*),
+                    SUM(CASE WHEN COALESCE(sig_v, 0) < ?1
+                                  OR COALESCE(score_v, 0) < ?2
+                             THEN 1 ELSE 0 END)
+             FROM urls WHERE text_z IS NOT NULL",
+        )?;
+        Ok(q.query_row(params![spam::SIGNALS_VERSION, spam::VERSION], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, Option<i64>>(1)?.unwrap_or(0)))
+        })?)
+    }
+
     /// Reads the text of pages whose signals are missing or old.
     fn read_pages(&self, limit: usize) -> Result<usize> {
         type Row = (String, String, String, Vec<u8>, bool, i64, Option<i64>);
@@ -1046,42 +1060,37 @@ impl Store {
             quality: f64,
             pages: i64,
             titles: HashSet<String>,
-            /// Pages that nearly repeat another page of the same site.
+            titled_pages: i64,
             repeated: i64,
-            /// Pages that nearly repeat a page of a better placed site.
             copied: i64,
         }
         let mut names: Vec<String> = Vec::new();
         let mut sums: Vec<Sum> = Vec::new();
         let mut ids: HashMap<String, usize> = HashMap::new();
-        let mut owners: Vec<usize> = Vec::new();
-        let mut hashes: Vec<Option<u64>> = Vec::new();
+        let mut pages: Vec<(String, usize, String, f64, f64, Option<u64>)> = Vec::new();
         {
             let mut q = self.db.prepare(
-                "SELECT url, host, COALESCE(title, ''), spam, COALESCE(quality, 50), simhash,
-                        (SELECT COUNT(*) FROM anchors WHERE target = urls.url)
+                "SELECT url, host, COALESCE(title, ''), spam, COALESCE(quality, 50), simhash
                  FROM urls WHERE text_z IS NOT NULL AND spam IS NOT NULL ORDER BY url",
             )?;
             let mut rows = q.query([])?;
             while let Some(r) = rows.next()? {
                 let url: String = r.get(0)?;
                 let host: String = r.get(1)?;
-                let site = site_of(&host);
-                let id = *ids.entry(site.to_string()).or_insert_with(|| {
-                    names.push(site.to_string());
+                let site = site_of(&host).to_string();
+                let id = *ids.entry(site.clone()).or_insert_with(|| {
+                    names.push(site);
                     sums.push(Sum::default());
                     names.len() - 1
                 });
-                let home = url::Url::parse(&url).is_ok_and(|u| u.path() == "/");
-                let weight = spam::page_weight(r.get(6)?, home);
-                let sum = &mut sums[id];
-                sum.weight += weight;
-                sum.spam += weight * r.get::<_, f64>(3)?;
-                sum.quality += weight * r.get::<_, f64>(4)?;
-                sum.pages += 1;
-                sum.titles.insert(r.get(2)?);
-                owners.push(id);
-                hashes.push(r.get::<_, Option<i64>>(5)?.map(|h| h as u64));
+                pages.push((
+                    url,
+                    id,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get::<_, Option<i64>>(5)?.map(|h| h as u64),
+                ));
             }
         }
 
@@ -1099,48 +1108,161 @@ impl Store {
             })?;
             rows.collect::<rusqlite::Result<_>>()?
         };
-        // Bad by their name or by their own pages.
+
+        // First pass: identify clearly bad linking sites without giving any
+        // inbound link extra influence. Unknown and unscored sources are not
+        // trusted by default.
+        for (url, site, title, page_spam, page_quality, _) in &pages {
+            let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
+            let weight = spam::page_weight(0, home);
+            let sum = &mut sums[*site];
+            sum.weight += weight;
+            sum.spam += weight * *page_spam;
+            sum.quality += weight * *page_quality;
+            sum.pages += 1;
+            let title = for_query(title).join(" ");
+            if !title.is_empty() {
+                sum.titled_pages += 1;
+                sum.titles.insert(title);
+            }
+        }
+        let preliminary_bad: HashSet<String> = names
+            .iter()
+            .zip(&sums)
+            .filter(|(name, sum)| {
+                !trusted.contains(*name)
+                    && (spam::is_spam_host(name)
+                        || sum.spam / (sum.weight + spam::SITE_PRIOR) >= spam::SITE_SPAM)
+            })
+            .map(|(name, _)| name.clone())
+            .collect();
+
+        // Only trusted or provisionally clean sites may contribute to a page's
+        // authority weight. SQLite counts them in one indexed aggregation.
+        self.db.execute_batch(
+            "CREATE TEMP TABLE IF NOT EXISTS paida_healthy_sources(
+                 host TEXT PRIMARY KEY
+             );
+             CREATE TEMP TABLE IF NOT EXISTS paida_page_targets(
+                 page_id INTEGER NOT NULL,
+                 target TEXT NOT NULL,
+                 PRIMARY KEY(page_id, target)
+             ) WITHOUT ROWID;
+             CREATE INDEX IF NOT EXISTS paida_page_targets_target
+                 ON paida_page_targets(target);
+             DELETE FROM paida_healthy_sources;
+             DELETE FROM paida_page_targets;",
+        )?;
+        {
+            let mut insert = self.db.prepare_cached(
+                "INSERT OR IGNORE INTO paida_healthy_sources(host) VALUES(?1)",
+            )?;
+            for name in names.iter().chain(trusted.iter()) {
+                if trusted.contains(name)
+                    || (!preliminary_bad.contains(name) && !spam::is_spam_host(name))
+                {
+                    insert.execute([name])?;
+                }
+            }
+        }
+        {
+            let mut insert = self.db.prepare_cached(
+                "INSERT OR IGNORE INTO paida_page_targets(page_id, target) VALUES(?1, ?2)",
+            )?;
+            for (page_id, (url, ..)) in pages.iter().enumerate() {
+                for target in address_variants(url) {
+                    insert.execute(params![page_id as i64, target])?;
+                }
+            }
+        }
+        let mut inbound_counts = vec![0_i64; pages.len()];
+        {
+            let mut q = self.db.prepare(
+                "SELECT p.page_id, COUNT(DISTINCT a.source)
+                 FROM paida_page_targets p
+                 JOIN anchors a ON a.target = p.target
+                 JOIN paida_healthy_sources h ON h.host = a.source
+                 GROUP BY p.page_id",
+            )?;
+            let rows = q.query_map([], |r| {
+                Ok((r.get::<_, i64>(0)? as usize, r.get::<_, i64>(1)?))
+            })?;
+            for row in rows {
+                let (page_id, count) = row?;
+                inbound_counts[page_id] = count;
+            }
+        }
+
+        // Second pass: calculate site scores with only healthy inbound sites.
+        sums = (0..names.len()).map(|_| Sum::default()).collect();
+        for (page_id, (url, site, title, page_spam, page_quality, _)) in
+            pages.iter().enumerate()
+        {
+            let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
+            let weight = spam::page_weight(inbound_counts[page_id], home);
+            let sum = &mut sums[*site];
+            sum.weight += weight;
+            sum.spam += weight * *page_spam;
+            sum.quality += weight * *page_quality;
+            sum.pages += 1;
+            let title = for_query(title).join(" ");
+            if !title.is_empty() {
+                sum.titled_pages += 1;
+                sum.titles.insert(title);
+            }
+        }
+
+        // Static spam hosts remain bad even if no page from them is stored.
         let bad: HashSet<String> = links
             .iter()
-            .flat_map(|(a, b)| [a, b])
-            .filter(|s| spam::is_spam_host(s))
+            .flat_map(|(source, target)| [source, target])
+            .filter(|site| spam::is_spam_host(site) && !trusted.contains(*site))
             .chain(
                 names
                     .iter()
                     .zip(&sums)
-                    .filter(|(_, s)| s.spam / (s.weight + spam::SITE_PRIOR) >= spam::SITE_SPAM)
-                    .map(|(n, _)| n),
+                    .filter(|(name, sum)| {
+                        !trusted.contains(*name)
+                            && sum.spam / (sum.weight + spam::SITE_PRIOR) >= spam::SITE_SPAM
+                    })
+                    .map(|(name, _)| name),
             )
-            .filter(|s| !trusted.contains(*s))
             .cloned()
             .collect();
         let standings = graph::standings(&links, &trusted, &bad);
 
-        // The copy on the better placed site is taken as the original.
-        let mut inbound: HashMap<&str, i64> = HashMap::new();
+        let mut inbound_sites: HashMap<&str, i64> = HashMap::new();
         for (source, target) in &links {
-            if source != target {
-                *inbound.entry(target.as_str()).or_default() += 1;
+            if source != target && !bad.contains(source) {
+                *inbound_sites.entry(target.as_str()).or_default() += 1;
             }
         }
+        // A trusted site and a site with more healthy independent references
+        // rank above an untrusted site with fewer references.
         let place = |site: usize| {
             let name = names[site].as_str();
             (
                 trusted.contains(name),
-                inbound.get(name).copied().unwrap_or(0),
+                inbound_sites.get(name).copied().unwrap_or(0),
                 std::cmp::Reverse(site),
             )
         };
+
+        let mut order: Vec<usize> = (0..pages.len()).collect();
+        order.sort_by(|&a, &b| place(pages[b].1).cmp(&place(pages[a].1)));
+        let owners: Vec<usize> = order.iter().map(|&i| pages[i].1).collect();
+        let hashes: Vec<Option<u64>> = order.iter().map(|&i| pages[i].5).collect();
         let mut repeated = vec![false; owners.len()];
         let mut copied = vec![false; owners.len()];
         simhash::near_pairs(&hashes, |a, b| {
             let (x, y) = (owners[a], owners[b]);
             if x == y {
-                repeated[a.max(b)] = true;
-            } else if place(x) < place(y) {
-                copied[a] = true;
-            } else {
+                repeated[a] = true;
+                repeated[b] = true;
+            } else if place(x) > place(y) {
                 copied[b] = true;
+            } else if place(y) > place(x) {
+                copied[a] = true;
             }
         });
         for (page, &site) in owners.iter().enumerate() {
@@ -1161,9 +1283,14 @@ impl Store {
                 let total = sum.weight + spam::SITE_PRIOR;
                 let score = spam::site_spam(sum.spam / total, standing.distrust);
                 let pages = sum.pages as f64;
-                let same_title = 1.0 - sum.titles.len() as f64 / pages;
-                let repeated = same_title.max(sum.repeated as f64 / pages);
-                let copied = sum.copied as f64 / pages;
+                // Empty titles are missing data, not evidence that pages repeat.
+                let same_title = if sum.titled_pages == 0 {
+                    0.0
+                } else {
+                    1.0 - sum.titles.len() as f64 / sum.titled_pages as f64
+                };
+                let repeated = same_title.max(sum.repeated as f64 / pages.max(1.0));
+                let copied = sum.copied as f64 / pages.max(1.0);
                 let quality = spam::site_quality(
                     (sum.quality + 50.0 * spam::SITE_PRIOR) / total,
                     standing.trust,
@@ -1318,12 +1445,23 @@ impl Store {
         Ok(())
     }
 
-    /// Number of other sites linking to `site` (given without `www.`).
+    /// Number of healthy, independent sites linking to `site`.
     pub fn inbound_sites(&self, site: &str) -> Result<i64> {
         let mut q = self.db.prepare_cached(
-            "SELECT COUNT(DISTINCT source) FROM host_links WHERE target IN (?1, ?2)",
+            "SELECT DISTINCT source FROM host_links WHERE target IN (?1, ?2)",
         )?;
-        Ok(q.query_row([site.to_string(), format!("www.{site}")], |r| r.get(0))?)
+        let rows = q.query_map(
+            [site.to_string(), format!("www.{site}")],
+            |r| r.get::<_, String>(0),
+        )?;
+        let mut count = 0_i64;
+        for row in rows {
+            let source = row?;
+            if !spam::is_spam_host(&source) && !self.is_spam_site(&source)? {
+                count += 1;
+            }
+        }
+        Ok(count)
     }
 
     pub fn set_availability(&self, host: &str, state: &str, detail: &str) -> Result<()> {
@@ -1518,6 +1656,140 @@ mod tests {
         assert_eq!(left, 0);
         store.enqueue("https://a.ir/new", "a.ir", 1).unwrap();
         assert_eq!(store.stats().unwrap().known_urls, 2);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn site_ratings_ignore_spam_linkers_and_missing_titles() {
+        let dir = std::env::temp_dir().join(format!("paida-site-signals-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        store.trust_host("trusted.ir").unwrap();
+
+        for n in 0..6 {
+            let url = format!("https://spamlink.ir/{n}");
+            store.enqueue(&url, "spamlink.ir", 1).unwrap();
+            store
+                .save_page(
+                    &Doc {
+                        url,
+                        title: "سایت شرط بندی".into(),
+                        description: String::new(),
+                        text: "سایت شرط بندی با بونوس و ضریب بالا ".repeat(10),
+                        published: None,
+                        outbound_links: 0,
+                        ext_links: None,
+                        text_chars: 0,
+                    },
+                    200,
+                )
+                .unwrap();
+        }
+
+        let target_spam = "https://target.ir/spam";
+        let target_clean = "https://target.ir/clean";
+        for (url, text) in [
+            (target_spam, "سایت شرط بندی با بونوس و ضریب بالا ".repeat(10)),
+            (target_clean, "محتوای عمومی درباره کتاب و آموزش در ایران".to_string()),
+        ] {
+            store.enqueue(url, "target.ir", 1).unwrap();
+            store
+                .save_page(
+                    &Doc {
+                        url: url.into(),
+                        title: String::new(),
+                        description: String::new(),
+                        text,
+                        published: None,
+                        outbound_links: 0,
+                        ext_links: None,
+                        text_chars: 0,
+                    },
+                    200,
+                )
+                .unwrap();
+        }
+
+        store.add_anchor(target_spam, "spamlink.ir", "شرط بندی").unwrap();
+        store.add_anchor(target_clean, "trusted.ir", "آموزش").unwrap();
+        store.link_hosts("target.ir", "spamlink.ir").unwrap();
+        store.link_hosts("target.ir", "trusted.ir").unwrap();
+        store.db.execute("UPDATE urls SET score_v = NULL", []).unwrap();
+
+        assert_eq!(store.scan_spam(100).unwrap(), 8);
+        assert!(store.refresh_spam_sites().unwrap() >= 1);
+        assert!(store.is_spam_site("spamlink.ir").unwrap());
+        assert_eq!(store.inbound_sites("target.ir").unwrap(), 1);
+
+        let (p1, q1): (f64, f64) = store
+            .db
+            .query_row(
+                "SELECT spam, quality FROM urls WHERE url = ?1",
+                [target_spam],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        let (p2, q2): (f64, f64) = store
+            .db
+            .query_row(
+                "SELECT spam, quality FROM urls WHERE url = ?1",
+                [target_clean],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        let (site_spam, site_quality, trust, distrust, copied): (f64, f64, f64, f64, f64) =
+            store
+                .db
+                .query_row(
+                    "SELECT spam, quality, trust, distrust, copied
+                     FROM site_ratings WHERE host = 'target.ir'",
+                    [],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+                )
+                .unwrap();
+
+        let expected_spam = spam::site_spam((p1 + 2.0 * p2) / 13.0, distrust);
+        let expected_quality =
+            spam::site_quality((q1 + 2.0 * q2 + 500.0) / 13.0, trust, 0.0, 0.0);
+        assert!((site_spam - expected_spam).abs() < 0.01);
+        assert!((site_quality - expected_quality).abs() < 0.01);
+        assert_eq!(copied, 0.0);
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn spam_scan_status_tracks_signal_and_formula_versions() {
+        let dir = std::env::temp_dir().join(format!("paida-spam-status-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        let url = "https://status.ir/";
+        store.enqueue(url, "status.ir", 1).unwrap();
+        store
+            .save_page(
+                &Doc {
+                    url: url.into(),
+                    title: "صفحه".into(),
+                    description: String::new(),
+                    text: "محتوای نمونه برای بررسی وضعیت امتیازدهی".into(),
+                    published: None,
+                    outbound_links: 0,
+                    ext_links: None,
+                    text_chars: 0,
+                },
+                200,
+            )
+            .unwrap();
+        assert_eq!(store.spam_scan_status().unwrap(), (1, 0));
+        store
+            .db
+            .execute("UPDATE urls SET sig_v = 0 WHERE url = ?1", [url])
+            .unwrap();
+        assert_eq!(store.spam_scan_status().unwrap(), (1, 1));
+        assert_eq!(store.scan_spam(10).unwrap(), 1);
+        assert_eq!(store.spam_scan_status().unwrap(), (1, 0));
+        drop(store);
         std::fs::remove_dir_all(dir).unwrap();
     }
 

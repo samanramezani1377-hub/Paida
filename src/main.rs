@@ -144,8 +144,18 @@ async fn main() -> Result<()> {
                 }
                 scanned += n;
             }
-            let sites = store.refresh_spam_sites()?;
-            println!("spam scan: {scanned} pages scored, {sites} spam sites");
+            let (total, pending) = store.spam_scan_status()?;
+            if pending == 0 {
+                let sites = store.refresh_spam_sites()?;
+                println!(
+                    "spam scan: {scanned} pages scored, {sites} spam sites, complete={total}/{total}, pending=0; site ratings refreshed"
+                );
+            } else {
+                println!(
+                    "spam scan: {scanned} pages scored, complete={}/{total}, pending={pending}; site ratings preserved until the full corpus is scored",
+                    total - pending
+                );
+            }
         }
         Cmd::Reindex => {
             let n = SearchIndex::open(&cli.data)?.rebuild(&store)?;

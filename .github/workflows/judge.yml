@@ -10,7 +10,7 @@ on:
       - "tools/test_judge.py"
       - ".github/workflows/judge.yml"
   workflow_run:
-    workflows: ["Measure", "Crawl", "Spam Scan"]
+    workflows: ["Spam Scan"]
     types: [completed]
   workflow_dispatch:
 permissions:
