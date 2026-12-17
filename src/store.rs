@@ -73,6 +73,9 @@ const ROBOTS_MAX_BYTES: usize = 512 * 1024;
 
 /// Linking sites whose anchor text is indexed for one page.
 const MAX_ANCHORS: i64 = 20;
+/// A trusted page must predate an untrusted near-copy by at least this much
+/// before the latter is attributed as copied content.
+const COPY_DATE_LEAD_SECS: i64 = 24 * 60 * 60;
 
 /// The addresses that mean the same page for anchor text. Sites link to a home
 /// page with and without `www.` and over both schemes.
@@ -1072,10 +1075,11 @@ impl Store {
         let mut names: Vec<String> = Vec::new();
         let mut sums: Vec<Sum> = Vec::new();
         let mut ids: HashMap<String, usize> = HashMap::new();
-        let mut pages: Vec<(String, usize, String, f64, f64, Option<u64>)> = Vec::new();
+        let mut pages: Vec<(String, usize, String, f64, f64, Option<u64>, Option<i64>)> =
+            Vec::new();
         {
             let mut q = self.db.prepare(
-                "SELECT url, host, COALESCE(title, ''), spam, COALESCE(quality, 50), simhash
+                "SELECT url, host, COALESCE(title, ''), spam, COALESCE(quality, 50), simhash, published
                  FROM urls WHERE text_z IS NOT NULL AND spam IS NOT NULL ORDER BY url",
             )?;
             let mut rows = q.query([])?;
@@ -1095,6 +1099,7 @@ impl Store {
                     r.get(3)?,
                     r.get(4)?,
                     r.get::<_, Option<i64>>(5)?.map(|h| h as u64),
+                    r.get(6)?,
                 ));
             }
         }
@@ -1117,7 +1122,7 @@ impl Store {
         // First pass: identify clearly bad linking sites without giving any
         // inbound link extra influence. Unknown and unscored sources are not
         // trusted by default.
-        for (url, site, title, page_spam, page_quality, _) in &pages {
+        for (url, site, title, page_spam, page_quality, _, _) in &pages {
             let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
             let weight = spam::page_weight(0, home);
             let sum = &mut sums[*site];
@@ -1200,7 +1205,9 @@ impl Store {
 
         // Second pass: calculate site scores with only healthy inbound sites.
         sums = (0..names.len()).map(|_| Sum::default()).collect();
-        for (page_id, (url, site, title, page_spam, page_quality, _)) in pages.iter().enumerate() {
+        for (page_id, (url, site, title, page_spam, page_quality, _, _)) in
+            pages.iter().enumerate()
+        {
             let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
             let weight = spam::page_weight(inbound_counts[page_id], home);
             let sum = &mut sums[*site];
@@ -1234,27 +1241,15 @@ impl Store {
             .collect();
         let standings = graph::standings(&links, &trusted, &bad);
 
-        let mut inbound_sites: HashMap<&str, i64> = HashMap::new();
-        for (source, target) in &links {
-            if source != target && !bad.contains(source) {
-                *inbound_sites.entry(target.as_str()).or_default() += 1;
-            }
-        }
-        // A trusted site and a site with more healthy independent references
-        // rank above an untrusted site with fewer references.
-        let place = |site: usize| {
-            let name = names[site].as_str();
-            (
-                trusted.contains(name),
-                inbound_sites.get(name).copied().unwrap_or(0),
-                std::cmp::Reverse(site),
-            )
-        };
-
-        let mut order: Vec<usize> = (0..pages.len()).collect();
-        order.sort_by(|&a, &b| place(pages[b].1).cmp(&place(pages[a].1)));
+        // Similarity finds candidate copies, not their author. Link popularity
+        // and deterministic host ordering cannot establish who published first.
+        // Attribute a copy only when exactly one site is explicitly trusted and
+        // its page has a publication date at least a day earlier. Otherwise the
+        // cross-site pair remains ambiguous and neither site is penalised.
+        let order: Vec<usize> = (0..pages.len()).collect();
         let owners: Vec<usize> = order.iter().map(|&i| pages[i].1).collect();
         let hashes: Vec<Option<u64>> = order.iter().map(|&i| pages[i].5).collect();
+        let published: Vec<Option<i64>> = order.iter().map(|&i| pages[i].6).collect();
         let mut repeated = vec![false; owners.len()];
         let mut copied = vec![false; owners.len()];
         simhash::near_pairs(&hashes, |a, b| {
@@ -1262,9 +1257,27 @@ impl Store {
             if x == y {
                 repeated[a] = true;
                 repeated[b] = true;
-            } else if place(x) > place(y) {
+                return;
+            }
+
+            let x_trusted = trusted.contains(names[x].as_str());
+            let y_trusted = trusted.contains(names[y].as_str());
+            if x_trusted == y_trusted {
+                return;
+            }
+
+            let dates = published[a].zip(published[b]);
+            if x_trusted
+                && dates.is_some_and(|(source, target)| {
+                    source < target.saturating_sub(COPY_DATE_LEAD_SECS)
+                })
+            {
                 copied[b] = true;
-            } else if place(y) > place(x) {
+            } else if y_trusted
+                && dates.is_some_and(|(target, source)| {
+                    source < target.saturating_sub(COPY_DATE_LEAD_SECS)
+                })
+            {
                 copied[a] = true;
             }
         });
@@ -1770,6 +1783,113 @@ mod tests {
         assert!((site_spam - expected_spam).abs() < 0.01);
         assert!((site_quality - expected_quality).abs() < 0.01);
         assert_eq!(copied, 0.0);
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn similar_pages_without_provenance_are_not_assigned_a_copy_owner() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-ambiguous-copy-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        let text = "محتوای مشترک درباره آموزش کتاب و اطلاعات عمومی ایران برای آزمایش ".repeat(20);
+
+        for host in ["a.ir", "z.ir"] {
+            let url = format!("https://{host}/guide");
+            store.enqueue(&url, host, 1).unwrap();
+            store
+                .save_page(
+                    &Doc {
+                        url,
+                        title: "راهنمای مشترک".into(),
+                        description: String::new(),
+                        text: text.clone(),
+                        published: None,
+                        outbound_links: 0,
+                        ext_links: None,
+                        text_chars: 0,
+                    },
+                    200,
+                )
+                .unwrap();
+        }
+
+        assert_eq!(store.scan_spam(10).unwrap(), 2);
+        store.refresh_spam_sites().unwrap();
+        for host in ["a.ir", "z.ir"] {
+            let copied: f64 = store
+                .db
+                .query_row(
+                    "SELECT copied FROM site_ratings WHERE host = ?1",
+                    [host],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert_eq!(copied, 0.0, "{host} must not be arbitrarily labelled a copier");
+        }
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn trusted_earlier_publication_is_required_to_attribute_a_copy() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-proven-copy-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        store.trust_host("source.ir").unwrap();
+        let text = "محتوای مشترک درباره آموزش کتاب و اطلاعات عمومی ایران برای آزمایش ".repeat(20);
+
+        for (host, published) in [
+            ("source.ir", 1_700_000_000_i64),
+            ("copy.ir", 1_700_100_000_i64),
+        ] {
+            let url = format!("https://{host}/guide");
+            store.enqueue(&url, host, 1).unwrap();
+            store
+                .save_page(
+                    &Doc {
+                        url,
+                        title: "راهنمای مشترک".into(),
+                        description: String::new(),
+                        text: text.clone(),
+                        published: Some(published),
+                        outbound_links: 0,
+                        ext_links: None,
+                        text_chars: 0,
+                    },
+                    200,
+                )
+                .unwrap();
+        }
+
+        assert_eq!(store.scan_spam(10).unwrap(), 2);
+        store.refresh_spam_sites().unwrap();
+        let source_copied: f64 = store
+            .db
+            .query_row(
+                "SELECT copied FROM site_ratings WHERE host = 'source.ir'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let copy_copied: f64 = store
+            .db
+            .query_row(
+                "SELECT copied FROM site_ratings WHERE host = 'copy.ir'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(source_copied, 0.0);
+        assert_eq!(copy_copied, 1.0);
 
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();

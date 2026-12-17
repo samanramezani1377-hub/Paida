@@ -14,7 +14,6 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-import zstandard
 
 SIGNALS_VERSION = 1
 SCORE_VERSION = 3
@@ -35,6 +34,8 @@ def preview(raw: bytes | None) -> str:
     if not raw:
         return ""
     try:
+        import zstandard
+
         with zstandard.ZstdDecompressor().stream_reader(io.BytesIO(raw)) as reader:
             return reader.read(2500).decode("utf-8", "replace")
     except zstandard.ZstdError:
@@ -62,6 +63,27 @@ def page_record(row: sqlite3.Row, reason: str) -> dict:
         "human_label": "",
         "review_notes": "",
     }
+
+
+def simhash_metrics(conn: sqlite3.Connection) -> tuple[int, int, int]:
+    """Return (pages with SimHash, duplicate page instances, affected sites).
+
+    The aggregation is per host so duplicate hashes are counted within a
+    site. The outer query must sum each host's page count; COUNT(*) there
+    would count host groups rather than pages.
+    """
+    row = conn.execute(
+        """SELECT COALESCE(SUM(n), 0),
+                  COALESCE(SUM(n - distinct_hashes), 0),
+                  COALESCE(SUM(CASE WHEN n > distinct_hashes THEN 1 ELSE 0 END), 0)
+           FROM (
+             SELECT host, COUNT(*) AS n, COUNT(DISTINCT simhash) AS distinct_hashes
+             FROM urls
+             WHERE text_z IS NOT NULL AND simhash IS NOT NULL
+             GROUP BY host
+           )"""
+    ).fetchone()
+    return tuple(int(value or 0) for value in row)
 
 
 def main() -> int:
@@ -151,14 +173,7 @@ def main() -> int:
     write_csv(out / "page-review.csv", PAGE_FIELDS, list(unique.values()))
 
     site_total = conn.execute("SELECT COUNT(*) FROM site_ratings").fetchone()[0]
-    simhash_pages, exact_hash_duplicates, sites_with_exact_duplicates = conn.execute(
-        """SELECT COUNT(*), COALESCE(SUM(n - distinct_hashes),0),
-                  SUM(CASE WHEN n > distinct_hashes THEN 1 ELSE 0 END)
-           FROM (
-             SELECT host, COUNT(*) AS n, COUNT(DISTINCT simhash) AS distinct_hashes
-             FROM urls WHERE text_z IS NOT NULL AND simhash IS NOT NULL GROUP BY host
-           )"""
-    ).fetchone()
+    simhash_pages, exact_hash_duplicates, sites_with_exact_duplicates = simhash_metrics(conn)
     rated_trusted = conn.execute(
         "SELECT COUNT(*) FROM site_ratings WHERE host IN (SELECT host FROM trusted_hosts)"
     ).fetchone()[0]
