@@ -10,7 +10,7 @@ cars: relevant in top 5 33/33, first result relevant 29/33, share of top 5 relev
 jobs: relevant in top 5 32/32, first result relevant 32/32, share of top 5 relevant 0.86, MRR 1.000
 programming and courses: relevant in top 5 41/42, first result relevant 40/42, share of top 5 relevant 0.84, MRR 0.958
 health: relevant in top 5 43/43, first result relevant 43/43, share of top 5 relevant 0.95, MRR 1.000
-books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.93, MRR 0.969
+books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.92, MRR 0.969
 video: relevant in top 5 19/20, first result relevant 19/20, share of top 5 relevant 0.74, MRR 0.950
 travel: relevant in top 5 34/35, first result relevant 34/35, share of top 5 relevant 0.90, MRR 0.971
 sport: relevant in top 5 28/29, first result relevant 28/29, share of top 5 relevant 0.92, MRR 0.966
@@ -28,9 +28,9 @@ freshness education: current 8, old 5, undated 5, no_result 0
 freshness technology: current 2, old 2, undated 2, no_result 0
 freshness news: current 9, old 2, undated 7, no_result 0
 same queries now: relevant in top 5 465/471, first result relevant 445/471, share of top 5 relevant 0.88, MRR 0.964
-before: relevant in top 5 464/471, first result relevant 431/471, share of top 5 relevant 0.87, MRR 0.944
-lost: دانلود سریال ایرانی قانونی; ویزای توریستی ترکیه; سوالات کنکور سال قبل
-gained: قیمت کنسول بازی; قیمت سیمان; قیمت نیسان آبی; خرید ماشین دست دوم ارزان
+before: relevant in top 5 465/471, first result relevant 445/471, share of top 5 relevant 0.88, MRR 0.964
+lost: none
+gained: none
 ```
 
 ## Freshness audit (explicit or inferred Jalali date evidence)
@@ -427,9 +427,9 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
 دانلود کتاب رمان
   0.92 دانلود کتاب رمان صوتی | دانلود فارسی | https://download.ir/topics/book/roman/
   0.36 معرفی و دانلود کتاب رمان مصور آخرین داستان دوزخ ضحاک pdf + خلاصه رایگا | https://taaghche.com/book/97069/%D8%B1%D9%85%D8%A7%D9%86-%D9%85%D8%B5%D9%88%D8%B1-%D8%A2%D8%AE%D8%B1%DB%8C%D9%
+  0.70 دانلود کتاب ملاقات عاشقانه با مریم/دانلود کتاب رمان/دانلود کتاب داستان | https://www.takbook.com/243315-story-irani/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%da%a9%d8%aa%d8%a7%d8%a8-%d9%8
   0.36 معرفی و دانلود کتاب رمان مصور آخرین داستان طلوع جمشید (جلد ۱) pdf + خل | https://taaghche.com/book/56020/%D8%B1%D9%85%D8%A7%D9%86-%D9%85%D8%B5%D9%88%D8%B1-%D8%A2%D8%AE%D8%B1%DB%8C%D9%
   0.61 کتاب رمان بامداد خمار اثر فتانه حاج جوادی پروین | دانلود و خرید کتاب ر | https://fidibo.com/book/64128-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%A8%D8%A7%D9%85%D8%AF%D8%A7%D8%AF-%D8%AE%D9%85%D8%A7
-  0.64 کتاب صوتی داستان و رمان | دانلود کتاب های صوتی داستان و رمان | https://fidibo.com/audiobooks/story
 خرید کتاب آنلاین
   0.99 خرید کتاب آنلاین با تخفیف | دانلود کتاب الکترونیکی و صوتی | https://taaghche.com/
   0.98 بهترین سایت های خرید کتاب در ایران به صورت آنلاین | تخفیفان | https://takhfifan.com/blog/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d8%b3%d8%a7%db%8c%d8%aa-%d9%87%d8%a7%db%8c-%d
@@ -495,7 +495,7 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
   0.72 بلیط قطار ارومیه با بهترین قیمت | https://www.flytoday.ir/train/urmia
-  0.66 بلیط قطار میبد - ارزانترین قیمت | https://www.flytoday.ir/train/meybod
+  0.68 بلیط قطار تهران کرمانشاه - ارزان ترین قیمت | https://www.flytoday.ir/train/tehran-kermanshah
 تور استانبول
   0.99 تور ارزان استانبول - ارزان ترین تور استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-inexpensive
   0.95 تور استانبول نوروز 1404 - تور عید استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-nowruz
@@ -674,8 +674,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.01 اخبار بیت کوین امروز؛ آخرین اخبار BTC - آکادمی بیت پین | https://bitpin.ir/academy/news/btc/
   0.96 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
   0.98 آخرین اخبار روز ایران و جهان ؛ خبرهای امروز | خبرگزاری تسنیم | Tasnim | https://www.tasnimnews.ir/
-  0.84 اخبار سیاسی امروز | آخرین تحولات سیاسی ایران - تجارت نیوز | https://tejaratnews.com/category/%D8%B3%DB%8C%D8%A7%D8%B3%DB%8C/page/2
   0.19 اخبار بورس امروز - ایمنا | https://www.imna.ir/tag/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D8%A8%D9%88%D8%B1%D8%B3+%D8%A7%D9%85%D8%B1%D9%88%D8%B2
+  0.84 اخبار سیاسی امروز | آخرین تحولات سیاسی ایران - تجارت نیوز | https://tejaratnews.com/category/%D8%B3%DB%8C%D8%A7%D8%B3%DB%8C/page/2
 اخبار زلزله
   0.93 زلزله کرمان - جدیدترین و آخرین اخبار زلزله کرمان | شهر خبر | https://www.shahrekhabar.com/tag/%D8%B2%D9%84%D8%B2%D9%84%D9%87-%DA%A9%D8%B1%D9%85%D8%A7%D9%86
   0.90 زلزله بندرعباس - جدیدترین و آخرین اخبار زلزله بندرعباس | شهر خبر | https://www.shahrekhabar.com/tag/%D8%B2%D9%84%D8%B2%D9%84%D9%87-%D8%A8%D9%86%D8%AF%D8%B1%D8%B9%D8%A8%D8%A7%D8%
@@ -1225,8 +1225,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
 بلیط اتوبوس
   0.88 خرید بلیط اتوبوس ایران پیما | https://www.flytoday.ir/bus/iranpeyma
   0.99 بلیط اتوبوس - خرید اینترنتی بلیط اتوبوس - پایانه ها | https://www.payaneha.com/
-  0.66 بلیط اتوبوس بروجرد اصفهان - بهترین قیمت بلیط اتوبوس | https://utravs.com/bus/borujerd-to-isfahan
   1.00 بلیط اتوبوس | خرید اینترنتی و رزرو آنلاین بلیت اتوبوس | https://www.snapptrip.com/bus
+  0.66 بلیط اتوبوس بروجرد اصفهان - بهترین قیمت بلیط اتوبوس | https://utravs.com/bus/borujerd-to-isfahan
   0.64 بلیط اتوبوس خوی به وان ترکیه | بلیط اتوبوس ارزان | https://utravs.com/bus/khoy-to-vanturkey
 رزرو هتل کیش
   1.00 رزرو هتل کیش قسطی - هتل های کیش تا ۸۹٪ تخفیف! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%DA%A9%DB%8C%D8%B4
@@ -1797,7 +1797,7 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.99 خرید عسل طبیعی از میرصالحی-ایرانیاز :: iraniaz | https://iraniaz.ir/ads/27624/%D8%AE%D8%B1%DB%8C%D8%AF-%D8%B9%D8%B3%D9%84-%D8%B7%D8%A8%DB%8C%D8%B9%DB%8C-%D8%A7
   0.99 قیمت و خرید عسل طبیعی - سحرخیز | https://saharkhizland.com/products/breakfast/%D8%B9%D8%B3%D9%84/
   0.98 عسل طبیعی چگونه است؟ راهنمای تشخیص عسل اصل و خرید مطمئن | https://bahalmag.ir/natural-honey-guide/
-  0.97 برگه آزمایش عسل چه چیزی را ثابت می‌کند؟ راهنمای خرید آگاهانه عسل طبیعی | https://zoomlife.ir/reportage/4118-honey-lab-test-asalestoon.html
+  0.97 عسل طبیعی چیست؟ تفاوت عسل طبیعی با عسل فرآوری‌شده و راهنمای تشخیص | https://asresalamat.ir/what-is-natural-honey/
 خرید زعفران
   0.86 تشخیص زعفران اصل از تقلبی، راهنمای خرید زعفران اصل | https://zoomlife.ir/reportage/3999-fake-saffron-detection.html
   0.99 راهنمای کامل خرید زعفران با بهترین قیمت از تربت حیدریه و مشهد | https://baamardom.ir/315108/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%da%a9%d8%a7%d9%85%d9%84-%d8%ae%d8%b1%d
@@ -2005,8 +2005,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
 حقوق برنامه نویس در ایران
   0.55 حقوق برنامه‌ نویس فرانت اند | https://khabarpu.com/rp/1736602141-frontend-developer-rights.htm
   0.09 استخدام برنامه نویس در برترین شرکت های ایران (آذر 1405) | https://www.irantalent.com/jobs/programmer
-  0.26 حقوق برنامه نویس فول استک | https://sabzlearn.ir/blog/salary-of-a-full-stack-programmer/
   0.03 استخدام برنامه نویس پایتون در خارج-از-ایران (آذر 1405) | https://www.irantalent.com/jobs/python-developer-jobs-in-outside-of-iran
+  0.26 حقوق برنامه نویس فول استک | https://sabzlearn.ir/blog/salary-of-a-full-stack-programmer/
   0.94 حقوق برنامه نویس فرانت اند- حقایقی درباره درآمد فرانت اند در ایران [ ا | https://sabzlearn.ir/blog/the-rights-are-front/
 آموزش جاوا
   0.99 آموزش جاوا از مقدماتی تا پیشرفته کاربردی؛ برنامه‌نویسی Java | https://maktabkhooneh.org/learn/java/
@@ -2306,8 +2306,8 @@ undated: اخبار کشاورزی | year=- source=- | آخرین اخبار - �
   0.99 کتاب های داستان کوتاه فارسی | دانلود کتاب های داستان کوتاه فارسی | https://fidibo.com/ebooks/story-persian-short-story
   0.98 کتاب های داستان کوتاه خارجی | دانلود کتاب های داستان کوتاه خارجی | https://fidibo.com/ebooks/story-foreign-short-story
   0.97 خرید و دانلود کتاب‌های داستان کوتاه + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%DA%A9%D9%88%D8%AA
+  0.49 دانلود کتاب ملاقات عاشقانه با مریم/دانلود کتاب رمان/دانلود کتاب داستان | https://www.takbook.com/243315-story-irani/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%da%a9%d8%aa%d8%a7%d8%a8-%d9%8
   0.99 کتاب داستان کوتاه اثر یان رید با ترجمه فرزانه طاهری از نشر مرکز | کتاب | https://ketabrah.com/book/107406-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%DA%A9%D9%88%D8
-  0.79 دانلود رایگان کتاب داستان کوتاه انگلیسی سطح متوسط | https://www.languagecentre.ir/english/entertainment/oxford-bookworms-level-3
 کتاب علمی تخیلی
   0.68 جایزه ی بهترین کتاب علمی تخیلی گودریدز | ایران کتاب | https://www.iranketab.ir/tag/412-goodreads-choice-award-for-science-fiction
   1.00 دانلود کتاب‌های علمی تخیلی | https://www.ketabnak.com/cat/1048/%D8%B9%D9%84%D9%85%DB%8C-%D8%AA%D8%AE%DB%8C%D9%84%DB%8C
