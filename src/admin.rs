@@ -340,7 +340,7 @@ async fn raw_searches(State(s):State<AdminState>,h:HeaderMap,Query(q):Query<List
     let rows=st.query_map(params![limit,offset],|r|Ok(json!({"occurredAt":r.get::<_,i64>(0)?,"query":r.get::<_,String>(1)?,"device":r.get::<_,String>(2)?,"resultCount":r.get::<_,i64>(3)?,"latencyMs":r.get::<_,i64>(4)?})));
     match rows{Ok(rows)=>match rows.collect::<rusqlite::Result<Vec<_>>>(){Ok(items)=>Json(json!({"items":items,"retentionDays":30})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
 }
-pub pub(crate) fn record_search(query:&str,ua:&str,count:usize,latency:u128)->Result<()>{
+pub(crate) fn record_search(query:&str,ua:&str,count:usize,latency:u128)->Result<()>{
     if query.is_empty()||query.len()>500{return Ok(())}
     let path=std::env::var_os("PAIDA_ADMIN_DB").map(PathBuf::from).unwrap_or_else(||PathBuf::from("/var/lib/paida/admin/admin.db"));if !path.exists(){return Ok(())}
     let c=Connection::open(path)?;c.busy_timeout(Duration::from_secs(1))?;let ts=now();let device=device_type(ua);
