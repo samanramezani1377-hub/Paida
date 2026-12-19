@@ -28,7 +28,7 @@ freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 1, old 2, undated 3, no_result 0
 freshness news: current 8, old 2, undated 8, no_result 0
 same queries now: relevant in top 5 465/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.973
-before: relevant in top 5 465/471, first result relevant 451/471, share of top 5 relevant 0.89, MRR 0.971
+before: relevant in top 5 465/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.973
 lost: none
 gained: none
 ```
@@ -1606,7 +1606,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.71 پیش بینی قیمت آهن آلات در سال ۲۰۲۷ | https://ahanonline.com/213380/%D9%BE%DB%8C%D8%B4-%D8%A8%DB%8C%D9%86%DB%8C-%D9%86%D8%B1%D8%AE-%D8%A2%D9%87%D9%8
   0.18 قیمت هر کیلو ضایعات آهن | قیمت اهن ضایعات 24 آذر 1405 | https://ahanonline.com/product-category/%D8%A7%D9%86%D9%88%D8%A7%D8%B9-%D8%B6%D8%A7%DB%8C%D8%B9%D8%A7%D8%AA/%D
   0.98 قیمت آهن آلات | https://www.tahlilbazaar.com/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%A2%D9%87%D9%86+%D8%A2%D9%84%D8%A7%D8%AA
-  0.98 قیمت آهن امروز؛ میلگرد، تیرآهن، ورق، پروفیل و نبشی | الان چند؟ | https://alanchand.com/steel-price
+  0.84 قیمت آهن در بازار (امروز)| مرجع قیمت آنلاین آهن آلات | https://www.fooladiranian.com/
 قیمت میلگرد
   0.99 قیمت میلگرد ساده | خرید میلگرد ساده (27 آذر) | https://ahanonline.com/product-category/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8
   0.53 بررسی قیمت میلگرد زاگرس و قیمت میلگرد ابرکوه و قیمت میلگرد اصفهان | https://khabarpu.com/rp/1658291417.htm
@@ -1723,10 +1723,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.91 قیمت مودم فیبر نوری نزتک مدل 8245Q2 مشخصات | https://www.technolife.com/product-610649/%D9%85%D9%88%D8%AF%D9%85-%D9%81%DB%8C%D8%A8%D8%B1-%D9%86%D9%88%D8%B1
 قیمت بخاری گازی
   0.99 قیمت بخاری گازی امروز ۲۳ آذر ۱۴۰۵؛ ثبات نسبی بازار لوازم گرمایشی در آس | https://vananews.com/fa/news/672427/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%AE%D8%A7%D8%B1%DB%8C-%DA%AF%D8%A7%D8%B2
+  0.99 خرید و قیمت بخاری گازی دودکش دار- انتخاب سنتر | https://www.entekhabcenter.com/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%AE%D8%A7%D8%B1%DB%8C-%DA%AF%D8%A7%D8%B2%DB%8
   0.86 بخاری گازی، لیست قیمت بخاری گازی بدون دودکش | https://gooshishop.com/category/gas_heater
   0.04 تعمیر بخاری گازی اهواز | https://www.komakkar.com/gas-heater-repair/ahvaz
   0.16 نصب بخاری گازی در اهواز - قیمت و اجرت نصاب | https://www.komakkar.com/gas-heater-installation/ahvaz
-  0.99 نصب و تعمیر بخاری گازی | هزینه تعمیر بخاری گازی | https://homeservize.com/repair-gas-heaters
 قیمت آبگرمکن
   0.55 خرید و قیمت آبگرمکن دیواری و پکیج ایستاده، برقی و گازی (۲۷ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D8%A2%D8%A8%DA%AF%D8%B1%D9%85%DA%A9%D9%86
   0.99 خرید و قیمت آبگرمکن دیواری ، آبگرمکن برقی و خورشیدی | https://esam.ir/search/%D8%A2%D8%A8%DA%AF%D8%B1%D9%85%DA%A9%D9%86?cc=131407
@@ -2127,8 +2127,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 دوره آموزش بلاکچین - دانشگاه علم و صنعت ایران - دانشکده ریاضی و علوم ک | https://math.iust.ac.ir/content/80121/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A8%D9%84%D8%
   0.90 مقالات بلاکچین؛ آموزش صفر تا صدی مطالب حوزه بلاکچین | والکس | https://wallex.ir/blog/category/technology/blockchain/
   0.90 آموزش کیف پول بلاکچین سامسونگ (Samsung) [آپدیت 2025] | https://ramzarzyar.com/samsung-blockchain-wallet/
-  0.97 بلاکچین چیست؟ آموزش 100 درصد "فناوری بلاک چین"✅ | https://ramzarzyar.com/what-is-a-blockchain/
   0.29 بلاکچین چیست؟ و چگونه کار می کند؟ - زوم ارز | https://zoomarz.com/all-about-blockchain/
+  0.97 بلاکچین چیست؟ آموزش 100 درصد "فناوری بلاک چین"✅ | https://ramzarzyar.com/what-is-a-blockchain/
 درمان جوش صورت
   0.99 جوش صورت و درمان جوش صورت | https://www.beytoote.com/attire/cuticle/acne-treatment.html
   0.96 تاثیر مصرف كدو و كرفس در درمان جوش صورت | https://www.irannaz.com/news_detail_3037.html
@@ -2250,16 +2250,16 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.88 طراحی سایت متخصص قلب-نحوه طراحی سایت برای متخصص قلب-آمینا گروپ | https://amina-group.com/%d8%b7%d8%b1%d8%a7%d8%ad%db%8c-%d8%b3%d8%a7%db%8c%d8%aa-%d9%85%d8%aa%d8%ae%d8%b5%d8%b5
   0.96 دکتر متخصص قلب و عروق، بهترین پزشکان قلب و عروق | پذیرش24 | https://www.paziresh24.com/s/ir/cardiovascular/
 دندانپزشک خوب
-  0.96 دندانپزشک خوب چه ویژگی‌هایی دارد؟ 6 نکته تشخیص دندان پزشک خوب از بد |  | https://mihansalamat.com/medicine-and-treatment/types-of-diseases/95575/
   0.98 دندانپزشک خوب چه ویژگی‌هایی دارد؟ 6 نکته تشخیص دندان پزشک خوب از بد |  | https://setarebehdasht.ir/medicine-and-treatment/types-of-diseases/128152/
+  0.96 دندانپزشک خوب چه ویژگی‌هایی دارد؟ 6 نکته تشخیص دندان پزشک خوب از بد |  | https://mihansalamat.com/medicine-and-treatment/types-of-diseases/95575/
   0.75 جراح و دندانپزشک خوب در اصفهان | بهترین جراح و دندانپزشک در اصفهان - پ | https://pezeshkekhoob.com/dentists/74p-dentist-surgeon/19c-esfahan
   0.97 مطب دندانپزشک خوب را چگونه انتخاب کنیم - خبرگزاری سلامت | https://www.tebna.ir/news/235126/%D9%85%D8%B7%D8%A8-%D8%AF%D9%86%D8%AF%D8%A7%D9%86%D9%BE%D8%B2%D8%B4%DA%A9-%D8
   0.88 دندانپزشک خوب در تهران | لیست بهترین دندانپزشکان تهران - دکتریاب | https://doctor-yab.ir/Search/City-7/Takhasos-14/
 داروخانه شبانه روزی
   1.00 10 بهترین داروخانه شبانه روزی در نزدیک من | بهترینو - آذر 1405 | https://behtarino.com/r/%D8%AF%D8%A7%D8%B1%D9%88%D8%AE%D8%A7%D9%86%D9%87-%D8%B4%D8%A8%D8%A7%D9%86%D9%87-%D8%B1
   0.98 داروخانه شبانه روزی پاسداران + شماره تلفن، آدرس، نظرات و تصاویر | بهتر | https://behtarino.com/p/ndvmgbiiri~%D8%AF%D8%A7%D8%B1%D9%88%D8%AE%D8%A7%D9%86%D9%87-%D8%B4%D8%A8%D8%A7%D9%86%D
-  0.97 داروخانه شبانه روزی افشین | ایرانگان | https://www.irangan.com/business/41294539
   0.89 داروخانه شبانه روزی ابیانه تهران | https://hamgardi.com/fa/Place/1439-%d8%af%d8%a7%d8%b1%d9%88%d8%ae%d8%a7%d9%86%d9%87-%d8%b4%d8%a8%d8%a7%d9%86%d
+  0.97 داروخانه شبانه روزی افشین | ایرانگان | https://www.irangan.com/business/41294539
   0.99 داروخانه شبانه روزی ۱۳ آبان محله سنائی تهران؛ آدرس، تلفن، ساعت کاری |  | https://balad.ir/p/%D8%AF%D8%A7%D8%B1%D9%88%D8%AE%D8%A7%D9%86%D9%87-%D8%B4%D8%A8%D8%A7%D9%86%D9%87-%D8%B1%D9%8
 کتاب موفقیت
   0.98 کتاب های موفقیت و انگیزشی | دانلود کتاب های موفقیت و انگیزشی | https://fidibo.com/ebooks/psychology-success-motivational
