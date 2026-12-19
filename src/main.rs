@@ -220,7 +220,7 @@ async fn main() -> Result<()> {
             let _ = Command::new("stty").arg("echo").status();
             println!();
             read.context("خواندن رمز عبور")?;
-            let password = password.trim_end_matches(['\\r', '\\n']);
+            let password = password.trim_end_matches(['\r', '\n']);
             paida::admin::init_first_manager(&username, password)?;
             println!("حساب مدیر کل ساخته شد. رمز را در محل امن نگه دارید.");
         }
