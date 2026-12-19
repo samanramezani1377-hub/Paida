@@ -35,12 +35,20 @@ async fn search(
         return Err(StatusCode::BAD_REQUEST);
     }
     let started = Instant::now();
-    let user_agent = headers.get(header::USER_AGENT)
-        .and_then(|value| value.to_str().ok()).unwrap_or("unknown").to_string();
+    let user_agent = headers
+        .get(header::USER_AGENT)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("unknown")
+        .to_string();
     let result = tokio::task::spawn_blocking(move || {
         let store = Store::open(&app.data)?;
         let hits = app.index.search(&store, &p.q, p.page, 10)?;
-        let _ = crate::admin::record_search(&p.q, &user_agent, hits.len(), started.elapsed().as_millis());
+        let _ = crate::admin::record_search(
+            &p.q,
+            &user_agent,
+            hits.len(),
+            started.elapsed().as_millis(),
+        );
         Ok::<_, anyhow::Error>(hits)
     })
     .await;

@@ -1,8 +1,8 @@
+use std::io::{self, Write};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
-use std::io::{self, Write};
 use std::process::Command;
+use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
@@ -212,9 +212,13 @@ async fn main() -> Result<()> {
         Cmd::AdminInit { username } => {
             print!("رمز عبور مدیر (حداقل ۱۲ نویسه): ");
             io::stdout().flush()?;
-            let hidden = Command::new("stty").arg("-echo").status()
+            let hidden = Command::new("stty")
+                .arg("-echo")
+                .status()
                 .context("برای ورود امن رمز، دستور stty و یک ترمینال SSH لازم است")?;
-            if !hidden.success() { anyhow::bail!("ترمینال اجازه مخفی‌کردن رمز را نداد"); }
+            if !hidden.success() {
+                anyhow::bail!("ترمینال اجازه مخفی‌کردن رمز را نداد");
+            }
             let mut password = String::new();
             let read = io::stdin().read_line(&mut password);
             let _ = Command::new("stty").arg("echo").status();
@@ -226,12 +230,16 @@ async fn main() -> Result<()> {
         }
         Cmd::Serve { addr } => {
             paida::admin::validate_setup()?;
-            let router = api::router(cli.data.clone())?
-                .merge(paida::admin::router(cli.data.clone())?);
+            let router =
+                api::router(cli.data.clone())?.merge(paida::admin::router(cli.data.clone())?);
             let _admin_worker = paida::admin::start_worker(cli.data.clone());
             let listener = tokio::net::TcpListener::bind(addr).await?;
             println!("listening on http://{addr}");
-            axum::serve(listener, router.into_make_service_with_connect_info::<SocketAddr>()).await?;
+            axum::serve(
+                listener,
+                router.into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .await?;
         }
     }
     Ok(())
