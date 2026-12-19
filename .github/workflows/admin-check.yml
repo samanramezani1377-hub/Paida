@@ -6,6 +6,7 @@ on:
     paths:
       - "src/admin.rs"
       - "src/admin.html"
+      - "src/api.rs"
       - "src/lib.rs"
       - "src/main.rs"
       - "Cargo.toml"
