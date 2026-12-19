@@ -140,7 +140,7 @@ fn manager(u:&User)->Result<(),StatusCode>{if u.role=="manager"{Ok(())}else{Err(
 fn operator(u:&User)->Result<(),StatusCode>{if matches!(u.role.as_str(),"manager"|"operator"){Ok(())}else{Err(StatusCode::FORBIDDEN)}}
 async fn network_guard(State(s):State<AdminState>,r:Request<Body>,next:Next)->Response{
     let ip=r.extensions().get::<ConnectInfo<SocketAddr>>().map(|ConnectInfo(a)|a.ip());
-    if ip.is_some_and(|ip|s.networks.iter().any(|n|n.contains(ip))){next.run(r).await}
+    if ip.is_some_and(|ip|s.allows(ip)){next.run(r).await}
     else{(StatusCode::FORBIDDEN,"Admin access is restricted to configured private networks").into_response()}
 }
 fn set_cookie(r:&mut Response,v:&str){if let Ok(v)=HeaderValue::from_str(v){r.headers_mut().append(header::SET_COOKIE,v);}}
@@ -263,7 +263,6 @@ fn redact(text:&str)->String{
     }out
 }
 fn setting(c:&Connection,key:&str)->Result<String>{Ok(c.query_row("SELECT value FROM admin_settings WHERE key=?1",[key],|r|r.get(0)).optional()?.unwrap_or_default())}
-fn save_setting(c:&Connection,key:&str,value:&str,actor:Option<i64>)->Result<()>{c.execute("INSERT INTO admin_settings(key,value,updated_at,updated_by) VALUES(?1,?2,?3,?4) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by",params![key,value,now(),actor])?;Ok(())}
 fn health_entry(key:&str,label:&str,status:&str,detail:String)->Value{json!({"key":key,"label":label,"status":status,"detail":detail,"checkedAt":now()})}
 fn health_report(s:&AdminState)->Value{
     let mut items=Vec::new();let c=s.connect();
@@ -399,40 +398,6 @@ async fn job_priority(State(s):State<AdminState>,h:HeaderMap,AxumPath(id):AxumPa
     let _=audit(&c,Some(&u),&u.username,"job_priority","success","jobs",Some(&id.to_string()),b.reason.trim(),None,Some(&json!({"priority":p})));
     Json(json!({"ok":true,"priority":p})).into_response()
 }
-async fn job_log(State(s):State<AdminState>,h:HeaderMap,AxumPath(id):AxumPath<i64>)->Response{
-    let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let mut st=match c.prepare("SELECT occurred_at,level,message FROM admin_job_logs WHERE job_id=?1 ORDER BY id DESC LIMIT 200"){Ok(v)=>v,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let rows=st.query_map([id],|r|Ok(json!({"occurredAt":r.get::<_,i64>(0)?,"level":r.get::<_,String>(1)?,"message":redact(&r.get::<_,String>(2)?)})));
-    match rows{Ok(rows)=>match rows.collect::<rusqlite::Result<Vec<_>>>(){Ok(items)=>{let _=audit(&c,Some(&u),&u.username,"job_log_view","success","jobs",Some(&id.to_string()),"مشاهده لاگ Job",None,None);Json(json!({"items":items})).into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
-}
-
-fn get_setting(c:&Connection,key:&str)->Result<String>{Ok(c.query_row("SELECT value FROM admin_settings WHERE key=?1",[key],|r|r.get(0)).optional()?.unwrap_or_default())}
-fn put_setting(c:&Connection,key:&str,value:&str,user:Option<i64>)->Result<()>{c.execute("INSERT INTO admin_settings(key,value,updated_at,updated_by) VALUES(?1,?2,?3,?4) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at,updated_by=excluded.updated_by",params![key,value,now(),user])?;Ok(())}
-async fn settings(State(s):State<AdminState>,h:HeaderMap)->Response{
-    let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if operator(&u).is_err(){return StatusCode::FORBIDDEN.into_response()}
-    let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};let keys=["crawl_schedule_enabled","crawl_interval_minutes","resource_mode","resource_cpu_quota_percent","resource_memory_max_mb","disk_warning_gb","disk_critical_gb"];
-    let mut map=BTreeMap::new();for key in keys{map.insert(key,get_setting(&c,key).unwrap_or_default());}
-    Json(json!({"settings":map,"effectiveResourceEnforcement":"systemd-cgroup","notes":["Jobهای مدیریتی فقط در صورت دسترس بودن systemd/cgroup اجرا می‌شوند؛ در غیر این صورت اجرا رد می‌شود.","خاموش‌کردن زمان‌بندی، عملیات جاری را متوقف نمی‌کند."]})).into_response()
-}
-async fn update_schedule(State(s):State<AdminState>,h:HeaderMap,Json(b):Json<ScheduleChange>)->Response{
-    if !csrf_ok(&h){return StatusCode::FORBIDDEN.into_response()}let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if manager(&u).is_err(){return StatusCode::FORBIDDEN.into_response()}
-    if !(30..=10080).contains(&b.interval_minutes){return StatusCode::BAD_REQUEST.into_response()}
-    let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};let old=json!({"enabled":get_setting(&c,"crawl_schedule_enabled").unwrap_or_default(),"interval":get_setting(&c,"crawl_interval_minutes").unwrap_or_default()});
-    if put_setting(&c,"crawl_schedule_enabled",if b.enabled{"1"}else{"0"},Some(u.id)).is_err()||put_setting(&c,"crawl_interval_minutes",&b.interval_minutes.to_string(),Some(u.id)).is_err(){return StatusCode::INTERNAL_SERVER_ERROR.into_response()}
-    if b.enabled{let _=put_setting(&c,"next_crawl_at",&(now()+b.interval_minutes as i64*60).to_string(),Some(u.id));}
-    let _=audit(&c,Some(&u),&u.username,"schedule_change","success","crawl",None,"تغییر برنامه Crawl",Some(&old),Some(&json!({"enabled":b.enabled,"interval":b.interval_minutes})));
-    Json(json!({"ok":true})).into_response()
-}
-async fn update_resources(State(s):State<AdminState>,h:HeaderMap,Json(b):Json<ResourceChange>)->Response{
-    if !csrf_ok(&h){return StatusCode::FORBIDDEN.into_response()}let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if manager(&u).is_err(){return StatusCode::FORBIDDEN.into_response()}
-    if !matches!(b.mode.as_str(),"normal"|"advanced"|"hybrid"){return StatusCode::BAD_REQUEST.into_response()}
-    let(cpu,mem)=match b.mode.as_str(){"normal"=>(50,2048),"hybrid"=>(35,1536),_=>{let cpu=b.cpu_quota_percent.unwrap_or(50);let mem=b.memory_max_mb.unwrap_or(2048);if !(10..=70).contains(&cpu)||!(512..=3072).contains(&mem){return StatusCode::BAD_REQUEST.into_response()}(cpu,mem)}};
-    let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let old=json!({"mode":get_setting(&c,"resource_mode").unwrap_or_default(),"cpu":get_setting(&c,"resource_cpu_quota_percent").unwrap_or_default(),"memory":get_setting(&c,"resource_memory_max_mb").unwrap_or_default()});
-    if put_setting(&c,"resource_mode",&b.mode,Some(u.id)).is_err()||put_setting(&c,"resource_cpu_quota_percent",&cpu.to_string(),Some(u.id)).is_err()||put_setting(&c,"resource_memory_max_mb",&mem.to_string(),Some(u.id)).is_err(){return StatusCode::INTERNAL_SERVER_ERROR.into_response()}
-    let _=audit(&c,Some(&u),&u.username,"resource_change","success","resources",None,"تغییر محدودیت منابع Jobها",Some(&old),Some(&json!({"mode":b.mode,"cpu":cpu,"memory":mem})));
-    Json(json!({"ok":true,"mode":b.mode,"cpuQuotaPercent":cpu,"memoryMaxMb":mem})).into_response()
-}
 async fn logs(State(s):State<AdminState>,h:HeaderMap,Query(q):Query<ListQuery>)->Response{
     let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if u.role!="manager"&&u.role!="support"{return StatusCode::FORBIDDEN.into_response()}
     let n=q.limit.unwrap_or(100).clamp(1,200).to_string();
@@ -483,18 +448,6 @@ fn recover_jobs(c:&Connection)->Result<()>{
         c.execute("UPDATE admin_jobs SET status='stopped_after_restart',completed_at=?2,error_class='restart',error='با Restart سرویس متوقف شد؛ اجرای خودکار انجام نشد' WHERE id=?1",params![id,now()])?;
         c.execute("INSERT INTO admin_alerts(source_key,severity,component,title,message,status,raised_at) VALUES(?1,'warning','jobs','Job پس از Restart متوقف شد',?2,'open',?3) ON CONFLICT(source_key) DO UPDATE SET status='open',message=excluded.message,raised_at=excluded.raised_at",params![format!("job-restart:{id}"),format!("عملیات {kind} با شناسه {id} هنگام Restart در حال اجرا بود و برای جلوگیری از اجرای کورکورانه متوقف شد."),now()])?;
     }Ok(())
-}
-fn schedule_crawl(s:&AdminState)->Result<()>{
-    let c=s.connect()?;if get_setting(&c,"crawl_schedule_enabled")?!="1"{return Ok(())}
-    let interval=get_setting(&c,"crawl_interval_minutes")?.parse::<i64>().unwrap_or(1440).clamp(30,10080);
-    let next=get_setting(&c,"next_crawl_at")?.parse::<i64>().unwrap_or_else(|_| now() + interval * 60);if now()<next{return Ok(())}
-    let pending:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running'))",[],|r|r.get(0))?;
-    if !pending{
-        let config=json!({"max_pages":1000,"max_depth":2,"concurrency":4,"requests":8,"max_minutes":60,"delay_ms":1000,"max_disk_gb":90}).to_string();
-                            c.execute("INSERT INTO admin_jobs(kind,status,priority,config_json,queued_at) VALUES('crawl','queued',50,?1,?2)",params![config,now()])?;
-        let _=c.execute("INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,summary) VALUES(?1,'scheduler','scheduled_crawl','queued','crawl','Crawl زمان‌بندی‌شده وارد صف شد')",[now()]);
-    }
-    put_setting(&c,"next_crawl_at",&(now()+interval*60).to_string(),None)?;Ok(())
 }
 #[derive(Clone)]struct Claimed{id:i64,kind:String,config:Value,attempts:i64,max_attempts:i64}
 fn claim_job(s:&AdminState)->Result<Option<Claimed>>{
