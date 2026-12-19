@@ -11,7 +11,7 @@ use paida::{
 };
 
 #[derive(Parser)]
-#[command(about = "Paida: independent search engine prototype")]
+#[command(about = "Paida: independent search engine prototype", version = paida::VERSION)]
 struct Cli {
     #[arg(long, default_value = "data")]
     data: PathBuf,
@@ -84,6 +84,9 @@ enum Cmd {
     /// Create the first administrator interactively from a local SSH session
     AdminInit {
         username: String,
+        /// Read the password from one line of standard input (for automation)
+        #[arg(long)]
+        password_stdin: bool,
     },
     Serve {
         #[arg(long, default_value = "127.0.0.1:8080")]
@@ -209,21 +212,30 @@ async fn main() -> Result<()> {
                 r.disk_bytes / 1_000_000
             );
         }
-        Cmd::AdminInit { username } => {
-            print!("رمز عبور مدیر (حداقل ۱۲ نویسه): ");
-            io::stdout().flush()?;
-            let hidden = Command::new("stty")
-                .arg("-echo")
-                .status()
-                .context("برای ورود امن رمز، دستور stty و یک ترمینال SSH لازم است")?;
-            if !hidden.success() {
-                anyhow::bail!("ترمینال اجازه مخفی‌کردن رمز را نداد");
-            }
+        Cmd::AdminInit {
+            username,
+            password_stdin,
+        } => {
             let mut password = String::new();
-            let read = io::stdin().read_line(&mut password);
-            let _ = Command::new("stty").arg("echo").status();
-            println!();
-            read.context("خواندن رمز عبور")?;
+            if password_stdin {
+                io::stdin()
+                    .read_line(&mut password)
+                    .context("خواندن رمز عبور")?;
+            } else {
+                print!("رمز عبور مدیر (حداقل ۱۲ نویسه): ");
+                io::stdout().flush()?;
+                let hidden = Command::new("stty")
+                    .arg("-echo")
+                    .status()
+                    .context("برای ورود امن رمز، دستور stty و یک ترمینال SSH لازم است")?;
+                if !hidden.success() {
+                    anyhow::bail!("ترمینال اجازه مخفی‌کردن رمز را نداد");
+                }
+                let read = io::stdin().read_line(&mut password);
+                let _ = Command::new("stty").arg("echo").status();
+                println!();
+                read.context("خواندن رمز عبور")?;
+            }
             let password = password.trim_end_matches(['\r', '\n']);
             paida::admin::init_first_manager(&username, password)?;
             println!("حساب مدیر کل ساخته شد. رمز را در محل امن نگه دارید.");

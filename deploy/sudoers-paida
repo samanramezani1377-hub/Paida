@@ -1,0 +1,4 @@
+# /etc/sudoers.d/paida  (mode 440)
+# The panel may only list releases and start a version update. The tool validates
+# the version and job number itself; --force is not reachable from here.
+paida ALL=(root) NOPASSWD: /usr/local/sbin/paida-update list, /usr/local/sbin/paida-update apply-from-panel *

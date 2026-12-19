@@ -1,0 +1,19 @@
+[Unit]
+Description=Paida search engine and admin panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=paida
+Group=paida
+EnvironmentFile=/etc/paida/paida.env
+ExecStart=/opt/paida/current/paida --data /var/lib/paida/data serve --addr ${PAIDA_ADDR}
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+LimitNOFILE=65536
+# NoNewPrivileges must stay off: the panel starts version updates through a
+# narrow sudo rule (/etc/sudoers.d/paida).
+
+[Install]
+WantedBy=multi-user.target

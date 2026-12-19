@@ -28,6 +28,9 @@ const CSRF_COOKIE: &str = "paida_admin_csrf";
 const SESSION_TTL: i64 = 30 * 24 * 60 * 60;
 const RAW_TTL: i64 = 30 * 24 * 60 * 60;
 const PBKDF2_ROUNDS: u32 = 310_000;
+const UPDATE_TOOL_DEFAULT: &str = "/usr/local/sbin/paida-update";
+const UPDATE_STATUS_DEFAULT: &str = "/var/lib/paida/update/status.json";
+const UPDATE_STALE_SECS: i64 = 15 * 60;
 
 #[derive(Clone)]
 struct Cidr {
@@ -1384,11 +1387,19 @@ fn validate_job(kind: &str, v: &Value) -> Result<Value> {
         "expand" => Ok(json!({"limit":get("limit",100).clamp(1,1000)})),
         "spam_scan" => Ok(json!({"max_minutes":get("max_minutes",10).clamp(1,300)})),
         "reindex" | "check" => Ok(json!({})),
+        "update" => {
+            let version = v.get("version").and_then(Value::as_str).unwrap_or("latest");
+            if !valid_version(version) {
+                bail!("invalid version");
+            }
+            Ok(json!({"version":version}))
+        }
         _ => bail!("unsupported job"),
     }
 }
 fn priority(kind: &str) -> i64 {
     match kind {
+        "update" => 5,
         "reindex" => 10,
         "spam_scan" | "check" => 20,
         "expand" => 45,
@@ -1405,7 +1416,7 @@ async fn jobs(State(s): State<AdminState>, h: HeaderMap, Query(q): Query<ListQue
         Ok(c) => c,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
-    match list_jobs(&c,q.status.as_deref(),l,o){Ok(items)=>Json(json!({"items":items,"supportedKinds":["crawl","expand","spam_scan","reindex","check"],"unsupportedKinds":["snapshot","activate_snapshot","rollback","backup","restore","update"],"stopSupported":false})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
+    match list_jobs(&c,q.status.as_deref(),l,o){Ok(items)=>Json(json!({"items":items,"supportedKinds":["crawl","expand","spam_scan","reindex","check","update"],"unsupportedKinds":["snapshot","activate_snapshot","rollback","backup","restore"],"stopSupported":false})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
 }
 async fn enqueue(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<JobRequest>) -> Response {
     if !csrf_ok(&h) {
@@ -1432,6 +1443,25 @@ async fn enqueue(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<JobReq
         Ok(c) => c,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
+    if b.kind == "update" {
+        if manager(&u).is_err() {
+            return StatusCode::FORBIDDEN.into_response();
+        }
+        let busy: bool = c
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE status IN('queued','retry_wait','running'))",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap_or(true);
+        if busy {
+            return (
+                StatusCode::CONFLICT,
+                Json(json!({"error":"تا پایان Jobهای در حال اجرا یا منتظر، نصب نسخه ممکن نیست"})),
+            )
+                .into_response();
+        }
+    }
     if let Some(dep) = b.depends_on {
         let exists: bool = c
             .query_row(
@@ -1849,7 +1879,8 @@ async fn ack_alert(
 }
 
 fn recover_jobs(c: &Connection) -> Result<()> {
-    let mut q = c.prepare("SELECT id,kind FROM admin_jobs WHERE status='running'")?;
+    let mut q =
+        c.prepare("SELECT id,kind FROM admin_jobs WHERE status='running' AND kind<>'update'")?;
     let rows = q
         .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -1887,7 +1918,183 @@ fn claim_job(s: &AdminState) -> Result<Option<Claimed>> {
         max_attempts,
     }))
 }
+fn valid_version(v: &str) -> bool {
+    if v == "latest" {
+        return true;
+    }
+    let Some(rest) = v.strip_prefix('v') else {
+        return false;
+    };
+    let parts: Vec<&str> = rest.split('.').collect();
+    parts.len() == 3
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.len() <= 6 && p.bytes().all(|b| b.is_ascii_digit()))
+}
+fn update_status_path() -> PathBuf {
+    std::env::var_os("PAIDA_UPDATE_STATUS")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(UPDATE_STATUS_DEFAULT))
+}
+fn read_update_status() -> Option<Value> {
+    serde_json::from_str(&fs::read_to_string(update_status_path()).ok()?).ok()
+}
+/// Runs the root-owned update tool through a narrow sudo rule. The tool
+/// validates every argument itself.
+fn run_update_tool(args: &[&str]) -> Result<(bool, String)> {
+    let tool = std::env::var("PAIDA_UPDATE_TOOL").unwrap_or_else(|_| UPDATE_TOOL_DEFAULT.into());
+    let out = Command::new("sudo")
+        .arg("-n")
+        .arg(tool)
+        .args(args)
+        .output()
+        .context("sudo یا ابزار paida-update در دسترس نیست")?;
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    Ok((out.status.success(), text))
+}
+fn parse_versions(text: &str) -> Vec<Value> {
+    text.lines()
+        .filter_map(|line| {
+            let mut parts = line.split('\t');
+            let tag = parts.next()?.trim();
+            if tag == "latest" || !valid_version(tag) {
+                return None;
+            }
+            Some(json!({"tag":tag,"publishedAt":parts.next().unwrap_or("").trim()}))
+        })
+        .collect()
+}
+/// Starts the update in the background. The tool detaches from this service,
+/// because the update restarts it; the result is read later from the status file.
+fn start_update(j: &Claimed) -> Result<(bool, String, String)> {
+    let version = j
+        .config
+        .get("version")
+        .and_then(Value::as_str)
+        .unwrap_or("latest");
+    if !valid_version(version) {
+        bail!("نسخه نامعتبر است");
+    }
+    let id = j.id.to_string();
+    let (ok, text) = run_update_tool(&["apply-from-panel", version, &id])?;
+    let reason = if ok {
+        String::new()
+    } else {
+        "راه‌اندازی نصب نسخه ناموفق بود".to_string()
+    };
+    Ok((ok, redact(&text), reason))
+}
+fn finalize_update_jobs(c: &Connection) -> Result<()> {
+    let mut q =
+        c.prepare("SELECT id,started_at FROM admin_jobs WHERE kind='update' AND status='running'")?;
+    let rows = q
+        .query_map([], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, Option<i64>>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let status = read_update_status();
+    for (id, started) in rows {
+        let mine = status
+            .as_ref()
+            .filter(|v| v.get("job").and_then(Value::as_i64) == Some(id));
+        let state = mine
+            .and_then(|v| v.get("state"))
+            .and_then(Value::as_str)
+            .unwrap_or("");
+        let message = mine
+            .and_then(|v| v.get("message"))
+            .and_then(Value::as_str)
+            .unwrap_or("");
+        let stale = started.is_some_and(|t| now() - t > UPDATE_STALE_SECS);
+        let (job_status, class) = match state {
+            "succeeded" => ("succeeded", None),
+            "failed" | "rolled_back" => ("failed", Some("update")),
+            _ if stale => ("failed", Some("timeout")),
+            _ => continue,
+        };
+        let ok = job_status == "succeeded";
+        let text = if message.is_empty() {
+            "نتیجه‌ی نصب نسخه ثبت نشد".to_string()
+        } else {
+            redact(message)
+        };
+        let duration = started.map(|t| (now() - t).max(0) * 1000);
+        c.execute(
+            "UPDATE admin_jobs SET status=?2,completed_at=?3,duration_ms=?4,result=?5,error_class=?6,error=?7 WHERE id=?1",
+            params![
+                id,
+                job_status,
+                now(),
+                duration,
+                if ok { Some(text.clone()) } else { None },
+                class,
+                if ok { None } else { Some(text.clone()) }
+            ],
+        )?;
+        c.execute(
+            "INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,?3,?4)",
+            params![id, now(), if ok { "info" } else { "error" }, text],
+        )?;
+        c.execute(
+            "INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,object_id,summary) VALUES(?1,'worker','update_complete',?2,'update',?3,?4)",
+            params![now(), if ok { "success" } else { "failed" }, id.to_string(), text],
+        )?;
+        c.execute(
+            "INSERT INTO admin_alerts(source_key,severity,component,title,message,status,raised_at,resolved_at) VALUES(?1,?2,'jobs',?3,?4,?5,?6,?7) ON CONFLICT(source_key) DO UPDATE SET message=excluded.message,status=excluded.status,raised_at=excluded.raised_at,resolved_at=excluded.resolved_at",
+            params![
+                format!("job:{id}:{job_status}"),
+                if ok { "info" } else { "warning" },
+                format!("نصب نسخه (عملیات #{id})"),
+                text,
+                if ok { "resolved" } else { "open" },
+                now(),
+                if ok { Some(now()) } else { None }
+            ],
+        )?;
+    }
+    Ok(())
+}
+async fn versions(State(s): State<AdminState>, h: HeaderMap) -> Response {
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if manager(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let listed = tokio::time::timeout(
+        Duration::from_secs(40),
+        tokio::task::spawn_blocking(|| run_update_tool(&["list"])),
+    )
+    .await;
+    let (items, error) = match listed {
+        Ok(Ok(Ok((true, text)))) => (parse_versions(&text), None),
+        Ok(Ok(Ok((false, text)))) => (Vec::new(), Some(redact(text.trim()))),
+        Ok(Ok(Err(e))) => (Vec::new(), Some(format!("{e:#}"))),
+        _ => (
+            Vec::new(),
+            Some("دریافت فهرست نسخه‌ها بیش از حد طول کشید".to_string()),
+        ),
+    };
+    Json(
+        json!({"running":crate::VERSION,"items":items,"error":error,"status":read_update_status()}),
+    )
+    .into_response()
+}
+async fn update_status(State(s): State<AdminState>, h: HeaderMap) -> Response {
+    if let Err(e) = auth(&s, &h) {
+        return e.into_response();
+    }
+    Json(json!({"running":crate::VERSION,"status":read_update_status()})).into_response()
+}
 fn execute_job(s: &AdminState, j: &Claimed) -> Result<(bool, String, String)> {
+    if j.kind == "update" {
+        return start_update(j);
+    }
     let c = s.connect()?;
     let mode = get_setting(&c, "resource_mode")?;
     let (cpu, mem) = match mode.as_str() {
@@ -1959,17 +2166,26 @@ fn execute_job(s: &AdminState, j: &Claimed) -> Result<(bool, String, String)> {
         "reindex" | "check" => {}
         _ => bail!("unsupported operation"),
     }
-    let mut cmd = Command::new("systemd-run");
-    cmd.args(["--scope", "--quiet", "--wait", "--collect"])
-        .arg(format!("--unit=paida-job-{}", j.id))
-        .arg(format!("--property=CPUQuota={cpu}%"))
-        .arg(format!("--property=MemoryMax={mem}M"))
-        .arg("--property=IOWeight=10")
-        .arg("--property=Nice=10")
-        .arg("--property=IOSchedulingClass=idle")
-        .arg("--")
-        .arg(exe)
-        .args(args);
+    let mut cmd = if std::env::var_os("PAIDA_JOBS_WITHOUT_CGROUP").is_some() {
+        // Only for the temporary human-test session, which has no systemd limits.
+        let mut plain = Command::new(exe);
+        plain.args(args);
+        plain
+    } else {
+        let mut scoped = Command::new("systemd-run");
+        scoped
+            .args(["--scope", "--quiet", "--wait", "--collect"])
+            .arg(format!("--unit=paida-job-{}", j.id))
+            .arg(format!("--property=CPUQuota={cpu}%"))
+            .arg(format!("--property=MemoryMax={mem}M"))
+            .arg("--property=IOWeight=10")
+            .arg("--property=Nice=10")
+            .arg("--property=IOSchedulingClass=idle")
+            .arg("--")
+            .arg(exe)
+            .args(args);
+        scoped
+    };
     let out = cmd
         .output()
         .context("systemd-run برای اعمال محدودیت cgroup در دسترس نیست؛ Job اجرا نشد")?;
@@ -2079,9 +2295,22 @@ fn finish_job(s: &AdminState, j: &Claimed, ok: bool, output: &str, reason: &str)
     let _=c.execute("INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,object_id,summary) VALUES(?1,'worker','job_complete',?2,'jobs',?3,?4)",params![now(),if ok{"success"}else{"failed"},j.id.to_string(),summary]);
     Ok(())
 }
+fn log_job(s: &AdminState, id: i64, level: &str, message: &str) -> Result<()> {
+    s.connect()?.execute(
+        "INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,?3,?4)",
+        params![
+            id,
+            now(),
+            level,
+            format!("نصب نسخه در پس‌زمینه شروع شد؛ نتیجه پس از راه‌اندازی مجدد ثبت می‌شود. {message}")
+        ],
+    )?;
+    Ok(())
+}
 fn worker_tick(s: &AdminState) -> Result<()> {
     let c = s.connect()?;
     put_setting(&c, "worker_heartbeat", &now().to_string(), None)?;
+    finalize_update_jobs(&c)?;
     if get_setting(&c, "crawl_schedule_enabled")? == "1" {
         let interval = get_setting(&c, "crawl_interval_minutes")?
             .parse::<i64>()
@@ -2140,6 +2369,14 @@ pub fn start_worker(data: PathBuf) -> tokio::task::JoinHandle<()> {
                 Ok(Err(e)) => (false, String::new(), format!("{e:#}")),
                 Err(e) => (false, String::new(), e.to_string()),
             };
+            if job.kind == "update" && ok {
+                let log_s = s.clone();
+                let log_id = job.id;
+                let _ =
+                    tokio::task::spawn_blocking(move || log_job(&log_s, log_id, "info", &output))
+                        .await;
+                continue;
+            }
             let finish_s = s.clone();
             let _ = tokio::task::spawn_blocking(move || {
                 finish_job(&finish_s, &job, ok, &output, &reason)
@@ -2185,7 +2422,7 @@ async fn capabilities(State(s): State<AdminState>, h: HeaderMap) -> Response {
         ),
         (
             "code_update",
-            json!({"supported":false,"reason":"Update دستی main و rollback نسخه برنامه هنوز پیاده‌سازی نشده است"}),
+            json!({"supported":true,"reason":"نصب نسخه‌ی منتشرشده با ابزار paida-update؛ در صورت شکست health check نسخه‌ی قبلی بازمی‌گردد"}),
         ),
         (
             "safe_stop",
@@ -2261,6 +2498,8 @@ pub fn router(data: PathBuf) -> Result<Router> {
         .route("/admin/api/settings", get(settings))
         .route("/admin/api/settings/schedule", put(update_schedule))
         .route("/admin/api/settings/resources", put(update_resources))
+        .route("/admin/api/versions", get(versions))
+        .route("/admin/api/update-status", get(update_status))
         .route("/admin/api/logs", get(logs))
         .route("/admin/api/errors", get(errors))
         .route("/admin/api/audit", get(audit_events))
@@ -2373,5 +2612,17 @@ mod tests {
         let value = redact("password=secret token=topsecret");
         assert!(!value.contains("secret"));
         assert!(value.contains("[REDACTED]"));
+    }
+    #[test]
+    fn update_versions_are_strict() {
+        assert!(valid_version("v0.1.12") && valid_version("latest"));
+        assert!(!valid_version("v1.2") && !valid_version("1.2.3"));
+        assert!(!valid_version("v1.2.3; rm -rf /"));
+        assert!(validate_job("update", &json!({"version":"v0.1.2"})).is_ok());
+        assert!(validate_job("update", &json!({"version":"../x"})).is_err());
+        assert_eq!(
+            parse_versions("v0.1.2\t2026-12-19T10:00:00Z\nwarning: x\n").len(),
+            1
+        );
     }
 }

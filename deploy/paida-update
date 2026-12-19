@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+# Installs a published Paida release on this server, or goes back to the one before.
+# Run as root:  paida-update list | status | apply <vX.Y.Z|latest> | rollback
+# The panel uses the narrow `apply-from-panel` form through sudo.
+set -euo pipefail
+
+ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
+# shellcheck disable=SC1090
+[[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
+
+REPO=${PAIDA_REPO:-samanramezani1377-hub/Paida}
+ROOT=${PAIDA_ROOT:-/opt/paida}
+STATE_DIR=${PAIDA_UPDATE_DIR:-/var/lib/paida/update}
+STATUS_FILE=$STATE_DIR/status.json
+LOG_FILE=${PAIDA_UPDATE_LOG:-/var/log/paida/update.log}
+ADMIN_DB=${PAIDA_ADMIN_DB:-/var/lib/paida/admin/admin.db}
+SERVICE=${PAIDA_SERVICE:-paida.service}
+HEALTH_URL=${PAIDA_HEALTH_URL:-http://${PAIDA_ADDR:-127.0.0.1:8080}/health}
+RUN_USER=${PAIDA_USER:-paida}
+KEEP=${PAIDA_KEEP_RELEASES:-5}
+ASSET=paida-linux-x86_64
+TOKEN_FILE=${PAIDA_GITHUB_TOKEN_FILE:-/etc/paida/github-token}
+
+die() { echo "error: $*" >&2; exit 1; }
+log() {
+  local line
+  line="$(date -u +%FT%TZ) $*"
+  echo "$line"
+  mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null && echo "$line" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+valid_tag() { [[ "$1" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]; }
+
+# Release files of a public repository need no token. The token (optional) is only
+# sent to the GitHub API, to avoid the low rate limit of anonymous requests.
+curl_plain() {
+  curl --fail --silent --show-error --location --max-time "${CURL_MAX_TIME:-300}" "$@"
+}
+curl_api() {
+  local args=()
+  if [[ -r "$TOKEN_FILE" ]]; then
+    args+=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
+  fi
+  curl_plain "${args[@]}" "$@"
+}
+
+releases_json() {
+  curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/releases?per_page=30"
+}
+
+cmd_list() {
+  releases_json | python3 -c '
+import json, sys
+for r in json.load(sys.stdin):
+    if r.get("draft") or r.get("prerelease"):
+        continue
+    if any(a.get("name") == "'"$ASSET"'" for a in r.get("assets", [])):
+        print(r["tag_name"] + "\t" + (r.get("published_at") or ""))
+'
+}
+
+latest_tag() { cmd_list | sed -n '1{s/\t.*//;p}'; }
+
+current_tag() {
+  if [[ -L "$ROOT/current" ]]; then basename "$(readlink "$ROOT/current")"; fi
+}
+previous_tag() {
+  if [[ -L "$ROOT/previous" ]]; then basename "$(readlink "$ROOT/previous")"; fi
+}
+
+write_status() {
+  # write_status <state> <from> <to> <message>
+  mkdir -p "$STATE_DIR"
+  local tmp
+  tmp=$(mktemp "$STATE_DIR/.status.XXXXXX")
+  python3 - "$tmp" "${JOB_ID:-0}" "$1" "$2" "$3" "$4" "${STARTED_AT:-$(date +%s)}" <<'PY'
+import json, sys, time
+path, job, state, old, new, message, started = sys.argv[1:8]
+done = state in ("succeeded", "failed", "rolled_back")
+with open(path, "w") as f:
+    json.dump({
+        "job": int(job), "state": state, "from": old, "to": new,
+        "message": message, "started_at": int(started),
+        "finished_at": int(time.time()) if done else None,
+    }, f)
+PY
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$STATUS_FILE"
+}
+
+cmd_status() {
+  echo "current:  $(current_tag || true)"
+  echo "previous: $(previous_tag || true)"
+  [[ -f "$STATUS_FILE" ]] && { echo -n "last update: "; cat "$STATUS_FILE"; echo; }
+  return 0
+}
+
+busy_jobs() {
+  [[ -f "$ADMIN_DB" ]] || { echo 0; return; }
+  python3 - "$ADMIN_DB" <<'PY' 2>/dev/null || echo 0
+import sqlite3, sys
+c = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True, timeout=5)
+print(c.execute("SELECT COUNT(*) FROM admin_jobs WHERE status='running' AND kind<>'update'").fetchone()[0])
+PY
+}
+
+wait_healthy() {
+  local i
+  for i in $(seq 1 45); do
+    if curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
+switch_to() {
+  # atomic: new symlink next to the old one, then rename over it
+  ln -sfn "$1" "$ROOT/.current.new"
+  mv -T "$ROOT/.current.new" "$ROOT/current"
+}
+
+prune() {
+  local keep_cur keep_prev dir count=0
+  keep_cur=$(current_tag || true); keep_prev=$(previous_tag || true)
+  while IFS= read -r dir; do
+    local tag; tag=$(basename "$dir")
+    [[ "$tag" == "$keep_cur" || "$tag" == "$keep_prev" ]] && continue
+    count=$((count + 1))
+    if (( count > KEEP )); then rm -rf -- "$dir"; log "removed old release $tag"; fi
+  done < <(ls -1dt "$ROOT"/releases/v* 2>/dev/null || true)
+}
+
+do_apply() {
+  local want=$1 force=${2:-no}
+  STARTED_AT=$(date +%s)
+  local from tag
+  from=$(current_tag || true)   # empty on the very first install
+  if [[ "$want" == latest ]]; then tag=$(latest_tag); else tag=$want; fi
+  valid_tag "${tag:-}" || die "no valid release found for '$want'"
+  write_status running "$from" "$tag" "نصب شروع شد"
+
+  fail() { log "FAILED: $*"; write_status failed "$from" "$tag" "$*"; exit 1; }
+
+  if [[ "$tag" == "$from" ]]; then
+    log "$tag is already the running version"
+    write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
+    return 0
+  fi
+
+  local busy; busy=$(busy_jobs)
+  if [[ "$busy" != 0 && "$force" != force ]]; then
+    fail "یک Job در حال اجراست؛ پس از پایان آن دوباره تلاش کنید"
+  fi
+
+  local dir=$ROOT/releases/$tag
+  if [[ ! -x "$dir/paida" ]]; then
+    log "downloading $tag"
+    rm -rf -- "$dir.partial"; mkdir -p "$dir.partial"
+    local base=https://github.com/$REPO/releases/download/$tag
+    curl_plain -o "$dir.partial/$ASSET" "$base/$ASSET" || fail "دانلود برنامه ناموفق بود"
+    curl_plain -o "$dir.partial/SHA256SUMS" "$base/SHA256SUMS" || fail "دانلود SHA256SUMS ناموفق بود"
+    ( cd "$dir.partial" && grep " $ASSET\$" SHA256SUMS | sha256sum -c --status ) \
+      || { rm -rf -- "$dir.partial"; fail "جمع کنترلی SHA-256 برنامه درست نیست"; }
+    mv "$dir.partial/$ASSET" "$dir.partial/paida"
+    chmod 755 "$dir.partial/paida"
+    # run the check as the service user, never as root
+    local reported
+    reported=$(runuser -u "$RUN_USER" -- "$dir.partial/paida" --version 2>&1 || true)
+    if ! grep -q "$tag" <<<"$reported"; then
+      rm -rf -- "$dir.partial"; fail "نسخه‌ی داخل فایل با $tag نمی‌خواند یا اجرا نمی‌شود"
+    fi
+    rm -rf -- "$dir"; mv "$dir.partial" "$dir"
+  fi
+
+  log "switching $from -> $tag"
+  if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi
+  mkdir -p "$ROOT"
+  switch_to "$dir"
+  if [[ -n "$from" ]]; then mv -T "$ROOT/.previous.new" "$ROOT/previous"; fi
+  if [[ "${PAIDA_NO_RESTART:-}" == 1 ]]; then
+    log "installed $tag without starting the service"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد؛ سرویس هنوز راه‌اندازی نشده"
+    return 0
+  fi
+  write_status running "$from" "$tag" "راه‌اندازی مجدد سرویس"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy; then
+    log "update to $tag succeeded"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود"
+    prune
+    return 0
+  fi
+
+  if [[ -z "$from" ]]; then
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و نسخه‌ی قبلی برای بازگشت وجود ندارد"
+    exit 1
+  fi
+  log "health check failed, going back to $from"
+  switch_to "$ROOT/releases/$from"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy; then
+    write_status rolled_back "$from" "$tag" "بررسی سلامت $tag شکست خورد؛ نسخه‌ی $from برگشت و سالم است"
+  else
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و بعد از بازگشت به $from هم سرویس پاسخ نداد؛ نیاز به بررسی دستی"
+  fi
+  exit 1
+}
+
+cmd_rollback() {
+  local prev cur
+  prev=$(previous_tag || true); cur=$(current_tag || true)
+  [[ -n "$prev" && -d "$ROOT/releases/$prev" ]] || die "no previous release"
+  do_apply "$prev" "${1:-no}"
+}
+
+main() {
+  local sub=${1:-}
+  [[ -n "$sub" ]] || die "usage: paida-update list | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
+  shift || true
+  case "$sub" in
+    list) cmd_list ;;
+    status) cmd_status ;;
+    rollback)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      exec 9>/run/paida-update.lock; flock -n 9 || die "another update is running"
+      cmd_rollback "${1:-no}" ;;
+    apply)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-latest} force=no
+      [[ "${2:-}" == "--force" ]] && force=force
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version: $want"
+      exec 9>/run/paida-update.lock; flock -n 9 || die "another update is running"
+      do_apply "$want" "$force" ;;
+    apply-from-panel)
+      # Called by the panel through sudo: fixed shape, no flags, runs detached
+      # because the update restarts the service that called it.
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-} job=${2:-}
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version"
+      [[ "$job" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
+      mkdir -p "$STATE_DIR"
+      local unit=paida-update-$job-$(date +%s)
+      systemd-run --quiet --collect --no-block --unit="$unit" \
+        --setenv=PAIDA_ENV_FILE="$ENV_FILE" --setenv=JOB_ID="$job" \
+        "$0" apply "$want"
+      echo "update started in unit $unit" ;;
+    *) die "unknown command: $sub" ;;
+  esac
+}
+main "$@"

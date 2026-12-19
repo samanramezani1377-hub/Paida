@@ -118,7 +118,12 @@
       </section>
       <section class="page" id="page-data">
         <div class="page-head"><div><h1>داده و نسخه‌ها</h1><div class="sub">نمایش وضعیت قابلیت‌های چرخه داده بدون ارائه عملیات جعلی</div></div><button class="secondary" data-refresh="capabilities">بررسی قابلیت‌ها</button></div>
-        <div class="notice red">فعال‌سازی Snapshot، Rollback، Backup/Restore و Update کد تا زمانی که مسیر اجرایی ایمن و آزموده‌شده در هسته وجود نداشته باشد غیرفعال می‌مانند. این پنل هیچ‌گاه فایل داده فعال را مستقیماً جابه‌جا یا حذف نمی‌کند.</div>
+        <div class="notice red">فعال‌سازی Snapshot، Rollback و Backup/Restore تا زمانی که مسیر اجرایی ایمن و آزموده‌شده در هسته وجود نداشته باشد غیرفعال می‌مانند. این پنل هیچ‌گاه فایل داده فعال را مستقیماً جابه‌جا یا حذف نمی‌کند.</div>
+        <div class="card" id="updateCard" style="margin-bottom:14px"><h2 class="card-title">نسخه برنامه</h2>
+          <div class="metric-line" id="versionInfo">در حال دریافت…</div>
+          <div class="form-grid"><div><label>نسخه‌ی منتشرشده</label><select id="versionSelect"></select></div></div>
+          <div class="form-actions"><button id="installVersion">نصب این نسخه</button><button class="secondary" id="reloadVersions">به‌روزرسانی فهرست</button><span class="sub" id="versionNote"></span></div>
+          <div class="notice blue">نصب فقط وقتی انجام می‌شود که صف عملیات خالی باشد. فایل برنامه با SHA-256 بررسی می‌شود، سرویس چند ثانیه راه‌اندازی مجدد می‌شود و اگر بررسی سلامت شکست بخورد، نسخه‌ی قبلی خودکار برمی‌گردد. داده و دیتابیس دست‌نخورده می‌مانند.</div></div>
         <div class="card"><h2 class="card-title">وضعیت قابلیت‌های داده</h2><div id="dataCapabilities" class="health-list"></div></div>
       </section>
       <div class="footer-note">Paida · پنل مدیریت خصوصی · هیچ IP یا شناسه دستگاهی در آمار جست‌وجو ذخیره نمی‌شود.</div>
@@ -174,7 +179,33 @@ async function loadData(){const d=await api("/capabilities");renderFeatures($("d
 function barChart(items){const node=$("searchBars");node.replaceChildren();const grouped=new Map();items.forEach(i=>grouped.set(i.day,(grouped.get(i.day)||0)+i.searches));const data=Array.from(grouped.entries()).slice(-30);const max=Math.max(1,...data.map(x=>x[1]));data.forEach(([day,value])=>{const col=el("div",null,"bar-col");const bar=el("div",null,"bar");bar.style.height=Math.max(3,150*value/max)+"px";bar.title=day+" · "+value;col.appendChild(bar);col.appendChild(el("span",day.slice(5),"bar-label"));node.appendChild(col);});}
 async function loadSearch(){const days=$("searchDays").value;const [d,t]=await Promise.all([api("/search-stats?days="+days),api("/search-terms?days="+days+"&limit=30")]);barChart(d.items||[]);let total=0,zero=0,weighted=0;(d.items||[]).forEach(x=>{total+=x.searches;zero+=x.zero_results;weighted+=x.searches*x.average_latency_ms;});$("searchSummary").textContent="مجموع جست‌وجو: "+number(total)+" · بدون نتیجه: "+number(zero)+" · میانگین پاسخ: "+(total?(weighted/total).toFixed(1):"—")+" ms";const tb=$("termsTable");tb.replaceChildren();(t.items||[]).forEach(x=>{const tr=el("tr");cell(tr,x.query);cell(tr,number(x.searches));cell(tr,number(x.zeroResults));tb.appendChild(tr);});if(state.role==="manager"){const raw=await api("/search-events?limit=100");const rt=$("rawSearchTable");rt.replaceChildren();(raw.items||[]).forEach(x=>{const tr=el("tr");cell(tr,time(x.occurredAt));cell(tr,x.query);cell(tr,x.device);cell(tr,number(x.resultCount));cell(tr,number(x.latencyMs)+" ms");rt.appendChild(tr);});}else $("rawSearchTable").replaceChildren(el("tr",null)).firstChild.appendChild(el("td","فقط مدیر کل به عبارت‌های خام دسترسی دارد","empty"));}
 async function loadCapabilities(){const d=await api("/capabilities");renderFeatures($("dataCapabilities"),d.features);}
-async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();break;}}
+async function loadVersions(){
+  const manager=state.role==="manager";$("updateCard").classList.toggle("hidden",!manager);if(!manager)return;
+  const d=await api("/versions");const select=$("versionSelect");select.replaceChildren();
+  (d.items||[]).forEach(v=>{const o=el("option",v.tag+(v.publishedAt?" · "+String(v.publishedAt).slice(0,10):"")+(v.tag===d.running?" (در حال اجرا)":""));o.value=v.tag;select.appendChild(o);});
+  const last=d.status&&d.status.state?" · آخرین نصب: "+d.status.state+(d.status.to?" → "+d.status.to:""):"";
+  $("versionInfo").textContent="نسخه‌ی در حال اجرا: "+d.running+last;
+  $("versionNote").textContent=d.error?("فهرست نسخه‌ها دریافت نشد: "+d.error):((d.items||[]).length?"":"هنوز نسخه‌ای منتشر نشده است");
+  $("installVersion").disabled=!(d.items||[]).length;
+}
+let updateTimer=null;
+function pollUpdate(jobId){
+  clearInterval(updateTimer);let n=0;
+  updateTimer=setInterval(async()=>{
+    n++;if(n>60){clearInterval(updateTimer);return;}
+    try{const d=await api("/update-status");const s=d.status;
+      if(s&&Number(s.job)===jobId){$("versionNote").textContent="وضعیت نصب: "+s.state+(s.message?" — "+s.message:"");
+        if(["succeeded","failed","rolled_back"].includes(s.state)){clearInterval(updateTimer);loadVersions().catch(()=>{});}}
+    }catch(_){$("versionNote").textContent="سرویس در حال راه‌اندازی مجدد است…";}
+  },5000);
+}
+async function installVersion(){
+  const tag=$("versionSelect").value;if(!tag)return;
+  if(!confirm("نسخه‌ی "+tag+" نصب شود؟ سرویس چند ثانیه راه‌اندازی مجدد می‌شود."))return;
+  const r=await api("/jobs",{method:"POST",body:{kind:"update",config:{version:tag}}});
+  toast("نصب ثبت شد (عملیات #"+r.jobId+")");$("versionNote").textContent="در انتظار شروع نصب…";pollUpdate(r.jobId);
+}
+async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();await loadVersions();break;}}
 async function copyText(text){try{await navigator.clipboard.writeText(text);toast("کپی شد");}catch(_){toast("دسترسی Clipboard ممکن نیست");}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").classList.add("hidden");$("loginButton").disabled=true;try{await getCsrf();const d=await api("/login",{method:"POST",body:{username:$("username").value,password:$("password").value}});$("password").value="";showApp(d.user);toast("ورود موفق");}catch(err){$("loginError").textContent=err.message;$("loginError").classList.remove("hidden");}finally{$("loginButton").disabled=false;}});
 $("logoutButton").addEventListener("click",async()=>{try{await api("/logout",{method:"POST"});}catch(_){}showLogin();});
@@ -190,6 +221,8 @@ $("createUserButton").addEventListener("click",async()=>{try{await api("/users",
 $("resourceMode").addEventListener("change",()=>$("advancedResource").classList.toggle("hidden",$("resourceMode").value!=="advanced"));
 $("saveSchedule").addEventListener("click",async()=>{try{await api("/settings/schedule",{method:"PUT",body:{enabled:$("scheduleEnabled").value==="true",interval_minutes:Number($("scheduleInterval").value)}});toast("زمان‌بندی ذخیره شد");}catch(e){toast(e.message);}});
 $("saveResources").addEventListener("click",async()=>{try{await api("/settings/resources",{method:"PUT",body:{mode:$("resourceMode").value,cpu_quota_percent:Number($("cpuLimit").value),memory_max_mb:Number($("memoryLimit").value)}});toast("تنظیمات منابع ذخیره شد");}catch(e){toast(e.message);}});
+$("installVersion").addEventListener("click",()=>installVersion().catch(e=>toast(e.message)));
+$("reloadVersions").addEventListener("click",()=>loadVersions().catch(e=>toast(e.message)));
 getCsrf().then(()=>api("/me")).then(d=>showApp(d.user)).catch(()=>showLogin());
 setInterval(()=>{if(state.user&&state.page==="dashboard")loadDashboard().catch(()=>{});},30000);
 })();

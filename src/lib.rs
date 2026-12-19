@@ -16,3 +16,9 @@ pub mod simhash;
 pub mod sitemap;
 pub mod spam;
 pub mod store;
+
+/// Release version of this build. The release workflow sets `PAIDA_VERSION`.
+pub const VERSION: &str = match option_env!("PAIDA_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
