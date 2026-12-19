@@ -1,6 +1,8 @@
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+use std::io::{self, Write};
+use std::process::Command;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
@@ -78,6 +80,10 @@ enum Cmd {
         pages: usize,
         #[arg(long, default_value_t = 300)]
         queries: usize,
+    },
+    /// Create the first administrator interactively from a local SSH session
+    AdminInit {
+        username: String,
     },
     Serve {
         #[arg(long, default_value = "127.0.0.1:8080")]
@@ -203,11 +209,29 @@ async fn main() -> Result<()> {
                 r.disk_bytes / 1_000_000
             );
         }
+        Cmd::AdminInit { username } => {
+            print!("رمز عبور مدیر (حداقل ۱۲ نویسه): ");
+            io::stdout().flush()?;
+            let hidden = Command::new("stty").arg("-echo").status()
+                .context("برای ورود امن رمز، دستور stty و یک ترمینال SSH لازم است")?;
+            if !hidden.success() { anyhow::bail!("ترمینال اجازه مخفی‌کردن رمز را نداد"); }
+            let mut password = String::new();
+            let read = io::stdin().read_line(&mut password);
+            let _ = Command::new("stty").arg("echo").status();
+            println!();
+            read.context("خواندن رمز عبور")?;
+            let password = password.trim_end_matches(['\\r', '\\n']);
+            paida::admin::init_first_manager(&username, password)?;
+            println!("حساب مدیر کل ساخته شد. رمز را در محل امن نگه دارید.");
+        }
         Cmd::Serve { addr } => {
-            let router = api::router(cli.data)?;
+            paida::admin::validate_setup()?;
+            let router = api::router(cli.data.clone())?
+                .merge(paida::admin::router(cli.data.clone())?);
+            let _admin_worker = paida::admin::start_worker(cli.data.clone());
             let listener = tokio::net::TcpListener::bind(addr).await?;
             println!("listening on http://{addr}");
-            axum::serve(listener, router).await?;
+            axum::serve(listener, router.into_make_service_with_connect_info::<SocketAddr>()).await?;
         }
     }
     Ok(())
