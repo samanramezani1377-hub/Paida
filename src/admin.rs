@@ -91,7 +91,7 @@ fn schema(c:&Connection)->Result<()>{
 }
 fn now()->i64{std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0,|d|d.as_secs()as i64)}
 fn hex(bytes:&[u8])->String{bytes.iter().map(|b|format!("{b:02x}")).collect()}
-fn unhex(s:&str)->Result<Vec<u8>>{if s.len()%2!=0{bail!("invalid hex")} (0..s.len()).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).context("invalid hex")).collect()}
+fn unhex(s:&str)->Result<Vec<u8>>{if !s.len().is_multiple_of(2){bail!("invalid hex")} (0..s.len()).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).context("invalid hex")).collect()}
 fn random_hex(n:usize)->Result<String>{let mut b=vec![0;n];File::open("/dev/urandom")?.read_exact(&mut b)?;Ok(hex(&b))}
 fn hmac(key:&[u8],msg:&[u8])->[u8;32]{
     let mut k=[0u8;64];if key.len()>64{k[..32].copy_from_slice(&Sha256::digest(key))}else{k[..key.len()].copy_from_slice(key)}
@@ -122,6 +122,7 @@ fn valid_username(u:&str)->bool{(3..=32).contains(&u.len())&&u.bytes().all(|b|b.
 fn device_type(ua:&str)->&'static str{let s=ua.to_ascii_lowercase();if s.contains("ipad")||s.contains("tablet"){"tablet"}else if s.contains("mobile")||s.contains("android")||s.contains("iphone"){"mobile"}else{"computer"}}
 fn cookie<'a>(h:&'a HeaderMap,name:&str)->Option<&'a str>{h.get(header::COOKIE)?.to_str().ok()?.split(';').find_map(|p|{let(k,v)=p.trim().split_once('=')?;(k==name).then_some(v)})}
 fn csrf_ok(h:&HeaderMap)->bool{let Some(c)=cookie(h,CSRF_COOKIE)else{return false};let Some(v)=h.get("x-paida-csrf").and_then(|v|v.to_str().ok())else{return false};ct_eq(c.as_bytes(),v.as_bytes())}
+#[allow(clippy::too_many_arguments)]
 fn audit(c:&Connection,user:Option<&User>,actor:&str,action:&str,result:&str,component:&str,object:Option<&str>,summary:&str,before:Option<&Value>,after:Option<&Value>)->Result<()>{
     c.execute("INSERT INTO admin_audit(occurred_at,actor_id,actor_username,action,result,component,object_id,summary,before_json,after_json) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
         params![now(),user.map(|u|u.id),actor,action,result,component,object,summary,before.map(Value::to_string),after.map(Value::to_string)])?;Ok(())
