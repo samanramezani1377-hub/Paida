@@ -243,7 +243,8 @@ async fn disable_user(State(s):State<AdminState>,h:HeaderMap,AxumPath(id):AxumPa
 
 fn path_size(path:&Path)->u64{
     let Ok(meta)=fs::symlink_metadata(path)else{return 0};if meta.file_type().is_symlink(){return 0}
-    if meta.is_file(){return meta.len()}if !meta.is_dir(){return 0}
+    if meta.is_file() { return meta.len(); }
+    if !meta.is_dir() { return 0; }
     fs::read_dir(path).ok().into_iter().flatten().flatten().map(|entry|path_size(&entry.path())).sum()
 }
 fn free_bytes(path:&Path)->Option<u64>{
@@ -287,7 +288,7 @@ fn health_report(s:&AdminState)->Value{
     let load=fs::read_to_string("/proc/loadavg").ok().and_then(|v|v.split_whitespace().take(3).collect::<Vec<_>>().join(" ").into());
     let cpus=std::thread::available_parallelism().map_or(1,usize::from);
     let lv=load.as_ref().and_then(|v|v.split_whitespace().next()?.parse::<f64>().ok());
-    items.push(health_entry("cpu","بار CPU",lv.map_or("unknown",|v|if v>=cpus as f64*2.0{"critical"}else if v>=cpus as f64{"warning"}else{"healthy"}),load.unwrap_or_else(||"Load average نامشخص است".into())));
+    items.push(health_entry("cpu","بار CPU",lv.map_or("unknown",|v|if v>=cpus as f64*2.0{"critical"}else if v>=cpus as f64{"warning"}else{"healthy"}),load.clone().unwrap_or_else(||"Load average نامشخص است".into())));
     let bytes=free_bytes(&s.data);let disk_status=bytes.map_or("unknown",|v|if v<5_000_000_000{"critical"}else if v<10_000_000_000{"warning"}else{"healthy"});
     items.push(health_entry("disk","فضای دیسک",disk_status,bytes.map_or("فضای آزاد قابل اندازه‌گیری نیست".into(),|v|format!("فضای آزاد {:.2} GB",v as f64/1e9))));
     let critical=items.iter().any(|v|v["status"]=="critical");let warning=items.iter().any(|v|v["status"]=="warning");let unknown=items.iter().any(|v|v["status"]=="unknown");
@@ -486,7 +487,7 @@ fn recover_jobs(c:&Connection)->Result<()>{
 fn schedule_crawl(s:&AdminState)->Result<()>{
     let c=s.connect()?;if get_setting(&c,"crawl_schedule_enabled")?!="1"{return Ok(())}
     let interval=get_setting(&c,"crawl_interval_minutes")?.parse::<i64>().unwrap_or(1440).clamp(30,10080);
-    let next=get_setting(&c,"next_crawl_at")?.parse::<i64>().unwrap_or_else(||now()+interval*60);if now()<next{return Ok(())}
+    let next=get_setting(&c,"next_crawl_at")?.parse::<i64>().unwrap_or_else(|_| now() + interval * 60);if now()<next{return Ok(())}
     let pending:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running'))",[],|r|r.get(0))?;
     if !pending{
         let config=json!({"max_pages":1000,"max_depth":2,"concurrency":4,"requests":8,"max_minutes":60,"delay_ms":1000,"max_disk_gb":90}).to_string();
@@ -545,7 +546,7 @@ fn worker_tick(s:&AdminState)->Result<()>{
     let c=s.connect()?;put_setting(&c,"worker_heartbeat",&now().to_string(),None)?;
     if get_setting(&c,"crawl_schedule_enabled")?=="1"{
         let interval=get_setting(&c,"crawl_interval_minutes")?.parse::<i64>().unwrap_or(1440).clamp(30,10080);
-        let next=get_setting(&c,"next_crawl_at")?.parse::<i64>().unwrap_or_else(||now()+interval*60);
+        let next=get_setting(&c,"next_crawl_at")?.parse::<i64>().unwrap_or_else(|_| now() + interval * 60);
         if now()>=next{
             let pending:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running'))",[],|r|r.get(0))?;
             if !pending{
@@ -594,61 +595,6 @@ async fn job_logs(State(s):State<AdminState>,h:HeaderMap,AxumPath(id):AxumPath<i
     let rows=st.query_map([id],|r|Ok(json!({"occurredAt":r.get::<_,i64>(0)?,"level":r.get::<_,String>(1)?,"message":redact(&r.get::<_,String>(2)?)})));
     match rows{Ok(rows)=>match rows.collect::<rusqlite::Result<Vec<_>>>(){Ok(items)=>{let _=audit(&c,Some(&u),&u.username,"job_log_view","success","jobs",Some(&id.to_string()),"مشاهده لاگ Job",None,None);Json(json!({"items":items})).into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
 }
-async fn logs(State(s):State<AdminState>,h:HeaderMap,Query(q):Query<ListQuery>)->Response{
-    let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if u.role!="manager"&&u.role!="support"{return StatusCode::FORBIDDEN.into_response()}
-    let n=q.limit.unwrap_or(100).clamp(1,200).to_string();let out=Command::new("journalctl").args(["-u","paida.service","--no-pager","-o","json","-n",&n]).output();
-    let Ok(out)=out else{return Json(json!({"available":false,"items":[],"message":"journalctl در دسترس نیست"})).into_response()};
-    if !out.status.success(){return Json(json!({"available":false,"items":[],"message":"لاگ paida.service از journald در دسترس نیست"})).into_response()}
-    let items=String::from_utf8_lossy(&out.stdout).lines().filter_map(|line|{
-        let v=serde_json::from_str::<Value>(line).ok()?;let message=v.get("MESSAGE")?.as_str().unwrap_or("");
-        let p=v.get("PRIORITY").and_then(Value::as_str).unwrap_or("6");let t=v.get("__REALTIME_TIMESTAMP").and_then(Value::as_str).and_then(|v|v.parse::<i64>().ok()).unwrap_or(0)/1_000_000;
-        Some(json!({"timestamp":t,"level":match p{"0"|"1"|"2"=>"critical","3"=>"error","4"=>"warning","5"|"6"=>"info",_=>"debug"},"service":"paida.service","message":redact(message)}))
-    }).collect::<Vec<_>>();
-    Json(json!({"available":true,"items":items})).into_response()
-}
-async fn errors(State(s):State<AdminState>,h:HeaderMap,Query(q):Query<ListQuery>)->Response{
-    let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if u.role!="manager"&&u.role!="support"{return StatusCode::FORBIDDEN.into_response()}
-    let(l,o)=(q.limit.unwrap_or(100).clamp(1,200),q.offset.unwrap_or(0).min(100000));let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let mut st=match c.prepare("SELECT id,kind,status,queued_at,completed_at,error_class,error,result FROM admin_jobs WHERE status IN('failed','stopped_after_restart','blocked') ORDER BY COALESCE(completed_at,queued_at) DESC LIMIT ?1 OFFSET ?2"){Ok(v)=>v,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let rows=st.query_map(params![l,o],|r|Ok(json!({"id":r.get::<_,i64>(0)?,"component":r.get::<_,String>(1)?,"status":r.get::<_,String>(2)?,"queuedAt":r.get::<_,i64>(3)?,"completedAt":r.get::<_,Option<i64>>(4)?,"errorClass":r.get::<_,Option<String>>(5)?,"error":r.get::<_,Option<String>>(6)?.map(|v|redact(&v)),"result":r.get::<_,Option<String>>(7)?})));
-    match rows{Ok(rows)=>match rows.collect::<rusqlite::Result<Vec<_>>>(){Ok(items)=>Json(json!({"items":items})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
-}
-async fn audit_events(State(s):State<AdminState>,h:HeaderMap,Query(q):Query<ListQuery>)->Response{
-    let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if manager(&u).is_err(){return StatusCode::FORBIDDEN.into_response()}
-    let(l,o)=(q.limit.unwrap_or(100).clamp(1,200),q.offset.unwrap_or(0).min(100000));let filter=q.q.map(|v|v.chars().take(80).collect::<String>());let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let mut st=match c.prepare("SELECT id,occurred_at,actor_username,action,result,component,object_id,summary,before_json,after_json FROM admin_audit WHERE (?1 IS NULL OR action LIKE '%'||?1||'%' OR summary LIKE '%'||?1||'%') ORDER BY occurred_at DESC,id DESC LIMIT ?2 OFFSET ?3"){Ok(v)=>v,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let rows=st.query_map(params![filter,l,o],|r|Ok(json!({"id":r.get::<_,i64>(0)?,"occurredAt":r.get::<_,i64>(1)?,"actor":r.get::<_,String>(2)?,"action":r.get::<_,String>(3)?,"result":r.get::<_,String>(4)?,"component":r.get::<_,String>(5)?,"objectId":r.get::<_,Option<String>>(6)?,"summary":r.get::<_,String>(7)?,"before":r.get::<_,Option<String>>(8)?,"after":r.get::<_,Option<String>>(9)?})));
-    match rows{Ok(rows)=>match rows.collect::<rusqlite::Result<Vec<_>>>(){Ok(items)=>Json(json!({"items":items,"appendOnly":true})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
-}
-async fn alerts(State(s):State<AdminState>,h:HeaderMap)->Response{
-    let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let mut st=match c.prepare("SELECT id,severity,component,title,message,status,raised_at,resolved_at,acknowledged_at FROM admin_alerts ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END,raised_at DESC LIMIT 200"){Ok(v)=>v,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};
-    let rows=st.query_map([],|r|Ok(json!({"id":r.get::<_,i64>(0)?,"severity":r.get::<_,String>(1)?,"component":r.get::<_,String>(2)?,"title":r.get::<_,String>(3)?,"message":r.get::<_,String>(4)?,"status":r.get::<_,String>(5)?,"raisedAt":r.get::<_,i64>(6)?,"resolvedAt":r.get::<_,Option<i64>>(7)?,"acknowledgedAt":r.get::<_,Option<i64>>(8)?})));
-    match rows{Ok(rows)=>match rows.collect::<rusqlite::Result<Vec<_>>>(){Ok(items)=>Json(json!({"items":items,"role":u.role})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
-}
-async fn ack_alert(State(s):State<AdminState>,h:HeaderMap,AxumPath(id):AxumPath<i64>)->Response{
-    if !csrf_ok(&h){return StatusCode::FORBIDDEN.into_response()}let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};if manager(&u).is_err(){return StatusCode::FORBIDDEN.into_response()}
-    let c=match s.connect(){Ok(c)=>c,Err(_)=>return StatusCode::INTERNAL_SERVER_ERROR.into_response()};let resolved:Option<i64>=c.query_row("SELECT resolved_at FROM admin_alerts WHERE id=?1",[id],|r|r.get(0)).optional().unwrap_or(None).flatten();
-    if resolved.is_none(){return(StatusCode::CONFLICT,Json(json!({"error":"هشدار تا زمان رفع واقعی مشکل قابل تأیید نیست"}))).into_response()}
-    if c.execute("UPDATE admin_alerts SET status='acknowledged',acknowledged_at=?2,acknowledged_by=?3 WHERE id=?1 AND status='resolved'",params![id,now(),u.id]).unwrap_or(0)==0{return StatusCode::CONFLICT.into_response()}
-    let _=audit(&c,Some(&u),&u.username,"alert_ack","success","alerts",Some(&id.to_string()),"تأیید هشدار رفع‌شده",None,None);Json(json!({"ok":true})).into_response()
-}
-async fn capabilities(State(s):State<AdminState>,h:HeaderMap)->Response{
-    let u=match auth(&s,&h){Ok(u)=>u,Err(e)=>return e.into_response()};let configured=!s.networks.is_empty();
-    let features=BTreeMap::from([
-        ("crawl_jobs",json!({"supported":true,"reason":"Job پایدار و اجرای محدودشده در cgroup"})),
-        ("spam_scan",json!({"supported":true,"reason":"فرمان موجود"})),
-        ("reindex",json!({"supported":true,"reason":"فرمان موجود با checkpoint"})),
-        ("host_check",json!({"supported":true,"reason":"فرمان Check موجود؛ گزارش ملی و تاریخچه دقیق هنوز توسعه می‌خواهد"})),
-        ("snapshots",json!({"supported":false,"reason":"Snapshot هنوز به هسته داده متصل نشده است"})),
-        ("rollback",json!({"supported":false,"reason":"Rollback داده هنوز پیاده‌سازی نشده است"})),
-        ("external_backup",json!({"supported":false,"reason":"مقصد و چرخه Backup هنوز مشخص/پیاده‌سازی نشده است"})),
-        ("code_update",json!({"supported":false,"reason":"Update دستی main هنوز پیاده‌سازی نشده است"})),
-        ("safe_stop",json!({"supported":false,"reason":"CLI Crawl نقطه توقف امن قابل فراخوانی ندارد؛ توقف اجباری ارائه نمی‌شود"})),
-        ("wireguard_guard",json!({"supported":configured,"reason":if configured{"CIDR مجاز تنظیم شده"}else{"PAIDA_ADMIN_ALLOWED_CIDRS را با CIDR شبکه WireGuard تنظیم کنید"}}))
-    ]);
-    Json(json!({"role":u.role,"features":features,"adminDatabase":s.db.display().to_string(),"dataDirectory":s.data.display().to_string()})).into_response()
-}
 pub fn router(data:PathBuf)->Result<Router>{
     let s=AdminState::new(data)?;
     Ok(Router::new()
@@ -686,54 +632,6 @@ pub fn validate_setup()->Result<()>{
     let c=Connection::open(path)?;schema(&c)?;let count:i64=c.query_row("SELECT COUNT(*) FROM admin_users WHERE role='manager' AND active=1",[],|r|r.get(0))?;
     if count==0{bail!("هیچ مدیر کل فعالی وجود ندارد")}Ok(())
 }
-pub fn start_worker(data:PathBuf)->tokio::task::JoinHandle<()>{
-    tokio::spawn(async move{
-        let s=match AdminState::new(data){Ok(s)=>s,Err(e)=>{eprintln!("admin worker unavailable: {e:#}");return}};
-        loop{
-            let x=s.clone();let _=tokio::task::spawn_blocking(move||{
-                let c=x.connect()?;put_setting(&c,"worker_heartbeat",&now().to_string(),None)?;
-                if get_setting(&c,"crawl_schedule_enabled")?=="1"{
-                    let interval=get_setting(&c,"crawl_interval_minutes")?.parse::<i64>().unwrap_or(1440).clamp(30,10080);
-                    let next=get_setting(&c,"next_crawl_at")?.parse::<i64>().unwrap_or_else(||now()+interval*60);
-                    if now()>=next{
-                        let pending:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running'))",[],|r|r.get(0))?;
-                        if !pending{
-                            let config=json!({"max_pages":1000,"max_depth":2,"concurrency":4,"requests":8,"max_minutes":60,"delay_ms":1000,"max_disk_gb":90}).to_string();
-                            c.execute("INSERT INTO admin_jobs(kind,status,priority,config_json,queued_at) VALUES('crawl','queued',50,?1,?2)",params![config,now()])?;
-                            let _=c.execute("INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,summary) VALUES(?1,'scheduler','scheduled_crawl','queued','crawl','Crawl زمان‌بندی‌شده وارد صف شد')",[now()]);
-                        }
-                        put_setting(&c,"next_crawl_at",&(now()+interval*60).to_string(),None)?;
-                    }
-                }Ok::<(),anyhow::Error>(())
-            }).await;
-            let x=s.clone();let claim=tokio::task::spawn_blocking(move||{
-                let mut c=x.connect()?;let tx=c.transaction()?;
-                tx.execute("UPDATE admin_jobs SET status='blocked',completed_at=?1,error_class='dependency',error='پیش‌نیاز با موفقیت پایان نیافته است' WHERE status IN('queued','retry_wait') AND depends_on IS NOT NULL AND EXISTS(SELECT 1 FROM admin_jobs d WHERE d.id=admin_jobs.depends_on AND d.status IN('failed','stopped_after_restart','blocked'))",[now()])?;
-                let row=tx.query_row("SELECT id,kind,config_json,attempts,max_attempts FROM admin_jobs j WHERE status IN('queued','retry_wait') AND run_after<=?1 AND (depends_on IS NULL OR EXISTS(SELECT 1 FROM admin_jobs d WHERE d.id=j.depends_on AND d.status='succeeded')) ORDER BY priority,queued_at LIMIT 1",[now()],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,i64>(3)?,r.get::<_,i64>(4)?))).optional()?;
-                let Some((id,kind,conf,attempts,max))=row else{tx.commit()?;return Ok::<_,anyhow::Error>(None)};
-                tx.execute("UPDATE admin_jobs SET status='running',started_at=?2,attempts=attempts+1,error=NULL,error_class=NULL WHERE id=?1",params![id,now()])?;
-                tx.commit()?;Ok(Some(Claimed{id,kind,config:serde_json::from_str(&conf)?,attempts:attempts+1,max_attempts:max}))
-            }).await;
-            let job=match claim{Ok(Ok(Some(j)))=>j,Ok(Ok(None))=>{tokio::time::sleep(Duration::from_secs(2)).await;continue},_=>{tokio::time::sleep(Duration::from_secs(5)).await;continue}};
-            let x=s.clone();let j=job.clone();let run=tokio::task::spawn_blocking(move||execute_job(&x,&j)).await;
-            let(ok,output,reason)=match run{Ok(Ok(v))=>v,Ok(Err(e))=>(false,String::new(),format!("{e:#}")),Err(e)=>(false,String::new(),e.to_string())};
-            let x=s.clone();let _=tokio::task::spawn_blocking(move||{
-                let c=x.connect()?;let class=if ok{None}else{Some(error_class(&output))};
-                let retry=!ok&&job.attempts<job.max_attempts&&matches!(job.kind.as_str(),"crawl"|"check")&&class==Some("network");
-                let status=if ok{"succeeded"}else if retry{"retry_wait"}else{"failed"};
-                let start:Option<i64>=c.query_row("SELECT started_at FROM admin_jobs WHERE id=?1",[job.id],|r|r.get(0)).optional()?.flatten();
-                let duration=start.map(|v|(now()-v).max(0)*1000);let after=if retry{now()+60_i64.pow(job.attempts.min(3)as u32)}else{0};
-                let error=if ok{None}else{Some(if reason.is_empty(){"Job ناموفق بود"}else{reason.as_str()})};
-                c.execute("UPDATE admin_jobs SET status=?2,completed_at=?3,duration_ms=?4,run_after=?5,result=?6,error_class=?7,error=?8 WHERE id=?1",params![job.id,status,now(),duration,after,if ok{Some(output.chars().take(8000).collect::<String>())}else{None},class,error])?;
-                c.execute("INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,?3,?4)",params![job.id,now(),if ok{"info"}else{"error"},output.chars().take(6000).collect::<String>()])?;
-                let _=c.execute("INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,object_id,summary) VALUES(?1,'worker','job_complete',?2,'jobs',?3,?4)",params![now(),if ok{"success"}else{"failed"},job.id.to_string(),status]);
-                if !ok{let _=c.execute("INSERT INTO admin_alerts(source_key,severity,component,title,message,status,raised_at) VALUES(?1,'warning','jobs',?2,?3,'open',?4)",params![format!("job:{}:{}",job.id,status),format!("عملیات #{}",job.id),reason,now()]);}
-                Ok::<(),anyhow::Error>(())
-            }).await;
-        }
-    })
-}
-
 #[cfg(test)]
 mod tests{
     use super::*;
