@@ -1879,7 +1879,7 @@ async fn retry_job(
         Some("crawl") => {
             let busy: bool = c
                 .query_row(
-                    "SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND id<>?1 AND status IN('queued','retry_wait','running'))",
+                    "SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND id<>?1 AND status IN('queued','retry_wait','running','stopping'))",
                     [id],
                     |r| r.get(0),
                 )
@@ -2716,7 +2716,7 @@ fn worker_tick(s: &AdminState) -> Result<()> {
             .parse::<i64>()
             .unwrap_or_else(|_| now() + interval * 60);
         if now() >= next {
-            let pending:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running'))",[],|r|r.get(0))?;
+            let pending:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running','stopping'))",[],|r|r.get(0))?;
             if !pending {
                 let config=json!({"max_pages":1000,"max_depth":2,"concurrency":4,"requests":8,"max_minutes":60,"delay_ms":1000,"max_disk_gb":90}).to_string();
                 c.execute("INSERT INTO admin_jobs(kind,status,priority,config_json,queued_at) VALUES('crawl','queued',50,?1,?2)",params![config,now()])?;
