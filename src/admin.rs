@@ -3194,10 +3194,19 @@ pub fn router(data: PathBuf) -> Result<Router> {
         .route("/admin/api/alerts", get(alerts))
         .route("/admin/api/alerts/{id}/acknowledge", post(ack_alert))
         .route("/admin/api/capabilities", get(capabilities))
-        .route("/admin/api/data/snapshots", get(data_snapshots).post(create_data_snapshot))
-        .route("/admin/api/data/snapshots/{name}/verify", post(verify_data_snapshot))
+        .route(
+            "/admin/api/data/snapshots",
+            get(data_snapshots).post(create_data_snapshot),
+        )
+        .route(
+            "/admin/api/data/snapshots/{name}/verify",
+            post(verify_data_snapshot),
+        )
         .route("/admin/api/data/rollback", post(rollback_data_snapshot))
-        .route("/admin/api/data/operations/{id}", get(data_operation_status))
+        .route(
+            "/admin/api/data/operations/{id}",
+            get(data_operation_status),
+        )
         .layer(middleware::from_fn_with_state(s.clone(), network_guard))
         .with_state(s))
 }
