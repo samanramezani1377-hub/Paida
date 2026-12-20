@@ -1706,7 +1706,7 @@ async fn jobs(State(s): State<AdminState>, h: HeaderMap, Query(q): Query<ListQue
         Ok(c) => c,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
-    match list_jobs(&c,q.status.as_deref(),l,o){Ok(items)=>Json(json!({"items":items,"supportedKinds":["crawl","expand","spam_scan","reindex","check","update"],"unsupportedKinds":["snapshot","activate_snapshot","rollback","backup","restore"],"stopSupported":false})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
+    match list_jobs(&c,q.status.as_deref(),l,o){Ok(items)=>Json(json!({"items":items,"supportedKinds":["crawl","expand","spam_scan","reindex","check","update"],"unsupportedKinds":["activate_snapshot","backup","restore"],"stopSupported":false})).into_response(),Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()}
 }
 async fn enqueue(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<JobRequest>) -> Response {
     if !csrf_ok(&h) {
@@ -3085,6 +3085,17 @@ pub fn validate_setup() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn snapshot_names_and_operation_ids_are_strict() {
+        assert!(valid_snapshot_name("manual-20261221-a1b2c3"));
+        assert!(valid_snapshot_name("before_crawl.v2"));
+        assert!(!valid_snapshot_name("../outside"));
+        assert!(!valid_snapshot_name("bad name"));
+        assert!(!valid_snapshot_name(""));
+        assert!(valid_data_operation_id("0123456789abcdef"));
+        assert!(!valid_data_operation_id("0123456789abcdeg"));
+        assert!(!valid_data_operation_id("../../etc/passwd"));
+    }
     #[test]
     fn cidr_is_exact() {
         let c = Cidr::parse("10.77.0.0/24").unwrap();
