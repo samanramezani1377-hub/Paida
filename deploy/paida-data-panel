@@ -52,6 +52,8 @@ case "${1:-}" in
     case "$action" in snapshot|rollback) ;; *) die "unsupported operation" ;; esac
     valid_name "$target" || die "invalid snapshot name"
     install -d -o root -g root -m 700 "$STATE_DIR"
+    # Give the API response time to reach the browser before paida.service stops.
+    sleep 2
     started=$(date +%s)
     write_state "$id" "$action" "$target" running 0 "عملیات در حال اجراست" "$started" ""
     set +e
