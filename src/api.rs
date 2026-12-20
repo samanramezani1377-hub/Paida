@@ -61,6 +61,14 @@ async fn search(
     }
 }
 
+/// Lightweight process/version health check used by deployment tooling.
+async fn health() -> Json<serde_json::Value> {
+    Json(serde_json::json!({
+        "ok": true,
+        "version": env!("CARGO_PKG_VERSION")
+    }))
+}
+
 /// The search page is self-contained: it loads nothing from other hosts.
 async fn home() -> impl IntoResponse {
     (
@@ -80,7 +88,7 @@ pub fn router(data: PathBuf) -> anyhow::Result<Router> {
     });
     Ok(Router::new()
         .route("/", get(home))
-        .route("/health", get(|| async { "ok" }))
+        .route("/health", get(health))
         .route("/search", get(search))
         .with_state(app))
 }
