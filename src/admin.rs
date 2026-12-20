@@ -1902,7 +1902,7 @@ fn claim_job(s: &AdminState) -> Result<Option<Claimed>> {
     let mut c = s.connect()?;
     let tx = c.transaction()?;
     tx.execute("UPDATE admin_jobs SET status='blocked',completed_at=?1,error_class='dependency',error='پیش‌نیاز با موفقیت پایان نیافته است' WHERE status IN('queued','retry_wait') AND depends_on IS NOT NULL AND EXISTS(SELECT 1 FROM admin_jobs d WHERE d.id=admin_jobs.depends_on AND d.status IN('failed','stopped_after_restart','blocked'))",[now()])?;
-    let row=tx.query_row("SELECT j.id,j.kind,j.config_json,j.attempts,j.max_attempts FROM admin_jobs j WHERE j.status IN('queued','retry_wait') AND j.run_after<=?1 AND (j.depends_on IS NULL OR EXISTS(SELECT 1 FROM admin_jobs d WHERE d.id=j.depends_on AND d.status='succeeded')) ORDER BY j.priority,j.queued_at LIMIT 1",[now()],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,i64>(3)?,r.get::<_,i64>(4)?))).optional()?;
+    let row=tx.query_row("SELECT j.id,j.kind,j.config_json,j.attempts,j.max_attempts FROM admin_jobs j WHERE j.status IN('queued','retry_wait') AND j.run_after<=?1 AND (j.depends_on IS NULL OR EXISTS(SELECT 1 FROM admin_jobs d WHERE d.id=j.depends_on AND d.status='succeeded')) AND NOT EXISTS(SELECT 1 FROM admin_jobs u WHERE u.kind='update' AND u.status='running') ORDER BY j.priority,j.queued_at LIMIT 1",[now()],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,i64>(3)?,r.get::<_,i64>(4)?))).optional()?;
     let Some((id, kind, config, attempts, max_attempts)) = row else {
         tx.commit()?;
         return Ok(None);
