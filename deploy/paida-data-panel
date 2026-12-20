@@ -70,6 +70,26 @@ case "${1:-}" in
     ;;
   status)
     id=${2:-}; valid_id "$id" || die "invalid operation id"
+    # If a reboot or unexpected unit stop left an unfinished state file, expose
+    # it as failed instead of showing a permanently running operation.
+    if [[ -f "$STATE_DIR/$id.json" ]]; then
+      mapfile -t meta < <(python3 - "$STATE_DIR/$id.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+print(d.get("state", ""))
+print(d.get("action", ""))
+print(d.get("target", ""))
+print(d.get("startedAt", 0))
+PY
+)
+      state=${meta[0]:-}; action=${meta[1]:-}; target=${meta[2]:-}; started=${meta[3]:-0}
+      if [[ "$state" == queued || "$state" == running ]]; then
+        unit_state=$(systemctl show "paida-data-op-$id.service" --property=ActiveState --value 2>/dev/null || true)
+        if [[ "$unit_state" != active && "$unit_state" != activating ]]; then
+          write_state "$id" "$action" "$target" failed 1 "عملیات پیش از تکمیل متوقف شده یا سرور راه‌اندازی مجدد شده است" "$started" "$(date +%s)"
+        fi
+      fi
+    fi
     python3 - "$STATE_DIR/$id.json" "$STATE_DIR/$id.log" <<'PY'
 import json, pathlib, sys
 p, log = map(pathlib.Path, sys.argv[1:])
