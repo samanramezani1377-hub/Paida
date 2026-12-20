@@ -1836,7 +1836,7 @@ async fn enqueue(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<JobReq
             return StatusCode::NOT_FOUND.into_response();
         }
     }
-    if b.kind=="crawl"&&c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running'))",[],|r|r.get::<_,bool>(0)).unwrap_or(true){return(StatusCode::CONFLICT,Json(json!({"error":"Crawl دیگری در حال اجرا یا انتظار است"}))).into_response()}
+    if b.kind=="crawl"&&c.query_row("SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND status IN('queued','retry_wait','running','stopping'))",[],|r|r.get::<_,bool>(0)).unwrap_or(true){return(StatusCode::CONFLICT,Json(json!({"error":"Crawl دیگری در حال اجرا یا انتظار است"}))).into_response()}
     match c.execute("INSERT INTO admin_jobs(kind,status,priority,config_json,depends_on,requested_by,queued_at) VALUES(?1,'queued',?2,?3,?4,?5,?6)",params![b.kind,priority(&b.kind),config.to_string(),b.depends_on,u.id,now()]){
         Ok(_)=>{let id=c.last_insert_rowid();let _=audit(&c,Some(&u),&u.username,"job_enqueue","success","jobs",Some(&id.to_string()),"ثبت عملیات در صف",None,Some(&json!({"kind":b.kind,"config":config})));Json(json!({"ok":true,"jobId":id,"status":"queued"})).into_response()},
         Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()
@@ -2683,12 +2683,12 @@ fn finish_job(s: &AdminState, j: &Claimed, ok: bool, output: &str, reason: &str)
             if stopping { "Job به درخواست مدیر متوقف شد".to_string() } else { output.chars().take(6000).collect::<String>() }
         ],
     )?;
-    c.execute("INSERT INTO admin_alerts(source_key,severity,component,title,message,status,raised_at) VALUES(?1,?2,'jobs',?3,?4,'open',?5) ON CONFLICT(source_key) DO UPDATE SET message=excluded.message,status='open',raised_at=excluded.raised_at",
-        params![format!("job:{}:{}",j.id,status),if ok{"info"}else{"warning"},format!("نتیجه عملیات #{}",j.id),summary,now()])?;
-    if ok {
+    c.execute("INSERT INTO admin_alerts(source_key,severity,component,title,message,status,raised_at,resolved_at) VALUES(?1,?2,'jobs',?3,?4,?5,?6,?7) ON CONFLICT(source_key) DO UPDATE SET message=excluded.message,status=excluded.status,raised_at=excluded.raised_at,resolved_at=excluded.resolved_at",
+        params![format!("job:{}:{}",j.id,status),if ok || stopping{"info"}else{"warning"},format!("نتیجه عملیات #{}",j.id),summary,if ok || stopping{"resolved"}else{"open"},now(),if ok || stopping{Some(now())}else{None}])?;
+    if ok || stopping {
         let _=c.execute("UPDATE admin_alerts SET status='resolved',resolved_at=COALESCE(resolved_at,?2) WHERE source_key LIKE ?1",params![format!("job:{}:%",j.id),now()]);
     }
-    let _=c.execute("INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,object_id,summary) VALUES(?1,'worker','job_complete',?2,'jobs',?3,?4)",params![now(),if ok{"success"}else{"failed"},j.id.to_string(),summary]);
+    let _=c.execute("INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,object_id,summary) VALUES(?1,'worker','job_complete',?2,'jobs',?3,?4)",params![now(),if ok || stopping{"success"}else{"failed"},j.id.to_string(),summary]);
     Ok(())
 }
 fn log_job(s: &AdminState, id: i64, level: &str, message: &str) -> Result<()> {
