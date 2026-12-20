@@ -186,6 +186,58 @@ async function loadData(){const d=await api("/capabilities");renderFeatures($("d
 function barChart(items){const node=$("searchBars");node.replaceChildren();const grouped=new Map();items.forEach(i=>grouped.set(i.day,(grouped.get(i.day)||0)+i.searches));const data=Array.from(grouped.entries()).slice(-30);const max=Math.max(1,...data.map(x=>x[1]));data.forEach(([day,value])=>{const col=el("div",null,"bar-col");const bar=el("div",null,"bar");bar.style.height=Math.max(3,150*value/max)+"px";bar.title=day+" · "+value;col.appendChild(bar);col.appendChild(el("span",day.slice(5),"bar-label"));node.appendChild(col);});}
 async function loadSearch(){const days=$("searchDays").value;const [d,t]=await Promise.all([api("/search-stats?days="+days),api("/search-terms?days="+days+"&limit=30")]);barChart(d.items||[]);let total=0,zero=0,weighted=0;(d.items||[]).forEach(x=>{total+=x.searches;zero+=x.zero_results;weighted+=x.searches*x.average_latency_ms;});$("searchSummary").textContent="مجموع جست‌وجو: "+number(total)+" · بدون نتیجه: "+number(zero)+" · میانگین پاسخ: "+(total?(weighted/total).toFixed(1):"—")+" ms";const tb=$("termsTable");tb.replaceChildren();(t.items||[]).forEach(x=>{const tr=el("tr");cell(tr,x.query);cell(tr,number(x.searches));cell(tr,number(x.zeroResults));tb.appendChild(tr);});if(state.role==="manager"){const raw=await api("/search-events?limit=100");const rt=$("rawSearchTable");rt.replaceChildren();(raw.items||[]).forEach(x=>{const tr=el("tr");cell(tr,time(x.occurredAt));cell(tr,x.query);cell(tr,x.device);cell(tr,number(x.resultCount));cell(tr,number(x.latencyMs)+" ms");rt.appendChild(tr);});}else $("rawSearchTable").replaceChildren(el("tr",null)).firstChild.appendChild(el("td","فقط مدیر کل به عبارت‌های خام دسترسی دارد","empty"));}
 async function loadCapabilities(){const d=await api("/capabilities");renderFeatures($("dataCapabilities"),d.features);}
+let dataOperationTimer=null;
+async function loadSnapshots(){
+  const allowed=["manager","operator"].includes(state.role);
+  $("snapshotCard").classList.toggle("hidden",!allowed);
+  if(!allowed)return;
+  const d=await api("/data/snapshots");const tb=$("snapshotsTable");tb.replaceChildren();
+  if(!(d.items||[]).length){tb.appendChild(el("tr",null)).appendChild(el("td","هنوز Snapshotی ساخته نشده است","empty"));return;}
+  (d.items||[]).forEach(item=>{
+    const tr=el("tr");cell(tr,item.name,"mono");cell(tr,item.createdAt||"—");cell(tr,item.size||"—");
+    const td=el("td",null,"row-actions");
+    td.appendChild(actionButton("اعتبارسنجی",()=>verifySnapshot(item.name),"secondary"));
+    if(state.role==="manager")td.appendChild(actionButton("Rollback",()=>rollbackSnapshot(item.name),"danger"));
+    tr.appendChild(td);tb.appendChild(tr);
+  });
+}
+function showDataOperation(message,kind,log){
+  const box=$("dataOperationNote");box.classList.remove("hidden","red","blue");
+  if(kind==="failed")box.classList.add("red");else box.classList.add("blue");
+  box.replaceChildren(el("div",message));
+  if(log){const pre=el("pre",log,"mono");pre.style.whiteSpace="pre-wrap";pre.style.maxHeight="220px";pre.style.overflow="auto";pre.style.marginTop="10px";box.appendChild(pre);box.appendChild(actionButton("کپی لاگ",()=>copyText(log),"secondary"));}
+}
+function pollDataOperation(id){
+  clearInterval(dataOperationTimer);let attempts=0;
+  dataOperationTimer=setInterval(async()=>{
+    attempts++;
+    if(attempts>180){clearInterval(dataOperationTimer);showDataOperation("وضعیت هنوز نهایی نشده است؛ صفحه را به‌روزرسانی کنید و شناسه عملیات را نگه دارید.","failed");return;}
+    try{
+      const op=await api("/data/operations/"+encodeURIComponent(id));
+      showDataOperation("عملیات "+op.action+" برای "+op.target+" · وضعیت: "+op.state+(op.message?" · "+op.message:""),op.state==="failed"?"failed":"running",op.log||"");
+      if(["succeeded","failed"].includes(op.state)){clearInterval(dataOperationTimer);loadSnapshots().catch(()=>{});toast(op.state==="succeeded"?"عملیات داده با موفقیت پایان یافت":"عملیات داده ناموفق بود");}
+    }catch(_){showDataOperation("سرویس Paida موقتاً برای Snapshot/Rollback متوقف است؛ پس از راه‌اندازی مجدد، وضعیت خودکار دریافت می‌شود.","running");}
+  },5000);
+}
+async function createSnapshot(){
+  const label=$("snapshotLabel").value.trim();
+  if(!confirm("Snapshot از داده فعال ساخته شود؟ سرویس جست‌وجو در طول عملیات موقتاً متوقف می‌شود."))return;
+  const r=await api("/data/snapshots",{method:"POST",body:{label}});
+  $("snapshotLabel").value="";showDataOperation("درخواست Snapshot ثبت شد؛ شناسه عملیات: "+r.id,"running");
+  pollDataOperation(r.id);
+}
+async function verifySnapshot(name){
+  showDataOperation("در حال اعتبارسنجی Snapshot "+name+"…","running");
+  const r=await api("/data/snapshots/"+encodeURIComponent(name)+"/verify",{method:"POST"});
+  showDataOperation("Snapshot "+name+" معتبر است: "+(r.message||"بررسی موفق"),"running");
+}
+async function rollbackSnapshot(name){
+  if(state.role!=="manager")return;
+  if(!confirm("هشدار: داده فعال با Snapshot «"+name+"» جایگزین می‌شود. قبل از آن نسخه فعلی به‌عنوان نسخه حفاظتی ذخیره خواهد شد. سرویس جست‌وجو در طول عملیات متوقف می‌شود. ادامه می‌دهید؟"))return;
+  const r=await api("/data/rollback",{method:"POST",body:{name}});
+  showDataOperation("درخواست Rollback ثبت شد؛ شناسه عملیات: "+r.id,"running");
+  pollDataOperation(r.id);
+}
 async function loadVersions(){
   const manager=state.role==="manager";$("updateCard").classList.toggle("hidden",!manager);if(!manager)return;
   const d=await api("/versions");const select=$("versionSelect");select.replaceChildren();
@@ -212,7 +264,7 @@ async function installVersion(){
   const r=await api("/jobs",{method:"POST",body:{kind:"update",config:{version:tag}}});
   toast("نصب ثبت شد (عملیات #"+r.jobId+")");$("versionNote").textContent="در انتظار شروع نصب…";pollUpdate(r.jobId);
 }
-async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();await loadVersions();break;}}
+async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();await loadSnapshots();await loadVersions();break;}}
 async function copyText(text){try{await navigator.clipboard.writeText(text);toast("کپی شد");}catch(_){toast("دسترسی Clipboard ممکن نیست");}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").classList.add("hidden");$("loginButton").disabled=true;try{await getCsrf();const d=await api("/login",{method:"POST",body:{username:$("username").value,password:$("password").value}});$("password").value="";showApp(d.user);toast("ورود موفق");}catch(err){$("loginError").textContent=err.message;$("loginError").classList.remove("hidden");}finally{$("loginButton").disabled=false;}});
 $("logoutButton").addEventListener("click",async()=>{try{await api("/logout",{method:"POST"});}catch(_){}showLogin();});
@@ -229,6 +281,8 @@ $("resourceMode").addEventListener("change",()=>$("advancedResource").classList.
 $("saveSchedule").addEventListener("click",async()=>{try{await api("/settings/schedule",{method:"PUT",body:{enabled:$("scheduleEnabled").value==="true",interval_minutes:Number($("scheduleInterval").value)}});toast("زمان‌بندی ذخیره شد");}catch(e){toast(e.message);}});
 $("saveResources").addEventListener("click",async()=>{try{await api("/settings/resources",{method:"PUT",body:{mode:$("resourceMode").value,cpu_quota_percent:Number($("cpuLimit").value),memory_max_mb:Number($("memoryLimit").value)}});toast("تنظیمات منابع ذخیره شد");}catch(e){toast(e.message);}});
 $("installVersion").addEventListener("click",()=>installVersion().catch(e=>toast(e.message)));
+ $("createSnapshot").addEventListener("click",()=>createSnapshot().catch(e=>toast(e.message)));
+ $("refreshSnapshots").addEventListener("click",()=>loadSnapshots().catch(e=>toast(e.message)));
 $("reloadVersions").addEventListener("click",()=>loadVersions().catch(e=>toast(e.message)));
 getCsrf().then(()=>api("/me")).then(d=>showApp(d.user)).catch(()=>showLogin());
 setInterval(()=>{if(state.user&&state.page==="dashboard")loadDashboard().catch(()=>{});},30000);
