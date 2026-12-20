@@ -227,9 +227,11 @@ async function createSnapshot(){
   pollDataOperation(r.id);
 }
 async function verifySnapshot(name){
-  showDataOperation("در حال اعتبارسنجی Snapshot "+name+"…","running");
+  if(!confirm("اعتبارسنجی کامل SHA-256 و سلامت SQLite برای Snapshot «"+name+"» انجام شود؟"))return;
+  showDataOperation("درخواست اعتبارسنجی ثبت می‌شود…","running");
   const r=await api("/data/snapshots/"+encodeURIComponent(name)+"/verify",{method:"POST"});
-  showDataOperation("Snapshot "+name+" معتبر است: "+(r.message||"بررسی موفق"),"running");
+  showDataOperation("اعتبارسنجی شروع شد؛ شناسه عملیات: "+r.id,"running");
+  pollDataOperation(r.id);
 }
 async function rollbackSnapshot(name){
   if(state.role!=="manager")return;
