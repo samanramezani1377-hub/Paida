@@ -42,6 +42,10 @@ case "${1:-}" in
       flags+=("$flag" "$2")
       shift 2
     done
+    # Hold the shared maintenance lock for the entire job. Snapshot/Rollback
+    # takes the same lock before stopping paida.service, closing the start/stop race.
+    exec 8>/run/paida-maintenance.lock
+    flock -n 8 || die "data maintenance is active; retry this job later"
     # BindsTo: the job stops when the service stops or restarts, so a restart can
     # never leave a crawl running behind the panel's back.
     exec systemd-run --quiet --wait --collect --pipe \
