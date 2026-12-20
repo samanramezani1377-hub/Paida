@@ -16,7 +16,7 @@ id paida >/dev/null 2>&1 || useradd --system --home-dir /var/lib/paida --shell /
 
 install -d -o root  -g root  -m 755 /opt/paida /opt/paida/releases
 install -d -o root  -g paida -m 750 /etc/paida
-install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/data /var/lib/paida/snapshots /var/lib/paida/data-operations /var/log/paida
+install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/data /var/lib/paida/snapshots /var/log/paida
 install -d -o paida -g paida -m 700 /var/lib/paida/admin
 install -d -o root  -g root  -m 755 /var/lib/paida/update
 install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
