@@ -32,7 +32,7 @@ case "${1:-}" in
   start)
     id=${2:-}; action=${3:-}; target=${4:-}
     valid_id "$id" || die "invalid operation id"
-    case "$action" in snapshot|rollback) ;; *) die "unsupported operation" ;; esac
+    case "$action" in snapshot|rollback|verify) ;; *) die "unsupported operation" ;; esac
     valid_name "$target" || die "invalid snapshot name"
     install -d -o root -g root -m 700 "$STATE_DIR"
     [[ ! -e "$STATE_DIR/$id.json" ]] || die "operation id already exists"
@@ -57,7 +57,10 @@ case "${1:-}" in
     started=$(date +%s)
     write_state "$id" "$action" "$target" running 0 "عملیات در حال اجراست" "$started" ""
     set +e
-    "$DATA_TOOL" "$action" "$target" >"$STATE_DIR/$id.log" 2>&1
+    case "$action" in
+      verify) "$DATA_TOOL" verify "$target" >"$STATE_DIR/$id.log" 2>&1 ;;
+      *) "$DATA_TOOL" "$action" "$target" >"$STATE_DIR/$id.log" 2>&1 ;;
+    esac
     rc=$?
     set -e
     finished=$(date +%s)
@@ -84,6 +87,6 @@ PY
     exec "$DATA_TOOL" verify "$name"
     ;;
   *)
-    die "usage: paida-data-panel start <id> <snapshot|rollback> <name> | status <id> | list | verify <name>"
+    die "usage: paida-data-panel start <id> <snapshot|rollback|verify> <name> | status <id> | list | verify <name>"
     ;;
 esac
