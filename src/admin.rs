@@ -1071,7 +1071,7 @@ fn redact(text: &str) -> String {
             let value_start = start + key.len();
             let value_end = if key == "authorization:" {
                 out[value_start..]
-                    .find(|ch: char| ch == '\n' || ch == '\r' || ch == ',' || ch == ';')
+                    .find(['\n', '\r', ',', ';'])
                     .map(|offset| value_start + offset)
                     .unwrap_or(out.len())
             } else {
@@ -2941,9 +2941,8 @@ mod tests {
     }
     #[test]
     fn log_redaction_hides_every_secret_occurrence() {
-        let value = redact(
-            "password=first token=one token=two password=second api_key=key&next=ok",
-        );
+        let value =
+            redact("password=first token=one token=two password=second api_key=key&next=ok");
         assert!(!value.contains("first"));
         assert!(!value.contains("one"));
         assert!(!value.contains("two"));
@@ -2973,9 +2972,14 @@ mod tests {
             [],
         )
         .unwrap();
-        assert!(c.execute("UPDATE admin_audit SET summary='changed' WHERE id=1", []).is_err());
+        assert!(
+            c.execute("UPDATE admin_audit SET summary='changed' WHERE id=1", [])
+                .is_err()
+        );
         assert!(c.execute("DELETE FROM admin_audit WHERE id=1", []).is_err());
-        let count: i64 = c.query_row("SELECT COUNT(*) FROM admin_audit", [], |r| r.get(0)).unwrap();
+        let count: i64 = c
+            .query_row("SELECT COUNT(*) FROM admin_audit", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(count, 1);
     }
     #[test]
