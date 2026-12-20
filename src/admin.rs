@@ -1219,11 +1219,25 @@ fn health_report(s: &AdminState) -> Value {
             "PAIDA_PUBLIC_BASE_URL تنظیم نشده است".into()
         },
     ));
+    let snapshot_dir = std::env::var_os("PAIDA_SNAPSHOT_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/var/lib/paida/snapshots"));
+    let snapshot_count = fs::read_dir(&snapshot_dir)
+        .ok()
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.path().is_dir())
+        .count();
     items.push(health_entry(
         "snapshots",
         "Snapshotها",
-        "unknown",
-        "چرخه Snapshot در این نسخه هنوز متصل نیست".into(),
+        if snapshot_dir.is_dir() { "healthy" } else { "warning" },
+        if snapshot_dir.is_dir() {
+            format!("{snapshot_count} نسخه محلی در مسیر Snapshot")
+        } else {
+            "مسیر Snapshot وجود ندارد؛ نصب ابزار داده را بررسی کنید".into()
+        },
     ));
     items.push(health_entry(
         "backup",
