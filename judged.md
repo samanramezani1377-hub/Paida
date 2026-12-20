@@ -489,8 +489,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 بلیط قطار | خرید بلیط قطار | https://safarmarket.com/trains
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
-  0.72 بلیط قطار ارومیه با بهترین قیمت | https://www.flytoday.ir/train/urmia
   0.65 بلیط قطار ساری – ارزان‌ترین قیمت | https://www.flytoday.ir/train/sari
+  0.72 بلیط قطار ارومیه با بهترین قیمت | https://www.flytoday.ir/train/urmia
 تور استانبول
   0.99 تور ارزان استانبول - ارزان ترین تور استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-inexpensive
   0.95 تور استانبول نوروز 1404 - تور عید استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-nowruz
@@ -1256,8 +1256,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 ویلا رامسر
   0.98 اجاره ویلا رامسر، اجاره سوئیت در رامسر با بهترین قیمت | https://www.snapptrip.com/villa/city/ramsar
   0.99 اجاره ویلا در رامسر | سوئیت‌ ارزان از 300 هزار تومان ☀️ کارناوال | https://www.karnaval.ir/house/list-ramsar
-  0.99 اجاره ویلا و سوئیت در رامسر با ارزانترین قیمت – فلای تودی | https://www.flytoday.ir/stays/ramsar
   0.99 اجاره ویلا و سوئیت در رامسر از ۲۴۰ هزار تومان بین ۵۸۷ واحد |شب | https://www.shab.ir/search/city/%D8%B1%D8%A7%D9%85%D8%B3%D8%B1
+  0.99 اجاره ویلا و سوئیت در رامسر با ارزانترین قیمت – فلای تودی | https://www.flytoday.ir/stays/ramsar
   0.98 ویلای دوخوابه بهارنارنج – ویلا و سوئیت در رامسر | شب | https://www.shab.ir/houses/show/20137
 تور کیش لحظه آخری
   0.99 تور لحظه آخری کیش، رزرو تور کیش لحظه آخری واقعی | علی بابا | https://www.alibaba.ir/tour/kish-lastsecond
@@ -1634,8 +1634,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 قیمت روغن
   0.54 لیست قیمت روغن و روغن دان چرخ خیاطی، ۲۳ آذر | ترب | https://torob.com/browse/4536/%D8%B1%D9%88%D8%BA%D9%86-%D9%88-%D8%B1%D9%88%D8%BA%D9%86-%D8%AF%D8%A7%D9%86-%DA%
   0.69 قیمت روغن موتور ۱۹ آذر ۱۴۰۵ | https://www.tahlilbazaar.com/news/443837/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%BA%D9%86-%D9%85%D9%88%D8%AA%
-  0.98 قیمت روغن خوراکی | https://www.iranjib.ir/showgroup/90/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%BA%D9%86-%D8%AE%D9%88%D8%B1%D8%A7
   0.86 قیمت روغن موتور | https://www.tahlilbazaar.com/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%B1%D9%88%D8%BA%D9%86+%D9%85%D9%88%D8%AA%D9%88%D8
+  0.98 قیمت روغن خوراکی | https://www.iranjib.ir/showgroup/90/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%BA%D9%86-%D8%AE%D9%88%D8%B1%D8%A7
   0.99 رسمی: قیمت روغن خوراکی افزایش یافت + جزئیات | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-43/903251-%D8%B1%D8%B3%D9%85%D
 وام مسکن
   0.92 چرا وام مسکن در ایران بدترین نوع وام مسکن است؟! | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1288871-%DA%86%D8%B1
@@ -2341,7 +2341,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 معرفی سینمایی کمدی ایرانی 1405| 6 فیلم | https://iranmojo.com/blog/movies/iranian-comedy-movies-2026/
 فیلم خارجی دوبله فارسی
   0.99 بهترین فیلم های خارجی دوبله فارسی؛ ۱۲ فیلم جذاب برای تماشا - فال و فیل | https://falofilm.ir/introduction-to-movies-and-series/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%81%db%8c%d9%84%
-  0.88 دانلود فیلم و سریال دوبله فارسی | http://www.irandooble.com/
+  0.88 دانلود فیلم و سریال دوبله فارسی | https://www.irandooble.com/
   0.80 100 ها عنوان فیلم های خارجی زیرنویس فارسی | دانلود و معرفی فیلم خارجی  | https://www.plaza.ir/tag/foreign-movies-with-persian-subtitles
   0.99 دانلود فیلم خارجی با دوبله یا زیرنویس فارسی [با تماشا آنلاین] | مایکت | https://myket.ir/video/movie
   0.43 دانلود فیلم توکارو Rage 2014 با دوبله فارسی - آپ تی وی | https://www.uptvs.com/contents/54920.html
