@@ -1156,7 +1156,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.66 رمان عاشقانه جدید | معرفی بهترین رمان های عاشقانه رمانتیک ❤️ | https://taaghche.com/blog/1404/05/14/%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B1%D9%85%D8%A7%D9%86-%D8%B9%D8%A
   0.94 📖 خرید رمان ایرانی | معرفی بهترین رمان‌های عاشقانه، اجتماعی و کلاسیک | https://haminstore.com/product-category/book/novel-and-story/iran/
   0.63 دانلود رمان پلیسی جنایی عاشقانه ایرانی خارجی pdf بدون سانسور | https://onlineroman.ir/genre-novel/detective/page/2/
-  0.20 دانلود بانک رمان 1403 - نصب رمان برای گوشی اندروید - زوم اپک | دانلود  | https://zoomapk.ir/download-romanbank-android/
+  0.99 دانلود و خرید رمان عاشقانه جدید از آرشیو کامل رمان عاشقانه | https://fidibo.com/ebooks/story-persian-romantic
 کتاب کودک
   1.00 کتاب های کودک | دانلود کتاب های کودک | https://fidibo.com/ebooks/kid
   1.00 کتاب کودک | ایران کتاب | https://www.iranketab.ir/tag/504-children%E2%80%99s-book
@@ -1888,7 +1888,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 استعلام خلافی خودرو - ایمنا | https://www.imna.ir/tag/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85+%D8%AE%D9%84%D8%A7%D9%81%DB%8C+%D8%AE%D9%88
   0.69 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://borna.news/fa/news/1506388/%D9%86%D8%AD%D9%88%D9%87-%D9%BE%D8%B1%D8%AF%D8%A7%D8%AE%D8%AA-%D8%AE%D9%84%
   0.87 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://khabarpu.com/rp/1691316738.htm
-  0.97 استعلام خلافی خودرو و پرداخت خلافی خودرو با کد ملی | رده Rade | https://www.rade.ir/car-accident/
+  1.00 دانلود خلافی خلافی خودرو | اناردونی | https://anardoni.com/ios/app/comappkhalafikhodro
 معاینه فنی
   0.88 معاینه فنی خودرو - نوبت دهی معاینه فنی ماشین- آذر 1405 | https://khodro45.com/mag/car-technical-inspection/
   0.99 معاینه فنی - مشرق نیوز | https://www.mashreghnews.ir/tag/%D9%85%D8%B9%D8%A7%DB%8C%D9%86%D9%87+%D9%81%D9%86%DB%8C
@@ -1900,7 +1900,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.70 ساعت کاری تعویض پلاک؛ تعویض پلاک تا چه ساعتی باز است؟ | https://khabarpu.com/rp/1724756487-working-hours-license-plate-replacement.htm
   0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
   0.74 هزینه تعویض پلاک | https://hamyab24.ir/blog/license-plate-replacement-fee/
-  0.90 مدارک تعویض پلاک | https://hamyab24.ir/blog/change-of-license-plate-and-engine/
+  0.93 هزینه تعویض پلاک ماشین و موتور ۱۴۰۵ + لیست هزینه‌ها | https://khodro45.com/mag/vehicle-license-plate-change-cost/
 بیمه شخص ثالث
   0.98 مشاهده آخرین جدول قیمت بیمه شخص ثالث 1405 | https://www.iranjib.ir/showgroup/62/%D8%AD%D9%82-%D8%A8%DB%8C%D9%85%D9%87-%D8%B4%D8%AE%D8%B5-%D8%AB%D8%A7%D9%8
   0.85 خرید بیمه شخص ثالث رانا+ استعلام قیمت | https://bimeh.com/thirdparty/runna
