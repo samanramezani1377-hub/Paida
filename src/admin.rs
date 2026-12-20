@@ -2842,10 +2842,12 @@ async fn verify_data_snapshot(
     let u = match auth(&s, &h) { Ok(u) => u, Err(e) => return e.into_response() };
     if operator(&u).is_err() { return StatusCode::FORBIDDEN.into_response(); }
     if !valid_snapshot_name(&name) { return StatusCode::BAD_REQUEST.into_response(); }
-    let result = tokio::task::spawn_blocking(move || run_data_panel(&["verify", &name])).await;
+    let id = match random_hex(8) { Ok(v) => v, Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response() };
+    let call_id = id.clone();
+    let result = tokio::task::spawn_blocking(move || run_data_panel(&["start", &call_id, "verify", &name])).await;
     match result {
-        Ok(Ok((true, output))) => Json(json!({"ok":true,"message":output.trim()})).into_response(),
-        Ok(Ok((false, output))) => (StatusCode::CONFLICT, Json(json!({"error":output.trim()}))).into_response(),
+        Ok(Ok((true, _))) => Json(json!({"ok":true,"id":id,"name":name,"state":"queued"})).into_response(),
+        Ok(Ok((false, output))) => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":output.trim()}))).into_response(),
         Ok(Err(e)) => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":format!("{e:#}")}))).into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
@@ -2864,15 +2866,9 @@ async fn rollback_data_snapshot(
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
         _ => {}
     }
+    // The root-owned paida-data tool verifies the snapshot before stopping the
+    // service; keep the potentially long checksum pass inside the detached unit.
     let name = body.name.trim().to_string();
-    let verify_name = name.clone();
-    let verified = tokio::task::spawn_blocking(move || run_data_panel(&["verify", &verify_name])).await;
-    match verified {
-        Ok(Ok((true, _))) => {}
-        Ok(Ok((false, output))) => return (StatusCode::CONFLICT, Json(json!({"error":format!("Snapshot معتبر نیست: {}", output.trim())}))).into_response(),
-        Ok(Err(e)) => return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":format!("{e:#}")}))).into_response(),
-        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
-    }
     let id = match random_hex(8) { Ok(v) => v, Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response() };
     let call_id = id.clone();
     let call_name = name.clone();
