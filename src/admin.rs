@@ -284,6 +284,12 @@ fn schema(c: &Connection) -> Result<()> {
      CREATE INDEX IF NOT EXISTS sessions_by_user ON admin_sessions(user_id,revoked_at);
      CREATE TABLE IF NOT EXISTS admin_audit(id INTEGER PRIMARY KEY,occurred_at INTEGER NOT NULL,actor_id INTEGER,actor_username TEXT NOT NULL,action TEXT NOT NULL,result TEXT NOT NULL,component TEXT NOT NULL,object_id TEXT,summary TEXT NOT NULL,before_json TEXT,after_json TEXT);
      CREATE INDEX IF NOT EXISTS audit_time ON admin_audit(occurred_at DESC);
+     CREATE TRIGGER IF NOT EXISTS admin_audit_no_update
+       BEFORE UPDATE ON admin_audit
+       BEGIN SELECT RAISE(ABORT, 'admin_audit is append-only'); END;
+     CREATE TRIGGER IF NOT EXISTS admin_audit_no_delete
+       BEFORE DELETE ON admin_audit
+       BEGIN SELECT RAISE(ABORT, 'admin_audit is append-only'); END;
      CREATE TABLE IF NOT EXISTS admin_jobs(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,status TEXT NOT NULL,priority INTEGER NOT NULL,config_json TEXT NOT NULL,depends_on INTEGER,requested_by INTEGER,queued_at INTEGER NOT NULL,run_after INTEGER NOT NULL DEFAULT 0,started_at INTEGER,completed_at INTEGER,duration_ms INTEGER,attempts INTEGER NOT NULL DEFAULT 0,max_attempts INTEGER NOT NULL DEFAULT 2,result TEXT,error_class TEXT,error TEXT,urgent_reason TEXT,FOREIGN KEY(depends_on) REFERENCES admin_jobs(id));
      CREATE INDEX IF NOT EXISTS jobs_queue ON admin_jobs(status,priority,queued_at);
      CREATE TABLE IF NOT EXISTS admin_job_logs(id INTEGER PRIMARY KEY,job_id INTEGER NOT NULL REFERENCES admin_jobs(id),occurred_at INTEGER NOT NULL,level TEXT NOT NULL,message TEXT NOT NULL);
@@ -357,11 +363,12 @@ fn ct_eq(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0u8, |d, (x, y)| d | (x ^ y)) == 0
 }
 fn valid_password(p: &str) -> bool {
-    (12..=128).contains(&p.len()) && !p.chars().any(char::is_control)
+    let length = p.chars().count();
+    (12..=128).contains(&length) && !p.chars().any(char::is_control)
 }
 fn password_hash(p: &str) -> Result<String> {
     if !valid_password(p) {
-        bail!("رمز عبور باید بین ۱۲ تا ۱۲۸ بایت باشد")
+        bail!("رمز عبور باید بین ۱۲ تا ۱۲۸ نویسه باشد")
     }
     let salt = random_hex(16)?;
     let digest = pbkdf2(p.as_bytes(), &unhex(&salt)?, PBKDF2_ROUNDS);
@@ -540,7 +547,7 @@ async fn login(
         return StatusCode::FORBIDDEN.into_response();
     }
     let username = b.username.trim().to_string();
-    if username.len() > 32 || b.password.len() > 128 {
+    if username.len() > 32 || b.password.chars().count() > 128 {
         return StatusCode::UNAUTHORIZED.into_response();
     }
     let keys = throttle_keys(peer.ip(), &username);
@@ -1054,14 +1061,24 @@ fn redact(text: &str) -> String {
         "api_key=",
         "private_key=",
     ] {
-        let low = out.to_ascii_lowercase();
-        if let Some(start) = low.find(key) {
-            let a = start + key.len();
-            let b = out[a..]
-                .find(|ch: char| ch.is_whitespace() || ch == ',' || ch == ';')
-                .map(|x| a + x)
-                .unwrap_or(out.len());
-            out.replace_range(a..b, "[REDACTED]");
+        loop {
+            let lower = out.to_ascii_lowercase();
+            let Some(start) = lower.find(key) else {
+                break;
+            };
+            let value_start = start + key.len();
+            let value_end = if key == "authorization:" {
+                out[value_start..]
+                    .find(|ch: char| ch == '\n' || ch == '\r' || ch == ',' || ch == ';')
+                    .map(|offset| value_start + offset)
+                    .unwrap_or(out.len())
+            } else {
+                out[value_start..]
+                    .find(|ch: char| ch.is_whitespace() || ch == ',' || ch == ';' || ch == '&')
+                    .map(|offset| value_start + offset)
+                    .unwrap_or(out.len())
+            };
+            out.replace_range(value_start..value_end, "[REDACTED]");
         }
     }
     out
@@ -2920,10 +2937,42 @@ mod tests {
         assert!(!names.contains(&"urls".into()));
     }
     #[test]
-    fn log_redaction_hides_password_and_token() {
-        let value = redact("password=secret token=topsecret");
-        assert!(!value.contains("secret"));
-        assert!(value.contains("[REDACTED]"));
+    fn log_redaction_hides_every_secret_occurrence() {
+        let value = redact(
+            "password=first token=one token=two password=second api_key=key&next=ok",
+        );
+        assert!(!value.contains("first"));
+        assert!(!value.contains("one"));
+        assert!(!value.contains("two"));
+        assert!(!value.contains("second"));
+        assert!(!value.contains("key"));
+        assert!(value.matches("[REDACTED]").count() >= 5);
+
+        let authorization = redact("Authorization: Bearer secret-token\nnext=visible");
+        assert!(!authorization.contains("secret-token"));
+        assert!(authorization.contains("next=visible"));
+    }
+
+    #[test]
+    fn password_length_counts_unicode_characters() {
+        assert!(valid_password("پ".repeat(12).as_str()));
+        assert!(!valid_password("پ".repeat(11).as_str()));
+        assert!(!valid_password("پ".repeat(129).as_str()));
+    }
+
+    #[test]
+    fn audit_table_rejects_updates_and_deletes() {
+        let c = Connection::open_in_memory().unwrap();
+        schema(&c).unwrap();
+        c.execute(
+            "INSERT INTO admin_audit(occurred_at,actor_username,action,result,component,summary) VALUES(1,'test','test','success','test','test')",
+            [],
+        )
+        .unwrap();
+        assert!(c.execute("UPDATE admin_audit SET summary='changed' WHERE id=1", []).is_err());
+        assert!(c.execute("DELETE FROM admin_audit WHERE id=1", []).is_err());
+        let count: i64 = c.query_row("SELECT COUNT(*) FROM admin_audit", [], |r| r.get(0)).unwrap();
+        assert_eq!(count, 1);
     }
     #[test]
     fn update_versions_are_strict() {
