@@ -2948,7 +2948,8 @@ mod tests {
         assert!(!value.contains("one"));
         assert!(!value.contains("two"));
         assert!(!value.contains("second"));
-        assert!(!value.contains("key"));
+        assert!(!value.contains("api_key=key"));
+        assert!(value.contains("api_key=[REDACTED]"));
         assert!(value.matches("[REDACTED]").count() >= 5);
 
         let authorization = redact("Authorization: Bearer secret-token\nnext=visible");
