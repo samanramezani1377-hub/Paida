@@ -5,9 +5,34 @@
 name: Measure
 on:
   push:
-    # AGENTS.md changes also run Measure on main to re-publish the persistent
-    # repository-wide crawler database from the canonical main branch.
-    paths: ["seeds/**", "src/**", "tools/guard.py", "Cargo.lock", ".github/workflows/measure.yml", "AGENTS.md"]
+    # Run the expensive crawl/index cycle only when inputs or code that can
+    # change the corpus, crawl behavior, normalization, ranking, or its
+    # evaluation have changed. UI and admin/API-only edits are covered by CI
+    # and Admin Checks instead of triggering a full Measure run.
+    paths:
+      - "seeds/**"
+      - "src/crawl.rs"
+      - "src/fetch.rs"
+      - "src/extract.rs"
+      - "src/normalize.rs"
+      - "src/store.rs"
+      - "src/index.rs"
+      - "src/sitemap.rs"
+      - "src/fresh.rs"
+      - "src/graph.rs"
+      - "src/lang.rs"
+      - "src/priority.rs"
+      - "src/simhash.rs"
+      - "src/spam.rs"
+      - "src/eval.rs"
+      - "src/main.rs"
+      - "src/lib.rs"
+      - "queries/sample.tsv"
+      - "tools/guard.py"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/measure.yml"
+      - "AGENTS.md"
   workflow_dispatch:
 permissions:
   contents: read
@@ -67,7 +92,7 @@ jobs:
       - name: reindex if the normalizer changed
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^pub const NORMALIZER_VERSION: &str = "\([^"]*\)";$/\1/p' src/normalize.rs)
+          version=$(sed -n 's/^pub const NORMALIZER_VERSION: &str = "\\([^"]*\\)";$/\\1/p' src/normalize.rs)
           if [ -z "$version" ]; then
             echo "::error::NORMALIZER_VERSION is missing from src/normalize.rs"
             exit 1
@@ -81,15 +106,15 @@ jobs:
             # Version 1 was introduced without changing normalization behavior.
             # Remove only its two declaration lines to compare against the
             # exact source that the legacy hash recorded.
-            legacy_source_hash=$(sed '/^\/\/\/ Increment only when indexed text produced by normalization changes semantically\.$/d; /^pub const NORMALIZER_VERSION: &str = "1";$/{N;d;}' src/normalize.rs | sha256sum | cut -d' ' -f1)
+            legacy_source_hash=$(sed '/^\\/\\/\\/ Increment only when indexed text produced by normalization changes semantically\\.$/d; /^pub const NORMALIZER_VERSION: &str = "1";$/{N;d;}' src/normalize.rs | sha256sum | cut -d' ' -f1)
             if [ "$legacy" = "$legacy_source_hash" ]; then
               stored="$version"
-              printf '%s\n' "$version" > "$marker"
+              printf '%s\\n' "$version" > "$marker"
             fi
           fi
           if [ "$stored" != "$version" ]; then
             ./target/release/paida reindex
-            printf '%s\n' "$version" > "$marker"
+            printf '%s\\n' "$version" > "$marker"
           fi
       # Preserve the SQLite reindex checkpoint even when the rebuild fails.
       - name: nothing lost
