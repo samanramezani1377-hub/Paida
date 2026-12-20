@@ -1232,7 +1232,11 @@ fn health_report(s: &AdminState) -> Value {
     items.push(health_entry(
         "snapshots",
         "Snapshotها",
-        if snapshot_dir.is_dir() { "healthy" } else { "warning" },
+        if snapshot_dir.is_dir() {
+            "healthy"
+        } else {
+            "warning"
+        },
         if snapshot_dir.is_dir() {
             format!("{snapshot_count} نسخه محلی در مسیر Snapshot")
         } else {
@@ -2739,16 +2743,20 @@ fn valid_snapshot_name(name: &str) -> bool {
         && name.len() <= 64
         && name != "."
         && name != ".."
-        && name.bytes().enumerate().all(|(i, b)| {
-            b.is_ascii_alphanumeric() || (i > 0 && matches!(b, b'.' | b'_' | b'-'))
-        })
+        && name
+            .bytes()
+            .enumerate()
+            .all(|(i, b)| b.is_ascii_alphanumeric() || (i > 0 && matches!(b, b'.' | b'_' | b'-')))
 }
 fn valid_data_operation_id(id: &str) -> bool {
-    id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit())
+    id.len() == 16
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 fn run_data_panel(args: &[&str]) -> Result<(bool, String)> {
-    let tool = std::env::var("PAIDA_DATA_PANEL_TOOL")
-        .unwrap_or_else(|_| DATA_PANEL_TOOL_DEFAULT.into());
+    let tool =
+        std::env::var("PAIDA_DATA_PANEL_TOOL").unwrap_or_else(|_| DATA_PANEL_TOOL_DEFAULT.into());
     let out = Command::new("sudo")
         .arg("-n")
         .arg(tool)
@@ -2785,18 +2793,43 @@ async fn data_snapshots(State(s): State<AdminState>, h: HeaderMap) -> Response {
     .await;
     let (ok, output) = match result {
         Ok(Ok(Ok(v))) => v,
-        Ok(Ok(Err(e))) => return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":format!("{e:#}")}))).into_response(),
-        _ => return (StatusCode::GATEWAY_TIMEOUT, Json(json!({"error":"دریافت فهرست Snapshotها زمان‌بر شد"}))).into_response(),
+        Ok(Ok(Err(e))) => {
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({"error":format!("{e:#}")})),
+            )
+                .into_response();
+        }
+        _ => {
+            return (
+                StatusCode::GATEWAY_TIMEOUT,
+                Json(json!({"error":"دریافت فهرست Snapshotها زمان‌بر شد"})),
+            )
+                .into_response();
+        }
     };
     if !ok {
-        return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":output.trim()}))).into_response();
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error":output.trim()})),
+        )
+            .into_response();
     }
-    let items: Vec<Value> = output.lines().filter_map(|line| {
-        let mut p = line.split('\t');
-        let name = p.next()?.trim();
-        if !valid_snapshot_name(name) { return None; }
-        Some(json!({"name":name,"createdAt":p.next().unwrap_or("").trim(),"size":p.next().unwrap_or("").trim()}))
-    }).collect();
+    let items: Vec<Value> = output
+        .lines()
+        .filter_map(|line| {
+            let mut p = line.split('\t');
+            let name = p.next()?.trim();
+            if !valid_snapshot_name(name) {
+                return None;
+            }
+            Some(json!({
+                "name":name,
+                "createdAt":p.next().unwrap_or("").trim(),
+                "size":p.next().unwrap_or("").trim()
+            }))
+        })
+        .collect();
     Json(json!({"items":items})).into_response()
 }
 async fn create_data_snapshot(
@@ -2804,32 +2837,80 @@ async fn create_data_snapshot(
     h: HeaderMap,
     Json(body): Json<SnapshotCreate>,
 ) -> Response {
-    if !csrf_ok(&h) { return StatusCode::FORBIDDEN.into_response(); }
-    let u = match auth(&s, &h) { Ok(u) => u, Err(e) => return e.into_response() };
-    if operator(&u).is_err() { return StatusCode::FORBIDDEN.into_response(); }
+    if !csrf_ok(&h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
     match data_maintenance_busy(&s) {
-        Ok(true) => return (StatusCode::CONFLICT, Json(json!({"error":"تا پایان Job جاری نمی‌توان Snapshot ساخت"}))).into_response(),
+        Ok(true) => {
+            return (
+                StatusCode::CONFLICT,
+                Json(json!({"error":"تا پایان Job جاری نمی‌توان Snapshot ساخت"})),
+            )
+                .into_response();
+        }
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
         _ => {}
     }
-    let id = match random_hex(8) { Ok(v) => v, Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response() };
-    let label = body.label.filter(|v| !v.trim().is_empty())
+    let id = match random_hex(8) {
+        Ok(v) => v,
+        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
+    let label = body
+        .label
+        .filter(|v| !v.trim().is_empty())
         .unwrap_or_else(|| format!("manual-{}-{}", now(), &id[..6]));
     let label = label.trim().to_string();
     if !valid_snapshot_name(&label) {
-        return (StatusCode::BAD_REQUEST, Json(json!({"error":"نام Snapshot فقط می‌تواند شامل حروف لاتین، عدد، نقطه، خط تیره و زیرخط باشد و حداکثر ۶۴ نویسه باشد"}))).into_response();
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error":"نام Snapshot فقط می‌تواند شامل حروف لاتین، عدد، نقطه، خط تیره و زیرخط باشد و حداکثر ۶۴ نویسه باشد"})),
+        )
+            .into_response();
     }
     let call_id = id.clone();
     let call_label = label.clone();
-    let result = tokio::task::spawn_blocking(move || run_data_panel(&["start", &call_id, "snapshot", &call_label])).await;
+    let result = tokio::task::spawn_blocking(move || {
+        run_data_panel(&["start", &call_id, "snapshot", &call_label])
+    })
+    .await;
     let (ok, output) = match result {
         Ok(Ok(v)) => v,
-        Ok(Err(e)) => return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":format!("{e:#}")}))).into_response(),
+        Ok(Err(e)) => {
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({"error":format!("{e:#}")})),
+            )
+                .into_response();
+        }
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
-    if !ok { return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":output.trim()}))).into_response(); }
+    if !ok {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error":output.trim()})),
+        )
+            .into_response();
+    }
     if let Ok(c) = s.connect() {
-        let _ = audit(&c, Some(&u), &u.username, "data_snapshot_start", "success", "data", Some(&id), "شروع Snapshot داده", None, Some(&json!({"name":label})));
+        let _ = audit(
+            &c,
+            Some(&u),
+            &u.username,
+            "data_snapshot_start",
+            "success",
+            "data",
+            Some(&id),
+            "شروع Snapshot داده",
+            None,
+            Some(&json!({"name":label})),
+        );
     }
     Json(json!({"ok":true,"id":id,"name":label,"state":"queued"})).into_response()
 }
@@ -2838,17 +2919,43 @@ async fn verify_data_snapshot(
     h: HeaderMap,
     AxumPath(name): AxumPath<String>,
 ) -> Response {
-    if !csrf_ok(&h) { return StatusCode::FORBIDDEN.into_response(); }
-    let u = match auth(&s, &h) { Ok(u) => u, Err(e) => return e.into_response() };
-    if operator(&u).is_err() { return StatusCode::FORBIDDEN.into_response(); }
-    if !valid_snapshot_name(&name) { return StatusCode::BAD_REQUEST.into_response(); }
-    let id = match random_hex(8) { Ok(v) => v, Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response() };
+    if !csrf_ok(&h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    if !valid_snapshot_name(&name) {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    let id = match random_hex(8) {
+        Ok(v) => v,
+        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
     let call_id = id.clone();
-    let result = tokio::task::spawn_blocking(move || run_data_panel(&["start", &call_id, "verify", &name])).await;
+    let call_name = name.clone();
+    let result = tokio::task::spawn_blocking(move || {
+        run_data_panel(&["start", &call_id, "verify", &call_name])
+    })
+    .await;
     match result {
-        Ok(Ok((true, _))) => Json(json!({"ok":true,"id":id,"name":name,"state":"queued"})).into_response(),
-        Ok(Ok((false, output))) => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":output.trim()}))).into_response(),
-        Ok(Err(e)) => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":format!("{e:#}")}))).into_response(),
+        Ok(Ok((true, _))) => {
+            Json(json!({"ok":true,"id":id,"name":name,"state":"queued"})).into_response()
+        }
+        Ok(Ok((false, output))) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error":output.trim()})),
+        )
+            .into_response(),
+        Ok(Err(e)) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error":format!("{e:#}")})),
+        )
+            .into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }
@@ -2857,30 +2964,74 @@ async fn rollback_data_snapshot(
     h: HeaderMap,
     Json(body): Json<SnapshotRollback>,
 ) -> Response {
-    if !csrf_ok(&h) { return StatusCode::FORBIDDEN.into_response(); }
-    let u = match auth(&s, &h) { Ok(u) => u, Err(e) => return e.into_response() };
-    if manager(&u).is_err() { return StatusCode::FORBIDDEN.into_response(); }
-    if !valid_snapshot_name(&body.name) { return StatusCode::BAD_REQUEST.into_response(); }
+    if !csrf_ok(&h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if manager(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    if !valid_snapshot_name(&body.name) {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
     match data_maintenance_busy(&s) {
-        Ok(true) => return (StatusCode::CONFLICT, Json(json!({"error":"تا پایان Job جاری نمی‌توان Rollback انجام داد"}))).into_response(),
+        Ok(true) => {
+            return (
+                StatusCode::CONFLICT,
+                Json(json!({"error":"تا پایان Job جاری نمی‌توان Rollback انجام داد"})),
+            )
+                .into_response();
+        }
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
         _ => {}
     }
     // The root-owned paida-data tool verifies the snapshot before stopping the
     // service; keep the potentially long checksum pass inside the detached unit.
     let name = body.name.trim().to_string();
-    let id = match random_hex(8) { Ok(v) => v, Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response() };
-    let call_id = id.clone();
-    let call_name = name.clone();
-    let result = tokio::task::spawn_blocking(move || run_data_panel(&["start", &call_id, "rollback", &call_name])).await;
-    let (ok, output) = match result {
-        Ok(Ok(v)) => v,
-        Ok(Err(e)) => return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":format!("{e:#}")}))).into_response(),
+    let id = match random_hex(8) {
+        Ok(v) => v,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
-    if !ok { return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":output.trim()}))).into_response(); }
+    let call_id = id.clone();
+    let call_name = name.clone();
+    let result = tokio::task::spawn_blocking(move || {
+        run_data_panel(&["start", &call_id, "rollback", &call_name])
+    })
+    .await;
+    let (ok, output) = match result {
+        Ok(Ok(v)) => v,
+        Ok(Err(e)) => {
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({"error":format!("{e:#}")})),
+            )
+                .into_response();
+        }
+        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
+    if !ok {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error":output.trim()})),
+        )
+            .into_response();
+    }
     if let Ok(c) = s.connect() {
-        let _ = audit(&c, Some(&u), &u.username, "data_rollback_start", "success", "data", Some(&id), "شروع Rollback داده", None, Some(&json!({"snapshot":name})));
+        let _ = audit(
+            &c,
+            Some(&u),
+            &u.username,
+            "data_rollback_start",
+            "success",
+            "data",
+            Some(&id),
+            "شروع Rollback داده",
+            None,
+            Some(&json!({"snapshot":name})),
+        );
     }
     Json(json!({"ok":true,"id":id,"name":name,"state":"queued"})).into_response()
 }
@@ -2889,17 +3040,35 @@ async fn data_operation_status(
     h: HeaderMap,
     AxumPath(id): AxumPath<String>,
 ) -> Response {
-    let u = match auth(&s, &h) { Ok(u) => u, Err(e) => return e.into_response() };
-    if operator(&u).is_err() { return StatusCode::FORBIDDEN.into_response(); }
-    if !valid_data_operation_id(&id) { return StatusCode::BAD_REQUEST.into_response(); }
-    let result = tokio::task::spawn_blocking(move || run_data_panel(&["status", &id])).await;
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    if !valid_data_operation_id(&id) {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    let result =
+        tokio::task::spawn_blocking(move || run_data_panel(&["status", &id])).await;
     match result {
         Ok(Ok((true, output))) => match serde_json::from_str::<Value>(&output) {
             Ok(value) => Json(value).into_response(),
-            Err(_) => (StatusCode::BAD_GATEWAY, Json(json!({"error":"وضعیت عملیات قابل خواندن نیست"}))).into_response(),
+            Err(_) => (
+                StatusCode::BAD_GATEWAY,
+                Json(json!({"error":"وضعیت عملیات قابل خواندن نیست"})),
+            )
+                .into_response(),
         },
-        Ok(Ok((false, output))) => (StatusCode::NOT_FOUND, Json(json!({"error":output.trim()}))).into_response(),
-        Ok(Err(e)) => (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":format!("{e:#}")}))).into_response(),
+        Ok(Ok((false, output))) => {
+            (StatusCode::NOT_FOUND, Json(json!({"error":output.trim()}))).into_response()
+        }
+        Ok(Err(e)) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error":format!("{e:#}")})),
+        )
+            .into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }
