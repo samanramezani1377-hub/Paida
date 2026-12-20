@@ -21,9 +21,9 @@ install -d -o paida -g paida -m 700 /var/lib/paida/admin
 install -d -o root  -g root  -m 755 /var/lib/paida/update
 install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
 
-# Helper files come from the repository, at the release being installed when known.
+# Operational helper scripts must stay current even when installing an older
+# application release; the binary version is selected separately by paida-update.
 ref=main
-[[ "$WANT" != latest ]] && ref=$WANT
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 for f in paida-update paida-job paida-data paida-data-panel paida.service sudoers-paida paida.env.example; do
