@@ -1061,11 +1061,13 @@ fn redact(text: &str) -> String {
         "api_key=",
         "private_key=",
     ] {
+        let mut search_from = 0;
         loop {
             let lower = out.to_ascii_lowercase();
-            let Some(start) = lower.find(key) else {
+            let Some(relative) = lower[search_from..].find(key) else {
                 break;
             };
+            let start = search_from + relative;
             let value_start = start + key.len();
             let value_end = if key == "authorization:" {
                 out[value_start..]
@@ -1079,6 +1081,7 @@ fn redact(text: &str) -> String {
                     .unwrap_or(out.len())
             };
             out.replace_range(value_start..value_end, "[REDACTED]");
+            search_from = value_start + "[REDACTED]".len();
         }
     }
     out
