@@ -7,9 +7,12 @@ on:
   push:
     branches: [main]
     paths: [".github/workflows/cleanup-paida-artifacts.yml"]
+  # Run once after the final data-scoring stage, not after every upstream
+  # workflow. Failed/skipped scans must not enqueue cleanup jobs.
   workflow_run:
-    workflows: ["Crawl", "Measure", "Spam Scan"]
+    workflows: ["Spam Scan"]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +25,7 @@ concurrency:
 
 jobs:
   retain-latest-three:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Keep newest three paida-data artifacts
