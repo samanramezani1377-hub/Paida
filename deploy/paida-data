@@ -32,10 +32,12 @@ restart_service(){
   fi
 }
 stop_service(){
-  if (( service_was_active == 1 )); then systemctl stop "$SERVICE"; stopped=1; fi
+  # Refuse maintenance while a panel job is active. paida-job units are
+  # BindsTo=paida.service, so stopping the service first would kill them.
   local running
   running=$(systemctl list-units --type=service --state=running --no-legend 'paida-job-*.service' 2>/dev/null || true)
-  [[ -z "$running" ]] || die "Paida maintenance/crawl job is still running: $running"
+  [[ -z "$running" ]] || die "Paida maintenance/crawl job is still running; wait for it to finish: $running"
+  if (( service_was_active == 1 )); then systemctl stop "$SERVICE"; stopped=1; fi
 }
 resume_on_exit(){
   local rc=$?
