@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shell syntax check
-        run: bash -n deploy/paida-update && bash -n deploy/paida-job && bash -n deploy/paida-data && bash -n deploy/install.sh
+        run: bash -n deploy/paida-update && bash -n deploy/paida-job && bash -n deploy/paida-data && bash -n deploy/paida-data-panel && bash -n deploy/install.sh
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - name: spam audit SQL tests
