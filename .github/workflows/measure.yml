@@ -114,7 +114,7 @@ jobs:
               if skip_next:
                   skip_next = False
                   continue
-              if line.rstrip("\\n") == "/// Increment only when indexed text produced by normalization changes semantically.":
+              if line.rstrip("\n") == "/// Increment only when indexed text produced by normalization changes semantically.":
                   continue
               if line.startswith('pub const NORMALIZER_VERSION: &str = "'):
                   skip_next = True
@@ -125,12 +125,12 @@ jobs:
           )
             if [ "$legacy" = "$legacy_source_hash" ]; then
               stored="$version"
-              printf '%s\\n' "$version" > "$marker"
+              printf '%s\n' "$version" > "$marker"
             fi
           fi
           if [ "$stored" != "$version" ]; then
             ./target/release/paida reindex
-            printf '%s\\n' "$version" > "$marker"
+            printf '%s\n' "$version" > "$marker"
           fi
       # Preserve the SQLite reindex checkpoint even when the rebuild fails.
       - name: nothing lost
