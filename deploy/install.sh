@@ -25,11 +25,12 @@ ref=main
 [[ "$WANT" != latest ]] && ref=$WANT
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for f in paida-update paida.service sudoers-paida paida.env.example; do
+for f in paida-update paida-job paida.service sudoers-paida paida.env.example; do
   curl -fsSL "$raw/$f" -o "$tmp/$f"
 done
 
 install -m 755 -o root -g root "$tmp/paida-update" /usr/local/sbin/paida-update
+install -m 755 -o root -g root "$tmp/paida-job" /usr/local/sbin/paida-job
 install -m 644 -o root -g root "$tmp/paida.service" /etc/systemd/system/paida.service
 visudo -cf "$tmp/sudoers-paida" >/dev/null
 install -m 440 -o root -g root "$tmp/sudoers-paida" /etc/sudoers.d/paida

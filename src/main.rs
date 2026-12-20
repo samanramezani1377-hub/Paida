@@ -242,9 +242,31 @@ async fn main() -> Result<()> {
         }
         Cmd::Serve { addr } => {
             paida::admin::validate_setup()?;
-            let router =
-                api::router(cli.data.clone())?.merge(paida::admin::router(cli.data.clone())?);
+            let admin_router = paida::admin::router(cli.data.clone())?;
             let _admin_worker = paida::admin::start_worker(cli.data.clone());
+            let mut router = api::router(cli.data.clone())?;
+            if let Some(admin_addr) = paida::admin::admin_addr()? {
+                // The panel gets its own listener (the WireGuard address); the public
+                // listener then does not serve /admin at all.
+                anyhow::ensure!(
+                    admin_addr != addr,
+                    "PAIDA_ADMIN_ADDR باید با آدرس جست‌وجوی عمومی فرق کند"
+                );
+                let admin_listener = tokio::net::TcpListener::bind(admin_addr).await?;
+                println!("admin panel listening on http://{admin_addr}");
+                tokio::spawn(async move {
+                    let served = axum::serve(
+                        admin_listener,
+                        admin_router.into_make_service_with_connect_info::<SocketAddr>(),
+                    )
+                    .await;
+                    if let Err(e) = served {
+                        eprintln!("admin listener stopped: {e}");
+                    }
+                });
+            } else {
+                router = router.merge(admin_router);
+            }
             let listener = tokio::net::TcpListener::bind(addr).await?;
             println!("listening on http://{addr}");
             axum::serve(

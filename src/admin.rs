@@ -14,12 +14,17 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     fs::{self, File},
     io::Read,
     net::{IpAddr, SocketAddr},
     path::{Path, PathBuf},
     process::Command,
+    sync::{
+        Mutex, OnceLock,
+        atomic::{AtomicI64, Ordering},
+        mpsc,
+    },
     time::Duration,
 };
 
@@ -31,6 +36,112 @@ const PBKDF2_ROUNDS: u32 = 310_000;
 const UPDATE_TOOL_DEFAULT: &str = "/usr/local/sbin/paida-update";
 const UPDATE_STATUS_DEFAULT: &str = "/var/lib/paida/update/status.json";
 const UPDATE_STALE_SECS: i64 = 15 * 60;
+const TERMS_TTL: i64 = 90 * 24 * 60 * 60;
+const DAILY_TTL: i64 = 730 * 24 * 60 * 60;
+const LOGIN_MAX_FAILS: u32 = 5;
+const LOGIN_WINDOW: i64 = 10 * 60;
+const HEALTH_CACHE_SECS: i64 = 60;
+const STORE_CACHE_SECS: i64 = 120;
+type FailMap = HashMap<String, (u32, i64)>;
+static LOGIN_FAILS: Mutex<Option<FailMap>> = Mutex::new(None);
+static HEALTH_CACHE: Mutex<Option<(i64, Value)>> = Mutex::new(None);
+static STORE_CACHE: Mutex<Option<(i64, Value)>> = Mutex::new(None);
+static SEARCH_QUEUE: OnceLock<mpsc::SyncSender<SearchEvent>> = OnceLock::new();
+static LAST_CLEANUP: AtomicI64 = AtomicI64::new(0);
+
+/// Cookies need `Secure` unless the panel is served only on a private (WireGuard)
+/// address, where the tunnel already encrypts the traffic. See `validate_setup`.
+fn secure_attr() -> &'static str {
+    static SECURE: OnceLock<bool> = OnceLock::new();
+    let secure = SECURE
+        .get_or_init(|| !std::env::var("PAIDA_ADMIN_COOKIE_SECURE").is_ok_and(|v| v == "false"));
+    if *secure { " Secure;" } else { "" }
+}
+fn throttle_keys(ip: IpAddr, username: &str) -> [String; 2] {
+    [
+        format!("ip:{ip}"),
+        format!("user:{}", username.trim().to_lowercase()),
+    ]
+}
+/// Seconds left on a login lockout, or 0 when the attempt may proceed.
+fn login_blocked(keys: &[String; 2]) -> i64 {
+    let Ok(guard) = LOGIN_FAILS.lock() else {
+        return 0;
+    };
+    let Some(map) = guard.as_ref() else {
+        return 0;
+    };
+    keys.iter()
+        .filter_map(|k| map.get(k))
+        .filter(|(n, _)| *n >= LOGIN_MAX_FAILS)
+        .map(|(_, until)| until - now())
+        .max()
+        .unwrap_or(0)
+        .max(0)
+}
+/// Records a failed login; true when this failure started a lockout.
+fn login_failed(keys: &[String; 2]) -> bool {
+    let Ok(mut guard) = LOGIN_FAILS.lock() else {
+        return false;
+    };
+    let map = guard.get_or_insert_with(HashMap::new);
+    let t = now();
+    if map.len() > 10_000 {
+        map.retain(|_, (_, until)| *until > t);
+    }
+    let mut locked = false;
+    for k in keys {
+        let e = map.entry(k.clone()).or_insert((0, 0));
+        if e.1 <= t {
+            e.0 = 0;
+        }
+        e.0 += 1;
+        e.1 = t + LOGIN_WINDOW;
+        if e.0 == LOGIN_MAX_FAILS {
+            locked = true;
+        }
+    }
+    locked
+}
+fn login_succeeded(keys: &[String; 2]) {
+    if let Ok(mut guard) = LOGIN_FAILS.lock() {
+        if let Some(map) = guard.as_mut() {
+            for k in keys {
+                map.remove(k);
+            }
+        }
+    }
+}
+/// A hash to verify against when the user does not exist, so the answer takes
+/// the same time either way.
+fn dummy_hash() -> &'static str {
+    static DUMMY: OnceLock<String> = OnceLock::new();
+    DUMMY.get_or_init(|| password_hash("paida-dummy-password-for-timing").unwrap_or_default())
+}
+fn private_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(a) => a.is_private() || a.is_loopback(),
+        IpAddr::V6(a) => a.is_loopback() || (a.segments()[0] & 0xfe00) == 0xfc00,
+    }
+}
+/// Separate address for the admin panel (e.g. the WireGuard IP). When it is set,
+/// the public listener does not serve `/admin` at all.
+pub fn admin_addr() -> Result<Option<SocketAddr>> {
+    let Ok(raw) = std::env::var("PAIDA_ADMIN_ADDR") else {
+        return Ok(None);
+    };
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return Ok(None);
+    }
+    let addr: SocketAddr = raw
+        .parse()
+        .context("PAIDA_ADMIN_ADDR باید به شکل IP:port باشد")?;
+    if addr.ip().is_unspecified() {
+        bail!("PAIDA_ADMIN_ADDR نباید 0.0.0.0 باشد؛ IP اینترفیس WireGuard را بدهید")
+    }
+    Ok(Some(addr))
+}
 
 #[derive(Clone)]
 struct Cidr {
@@ -411,29 +522,62 @@ async fn csrf() -> Response {
     let mut r = Json(json!({"csrfToken":t})).into_response();
     set_cookie(
         &mut r,
-        &format!("{CSRF_COOKIE}={t}; Path=/admin; Max-Age=1800; Secure; SameSite=Strict"),
+        &format!(
+            "{CSRF_COOKIE}={t}; Path=/admin; Max-Age=1800;{} SameSite=Strict",
+            secure_attr()
+        ),
     );
     r
 }
-async fn login(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<Login>) -> Response {
+async fn login(
+    State(s): State<AdminState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    h: HeaderMap,
+    Json(b): Json<Login>,
+) -> Response {
     if !csrf_ok(&h) {
         return StatusCode::FORBIDDEN.into_response();
     }
-    if b.username.trim().len() > 32 || b.password.len() > 128 {
+    let username = b.username.trim().to_string();
+    if username.len() > 32 || b.password.len() > 128 {
         return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let keys = throttle_keys(peer.ip(), &username);
+    let wait = login_blocked(&keys);
+    if wait > 0 {
+        let mut r = (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({"error":"تلاش‌های ناموفق زیاد بود؛ چند دقیقه بعد دوباره تلاش کنید"})),
+        )
+            .into_response();
+        if let Ok(v) = HeaderValue::from_str(&wait.to_string()) {
+            r.headers_mut().insert(header::RETRY_AFTER, v);
+        }
+        return r;
     }
     let c = match s.connect() {
         Ok(c) => c,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
-    let row=c.query_row("SELECT id,username,password_hash,role,active FROM admin_users WHERE username=?1 COLLATE NOCASE",[b.username.trim()],
+    let row=c.query_row("SELECT id,username,password_hash,role,active FROM admin_users WHERE username=?1 COLLATE NOCASE",[&username],
         |r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?,r.get::<_,i64>(4)?))).optional().ok().flatten();
-    let ok = row
-        .as_ref()
-        .is_some_and(|(_, _, hash, _, active)| *active == 1 && password_verify(&b.password, hash));
+    let stored = row.as_ref().map_or_else(
+        || dummy_hash().to_string(),
+        |(_, _, hash, _, _)| hash.clone(),
+    );
+    let password = b.password.clone();
+    // 310k PBKDF2 rounds must not run on the async threads that also serve searches.
+    let verified = tokio::task::spawn_blocking(move || password_verify(&password, &stored))
+        .await
+        .unwrap_or(false);
+    let ok = verified
+        && row
+            .as_ref()
+            .is_some_and(|(_, _, _, _, active)| *active == 1);
     if !ok {
-        let actor = if valid_username(b.username.trim()) {
-            b.username.trim()
+        let locked = login_failed(&keys);
+        let actor = if valid_username(&username) {
+            username.as_str()
         } else {
             "unknown"
         };
@@ -449,8 +593,23 @@ async fn login(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<Login>) 
             None,
             None,
         );
+        if locked {
+            let _ = audit(
+                &c,
+                None,
+                actor,
+                "login_lockout",
+                "blocked",
+                "auth",
+                None,
+                "قفل موقت ورود پس از تلاش‌های ناموفق متعدد",
+                None,
+                None,
+            );
+        }
         return StatusCode::UNAUTHORIZED.into_response();
     }
+    login_succeeded(&keys);
     let (id, name, _, role, _) = row.unwrap();
     let token = match random_hex(32) {
         Ok(t) => t,
@@ -491,7 +650,8 @@ async fn login(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<Login>) 
     set_cookie(
         &mut r,
         &format!(
-            "{SESSION_COOKIE}={token}; Path=/admin; Max-Age={SESSION_TTL}; Secure; HttpOnly; SameSite=Strict"
+            "{SESSION_COOKIE}={token}; Path=/admin; Max-Age={SESSION_TTL};{} HttpOnly; SameSite=Strict",
+            secure_attr()
         ),
     );
     r
@@ -535,7 +695,10 @@ async fn logout(State(s): State<AdminState>, h: HeaderMap) -> Response {
     let mut r = Json(json!({"ok":true})).into_response();
     set_cookie(
         &mut r,
-        &format!("{SESSION_COOKIE}=; Path=/admin; Max-Age=0; Secure; HttpOnly; SameSite=Strict"),
+        &format!(
+            "{SESSION_COOKIE}=; Path=/admin; Max-Age=0;{} HttpOnly; SameSite=Strict",
+            secure_attr()
+        ),
     );
     r
 }
@@ -940,16 +1103,18 @@ fn health_report(s: &AdminState) -> Value {
         && Connection::open(&db)
             .ok()
             .and_then(|c| {
-                c.query_row("PRAGMA quick_check(1)", [], |r| r.get::<_, String>(0))
-                    .ok()
+                c.query_row("SELECT COUNT(*) FROM sqlite_master", [], |r| {
+                    r.get::<_, i64>(0)
+                })
+                .ok()
             })
-            .is_some_and(|v| v == "ok");
+            .is_some();
     items.push(health_entry(
         "sqlite",
         "SQLite عملیاتی",
         if sqlite_ok { "healthy" } else { "critical" },
         if sqlite_ok {
-            "دیتابیس عملیاتی سالم است".into()
+            "دیتابیس عملیاتی قابل خواندن است".into()
         } else {
             "دیتابیس عملیاتی در دسترس یا سالم نیست".into()
         },
@@ -1154,21 +1319,13 @@ async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
         Ok(c) => c,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
-    let date = Command::new("date")
-        .args(["-u", "+%F"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_default();
+    let date = day_string(now());
     let(searches,zero,latency)=c.query_row("SELECT COALESCE(SUM(searches),0),COALESCE(SUM(zero_results),0),COALESCE(SUM(total_latency_ms),0) FROM search_daily WHERE day=?1",[&date],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?))).unwrap_or((0,0,0));
-    let (known, pages, text_bytes) = if s.data.join("paida.db").exists() {
-        match crate::store::Store::open(&s.data).and_then(|db| db.stats()) {
-            Ok(st) => (st.known_urls, st.pages, st.compressed_text_bytes),
-            Err(_) => (0, 0, 0),
-        }
-    } else {
-        (0, 0, 0)
+    let heavy = {
+        let s2 = s.clone();
+        tokio::task::spawn_blocking(move || (store_numbers(&s2), cached_health(&s2)))
+            .await
+            .unwrap_or_else(|_| (json!({}), json!({})))
     };
     let pending: i64 = c
         .query_row(
@@ -1185,14 +1342,55 @@ async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
             |r| r.get(0),
         )
         .unwrap_or(0);
-    let index_bytes = path_size(&s.data.join("index3"));
-    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"knownUrls":known,"storedPages":pages,"compressedTextBytes":text_bytes,"indexBytes":index_bytes,"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"health":health_report(&s)})).into_response()
+    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"knownUrls":heavy.0["known"],"storedPages":heavy.0["pages"],"compressedTextBytes":heavy.0["text"],"indexBytes":heavy.0["index"],"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"health":heavy.1})).into_response()
 }
 async fn health(State(s): State<AdminState>, h: HeaderMap) -> Response {
     if let Err(e) = auth(&s, &h) {
         return e.into_response();
     }
-    Json(health_report(&s)).into_response()
+    let s2 = s.clone();
+    match tokio::task::spawn_blocking(move || cached_health(&s2)).await {
+        Ok(v) => Json(v).into_response(),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
+}
+/// The health report scans directories and opens databases, so it is reused for a minute.
+fn cached_health(s: &AdminState) -> Value {
+    if let Ok(guard) = HEALTH_CACHE.lock() {
+        if let Some((at, v)) = guard.as_ref() {
+            if now() - *at < HEALTH_CACHE_SECS {
+                return v.clone();
+            }
+        }
+    }
+    let v = health_report(s);
+    if let Ok(mut guard) = HEALTH_CACHE.lock() {
+        *guard = Some((now(), v.clone()));
+    }
+    v
+}
+/// Page counts and index size are expensive on a large database; reused for two minutes.
+fn store_numbers(s: &AdminState) -> Value {
+    if let Ok(guard) = STORE_CACHE.lock() {
+        if let Some((at, v)) = guard.as_ref() {
+            if now() - *at < STORE_CACHE_SECS {
+                return v.clone();
+            }
+        }
+    }
+    let (known, pages, text_bytes) = if s.data.join("paida.db").exists() {
+        match crate::store::Store::open(&s.data).and_then(|db| db.stats()) {
+            Ok(st) => (st.known_urls, st.pages, st.compressed_text_bytes),
+            Err(_) => (0, 0, 0),
+        }
+    } else {
+        (0, 0, 0)
+    };
+    let v = json!({"known":known,"pages":pages,"text":text_bytes,"index":path_size(&s.data.join("index3"))});
+    if let Ok(mut guard) = STORE_CACHE.lock() {
+        *guard = Some((now(), v.clone()));
+    }
+    v
 }
 #[derive(Serialize)]
 struct Daily {
@@ -1203,13 +1401,7 @@ struct Daily {
     average_latency_ms: f64,
 }
 fn date_ago(days: u32) -> String {
-    Command::new("date")
-        .args(["-u", "-d", &format!("{days} days ago"), "+%F"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().into())
-        .unwrap_or_else(|| "0000-00-00".into())
+    day_string(now() - i64::from(days) * 86_400)
 }
 async fn search_stats(
     State(s): State<AdminState>,
@@ -1296,36 +1488,114 @@ async fn raw_searches(
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }
+struct SearchEvent {
+    at: i64,
+    query: String,
+    device: &'static str,
+    count: i64,
+    latency_ms: i64,
+}
+fn admin_db_path() -> PathBuf {
+    std::env::var_os("PAIDA_ADMIN_DB")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/var/lib/paida/admin/admin.db"))
+}
+/// UTC day as YYYY-MM-DD, computed here instead of starting a `date` process.
+fn day_string(ts: i64) -> String {
+    let z = ts.div_euclid(86_400) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
+}
+/// Phone numbers, e-mail addresses and similar private text are counted but not stored.
+fn sensitive_query(q: &str) -> bool {
+    q.contains('@') || q.chars().filter(|c| c.is_numeric()).count() >= 7
+}
+/// Queues one search statistic. The search itself never waits for the database.
 pub(crate) fn record_search(query: &str, ua: &str, count: usize, latency: u128) -> Result<()> {
     if query.is_empty() || query.len() > 500 {
         return Ok(());
     }
-    let path = std::env::var_os("PAIDA_ADMIN_DB")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("/var/lib/paida/admin/admin.db"));
+    let event = SearchEvent {
+        at: now(),
+        query: if sensitive_query(query) {
+            "[hidden]".to_string()
+        } else {
+            query.to_string()
+        },
+        device: device_type(ua),
+        count: count.min(i64::MAX as usize) as i64,
+        latency_ms: latency.min(i64::MAX as u128) as i64,
+    };
+    let sender = SEARCH_QUEUE.get_or_init(|| {
+        let (tx, rx) = mpsc::sync_channel(2048);
+        let _ = std::thread::Builder::new()
+            .name("paida-search-stats".into())
+            .spawn(move || search_writer(&rx));
+        tx
+    });
+    // Losing a statistic is better than slowing a search down.
+    let _ = sender.try_send(event);
+    Ok(())
+}
+fn search_writer(rx: &mpsc::Receiver<SearchEvent>) {
+    let mut conn: Option<Connection> = None;
+    while let Ok(first) = rx.recv() {
+        std::thread::sleep(Duration::from_secs(1));
+        let mut batch = vec![first];
+        while batch.len() < 1000 {
+            let Ok(event) = rx.try_recv() else {
+                break;
+            };
+            batch.push(event);
+        }
+        if write_search_batch(&mut conn, &batch).is_err() {
+            conn = None;
+        }
+    }
+}
+fn write_search_batch(conn: &mut Option<Connection>, batch: &[SearchEvent]) -> Result<()> {
+    let path = admin_db_path();
     if !path.exists() {
         return Ok(());
     }
-    let c = Connection::open(path)?;
-    c.busy_timeout(Duration::from_secs(1))?;
-    let ts = now();
-    let device = device_type(ua);
-    let day = Command::new("date")
-        .args(["-u", "+%F"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_else(|| "1970-01-01".into());
-    let ms = latency.min(i64::MAX as u128) as i64;
-    let tx = c.unchecked_transaction()?;
-    tx.execute("INSERT INTO search_events(occurred_at,query_text,device_type,result_count,latency_ms) VALUES(?1,?2,?3,?4,?5)",params![ts,query,device,count as i64,ms])?;
-    tx.execute("INSERT INTO search_daily(day,device_type,searches,zero_results,total_latency_ms) VALUES(?1,?2,1,?3,?4) ON CONFLICT(day,device_type) DO UPDATE SET searches=searches+1,zero_results=zero_results+excluded.zero_results,total_latency_ms=total_latency_ms+excluded.total_latency_ms",params![day,device,i64::from(count==0),ms])?;
-    tx.execute("INSERT INTO search_terms_daily(day,query_text,searches,zero_results) VALUES(?1,?2,1,?3) ON CONFLICT(day,query_text) DO UPDATE SET searches=searches+1,zero_results=zero_results+excluded.zero_results",params![day,query,i64::from(count==0)])?;
-    if ts % 100 < 3 {
+    if conn.is_none() {
+        let c = Connection::open(&path)?;
+        c.busy_timeout(Duration::from_secs(5))?;
+        c.execute_batch("PRAGMA synchronous=NORMAL;")?;
+        *conn = Some(c);
+    }
+    let Some(c) = conn.as_mut() else {
+        return Ok(());
+    };
+    let tx = c.transaction()?;
+    for e in batch {
+        let day = day_string(e.at);
+        let zero = i64::from(e.count == 0);
+        tx.execute("INSERT INTO search_events(occurred_at,query_text,device_type,result_count,latency_ms) VALUES(?1,?2,?3,?4,?5)",params![e.at,e.query,e.device,e.count,e.latency_ms])?;
+        tx.execute("INSERT INTO search_daily(day,device_type,searches,zero_results,total_latency_ms) VALUES(?1,?2,1,?3,?4) ON CONFLICT(day,device_type) DO UPDATE SET searches=searches+1,zero_results=zero_results+excluded.zero_results,total_latency_ms=total_latency_ms+excluded.total_latency_ms",params![day,e.device,zero,e.latency_ms])?;
+        tx.execute("INSERT INTO search_terms_daily(day,query_text,searches,zero_results) VALUES(?1,?2,1,?3) ON CONFLICT(day,query_text) DO UPDATE SET searches=searches+1,zero_results=zero_results+excluded.zero_results",params![day,e.query,zero])?;
+    }
+    let t = now();
+    if t - LAST_CLEANUP.load(Ordering::Relaxed) > 3600 {
+        LAST_CLEANUP.store(t, Ordering::Relaxed);
         tx.execute(
             "DELETE FROM search_events WHERE occurred_at<?1",
-            [ts - RAW_TTL],
+            [t - RAW_TTL],
+        )?;
+        tx.execute(
+            "DELETE FROM search_terms_daily WHERE day<?1",
+            [day_string(t - TERMS_TTL)],
+        )?;
+        tx.execute(
+            "DELETE FROM search_daily WHERE day<?1",
+            [day_string(t - DAILY_TTL)],
         )?;
     }
     tx.commit()?;
@@ -1499,6 +1769,39 @@ async fn retry_job(
         Ok(c) => c,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
+    let kind: Option<String> = c
+        .query_row("SELECT kind FROM admin_jobs WHERE id=?1", [id], |r| {
+            r.get(0)
+        })
+        .optional()
+        .ok()
+        .flatten();
+    match kind.as_deref() {
+        Some("update") => {
+            return (
+                StatusCode::CONFLICT,
+                Json(json!({"error":"نصب نسخه را دوباره از بخش نسخه‌ها ثبت کنید"})),
+            )
+                .into_response();
+        }
+        Some("crawl") => {
+            let busy: bool = c
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM admin_jobs WHERE kind='crawl' AND id<>?1 AND status IN('queued','retry_wait','running'))",
+                    [id],
+                    |r| r.get(0),
+                )
+                .unwrap_or(true);
+            if busy {
+                return (
+                    StatusCode::CONFLICT,
+                    Json(json!({"error":"یک Crawl دیگر در صف یا در حال اجراست"})),
+                )
+                    .into_response();
+            }
+        }
+        _ => {}
+    }
     match c.execute("UPDATE admin_jobs SET status='queued',attempts=0,run_after=0,error=NULL,error_class=NULL,completed_at=NULL,result=NULL,requested_by=?2,queued_at=?3 WHERE id=?1 AND status IN('failed','stopped_after_restart','blocked')",params![id,u.id,now()]){
         Ok(0)=>StatusCode::CONFLICT.into_response(),Ok(_)=>{let _=audit(&c,Some(&u),&u.username,"job_retry","success","jobs",Some(&id.to_string()),"Retry دستی",None,None);Json(json!({"ok":true})).into_response()},Err(_)=>StatusCode::INTERNAL_SERVER_ERROR.into_response()
     }
@@ -2172,23 +2475,25 @@ fn execute_job(s: &AdminState, j: &Claimed) -> Result<(bool, String, String)> {
         plain.args(args);
         plain
     } else {
-        let mut scoped = Command::new("systemd-run");
-        scoped
-            .args(["--scope", "--quiet", "--wait", "--collect"])
-            .arg(format!("--unit=paida-job-{}", j.id))
-            .arg(format!("--property=CPUQuota={cpu}%"))
-            .arg(format!("--property=MemoryMax={mem}M"))
-            .arg("--property=IOWeight=10")
-            .arg("--property=Nice=10")
-            .arg("--property=IOSchedulingClass=idle")
-            .arg("--")
-            .arg(exe)
-            .args(args);
-        scoped
+        // The service user cannot create cgroup units. The root-owned helper checks
+        // every argument and runs the job in a limited unit that stops with the service.
+        let tool =
+            std::env::var("PAIDA_JOB_TOOL").unwrap_or_else(|_| "/usr/local/sbin/paida-job".into());
+        let mut helper = Command::new("sudo");
+        helper
+            .arg("-n")
+            .arg(tool)
+            .arg("run")
+            .arg(j.id.to_string())
+            .arg(cpu.to_string())
+            .arg(mem.to_string())
+            .arg(command)
+            .args(args.iter().skip(3));
+        helper
     };
     let out = cmd
         .output()
-        .context("systemd-run برای اعمال محدودیت cgroup در دسترس نیست؛ Job اجرا نشد")?;
+        .context("sudo یا ابزار paida-job برای اجرای Job با محدودیت منابع در دسترس نیست")?;
     let text = redact(&format!(
         "{}\n{}",
         String::from_utf8_lossy(&out.stdout),
@@ -2543,6 +2848,14 @@ pub fn init_first_manager(username: &str, password: &str) -> Result<()> {
     Ok(())
 }
 pub fn validate_setup() -> Result<()> {
+    if std::env::var("PAIDA_ADMIN_COOKIE_SECURE").is_ok_and(|v| v == "false") {
+        match admin_addr()? {
+            Some(a) if private_ip(a.ip()) => {}
+            _ => bail!(
+                "کوکی بدون Secure فقط وقتی مجاز است که PAIDA_ADMIN_ADDR روی یک IP خصوصی (مثلاً WireGuard) تنظیم شده باشد"
+            ),
+        }
+    }
     let path = std::env::var_os("PAIDA_ADMIN_DB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/var/lib/paida/admin/admin.db"));
@@ -2624,5 +2937,36 @@ mod tests {
             parse_versions("v0.1.2\t2026-12-19T10:00:00Z\nwarning: x\n").len(),
             1
         );
+    }
+    #[test]
+    fn days_are_computed_without_a_process() {
+        assert_eq!(day_string(0), "1970-01-01");
+        assert_eq!(day_string(1_735_689_600), "2025-01-01");
+        assert_eq!(day_string(1_709_164_800), "2024-02-29");
+        assert_eq!(day_string(1_800_000_000), "2027-01-15");
+    }
+    #[test]
+    fn private_search_text_is_hidden() {
+        assert!(sensitive_query("09123456789"));
+        assert!(sensitive_query("۰۹۱۲۳۴۵۶۷۸۹"));
+        assert!(sensitive_query("someone@example.com"));
+        assert!(!sensitive_query("آموزش پایتون ۳"));
+    }
+    #[test]
+    fn login_lockout_after_repeated_failures() {
+        let keys = throttle_keys("10.77.0.9".parse().unwrap(), "lock-test-user");
+        assert_eq!(login_blocked(&keys), 0);
+        for _ in 0..LOGIN_MAX_FAILS {
+            login_failed(&keys);
+        }
+        assert!(login_blocked(&keys) > 0);
+        login_succeeded(&keys);
+        assert_eq!(login_blocked(&keys), 0);
+    }
+    #[test]
+    fn plain_cookies_need_a_private_admin_address() {
+        assert!(private_ip("10.77.0.1".parse().unwrap()));
+        assert!(private_ip("fd00::1".parse().unwrap()));
+        assert!(!private_ip("203.0.113.5".parse().unwrap()));
     }
 }

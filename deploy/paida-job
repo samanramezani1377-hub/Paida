@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Runs one admin-panel job inside a resource-limited systemd unit. Root only: the
+# panel reaches it through a narrow sudo rule (/etc/sudoers.d/paida), so every
+# argument is checked here and nothing else can be started.
+#   paida-job run <job-id> <cpu-percent> <memory-mb> <crawl|expand|spam-scan|reindex|check> [--flag N]...
+#   paida-job stop <job-id>
+set -euo pipefail
+
+ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
+# shellcheck disable=SC1090
+[[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
+ROOT=${PAIDA_ROOT:-/opt/paida}
+DATA_DIR=${PAIDA_DATA_DIR:-/var/lib/paida/data}
+SERVICE=${PAIDA_SERVICE:-paida.service}
+RUN_USER=${PAIDA_USER:-paida}
+
+die() { echo "error: $*" >&2; exit 1; }
+is_int() { [[ "$1" =~ ^[0-9]{1,9}$ ]]; }
+[[ $EUID -eq 0 ]] || die "run as root (sudo)"
+
+case "${1:-}" in
+  run)
+    shift
+    id=${1:-}; cpu=${2:-}; mem=${3:-}; sub=${4:-}
+    [[ "$id" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
+    if ! is_int "$cpu" || (( cpu < 10 || cpu > 100 )); then die "bad cpu percent"; fi
+    if ! is_int "$mem" || (( mem < 256 || mem > 16384 )); then die "bad memory limit"; fi
+    shift 4 || die "missing job type"
+    case "$sub" in
+      crawl) allowed=" --max-pages --max-depth --concurrency --requests --max-minutes --delay-ms --max-disk-gb " ;;
+      expand) allowed=" --limit " ;;
+      spam-scan) allowed=" --max-minutes " ;;
+      reindex|check) allowed=" " ;;
+      *) die "unknown job type: $sub" ;;
+    esac
+    flags=()
+    while (( $# > 0 )); do
+      flag=$1
+      [[ "$allowed" == *" $flag "* ]] || die "flag not allowed: $flag"
+      (( $# >= 2 )) || die "missing value for $flag"
+      is_int "$2" || die "bad value for $flag"
+      flags+=("$flag" "$2")
+      shift 2
+    done
+    # BindsTo: the job stops when the service stops or restarts, so a restart can
+    # never leave a crawl running behind the panel's back.
+    exec systemd-run --quiet --wait --collect --pipe \
+      --uid="$RUN_USER" --gid="$RUN_USER" \
+      --unit="paida-job-$id" \
+      --property="CPUQuota=${cpu}%" --property="MemoryMax=${mem}M" \
+      --property=IOWeight=10 --property=Nice=10 --property=IOSchedulingClass=idle \
+      --property="BindsTo=$SERVICE" --property="After=$SERVICE" \
+      -- "$ROOT/current/paida" --data "$DATA_DIR" "$sub" "${flags[@]}"
+    ;;
+  stop)
+    id=${2:-}
+    [[ "$id" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
+    systemctl stop "paida-job-$id.service"
+    ;;
+  *)
+    die "usage: paida-job run <id> <cpu%> <mem-mb> <crawl|expand|spam-scan|reindex|check> [--flag N]... | stop <id>"
+    ;;
+esac
