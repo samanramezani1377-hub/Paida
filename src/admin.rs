@@ -104,11 +104,12 @@ fn login_failed(keys: &[String; 2]) -> bool {
     locked
 }
 fn login_succeeded(keys: &[String; 2]) {
-    if let Ok(mut guard) = LOGIN_FAILS.lock() {
-        if let Some(map) = guard.as_mut() {
-            for k in keys {
-                map.remove(k);
-            }
+    let Ok(mut guard) = LOGIN_FAILS.lock() else {
+        return;
+    };
+    if let Some(map) = guard.as_mut() {
+        for k in keys {
+            map.remove(k);
         }
     }
 }
@@ -1354,29 +1355,29 @@ async fn health(State(s): State<AdminState>, h: HeaderMap) -> Response {
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }
+fn cache_get(cache: &Mutex<Option<(i64, Value)>>, ttl: i64) -> Option<Value> {
+    let guard = cache.lock().ok()?;
+    let (at, value) = guard.as_ref()?;
+    (now() - *at < ttl).then(|| value.clone())
+}
+fn cache_put(cache: &Mutex<Option<(i64, Value)>>, value: &Value) {
+    if let Ok(mut guard) = cache.lock() {
+        *guard = Some((now(), value.clone()));
+    }
+}
 /// The health report scans directories and opens databases, so it is reused for a minute.
 fn cached_health(s: &AdminState) -> Value {
-    if let Ok(guard) = HEALTH_CACHE.lock() {
-        if let Some((at, v)) = guard.as_ref() {
-            if now() - *at < HEALTH_CACHE_SECS {
-                return v.clone();
-            }
-        }
+    if let Some(v) = cache_get(&HEALTH_CACHE, HEALTH_CACHE_SECS) {
+        return v;
     }
     let v = health_report(s);
-    if let Ok(mut guard) = HEALTH_CACHE.lock() {
-        *guard = Some((now(), v.clone()));
-    }
+    cache_put(&HEALTH_CACHE, &v);
     v
 }
 /// Page counts and index size are expensive on a large database; reused for two minutes.
 fn store_numbers(s: &AdminState) -> Value {
-    if let Ok(guard) = STORE_CACHE.lock() {
-        if let Some((at, v)) = guard.as_ref() {
-            if now() - *at < STORE_CACHE_SECS {
-                return v.clone();
-            }
-        }
+    if let Some(v) = cache_get(&STORE_CACHE, STORE_CACHE_SECS) {
+        return v;
     }
     let (known, pages, text_bytes) = if s.data.join("paida.db").exists() {
         match crate::store::Store::open(&s.data).and_then(|db| db.stats()) {
@@ -1387,9 +1388,7 @@ fn store_numbers(s: &AdminState) -> Value {
         (0, 0, 0)
     };
     let v = json!({"known":known,"pages":pages,"text":text_bytes,"index":path_size(&s.data.join("index3"))});
-    if let Ok(mut guard) = STORE_CACHE.lock() {
-        *guard = Some((now(), v.clone()));
-    }
+    cache_put(&STORE_CACHE, &v);
     v
 }
 #[derive(Serialize)]
