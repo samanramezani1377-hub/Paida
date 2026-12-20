@@ -118,7 +118,14 @@
       </section>
       <section class="page" id="page-data">
         <div class="page-head"><div><h1>داده و نسخه‌ها</h1><div class="sub">نمایش وضعیت قابلیت‌های چرخه داده بدون ارائه عملیات جعلی</div></div><button class="secondary" data-refresh="capabilities">بررسی قابلیت‌ها</button></div>
-        <div class="notice red">فعال‌سازی Snapshot، Rollback و Backup/Restore تا زمانی که مسیر اجرایی ایمن و آزموده‌شده در هسته وجود نداشته باشد غیرفعال می‌مانند. این پنل هیچ‌گاه فایل داده فعال را مستقیماً جابه‌جا یا حذف نمی‌کند.</div>
+        <div class="notice blue">Snapshot و Rollback از طریق واحد مستقل systemd اجرا می‌شوند؛ در طول عملیات، سرویس Paida موقتاً متوقف و پس از پایان همراه با Health Check دوباره راه‌اندازی می‌شود. در این فاصله جست‌وجو در دسترس نیست. اگر Job عملیاتی فعالی وجود داشته باشد، شروع عملیات رد می‌شود.</div>
+        <div class="card" id="snapshotCard" style="margin-bottom:14px">
+          <h2 class="card-title">نسخه‌های داده و بازیابی</h2>
+          <div class="form-grid"><div><label for="snapshotLabel">نام Snapshot (اختیاری)</label><input id="snapshotLabel" maxlength="64" placeholder="مثلاً before-crawl-2026"></div></div>
+          <div class="form-actions"><button id="createSnapshot">ساخت Snapshot جدید</button><button class="secondary" id="refreshSnapshots">به‌روزرسانی فهرست</button></div>
+          <div id="dataOperationNote" class="notice hidden"></div>
+          <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>نام Snapshot</th><th>زمان ایجاد</th><th>حجم</th><th>عملیات</th></tr></thead><tbody id="snapshotsTable"><tr><td colspan="4" class="empty">در حال دریافت…</td></tr></tbody></table></div>
+        </div>
         <div class="card" id="updateCard" style="margin-bottom:14px"><h2 class="card-title">نسخه برنامه</h2>
           <div class="metric-line" id="versionInfo">در حال دریافت…</div>
           <div class="form-grid"><div><label>نسخه‌ی منتشرشده</label><select id="versionSelect"></select></div></div>
