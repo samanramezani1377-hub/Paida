@@ -28,9 +28,9 @@ freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 1, old 2, undated 3, no_result 0
 freshness news: current 8, old 2, undated 8, no_result 0
 same queries now: relevant in top 5 466/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.974
-before: relevant in top 5 465/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.973
+before: relevant in top 5 466/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.974
 lost: none
-gained: قیمت نیسان آبی
+gained: none
 ```
 
 ## Freshness audit (explicit or inferred Jalali date evidence)
