@@ -6,7 +6,7 @@ time-sensitive queries 137; first result: current-year evidence 84, older-year e
 spam domains in top 5: 0
 economy: relevant in top 5 46/46, first result relevant 45/46, share of top 5 relevant 0.92, MRR 0.986
 shopping: relevant in top 5 44/44, first result relevant 41/44, share of top 5 relevant 0.83, MRR 0.966
-cars: relevant in top 5 33/33, first result relevant 29/33, share of top 5 relevant 0.79, MRR 0.922
+cars: relevant in top 5 33/33, first result relevant 29/33, share of top 5 relevant 0.80, MRR 0.922
 jobs: relevant in top 5 32/32, first result relevant 32/32, share of top 5 relevant 0.89, MRR 1.000
 programming and courses: relevant in top 5 40/42, first result relevant 40/42, share of top 5 relevant 0.85, MRR 0.952
 health: relevant in top 5 43/43, first result relevant 43/43, share of top 5 relevant 0.98, MRR 1.000
@@ -346,7 +346,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 بایگانی‌های آموزش فتوشاپ | تک تیپ | https://techtip.ir/category/%d8%a2%d9%85%d9%88%d8%b2%d8%b4/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d9%81%d8%aa%d9%88%d
   0.95 گرافیک، عکاسی و آموزش فتوشاپ | بیتوته | https://www.beytoote.com/computer/graph/
   0.96 آموزش فتوشاپ از مبتدی تا پیشرفت با جی اف ایکس دانلود | https://khabarpu.com/rp/1609655148.htm
-  0.92 آموزش فتوشاپ در کرج | +۳۰ متخصص | خدمت از ما | https://khedmatazma.com/order/photoshop-learning/karaj
+  0.85 آموزش فتوشاپ – تغییر تصویر به نقاشی | https://www.gooyait.com/1390/07/21/%d8%aa%d8%b1%d9%81%d9%86%d8%af-%d8%aa%d8%ba%db%8c%db%8c%d8%b1-%d8%aa%d8%b5%
 آموزش هوش مصنوعی
   1.00 دانلود آموزش هوش مصنوعي | اناردونی | https://anardoni.com/ios/app/comaibbaran
   0.97 آموزش هوش مصنوعی گاما | گپ‌جی‌پی‌تی | https://gapgpt.ir/blog/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%87%D9%88%D8%B4-%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C-
@@ -490,7 +490,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
   0.65 بلیط قطار ساری – ارزان‌ترین قیمت | https://www.flytoday.ir/train/sari
-  0.72 بلیط قطار ارومیه با بهترین قیمت | https://www.flytoday.ir/train/urmia
+  0.67 بلیط قطار اندیمشک – ارزان‌ترین قیمت | https://www.flytoday.ir/train/andimeshk
 تور استانبول
   0.99 تور ارزان استانبول - ارزان ترین تور استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-inexpensive
   0.95 تور استانبول نوروز 1404 - تور عید استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-nowruz
@@ -1072,7 +1072,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.89 گرفتگی صدا علائم کرونا است؟ | پذیرش۲۴ | https://www.paziresh24.com/blog/34384/%da%af%d8%b1%d9%81%d8%aa%da%af%db%8c-%d8%b5%d8%af%d8%a7-%d8%b9%d9%84%d8%
   0.83 اینفوگرافی| علائم کرونا پری جوو Perijove چیست؟ | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%AC%D8%A7%D9%85%D8%B9%D9%87-220/1146686-%D8%B9%D9%84%D8%A7%D
   0.99 علائم کرونا جدید و عوارض کرونا چیست؟ + نحوه تشخیص | هومکا | https://www.homeca.ir/articles/corona-symptoms-corona-complications/
-  0.97 روزشمار علائم کرونا جدید + جدیدترین علائم امیکرون چیست؟ | هومکا | https://www.homeca.ir/articles/corona-symptom-diary/
+  0.98 فرق علائم کرونا با آنفولانزا، سرماخوردگی و حساسیت چیست؟ | دانشگاه علوم | http://medsab.ac.ir/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%BE%D9%84%DB%8C%DA%A9%DB%8C%D8%B4%D9%86/%D9%81%D8%
 درمان تبخال
   0.90 روش های موثر درمان تبخال لب و علل ایجاد تبخال | https://arga-mag.com/7340/%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%aa%d8%a8%d8%ae%d8%a7%d9%84
   1.00 درمان تبخال | https://www.parsnaz.com/tag/%D8%AF%D8%B1%D9%85%D8%A7%D9%86-%D8%AA%D8%A8%D8%AE%D8%A7%D9%84
@@ -1372,7 +1372,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 طرز تهیه آش رشته جاافتاده و خوشمزه با نکات طلایی – روزگارنو | https://rouzegareno.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%a2%d8%b4-%d8%b1%d8%b4%d8%aa%d9%87-%d8%
   0.99 طرز تهیه آش رشته خوشمزه و جا افتاده برای 4 نفر | https://kermany.com/ash-reshteh-recipe/
   1.00 طرز تهیه آش رشته؛ بهترین غذا برای عصرهای دل‌انگیز پاییزی - همشهری آنلا | https://www.hamshahrionline.ir/news/551902/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%A2%D8%B4-%D8%B1%D8%
-  0.99 طرز تهیه آش رشته سنتی و مجلسی برای ۸ نفر؛ لعاب‌دار و خوشمزه – خوش کده | https://khoshkadeh.ir/traditional-ash-reshteh-recipe-8-people/
+  0.99 طرز تهیه آش رشته کرمانی | سرآشپز پاپیون | https://sarashpazpapion.com/recipe/432/%D8%A2%D8%B4-%D8%B1%D8%B4%D8%AA%D9%87-%DA%A9%D8%B1%D9%85%D8%A7%D9%86%DB
 طرز تهیه حلوا
   0.98 طرز تهیه حلوا کاکائویی | https://jamejamonline.ir/fa/news/1279906/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%AD%D9%84%D9%88%D8%A7-
   0.85 طرز تهیه حلوا زنجبیلی تبریز، مرحله به مرحله فقط با 4 قلم مواد | https://namnak.com/ginger-halwa-recipe.p92250
@@ -1401,8 +1401,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 متن تبریک تولد رسمی لاکچری و باکلاس | https://namnak.com/%D8%AA%D8%A8%D8%B1%DB%8C%DA%A9-%D8%AA%D9%88%D9%84%D8%AF.p55863
   0.99 متن تبریک تولد با بیشتر از 70 تبریک تولدت مبارک 2025 | https://namnak.com/%D8%A7%D8%B3-%D8%A7%D9%85-%D8%A7%D8%B3-%D8%AA%D9%88%D9%84%D8%AF.p25406
   0.51 اس ام اس و متن تبریک تولد متولد مرداد | https://www.asriran.com/fa/news/1078639/%D8%A7%D8%B3-%D8%A7%D9%85-%D8%A7%D8%B3-%D9%88-%D9%85%D8%AA%D9%86-%D8%A
+  0.99 متن تبریک تولد کودکانه – متن رو | https://textro.ir/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%aa%d9%88%d9%84%d8%af-%da%a9%d9%88%d8%a
   1.00 متن تبریک تولد – متن رو | https://textro.ir/%d9%85%d8%aa%d9%86-%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%aa%d9%88%d9%84%d8%af/
-  0.89 تبریک تولد مرداد 1403 🌈 جملات تبریک تولد مردادی ها متن تبریک تولد مردا | https://rouzegareno.com/%d8%aa%d8%a8%d8%b1%db%8c%da%a9-%d8%aa%d9%88%d9%84%d8%af-%d9%85%d8%b1%d8%af%d8%a7%d8%af
 شب یلدا
   1.00 شب یلدا | https://kurdistan.iqna.ir/fa/tags/60139/1/%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7
   1.00 شب یلدا - خبرآنلاین | https://www.khabaronline.ir/tag/%D8%B4%D8%A8+%DB%8C%D9%84%D8%AF%D8%A7
@@ -1617,8 +1617,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 قیمت برنج ایرانی در بازار اعلام شد | پایگاه خبری طلا | https://www.tala.ir/news/detail/214730/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%D8%AC-%D8%A7%DB%8C%D8%B1%D8
   0.99 کاهش 50 تا 60 هزار تومانی قیمت برنج ایرانی در بازار | بانک اقتصاد | https://bankeghtesad.com/agriculture-and-food-industry/406932/
   0.98 کاهش 50 تا 60 هزار تومانی قیمت برنج ایرانی در بازار | https://poolvaeghtesad.com/agriculture-and-food-industry/249782/
-  0.98 کاهش قیمت برنج ایرانی در بازار | https://www.tahlilbazaar.com/news/443752/%DA%A9%D8%A7%D9%87%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%
   0.86 قیمت برنج ایرانی - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%A8%D8%B1%D9%86%D8%AC+%D8%A7%DB%8C%D8%B1%D8%A7%D9%86
+  0.98 کاهش قیمت برنج ایرانی در بازار | https://www.tahlilbazaar.com/news/443752/%DA%A9%D8%A7%D9%87%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%
 قیمت گوشت گوسفندی
   0.99 قیمت گوشت گوسفندی - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%D8%AA+%DA%AF%D9%88%D8%B3%D9%81%D9%86
   0.94 آرشیو قیمت گوشت گوسفندی | https://jahansanatnews.ir/tag/%D9%82%DB%8C%D9%85%D8%AA-%DA%AF%D9%88%D8%B4%D8%AA-%DA%AF%D9%88%D8%B3%D9%81%D9%86
@@ -1875,8 +1875,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.86 راهنمای خرید خودروی دست دوم - چطور | https://www.chetor.com/86030-%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d8%ae%d9%88%
   0.38 برای خرید ماشین دست دوم چه نکاتی باید رعایت شود؟ | خرید و قیمت باتری م | https://www.kianbattery.com/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d9%85%d8%a7%d
   0.17 دانلود برنامه آگهی | خرید و فروش کالای دست دوم اندروید | بازار | https://cafebazaar.ir/app/com.app.aagahi
-  0.01 راهنمای خرید اسکی فضایی دست دوم | https://piltanshop.com/%d8%a7%d8%b3%da%a9%db%8c-%d9%81%d8%b6%d8%a7%db%8c%db%8c-%d8%af%d8%b3%d8%aa-%d8%af%d9%88
   0.59 خرید پارکابی ماشین - تنوع محصولات انواع کالا دست دوم و نو | https://esam.ir/search/%D9%BE%D8%A7%D8%B1%DA%A9%D8%A7%D8%A8%DB%8C-%D9%85%D8%A7%D8%B4%DB%8C%D9%86?cc=160316
+  0.50 خرید بوق ماشین - تنوع محصولات انواع کالا دست دوم و نو | https://esam.ir/search/%D8%A8%D9%88%D9%82-%D9%85%D8%A7%D8%B4%DB%8C%D9%86?cc=161801
 شرایط فروش اقساطی خودرو
   0.98 شرایط فروش اقساطی خودرو دنا توسط لیزینگ ملت | خودرو | https://car.ir/news/804-ikco-dena-mellat-leasing
   0.99 لیزینگ ملت شرایط فروش اقساطی خودرو سابرینا را اعلام کرد | خودرو | https://car.ir/news/606-baic-sabrina-sale
@@ -1969,8 +1969,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 استخدام کارشناس منابع انسانی در سنگسازان اکسیژن | ایران‌تلنت | https://www.irantalent.com/job/human-resources-expert/186524
 استخدام داروساز
   0.99 آگهی استخدام داروساز - سراسر کشور | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%AF%D8%A7%D8%B1%D9%88%D8%B3%D8
-  0.96 استخدام داروساز در پوبر | ایران‌تلنت | https://www.irantalent.com/job/pharmacist/187026
   0.99 استخدام داروساز | دوشنبه ۲۶ بهمن ۹۴ – استخدام ایران | https://tabletvitrin.ir/%d8%a7%d8%b3%d8%aa%d8%ae%d8%af%d8%a7%d9%85-%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2-
+  0.96 استخدام داروساز در پوبر | ایران‌تلنت | https://www.irantalent.com/job/pharmacist/187026
   1.00 استخدام داروساز(طرح نیروی انسانی) در گروه درمان یاب | ایران‌تلنت | https://www.irantalent.com/job/pharmacist/187369
   0.96 جدیدترین آگهی‌های استخدام رشته داروسازی | سراسر کشور | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%B1%D8%B4%D8%AA%D9%87-%D8%AF%D
 استخدام معلم
@@ -2029,22 +2029,22 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 آموزش برنامه نویسی گولنگ از شروع یادگیری تا استخدام ‏| Quera | https://quera.org/college/landpage/14961/golang
 آموزش کاتلین
   1.00 کامل‌ترین آموزش کاتلین | صفر تا صد یادگیری Kotlin به صورت گام‌به‌گام | https://tosinso.com/courses/kotlin-programming-step-by-step
+  0.91 آموزش کاتلین از 0 تا 100 (ویژه بازار کار) - داناپ | https://danup.ir/course-category/programming/mobile-development/kotlin/
   0.95 دوره رایگان آموزش کاتلین 2025 (ورود به برنامه نویسی موبایل) بهمراه جزو | https://www.daneshjooyar.com/learning-kotlin/
   0.87 کتاب کاتلین 2025 به صورت PDF (آموزش Kotlin) - دانشجویار | https://www.daneshjooyar.com/kotlin-book/
   0.99 دوره آموزش برنامه نویسی کاتلین Kotlin مقدماتی تا پیشرفته | https://sabzlearn.ir/course/kotlin/
-  0.97 آموزش اصول SOLID در کاتلین | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A7%D8%B5%D9%88%D9%84-solid-%D8%AF%D8%B1
 آموزش پی اچ پی
   0.82 آموزش پی اچ پی php – بخش 2 | https://www.gooyait.com/1391/10/23/php-tutorial-part-2.html
   0.85 آموزش پی اچ پی php – بخش 5 | https://www.gooyait.com/1391/11/24/php-tutorial-part5.html
   0.81 آموزش تغییر نسخه پی اچ پی در هاست سی پنل - سرور دات آی آر | https://server.ir/blog/%d8%aa%d8%ba%db%8c%db%8c%d8%b1-%d9%86%d8%b3%d8%ae%d9%87-%d9%be%db%8c-%d8%a7%da%86-%d9%b
-  0.02 آموزش تعویض کارتریج پرینتر اچ پی 477 🖨 | فالنیک | https://falnic.com/blog/hp_477_cartridge_replacement.html
   0.86 آموزش تغییر تنظیمات پی اچ پی در هاست لینوکس - سرور دات آی آر | https://server.ir/blog/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d8%aa%d8%ba%db%8c%db%8c%d8%b1-%d8%aa%d9%86%d8%b8%db%8c%
+  0.02 آموزش تعویض کارتریج پرینتر اچ پی 477 🖨 | فالنیک | https://falnic.com/blog/hp_477_cartridge_replacement.html
 آموزش لاراول
   0.98 آموزش لاراول | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/laravel/
   0.97 آموزش لاراول مقدماتی تا پیشرفته به همراه پروژه فروشگاهی | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%84%D8%A7%D8%B1%D8%A7%D9%88%D9%84-%D9%85%D9
   0.99 دوره جامع و پروژه محور آموزش لاراول (Laravel) | ویژه بازارکار و استخدا | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%85%D8%B9_%D9%84%D8%A7%D8%B1%D8
+  0.92 آموزش لاراول از 0 تا 100 (ویژه بازار کار) - داناپ | https://danup.ir/course-category/programming/web-development/laravel/
   0.97 دوره آموزش لاراول 9 و تغییرات Laravel 10 با 2 پروژه عملی - دانشجویار | https://www.daneshjooyar.com/laravel9/
-  0.99 آموزش لاراول پروژه محور (پشتیبانی کامل + به زبان ساده + صفر تا صد ) | https://www.rahweb.com/courses/laravel-training
 آموزش جنگو
   0.98 آموزش جنگو | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/django/
   1.00 آموزش جنگو برای مبتدیان | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%AC%D9%86%DA%AF%D9%88-%D8%A8%D8%B1%D8%A7%DB
@@ -2084,7 +2084,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 آموزش علم داده
   0.98 آموزش علم داده | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/data-science/
   1.00 آموزش علم داده (Data Science) صفر تا صد + 8 درس رایگان | https://tosinso.com/courses/data-science
-  0.99 آموزش علم داده با پایتون برای ورود به بازار کار + مدرک معتبر | سکان آک | https://sokanacademy.com/career-path/become-a-data-scientist
+  0.97 آموزش علم داده با پایتون برای ورود به بازار کار + مدرک معتبر | سکان آک | https://sokanacademy.com/career-path/become-a-data-scientist
   0.52 استخدام متخصص علم داده | https://www.karlancer.com/hire/data-science
   0.28 چیستیو متممی برای مهندسی نرم افزار و علم داده - اکوموتیو | https://ecomotive.ir/1397/11/02/chistio-introduction/
 آموزش اتوکد
@@ -2541,8 +2541,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 لیونل مسی | https://jamejamonline.ir/fa/tags/218/1/%D9%84%DB%8C%D9%88%D9%86%D9%84-%D9%85%D8%B3%DB%8C
   1.00 لیونل مسی - خبرورزشی | https://www.khabarvarzeshi.com/tag/%D9%84%DB%8C%D9%88%D9%86%D9%84+%D9%85%D8%B3%DB%8C
   0.98 لیونل مسی - جدیدترین و آخرین اخبار لیونل مسی | شهر خبر | https://www.shahrekhabar.com/tag/%D9%84%DB%8C%D9%88%D9%86%D9%84-%D9%85%D8%B3%DB%8C
-  0.31 کارت عروسی لیونل مسی و همسرش آنتونلا | https://arga-mag.com/141792/%da%a9%d8%a7%d8%b1%d8%aa-%d8%b9%d8%b1%d9%88%d8%b3%db%8c-%d9%84%db%8c%d9%88%d9%86%d
   1.00 بیوگرافی لیونل مسی Lionel Messi | https://digishart.com/lionel-messi/
+  0.31 کارت عروسی لیونل مسی و همسرش آنتونلا | https://arga-mag.com/141792/%da%a9%d8%a7%d8%b1%d8%aa-%d8%b9%d8%b1%d9%88%d8%b3%db%8c-%d9%84%db%8c%d9%88%d9%86%d
 کریستیانو رونالدو
   1.00 کریستیانو رونالدو | https://jamejamonline.ir/fa/tags/2157/1/%DA%A9%D8%B1%DB%8C%D8%B3%D8%AA%DB%8C%D8%A7%D9%86%D9%88-%D8%B1%D9%88%D9
   1.00 کریستیانو رونالدو - خبرآنلاین | https://www.khabaronline.ir/tag/%DA%A9%D8%B1%DB%8C%D8%B3%D8%AA%DB%8C%D8%A7%D9%86%D9%88+%D8%B1%D9%88%D9%86%D8%A
@@ -2673,8 +2673,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 20 نکته بی نظیر سوپ جو + طرز تهیه “سوپ جو” رستورانی در خانه | https://namnak.com/%D8%B3%D9%88%D9%BE-%D8%AC%D9%88.p25160
   0.90 مواد لازم و آموزش آسان طرز تهیه سوپ جو پوست کنده قرمز | https://nezareha.com/44/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%b3%d9%88%d9%be-%d8%ac%d9%88/
   0.94 طرز تهیه سوپ جو قرمز برای رمضان | https://orkidehrestaurant.com/blog/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%b3%d9%88%d9%be-%d8%ac%d9%88
-  1.00 طرز تهیه سوپ جو مجلسی با مرغ برای مهمانی | https://orkidehrestaurant.com/blog/%d8%b3%d9%88%d9%be-%d8%ac%d9%88-2/
   1.00 طرز تهیه سوپ جو با شیر [عالی و خوشمزه!] | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%B3%D9%88%D9%BE-%D8%AC%D9%88-%D8%A8%D8%A7-%
+  1.00 طرز تهیه سوپ جو مجلسی با مرغ برای مهمانی | https://orkidehrestaurant.com/blog/%d8%b3%d9%88%d9%be-%d8%ac%d9%88-2/
 طرز تهیه دلمه
   0.96 طرز تهیه دلمه ی فلفل دلمه ای | https://myalamto.ir/tarz-tahiye-dolme-felfel-dolmei.html
   0.98 طرز تهیه دلمه فلفل سبز | https://www.irannaz.com/news_detail_2633.html
@@ -2691,8 +2691,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.96 طرز تهیه شله زرد نذری خوش طعم | https://hasti-li.ir/2018/%d8%b4%d9%84%d9%87-%d8%b2%d8%b1%d8%af-%d9%86%d8%b0%d8%b1%db%8c.html
   0.97 مواد لازم و آموزش طرز تهیه شله زرد نذری به همراه تزیین مجلسی شله زرد | https://nezareha.com/314/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%b4%d9%84%d9%87-%d8%b2%d8%b1%d8%af/
   0.87 طرز تهیه شله زرد نذری برای ۳۰ نفر | از مواد لازم تا تزیین | https://takhfifan.com/blog/shole-zard-nazri/
-  0.98 طرز تهیه شله زرد ساده و خوشمزه + میزان کالری | https://kermany.com/diet-sholezard-recepie/
   1.00 طرز تهیه شله زرد [غذای اصیل ایرانی] | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%B4%D9%84%D9%87-%D8%B2%D8%B1%D8%AF/
+  0.98 طرز تهیه شله زرد ساده و خوشمزه + میزان کالری | https://kermany.com/diet-sholezard-recepie/
 طرز تهیه باقلوا
   0.99 طرز تهیه باقلوا ترکی | https://bahalmag.ir/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%A8%D8%A7%D9%82%D9%84%D9%88%D8%A7-%D8%AA%D8
   0.98 طرز تهیه باقلوا – خوش کده | https://khoshkadeh.ir/tag/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%a8%d8%a7%d9%82%d9%84%d9%88%d8%a7/
@@ -2788,7 +2788,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 دانلود سیستم عامل ویندوز 11 | دانلود فارسی | https://download.ir/topics/software/operating-system/windows-11/
   0.73 آموزش تغییر رنگ تم ویندوز 11 | تک تیپ | https://techtip.ir/%d9%86%d8%ad%d9%88%d9%87-%d8%aa%d8%ba%db%8c%db%8c%d8%b1-%d8%b1%d9%86%da%af-%d8%aa%d9%85-%d8
   0.85 Cumulative Update Windows 11 دانلود آپدیت آفلاین ویندوز 11 | https://soft98.ir/os/update-windows/15562-%D8%A2%D9%BE%D8%AF%DB%8C%D8%AA-%D8%A2%D9%81%D9%84%D8%A7%DB%8C%D9%86-
-  0.77 متاتریدر 5 روی ویندوز 11؛ نصب و تأیید فایل | https://midassarmaye.com/%d9%85%d8%aa%d8%a7%d8%aa%d8%b1%db%8c%d8%af%d8%b1-5-%d8%b1%d9%88%db%8c-%d9%88%db%8c%d9
+  0.99 دانلود ویندوز 11 Windows 11 Pro/Enterprise 26H2 26300.10251 | https://soft98.ir/os/windows-11/886-%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF-%D9%88%DB%8C%D9%86%D8%AF%D9%88%D8%B2-
 لینوکس چیست
   0.93 سرور مجازی لینوکس چیست؟ ۱۰ کاربرد مهم VPS لینوکس - پارس پک | https://parspack.com/blog/hosting/learn-server/what-is-linux-vps
   0.95 سرور لینوکس چیست؟ معرفی ویژگی ها، کاربرد و انواع سرور لینوکس - بلاگ پا | https://parspack.com/blog/hosting/learn-server/linux-server
