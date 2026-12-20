@@ -49,7 +49,7 @@ case "${1:-}" in
   run)
     id=${2:-}; action=${3:-}; target=${4:-}
     valid_id "$id" || die "invalid operation id"
-    case "$action" in snapshot|rollback) ;; *) die "unsupported operation" ;; esac
+    case "$action" in snapshot|rollback|verify) ;; *) die "unsupported operation" ;; esac
     valid_name "$target" || die "invalid snapshot name"
     install -d -o root -g root -m 700 "$STATE_DIR"
     # Give the API response time to reach the browser before paida.service stops.
