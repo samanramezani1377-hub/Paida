@@ -21,7 +21,7 @@ fd, tmp = tempfile.mkstemp(prefix=".operation-", dir=os.path.dirname(path))
 try:
     with os.fdopen(fd, "w") as f:
         json.dump(data, f, ensure_ascii=False)
-        f.write("\\n")
+        f.write("\n")
     os.chmod(tmp, 0o600)
     os.replace(tmp, path)
 finally:
@@ -44,7 +44,7 @@ case "${1:-}" in
       write_state "$id" "$action" "$target" failed 1 "ساخت واحد systemd ناموفق بود" "$now" "$(date +%s)"
       die "could not start maintenance unit"
     fi
-    printf '{"id":"%s","state":"queued"}\\n' "$id"
+    printf '{"id":"%s","state":"queued"}\n' "$id"
     ;;
   run)
     id=${2:-}; action=${3:-}; target=${4:-}
@@ -82,6 +82,6 @@ PY
     exec "$DATA_TOOL" verify "$name"
     ;;
   *)
-    die "usage: paida-data-panel start <snapshot|rollback> <id> <name> | status <id> | list | verify <name>"
+    die "usage: paida-data-panel start <id> <snapshot|rollback> <name> | status <id> | list | verify <name>"
     ;;
 esac
