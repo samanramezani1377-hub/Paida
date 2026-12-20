@@ -1731,53 +1731,132 @@ async fn stop_job(
     h: HeaderMap,
     AxumPath(id): AxumPath<i64>,
 ) -> Response {
-    if !csrf_ok(&h) { return StatusCode::FORBIDDEN.into_response(); }
-    let u = match auth(&s, &h) { Ok(u) => u, Err(e) => return e.into_response() };
-    if operator(&u).is_err() { return StatusCode::FORBIDDEN.into_response(); }
-    let c = match s.connect() { Ok(c) => c, Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response() };
-    let job: Option<(String, String)> = c.query_row(
-        "SELECT kind,status FROM admin_jobs WHERE id=?1", [id], |r| Ok((r.get(0)?, r.get(1)?))
-    ).optional().unwrap_or(None);
-    let Some((kind, status)) = job else { return StatusCode::NOT_FOUND.into_response(); };
+    if !csrf_ok(&h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let c = match s.connect() {
+        Ok(c) => c,
+        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
+    let job: Option<(String, String)> = c
+        .query_row(
+            "SELECT kind,status FROM admin_jobs WHERE id=?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .unwrap_or(None);
+    let Some((kind, status)) = job else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
     if kind == "update" && status == "running" {
-        return (StatusCode::CONFLICT, Json(json!({"error":"نصب نسخه پس از شروع از این پنل قابل توقف امن نیست"}))).into_response();
+        return (
+            StatusCode::CONFLICT,
+            Json(json!({"error":"نصب نسخه پس از شروع از این پنل قابل توقف امن نیست"})),
+        )
+            .into_response();
     }
     if !matches!(status.as_str(), "queued" | "retry_wait" | "running") {
-        return (StatusCode::CONFLICT, Json(json!({"error":"این Job دیگر در وضعیت قابل توقف نیست","status":status}))).into_response();
+        return (
+            StatusCode::CONFLICT,
+            Json(json!({"error":"این Job دیگر در وضعیت قابل توقف نیست","status":status})),
+        )
+            .into_response();
     }
     if status == "running" && std::env::var_os("PAIDA_JOBS_WITHOUT_CGROUP").is_some() {
-        return (StatusCode::CONFLICT, Json(json!({"error":"توقف از پنل فقط برای Jobهای اجراشده در systemd unit پشتیبانی می‌شود"}))).into_response();
+        return (
+            StatusCode::CONFLICT,
+            Json(json!({"error":"توقف از پنل فقط برای Jobهای اجراشده در systemd unit پشتیبانی می‌شود"})),
+        )
+            .into_response();
     }
-    let next = if status == "running" { "stopping" } else { "cancelled" };
+    let next = if status == "running" {
+        "stopping"
+    } else {
+        "cancelled"
+    };
     let changed = match c.execute(
         "UPDATE admin_jobs SET status=?2,completed_at=CASE WHEN ?2='cancelled' THEN ?3 ELSE completed_at END,error_class=CASE WHEN ?2='cancelled' THEN 'cancelled' ELSE error_class END,error=CASE WHEN ?2='cancelled' THEN 'به درخواست مدیر از صف لغو شد' ELSE error END WHERE id=?1 AND status=?4",
         params![id, next, now(), status],
-    ) { Ok(n) => n, Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response() };
+    ) {
+        Ok(n) => n,
+        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
     if changed == 0 {
-        return (StatusCode::CONFLICT, Json(json!({"error":"وضعیت Job هم‌زمان تغییر کرده است؛ فهرست را تازه کنید"}))).into_response();
+        return (
+            StatusCode::CONFLICT,
+            Json(json!({"error":"وضعیت Job هم‌زمان تغییر کرده است؛ فهرست را تازه کنید"})),
+        )
+            .into_response();
     }
     if status == "running" {
-        let tool = std::env::var("PAIDA_JOB_TOOL").unwrap_or_else(|_| "/usr/local/sbin/paida-job".into());
-        let stop = tokio::task::spawn_blocking(move || Command::new("sudo").arg("-n").arg(tool).arg("stop").arg(id.to_string()).output()).await;
+        let tool =
+            std::env::var("PAIDA_JOB_TOOL").unwrap_or_else(|_| "/usr/local/sbin/paida-job".into());
+        let stop = tokio::task::spawn_blocking(move || {
+            Command::new("sudo")
+                .arg("-n")
+                .arg(tool)
+                .arg("stop")
+                .arg(id.to_string())
+                .output()
+        })
+        .await;
         let output = match stop {
             Ok(Ok(out)) => out,
             _ => {
-                let _ = c.execute("UPDATE admin_jobs SET status='running' WHERE id=?1 AND status='stopping'", [id]);
-                return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":"اجرای فرمان توقف Job ممکن نشد؛ وضعیت برای بررسی دوباره به در حال اجرا برگشت"}))).into_response();
+                let _ = c.execute(
+                    "UPDATE admin_jobs SET status='running' WHERE id=?1 AND status='stopping'",
+                    [id],
+                );
+                return (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    Json(json!({"error":"اجرای فرمان توقف Job ممکن نشد؛ وضعیت برای بررسی دوباره به در حال اجرا برگشت"})),
+                )
+                    .into_response();
             }
         };
         if !output.status.success() {
-            let _ = c.execute("UPDATE admin_jobs SET status='running' WHERE id=?1 AND status='stopping'", [id]);
+            let _ = c.execute(
+                "UPDATE admin_jobs SET status='running' WHERE id=?1 AND status='stopping'",
+                [id],
+            );
             let detail = redact(&String::from_utf8_lossy(&output.stderr));
-            let message = if detail.trim().is_empty() { "systemd نتوانست Job را متوقف کند".to_string() } else { detail.trim().to_string() };
-            return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":message}))).into_response();
+            let message = if detail.trim().is_empty() {
+                "systemd نتوانست Job را متوقف کند".to_string()
+            } else {
+                detail.trim().to_string()
+            };
+            return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":message})))
+                .into_response();
         }
         let _ = c.execute("INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,'warning','درخواست توقف از پنل به systemd ارسال شد')", params![id, now()]);
     } else {
         let _ = c.execute("INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,'warning','Job پیش از شروع، به درخواست مدیر از صف لغو شد')", params![id, now()]);
     }
-    let summary = if status == "running" { "درخواست توقف Job در حال اجرا" } else { "لغو Job منتظر در صف" };
-    let _ = audit(&c, Some(&u), &u.username, "job_stop", "success", "jobs", Some(&id.to_string()), summary, Some(&json!({"status":status})), Some(&json!({"status":next})));
+    let summary = if status == "running" {
+        "درخواست توقف Job در حال اجرا"
+    } else {
+        "لغو Job منتظر در صف"
+    };
+    let _ = audit(
+        &c,
+        Some(&u),
+        &u.username,
+        "job_stop",
+        "success",
+        "jobs",
+        Some(&id.to_string()),
+        summary,
+        Some(&json!({"status":status})),
+        Some(&json!({"status":next})),
+    );
     Json(json!({"ok":true,"jobId":id,"status":next})).into_response()
 }
 async fn enqueue(State(s): State<AdminState>, h: HeaderMap, Json(b): Json<JobRequest>) -> Response {
@@ -2274,8 +2353,9 @@ async fn ack_alert(
 }
 
 fn recover_jobs(c: &Connection) -> Result<()> {
-    let mut q =
-        c.prepare("SELECT id,kind FROM admin_jobs WHERE status IN('running','stopping') AND kind<>'update'")?;
+    let mut q = c.prepare(
+        "SELECT id,kind FROM admin_jobs WHERE status IN('running','stopping') AND kind<>'update'",
+    )?;
     let rows = q
         .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -2627,13 +2707,32 @@ fn error_class(s: &str) -> &'static str {
 }
 fn finish_job(s: &AdminState, j: &Claimed, ok: bool, output: &str, reason: &str) -> Result<()> {
     let c = s.connect()?;
-    let stopping: bool = c.query_row("SELECT status='stopping' FROM admin_jobs WHERE id=?1", [j.id], |r| r.get(0)).unwrap_or(false);
-    let class = if ok || stopping { None } else { Some(error_class(output)) };
-    let retry = !ok && !stopping
+    let stopping: bool = c
+        .query_row(
+            "SELECT status='stopping' FROM admin_jobs WHERE id=?1",
+            [j.id],
+            |r| r.get(0),
+        )
+        .unwrap_or(false);
+    let class = if ok || stopping {
+        None
+    } else {
+        Some(error_class(output))
+    };
+    let retry = !ok
+        && !stopping
         && j.attempts < j.max_attempts
         && matches!(j.kind.as_str(), "crawl" | "check")
         && class == Some("network");
-    let status = if stopping { "cancelled" } else if ok { "succeeded" } else if retry { "retry_wait" } else { "failed" };
+    let status = if stopping {
+        "cancelled"
+    } else if ok {
+        "succeeded"
+    } else if retry {
+        "retry_wait"
+    } else {
+        "failed"
+    };
     let start: Option<i64> = c
         .query_row(
             "SELECT started_at FROM admin_jobs WHERE id=?1",
@@ -2672,15 +2771,36 @@ fn finish_job(s: &AdminState, j: &Claimed, ok: bool, output: &str, reason: &str)
     };
     c.execute(
         "INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,?3,?4)",
-        params![j.id, now(), if ok { "info" } else if stopping { "warning" } else { "error" }, summary],
+        params![
+            j.id,
+            now(),
+            if ok {
+                "info"
+            } else if stopping {
+                "warning"
+            } else {
+                "error"
+            },
+            summary
+        ],
     )?;
     c.execute(
         "INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,?3,?4)",
         params![
             j.id,
             now(),
-            if ok { "info" } else if stopping { "warning" } else { "error" },
-            if stopping { "Job به درخواست مدیر متوقف شد".to_string() } else { output.chars().take(6000).collect::<String>() }
+            if ok {
+                "info"
+            } else if stopping {
+                "warning"
+            } else {
+                "error"
+            },
+            if stopping {
+                "Job به درخواست مدیر متوقف شد".to_string()
+            } else {
+                output.chars().take(6000).collect::<String>()
+            }
         ],
     )?;
     c.execute("INSERT INTO admin_alerts(source_key,severity,component,title,message,status,raised_at,resolved_at) VALUES(?1,?2,'jobs',?3,?4,?5,?6,?7) ON CONFLICT(source_key) DO UPDATE SET message=excluded.message,status=excluded.status,raised_at=excluded.raised_at,resolved_at=excluded.resolved_at",
