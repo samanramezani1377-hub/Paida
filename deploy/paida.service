@@ -9,6 +9,10 @@ Group=paida
 EnvironmentFile=/etc/paida/paida.env
 ExecStart=/opt/paida/current/paida --data /var/lib/paida/data serve --addr ${PAIDA_ADDR}
 Restart=on-failure
+# Keep interactive Search/API work ahead of maintenance workloads.
+CPUWeight=1000
+IOWeight=1000
+OOMScoreAdjust=-250
 RestartSec=3
 TimeoutStopSec=30
 LimitNOFILE=65536

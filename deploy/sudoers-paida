@@ -1,4 +1,4 @@
 # /etc/sudoers.d/paida  (mode 440)
 # The panel may only list releases, start a version update and run or stop its own
 # jobs. Both tools validate every argument themselves; --force is not reachable.
-paida ALL=(root) NOPASSWD: /usr/local/sbin/paida-update list, /usr/local/sbin/paida-update apply-from-panel *, /usr/local/sbin/paida-job run *, /usr/local/sbin/paida-job stop *
+paida ALL=(root) NOPASSWD: /usr/local/sbin/paida-update list, /usr/local/sbin/paida-update apply-from-panel *, /usr/local/sbin/paida-job run *, /usr/local/sbin/paida-job stop *, /usr/local/sbin/paida-data snapshot *, /usr/local/sbin/paida-data list, /usr/local/sbin/paida-data verify *, /usr/local/sbin/paida-data rollback *

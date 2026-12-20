@@ -16,7 +16,7 @@ id paida >/dev/null 2>&1 || useradd --system --home-dir /var/lib/paida --shell /
 
 install -d -o root  -g root  -m 755 /opt/paida /opt/paida/releases
 install -d -o root  -g paida -m 750 /etc/paida
-install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/data /var/log/paida
+install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/data /var/lib/paida/snapshots /var/log/paida
 install -d -o paida -g paida -m 700 /var/lib/paida/admin
 install -d -o root  -g root  -m 755 /var/lib/paida/update
 
@@ -25,12 +25,13 @@ ref=main
 [[ "$WANT" != latest ]] && ref=$WANT
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for f in paida-update paida-job paida.service sudoers-paida paida.env.example; do
+for f in paida-update paida-job paida-data paida.service sudoers-paida paida.env.example; do
   curl -fsSL "$raw/$f" -o "$tmp/$f"
 done
 
 install -m 755 -o root -g root "$tmp/paida-update" /usr/local/sbin/paida-update
 install -m 755 -o root -g root "$tmp/paida-job" /usr/local/sbin/paida-job
+install -m 755 -o root -g root "$tmp/paida-data" /usr/local/sbin/paida-data
 install -m 644 -o root -g root "$tmp/paida.service" /etc/systemd/system/paida.service
 visudo -cf "$tmp/sudoers-paida" >/dev/null
 install -m 440 -o root -g root "$tmp/sudoers-paida" /etc/sudoers.d/paida
