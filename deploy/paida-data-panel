@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Narrow root helper for panel-managed, detached data maintenance operations.
+set -euo pipefail
+ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
+[[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
+DATA_TOOL=${PAIDA_DATA_TOOL:-/usr/local/sbin/paida-data}
+STATE_DIR=${PAIDA_DATA_OPERATION_DIR:-/var/lib/paida/data-operations}
+die(){ echo "error: $*" >&2; exit 1; }
+[[ $EUID -eq 0 ]] || die "run as root (sudo)"
+valid_id(){ [[ "$1" =~ ^[a-f0-9]{16}$ ]]; }
+valid_name(){ [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ && "$1" != "." && "$1" != ".." ]]; }
+write_state(){
+  local id=$1 action=$2 target=$3 state=$4 rc=$5 message=$6 started=$7 finished=$8
+  python3 - "$STATE_DIR/$id.json" "$id" "$action" "$target" "$state" "$rc" "$message" "$started" "$finished" <<'PY'
+import json, os, sys, tempfile
+path, ident, action, target, state, rc, message, started, finished = sys.argv[1:]
+data = {"id": ident, "action": action, "target": target, "state": state,
+        "exitCode": int(rc), "message": message, "startedAt": int(started),
+        "finishedAt": int(finished) if finished else None}
+fd, tmp = tempfile.mkstemp(prefix=".operation-", dir=os.path.dirname(path))
+try:
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f, ensure_ascii=False)
+        f.write("\\n")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+finally:
+    if os.path.exists(tmp): os.unlink(tmp)
+PY
+}
+case "${1:-}" in
+  start)
+    id=${2:-}; action=${3:-}; target=${4:-}
+    valid_id "$id" || die "invalid operation id"
+    case "$action" in snapshot|rollback) ;; *) die "unsupported operation" ;; esac
+    valid_name "$target" || die "invalid snapshot name"
+    install -d -o root -g root -m 700 "$STATE_DIR"
+    [[ ! -e "$STATE_DIR/$id.json" ]] || die "operation id already exists"
+    now=$(date +%s)
+    write_state "$id" "$action" "$target" queued 0 "در صف systemd" "$now" ""
+    if ! systemd-run --quiet --collect --unit="paida-data-op-$id" \
+      --property=Type=oneshot --property=TimeoutStartSec=infinity \
+      -- /usr/local/sbin/paida-data-panel run "$id" "$action" "$target"; then
+      write_state "$id" "$action" "$target" failed 1 "ساخت واحد systemd ناموفق بود" "$now" "$(date +%s)"
+      die "could not start maintenance unit"
+    fi
+    printf '{"id":"%s","state":"queued"}\\n' "$id"
+    ;;
+  run)
+    id=${2:-}; action=${3:-}; target=${4:-}
+    valid_id "$id" || die "invalid operation id"
+    case "$action" in snapshot|rollback) ;; *) die "unsupported operation" ;; esac
+    valid_name "$target" || die "invalid snapshot name"
+    install -d -o root -g root -m 700 "$STATE_DIR"
+    started=$(date +%s)
+    write_state "$id" "$action" "$target" running 0 "عملیات در حال اجراست" "$started" ""
+    set +e
+    "$DATA_TOOL" "$action" "$target" >"$STATE_DIR/$id.log" 2>&1
+    rc=$?
+    set -e
+    finished=$(date +%s)
+    if (( rc == 0 )); then state=succeeded; message="عملیات با موفقیت پایان یافت"; else state=failed; message="عملیات با کد خروج $rc شکست خورد"; fi
+    write_state "$id" "$action" "$target" "$state" "$rc" "$message" "$started" "$finished"
+    exit "$rc"
+    ;;
+  status)
+    id=${2:-}; valid_id "$id" || die "invalid operation id"
+    python3 - "$STATE_DIR/$id.json" "$STATE_DIR/$id.log" <<'PY'
+import json, pathlib, sys
+p, log = map(pathlib.Path, sys.argv[1:])
+if not p.is_file(): raise SystemExit("operation not found")
+data = json.loads(p.read_text())
+data["log"] = log.read_text(errors="replace")[-20000:] if log.exists() else ""
+print(json.dumps(data, ensure_ascii=False))
+PY
+    ;;
+  list)
+    exec "$DATA_TOOL" list
+    ;;
+  verify)
+    name=${2:-}; valid_name "$name" || die "invalid snapshot name"
+    exec "$DATA_TOOL" verify "$name"
+    ;;
+  *)
+    die "usage: paida-data-panel start <snapshot|rollback> <id> <name> | status <id> | list | verify <name>"
+    ;;
+esac
