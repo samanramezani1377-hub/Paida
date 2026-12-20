@@ -92,29 +92,45 @@ jobs:
       - name: reindex if the normalizer changed
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^pub const NORMALIZER_VERSION: &str = "\\([^"]*\\)";$/\1/p' src/normalize.rs)
+          version=$(python3 -c 'import re; from pathlib import Path; m = re.search(r"^pub const NORMALIZER_VERSION: &str = \"([^\"]+)\";", Path("src/normalize.rs").read_text(), re.M); print(m.group(1) if m else "")')
           if [ -z "$version" ]; then
-            echo "::error::NORMALIZER_VERSION is missing from src/normalize.rs"
+            echo "::error::Could not read NORMALIZER_VERSION from src/normalize.rs"
             exit 1
           fi
           marker=data/normalizer.version
           stored=$(cat "$marker" 2>/dev/null || true)
-          # Migrate the old source-hash marker without forcing a one-time full
+          # Migrate the legacy source-hash marker without forcing a full
           # rebuild when it proves the current normalizer was already indexed.
           if [ -z "$stored" ] && [ -f data/normalizer.sha ]; then
             legacy=$(cat data/normalizer.sha)
-            # Version 1 was introduced without changing normalization behavior.
-            # Remove only its two declaration lines to compare against the
-            # exact source that the legacy hash recorded.
-            legacy_source_hash=$(sed '/^\\/\\/\\/ Increment only when indexed text produced by normalization changes semantically\\.$/d; /^pub const NORMALIZER_VERSION: &str = "1";$/{N;d;}' src/normalize.rs | sha256sum | cut -d' ' -f1)
+            legacy_source_hash=$(python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          lines = Path("src/normalize.rs").read_text().splitlines(keepends=True)
+          kept = []
+          skip_next = False
+          for line in lines:
+              if skip_next:
+                  skip_next = False
+                  continue
+              if line.rstrip("\\n") == "/// Increment only when indexed text produced by normalization changes semantically.":
+                  continue
+              if line.startswith('pub const NORMALIZER_VERSION: &str = "'):
+                  skip_next = True
+                  continue
+              kept.append(line)
+          print(hashlib.sha256("".join(kept).encode()).hexdigest())
+          PY
+          )
             if [ "$legacy" = "$legacy_source_hash" ]; then
               stored="$version"
-              printf '%s\n' "$version" > "$marker"
+              printf '%s\\n' "$version" > "$marker"
             fi
           fi
           if [ "$stored" != "$version" ]; then
             ./target/release/paida reindex
-            printf '%s\n' "$version" > "$marker"
+            printf '%s\\n' "$version" > "$marker"
           fi
       # Preserve the SQLite reindex checkpoint even when the rebuild fails.
       - name: nothing lost
