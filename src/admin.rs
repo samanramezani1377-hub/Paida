@@ -3050,8 +3050,7 @@ async fn data_operation_status(
     if !valid_data_operation_id(&id) {
         return StatusCode::BAD_REQUEST.into_response();
     }
-    let result =
-        tokio::task::spawn_blocking(move || run_data_panel(&["status", &id])).await;
+    let result = tokio::task::spawn_blocking(move || run_data_panel(&["status", &id])).await;
     match result {
         Ok(Ok((true, output))) => match serde_json::from_str::<Value>(&output) {
             Ok(value) => Json(value).into_response(),
