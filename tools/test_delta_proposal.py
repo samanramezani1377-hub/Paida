@@ -388,8 +388,17 @@ def main():
                 update_payload = target.execute(
                     "SELECT old_row_json,new_row_json FROM delta_change_log WHERE table_name='urls' AND operation='update' ORDER BY id DESC LIMIT 1"
                 ).fetchone()
+                if not update_payload or update_payload[0] is None or update_payload[1] is None:
+                    raise RuntimeError("CDC trigger did not preserve both OLD and NEW update row images")
                 old_image, new_image = (json.loads(value) for value in update_payload)
-                if "delta-probe-update" in old_image.get("title", "") or "delta-probe-update" not in new_image.get("title", ""):
+                if not isinstance(old_image, dict) or not isinstance(new_image, dict):
+                    raise RuntimeError("CDC update row images must both be JSON objects")
+                # Real Paida rows may legitimately have NULL titles. Treat NULL as
+                # an empty title for marker checks while preserving NULL in the
+                # captured OLD image itself.
+                old_title = old_image.get("title") or ""
+                new_title = new_image.get("title") or ""
+                if "delta-probe-update" in old_title or "delta-probe-update" not in new_title:
                     raise RuntimeError("CDC trigger did not preserve both OLD and NEW update row images")
                 delete_payload = target.execute(
                     "SELECT old_row_json,new_row_json FROM delta_change_log WHERE table_name='urls' AND operation='delete' ORDER BY id DESC LIMIT 1"
