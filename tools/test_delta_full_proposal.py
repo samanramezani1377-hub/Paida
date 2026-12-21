@@ -45,7 +45,10 @@ def choose_page(db, *, seed_only=False, exclude=None):
                  WHERE u.text_z IS NOT NULL AND u.title IS NOT NULL AND length(trim(u.title))>0"""
         if seed_only:
             sql += " AND EXISTS (SELECT 1 FROM hosts h WHERE h.host=u.host AND h.seed=1) AND u.host LIKE '%.ir'"
-        if exclude: row = c.execute(sql + " AND u.url<>? ORDER BY u.url LIMIT 1", (exclude,)).fetchone()
+        if exclude:
+            excluded = list(exclude) if isinstance(exclude, (list, tuple, set)) else [exclude]
+            sql += " AND u.url NOT IN (" + ",".join("?" for _ in excluded) + ")"
+            row = c.execute(sql + " ORDER BY u.url LIMIT 1", tuple(excluded)).fetchone()
         else: row = c.execute(sql + " ORDER BY u.url LIMIT 1").fetchone()
         if not row: raise RuntimeError("no eligible real stored page found for isolated probe")
         return row[0], row[1]
@@ -55,6 +58,10 @@ def update_index(binary, data):
     return run([str(binary), "--data", str(data), "crawl", "--max-pages", "0", "--max-depth", "0",
                 "--concurrency", "1", "--requests", "1", "--max-minutes", "1",
                 "--delay-ms", "0", "--max-disk-gb", "90"], timeout=1800)
+
+def index_doc_count(probe, data):
+    p = run([str(probe), str(Path(data) / "index3")], timeout=120)
+    return int(p.stdout.strip())
 
 def search(binary, data, query):
     p = run([str(binary), "--data", str(data), "search", query], timeout=300)
@@ -75,7 +82,9 @@ def main():
     source = a.data.resolve(); source_db = find_db(source)
     binary = (a.repo_root / "target/release/paida").resolve()
     server = (a.repo_root / "target/release/examples/delta_hot_reload_server").resolve()
-    if not binary.exists() or not server.exists(): raise RuntimeError("release binary or isolated API test server is missing")
+    index_probe = (a.repo_root / "target/release/examples/delta_index_probe").resolve()
+    if not binary.exists() or not server.exists() or not index_probe.exists():
+        raise RuntimeError("release binary or isolated Delta probe examples are missing")
     basic = json.loads(a.basic_report.read_text(encoding="utf-8"))
     report = {"source_artifact_read_only": True, "production_data_modified": False,
               "basic_sql_delta_result": basic.get("result"), "stages": {}}
@@ -103,23 +112,43 @@ def main():
             url, original_title = choose_page(db_a); marker = "deltaindexprobe"
             c.execute("UPDATE urls SET title=?, dirty=1 WHERE url=?", (original_title + " " + marker, url)); c.commit()
         finally: c.close()
+        docs_before_update = index_doc_count(index_probe, clone)
         update_index(binary, clone)
+        docs_after_update = index_doc_count(index_probe, clone)
         hits = search(binary, clone, marker)
         if not any(h.get("url") == url for h in hits): raise RuntimeError("Tantivy did not expose real-page title update after dirty-row indexing")
+        if docs_after_update != docs_before_update:
+            raise RuntimeError(f"update should replace one Tantivy document, counts {docs_before_update}->{docs_after_update}")
         c = sqlite3.connect(db_a)
         try:
             c.execute("""UPDATE urls SET title=NULL, description=NULL, text_z=NULL, hash=NULL, dirty=1 WHERE url=?""", (url,)); c.commit()
         finally: c.close()
         update_index(binary, clone)
+        docs_after_soft_delete = index_doc_count(index_probe, clone)
         after_remove = search(binary, clone, marker)
         if any(h.get("url") == url for h in after_remove): raise RuntimeError("soft-delete tombstone remained visible after Tantivy update")
+        if docs_after_soft_delete != docs_after_update - 1:
+            raise RuntimeError(f"soft-delete should remove exactly one Tantivy document, counts {docs_after_update}->{docs_after_soft_delete}")
+
+        hard_url, hard_title = choose_page(db_a, exclude=url)
+        c = sqlite3.connect(db_a)
+        try: c.execute("DELETE FROM urls WHERE url=?", (hard_url,)); c.commit()
+        finally: c.close()
+        docs_before_hard_delete_update = index_doc_count(index_probe, clone)
+        update_index(binary, clone)
+        docs_after_hard_delete_update = index_doc_count(index_probe, clone)
+        if docs_after_hard_delete_update != docs_before_hard_delete_update:
+            raise RuntimeError("unexpected Tantivy doc-count change after hard SQL delete without tombstone")
         report["stages"]["3_tantivy_sync"] = {
             "status": "PASS_WITH_LIMIT", "real_page_update_visible": True,
-            "crawler_style_soft_delete_removed_from_search": True,
-            "hard_sql_delete": "Not a supported deletion contract: a physically deleted urls row leaves no dirty tombstone for SearchIndex::update; production Delta must preserve soft-delete rows or emit explicit Tantivy delete terms.",
-            "detail": "Verified against a copied real index and a real stored page. No full-corpus rebuild was forced."}
+            "document_count_before_update": docs_before_update, "document_count_after_update": docs_after_update,
+            "document_count_after_soft_delete": docs_after_soft_delete,
+            "crawler_style_soft_delete_removed_from_search_and_index": True,
+            "hard_deleted_url": hard_url, "document_count_after_hard_delete": docs_after_hard_delete_update,
+            "hard_sql_delete": "CONFIRMED GAP: physically deleting the SQLite row leaves its Tantivy document behind because no dirty tombstone remains. Search filters it via ranking_info, but the orphan remains in the index.",
+            "detail": "Verified on a copied real index with actual stored pages. No full-corpus rebuild was forced."}
 
-        hot_url, hot_title = choose_page(db_a, exclude=url)
+        hot_url, hot_title = choose_page(db_a, exclude=(url, hard_url))
         old_marker, new_marker = "deltaoldgenerationprobe", "deltanewgenerationprobe"
         c = sqlite3.connect(db_a)
         try:
