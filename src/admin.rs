@@ -1833,7 +1833,10 @@ async fn stop_job(
             } else {
                 detail.trim().to_string()
             };
-            return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":message})))
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({"error":message})),
+            )
                 .into_response();
         }
         let _ = c.execute("INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,'warning','درخواست توقف از پنل به systemd ارسال شد')", params![id, now()]);
