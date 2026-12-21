@@ -1,12 +1,12 @@
 ## Summary
 
 ```
-relevant in top 5 466/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.974
-time-sensitive queries 137; first result: current-year evidence 84, older-year evidence 12, undated 41, no result 0
+relevant in top 5 466/471, first result relevant 451/471, share of top 5 relevant 0.89, MRR 0.971
+time-sensitive queries 137; first result: current-year evidence 80, older-year evidence 13, undated 44, no result 0
 spam domains in top 5: 0
 economy: relevant in top 5 46/46, first result relevant 45/46, share of top 5 relevant 0.92, MRR 0.986
-shopping: relevant in top 5 44/44, first result relevant 41/44, share of top 5 relevant 0.83, MRR 0.966
-cars: relevant in top 5 33/33, first result relevant 29/33, share of top 5 relevant 0.80, MRR 0.922
+shopping: relevant in top 5 44/44, first result relevant 40/44, share of top 5 relevant 0.82, MRR 0.949
+cars: relevant in top 5 33/33, first result relevant 28/33, share of top 5 relevant 0.79, MRR 0.909
 jobs: relevant in top 5 32/32, first result relevant 32/32, share of top 5 relevant 0.89, MRR 1.000
 programming and courses: relevant in top 5 40/42, first result relevant 40/42, share of top 5 relevant 0.85, MRR 0.952
 health: relevant in top 5 43/43, first result relevant 43/43, share of top 5 relevant 0.98, MRR 1.000
@@ -14,20 +14,20 @@ books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 rele
 video: relevant in top 5 19/20, first result relevant 19/20, share of top 5 relevant 0.77, MRR 0.950
 travel: relevant in top 5 35/35, first result relevant 35/35, share of top 5 relevant 0.94, MRR 1.000
 sport: relevant in top 5 28/29, first result relevant 28/29, share of top 5 relevant 0.92, MRR 0.966
-education: relevant in top 5 24/25, first result relevant 23/25, share of top 5 relevant 0.85, MRR 0.940
+education: relevant in top 5 24/25, first result relevant 23/25, share of top 5 relevant 0.86, MRR 0.940
 daily life: relevant in top 5 36/36, first result relevant 35/36, share of top 5 relevant 0.94, MRR 0.986
 technology: relevant in top 5 28/28, first result relevant 26/28, share of top 5 relevant 0.91, MRR 0.964
 news: relevant in top 5 29/29, first result relevant 29/29, share of top 5 relevant 0.96, MRR 1.000
 services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relevant 1.00, MRR 1.000
-freshness economy: current 32, old 1, undated 7, no_result 0
-freshness shopping: current 19, old 0, undated 5, no_result 0
-freshness cars: current 11, old 3, undated 4, no_result 0
+freshness economy: current 30, old 1, undated 9, no_result 0
+freshness shopping: current 18, old 0, undated 6, no_result 0
+freshness cars: current 8, old 4, undated 6, no_result 0
 freshness video: current 3, old 0, undated 1, no_result 0
 freshness sport: current 2, old 0, undated 7, no_result 0
 freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 1, old 2, undated 3, no_result 0
-freshness news: current 8, old 2, undated 8, no_result 0
-same queries now: relevant in top 5 466/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.974
+freshness news: current 10, old 2, undated 6, no_result 0
+same queries now: relevant in top 5 466/471, first result relevant 451/471, share of top 5 relevant 0.89, MRR 0.971
 before: relevant in top 5 466/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.974
 lost: none
 gained: none
@@ -36,10 +36,11 @@ gained: none
 ## Freshness audit (explicit or inferred Jalali date evidence)
 
 ```
-time-sensitive queries 137; first result: current-year evidence 84, older-year evidence 12, undated 41, no result 0
+time-sensitive queries 137; first result: current-year evidence 80, older-year evidence 13, undated 44, no result 0
 top five contain at least one current-year date: 128/137
 undated: شاخص بورس امروز | year=- source=- | صعود سنگین شاخص بورس امروز دوشنبه
 old: نرخ تورم ایران | year=1399 source=excerpt | نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه
+undated: قیمت پژو ۲۰۶ | year=- source=- | قیمت پژو 206 تیپ 5 99 - همراه مکانیک
 undated: قیمت خودرو صفر | year=- source=- | خرید و فروش و قیمت خودرو صفر و کارکرده در ایران | شیپور
 old: قیمت گذاری خودرو کارکرده | year=1404 source=excerpt | نحوه قیمت گذاری خودرو کارکرده و دست دوم + معرفی عوامل مؤثر - اتو ابزار
 undated: نتایج لیگ برتر | year=- source=- | نتایج لیگ برتر - جدیدترین و آخرین اخبار نتایج لیگ برتر | شهر خبر
@@ -49,15 +50,15 @@ old: ثبت نام کنکور | year=1404 source=title | نحوه ثبت نام 
 undated: انتخاب رشته دانشگاه | year=- source=- | انتخاب رشته دانشگاه - سامانه دانشگاهیان
 old: آزمون استخدامی آموزش و پرورش | year=1404 source=title | دفترچه آزمون استخدامی آموزش و پرورش ۱۴۰۴
 old: منابع کنکور تجربی | year=1398 source=excerpt | منابع کنکور تجربی چیست؟ - آموزشگاه موفقیت 🔵
-undated: اخبار هوش مصنوعی | year=- source=- | آخرین اخبار - هوش مصنوعی کلود
+undated: اخبار هوش مصنوعی | year=- source=- | آخرین اخبار - هوش مصنوعی
 undated: اخبار فیلترینگ اینترنت | year=- source=- | اخبار اینترنت و شبکه | ارتباطات، فیلترینگ و زیرساخت - تجارت نیوز
 undated: اخبار استارتاپ ایرانی | year=- source=- | اخبار و مطالب مرتبط با استارتاپ‌های ایرانی | آرمان کسب و کار
 undated: اخبار امروز ایران | year=- source=- | اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی
 undated: اخبار زلزله | year=- source=- | زلزله کرمان - جدیدترین و آخرین اخبار زلزله کرمان | شهر خبر
-undated: اخبار مجلس | year=- source=- | آخرین اخبار - مجلس
 old: یارانه این ماه | year=1403 source=excerpt | خبر فوری اول صبح در مورد یارانه این ماه |طرح جدید وزارت رفاه برای بازتعریف پرداخت یارانه‌ها | اطلاعی
 undated: قیمت لیر ترکیه | year=- source=- | 🇹🇷 قیمت لیر ترکیه امروز به تومان | نرخ لحظه‌ای لیر
 undated: قیمت مسکن تهران | year=- source=- | قیمت مسکن تهران
+old: قیمت تیبا | year=1401 source=title | قیمت تیبا SX 1401 - همراه مکانیک
 undated: قیمت موتورسیکلت | year=- source=- | آخرین اخبار موتورسیکلت, قیمت موتورسیکلت, مشخصات انواع موتورسیکلت
 undated: برنامه تلویزیونی امشب | year=- source=- | آخرین اخبار - برنامه تلویزیونی
 undated: اخبار پرسپولیس | year=- source=- | اخبار پرسپولیس
@@ -73,12 +74,16 @@ undated: اخبار فرهنگیان | year=- source=- | ورود به سایت 
 undated: قیمت پوند انگلیس | year=- source=- | قیمت پوند انگلیس امروز - نرخ لحظه‌ ای بازار آزاد + نمودار
 undated: قیمت یوان چین | year=- source=- | 🇨🇳 قیمت یوان چین به تومان امروز | نرخ لحظه‌ای یوان
 undated: قیمت اتریوم | year=- source=- | قیمت اتریوم امروز - قیمت لحظه ای اتریوم
+undated: قیمت دوج کوین | year=- source=- | قیمت دوج کوین DOGE | نوبیتکس
+undated: قیمت میلگرد | year=- source=- | بررسی قیمت میلگرد زاگرس و قیمت میلگرد ابرکوه و قیمت میلگرد اصفهان
 undated: ثبت نام سهام | year=- source=- | مهلت ثبت نام سهام عدالت
-undated: قیمت کیبورد گیمینگ | year=- source=- | قیمت کیبورد گیمینگ اونیکوما G67 | مکانیکال با سوئیچ مغناطیسی
+undated: قیمت تبلت | year=- source=- | قیمت تبلت سرفیس و سامسونگ امروز + جدول | اقتصاد24
+undated: قیمت کیبورد گیمینگ | year=- source=- | قیمت کیبورد گیمینگ لاجیتک G715
 undated: قیمت اسپیکر بلوتوثی | year=- source=- | قیمت اسپیکر بلوتوثی و خانگی | خرید مدل‌هایی کوچک و بزرگ
 undated: قیمت مودم | year=- source=- | خرید و قیمت مودم روتر +ADSL2 نتربیت مدل NSL-122
 undated: قیمت سرخ کن بدون روغن | year=- source=- | قیمت سرخ کن بدون روغن الکترولوکس مدل E5AF1-710S مشخصات
 undated: قیمت تخت خواب | year=- source=- | قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی
+undated: قیمت ساینا | year=- source=- | قیمت ساینا - جدیدترین و آخرین اخبار قیمت ساینا | شهر خبر
 undated: قیمت هایما | year=- source=- | قیمت هایما کارکرده و صفر، قیمت محصولات هایما - همراه مکانیک
 old: قیمت جک S5 | year=1400 source=title | قیمت جک S5 اتوماتیک 1400 - همراه مکانیک
 old: قیمت ام وی ام ایکس ۲۲ | year=1404 source=excerpt | MVM مدیران خودرو ام وی ام - زومیت
@@ -89,7 +94,6 @@ undated: منابع آزمون دکتری | year=- source=- | منابع آزم�
 undated: نتایج ارشد | year=- source=- | تغییر زمان اعلام نتایج دانشگاه شاهد آزمون ارشد علوم پزشکی
 old: پردازنده جدید | year=1393 source=excerpt | پردازنده های جدید اینتل آمدند (مشخصات کامل+ قیمت) - سخت افزار مگ
 undated: اخبار حوادث | year=- source=- | اخبار حوادث
-undated: اخبار دانشگاه | year=- source=- | آخرین اخبار - دانشگاه
 undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی و دامداری | اقتصاد آفرین
 ```
 
@@ -154,7 +158,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 قیمت یورو امروز - نرخ لحظه‌ ای بازار آزاد + نمودار | https://arzdigital.com/currencies/euro/
   0.99 قیمت یورو امروز یکشنبه ۲۲ آذر ۱۴۰۵؛ نرخ یورو آزاد - زومان | https://www.zoomon.ir/markets/currency/eur/
   0.89 قیمت یورو (EUR) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/eur
-  0.23 کرون دانمارک امروز ۱۴۰۵ | قیمت به تومان و نرخ ثابت با یورو | https://smartfxac.com/price/dkk/
+  0.96 قیمت دلار و یورو امروز دوشنبه ۲۳ آذر ۱۴۰۵ جدول|ایلنا | https://khabarpu.com/b.htm?u=%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D9%88-%DB%8C%D9%88%D8%B1%D9%88
 قیمت بیت کوین
   0.99 تحلیل اختصاصی قیمت بیت کوین ۳۰ آذر (۲۰ دسامبر) - ارزی | https://arzee.ir/%D8%AA%D8%AD%D9%84%DB%8C%D9%84-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C-%D9%82%DB%8C%D9%85%
   0.97 قیمت بیت کوین،تتر و اتریوم امروز جمعه ۲۰ آذر ۱۴۰۵ / قیمت بیت کوین چند؟ | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148539-%D9%82%DB
@@ -175,10 +179,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.65 نرخ تورم ایران به روایت اکونومیست | خبر خودرو | https://khabarkhodro.com/fa/news/39153/%D9%86%D8%B1%D8%AE-%D8%AA%D9%88%D8%B1%D9%85-%D8%A7%DB%8C%D8%B1%D8%A7%D9
 قیمت درهم امارات
   0.99 قیمت درهم امارات امروز شنبه ۲۱ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%af%d8%b1%d9%87%d9%85-%d8%a7%d9%85%d8%a7%d8%b1%d8%a7%d8%aa
-  0.79 قیمت درهم امارات امروز یکشنبه ۱۵ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.40 قیمت درهم امارات امروز شنبه 21 آذر 1405 + جدول | https://shayanews.com/fa/news/504249/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D8%B1%D9%87%D9%85-%D8%A7%D9%85%D8%A7%D8%B
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://aftabnews.ir/fa/news/1083332/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D8%B1%D9%87%D9%85-%D8%A7%D9%85%D8%A7%D8%B
+  1.00 قیمت درهم امارات امروز - نرخ لحظه‌ ای بازار آزاد + نمودار | https://arzdigital.com/currencies/united-arab-emirates-dirham/
 قیمت گوشی سامسونگ
   0.96 قیمت گوشی سامسونگ امروز 22 اذر - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
   0.99 قیمت گوشی سامسونگ - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
@@ -199,10 +203,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.48 قیمت لپ تاپ، خرید لپ تاپ | فالنیک | https://falnic.com/shop/laptops
 قیمت یخچال فریزر
   0.99 قیمت یخچال فریزر امروز ۲۲ آذر ۱۴۰۵؛ یخچال‌های ایرانی در آستانه ۲۰۰ میل | https://vananews.com/fa/news/672364/%D9%82%DB%8C%D9%85%D8%AA-%DB%8C%D8%AE%DA%86%D8%A7%D9%84-%D9%81%D8%B1%DB%8C
-  0.93 قیمت یخچال فریزر بوش (بالا و پایین) (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/refrigeratorfreezer/fridge-and-freezer/
-  0.88 قیمت یخچال فریزر دوقلو بوش (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/refrigeratorfreezer/pigeon-pair-fridge-and-freezer/
   0.88 خرید و قیمت یخچال فریزر دوقلو دیپوینت MAX-SS | https://www.technolife.com/product-33131/%DB%8C%D8%AE%DA%86%D8%A7%D9%84-%D9%81%D8%B1%DB%8C%D8%B2%D8%B1-%D8%AF%
   0.96 ✔️ قیمت یخچال‌ فریزر بالا و پایین ال جی امروز (23 آذر 1405) | https://khanelg.com/product-category/refrigerator/top-and-bottom-freezer-refrigerator/
+  0.61 قیمت یخچال فریزر توکار مدل KIS87AFEON بوش، 25 آذر 1405 | خانه بوش | https://khanebosch.com/product/%DB%8C%D8%AE%DA%86%D8%A7%D9%84-%D9%81%D8%B1%DB%8C%D8%B2%D8%B1-%D8%AF%D9%88%D9%8
+  0.62 قیمت یخچال فریزر در بازار+ جدول ۲۲ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414837/%D9%82%DB%8C%D9%85%D8%AA-%DB%8C%D8%AE%DA%86%D8%A7%D9%84-%D9%81%D
 خرید هدفون بی سیم
   0.99 قیمت و خرید هدفون بی سیم P47 Wireless Headphone | https://emalls.ir/%D9%85%D8%B4%D8%AE%D8%B5%D8%A7%D8%AA_%D9%87%D8%AF%D9%81%D9%88%D9%86-%D8%A8%DB%8C-%D8%B3%DB%8
   0.98 خرید هدفون بی سیم WH-CH720N | https://lipak.com/categories/hands-free/lp-sony-headphone-wirelesswh-ch720n/
@@ -214,7 +218,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.87 خرید و قیمت ماشین لباسشویی بوش ( 22 آذر 1405 ) | خانه بوش | https://khanebosch.com/product-category/all-products/washingmachine/
   0.84 ✔️ قیمت ماشین لباسشویی 8 کیلویی ال جی امروز (23 آذر 1405) | https://khanelg.com/product-category/washing-machine/8-kg-washing-machine/
   0.97 خرید و قیمت ماشین لباسشویی ایرانی خارجی برندهای معتبر (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D8%A7%D8%B4%DB%8C%D9%86-%D9%84%D8%A
-  0.89 قیمت ماشین لباسشویی 9 کیلویی بوش (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/washingmachine/9-kg-washing-machine/
+  0.97 خرید ماشین لباسشویی🫧 قیمت روز لباسشویی‌های جدید 23 آذر | https://www.technolife.com/category/home-app/electric/cleaning/washing-machine
 خرید ساعت هوشمند
   0.87 راهنمای خرید ساعت هوشمند ارزان | پلازا | https://www.plaza.ir/315993/cheap-smartwatch-buying-guide
   0.92 ساعت هوشمند ناتینگ - قیمت و خرید ساعت هوشمند nothing | https://www.technolife.com/category/wearable-gadget/smartwatch/brand-nothing
@@ -240,9 +244,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.00 قیمت طلا دست‌دوم امروز شنبه ۱۴ آذر ۱۴۰۵ | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1420802-%D9%82%DB%8C
   0.00 قیمت طلا دست‌دوم امروز چهارشنبه ۱۸ آذر ۱۴۰۵ | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1421905-%D9%82%DB%8C
 قیمت پژو ۲۰۶
-  0.99 قیمت پژو ۲۰۶ کارکرده در آذر ۱۴۰۵؛ تیپ ۵ به یک میلیارد و ۴۵۰ میلیون توم | https://vananews.com/fa/news/671961/%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D9%88-206-%DA%A9%D8%A7%D8%B1%DA%A9%D
   0.53 قیمت پژو 206 تیپ 5 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeot206/1399/165/
   0.75 قیمت پژو 206 صندوقدار V8 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeot206sedan/1400/170/
+  0.99 قیمت پژو ۲۰۶ کارکرده در آذر ۱۴۰۵؛ تیپ ۵ به یک میلیارد و ۴۵۰ میلیون توم | https://vananews.com/fa/news/671961/%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D9%88-206-%DA%A9%D8%A7%D8%B1%DA%A9%D
   0.03 پژو 206 - جدیدترین و آخرین اخبار پژو 206 | شهر خبر | https://www.shahrekhabar.com/tag/%D9%BE%DA%98%D9%88-206
   0.20 مقایسه قیمت پژو 206 تیپ 3 مدل 2005-1384 با بازار؛ خرید این خودرو منطقی | https://khodroshop.ir/available-cars/26672-%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%B
 قیمت خودرو صفر
@@ -268,7 +272,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 تخمین قیمت خودرو کارکرده | قیمت‌ گذاری آنلاین خودرو | خودرو۴۵ | https://khodro45.com/carprice/
   0.95 قیمت خودرو کارکرده - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%AE%D9%88%D8%AF%D8%B1%D9%88+%DA%A9%D8%A7%D8%B1%DA%A9%D8%B1
   0.84 قیمت خودروهای کارکرده - جدیدترین و آخرین اخبار قیمت خودروهای کارکرده | | https://www.shahrekhabar.com/tag/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88%D9%87%D8%A7%DB%8C-%DA
-  0.84 لیست قیمت خودروهای کارکرده/ پراید، پژوپارس شاهین، سمند، تیبا و پژو ۲۰۷ | https://www.eghtesadonline.com/fa/news/2181061/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%
+  0.98 تخمین قیمت خودرو✔️ قیمت خودرو کارکرده | https://karnameh.com/car-price/used-car
 خرید پراید
   0.94 خرید و فروش پراید 111 صفر و کارکرده امروز؛ خرید پراید 111 – همراه مکان | https://www.hamrah-mechanic.com/cars-for-sale/saipa/pride111/
   0.93 خرید و فروش پراید 132 صفر و کارکرده امروز؛ خرید پراید 132 – همراه مکان | https://www.hamrah-mechanic.com/cars-for-sale/saipa/pride132/
@@ -630,9 +634,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.56 پاک کردن لکه استفراغ از فرش و لباس؛ روش‌های ایمن و کاربردی | https://topnaz.com/clear-the-vomit-spot/
   0.58 پاک کردن لکه شکلات و آبنبات از روی لباس و فرش؛ روش‌های سریع و کم‌خطر ب | https://topnaz.com/how-to-clean-the-chocolate-spot/
 اخبار هوش مصنوعی
-  0.96 آخرین اخبار - هوش مصنوعی کلود | https://vista.ir/t/11/%D9%87%D9%88%D8%B4+%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C+%DA%A9%D9%84%D9%88%D8%AF
   1.00 آخرین اخبار - هوش مصنوعی | https://vista.ir/t/11/%D9%87%D9%88%D8%B4+%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C
   0.99 اخبار هوش مصنوعی - اکوموتیو | https://ecomotive.ir/category/artificial-intelligence/ai-news/
+  0.96 آخرین اخبار - هوش مصنوعی کلود | https://vista.ir/t/11/%D9%87%D9%88%D8%B4+%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C+%DA%A9%D9%84%D9%88%D8%AF
   0.99 آخرین اخبار هوش مصنوعی, معرفی, آموزش و پرامپت هوش مصنوعی | https://khabarpu.com/tags/technology/artificial-intelligence-news.html
   1.00 اخبار هوش مصنوعی | جدیدترین اخبار هوش مصنوعی✅ | https://harfeto.com/c/news/ai/
 بررسی آیفون جدید
@@ -678,9 +682,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 آخرین اخبار زلزله | خبرگزاری ایلنا | ایلنا | https://www.ilna.ir/tags/%D8%B2%D9%84%D8%B2%D9%84%D9%87
   0.95 اخبار زلزله ایران - دانشچی | https://www.daneshchi.ir/tag/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1-%d8%b2%d9%84%d8%b2%d9%84%d9%87-%d8%a7%db%8c%d8%b1%
 اخبار مجلس
-  1.00 آخرین اخبار - مجلس | https://vista.ir/t/18/%D9%85%D8%AC%D9%84%D8%B3
   1.00 اخبار مجلس | https://www.ghatreh.com/news/subcat/parliament-%D9%85%D8%AC%D9%84%D8%B3/0/20
   1.00 آخرین اخبار مجلس | ایلنا | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D9%85%D8%AC%D9%84%D8%B3-25
+  1.00 آخرین اخبار - مجلس | https://vista.ir/t/18/%D9%85%D8%AC%D9%84%D8%B3
   0.83 واکنش رئیس اداره اخبار مجلس به حواشی رای‌گیری استیضاح وزیر رفاه | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%B3%DB%8C%D8%A7%D8%B3%DB%8C-3/1423199-%D9%88%D8%A7%DA%A9%D9%86
   0.95 آخرین اخبار - مجلس دوازدهم | https://vista.ir/t/1/%D9%85%D8%AC%D9%84%D8%B3+%D8%AF%D9%88%D8%A7%D8%B2%D8%AF%D9%87%D9%85
 آلودگی هوای تهران
@@ -750,17 +754,17 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.83 قیمت لیر ترکیه امروز پنجشنبه ۱۹ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.79 قیمت لیر ترکیه امروز شنبه ۲۱ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
 قیمت نیم سکه
-  0.96 قیمت نیم سکه امروز جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/nim
-  1.00 قیمت نیم سکه امروز - نرح لحظه ای نیم سکه بهار آزادی | https://zarpin.com/live/nim-coin/
   0.82 قیمت نیم سکه امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_nim
   0.78 قیمت نیم سکه امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/halfcoin
   1.00 قیمت نیم سکه | تجارت نیوز | https://tejaratnews.com/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%DB%8C%D9%85-%D8%B3%DA%A9%D9%87
+  1.00 قیمت نیم سکه | https://ecoiran.com/tags/%D9%82%DB%8C%D9%85%D8%AA_%D9%86%DB%8C%D9%85_%D8%B3%DA%A9%D9%87
+  0.30 قیمت نیم سکه، ربع سکه و سکه گرمی امروز 21 آذر 1405 | https://shayanews.com/fa/news/504304/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%DB%8C%D9%85-%D8%B3%DA%A9%D9%87-%D8%B1%D8%
 قیمت ربع سکه
   0.90 قیمت ربع سکه امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_rob
-  0.98 قیمت ربع سکه امروز جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/rob
   0.99 قیمت ربع سکه امروز سه‌شنبه, ۲۴ آذر ۱۴۰۵ | https://goldika.ir/coin/quartet
-  1.00 قیمت ربع سکه امروز - مشاهده آخرین تغییرات لحظه ای قیمت | https://zarpin.com/live/rob-coin/
   0.78 قیمت ربع سکه امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/quartercoin
+  1.00 قیمت ربع سکه | تجارت نیوز | https://tejaratnews.com/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D8%A8%D8%B9-%D8%B3%DA%A9%D9%87
+  0.98 قیمت ربع سکه امروز 1405/09/26 - سیگنال | https://isignal.ir/gold-currency/rob/
 قیمت تتر امروز
   1.00 قیمت تتر امروز پنجشنبه ۱۹ آذر ۱۴۰۵/ افزایش قیمت تتر | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D8%B1%D8%B2-%D8%AF%DB%8C
   1.00 قیمت تتر امروز دوشنبه ۲۳ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414931/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%D8%AA%D8%B1-%D8%A7%D9%85%D8%B1%D
@@ -774,17 +778,17 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.18 افزایش نرخ سود بانکی منتفی شد | روزنو | https://roozno.com/fa/news/38959/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%86%D8%B1%D8%AE-%D8%B3%D9%88%D8%AF-%D
   0.96 افزایش نرخ سود بانکی به مهار تورم کمک می‌کند - ایبنا | https://www.ibena.ir/news/187980/%D8%A7%D9%81%D8%B2%D8%A7%DB%8C%D8%B4-%D9%86%D8%B1%D8%AE-%D8%B3%D9%88%D8%AF-%D
 قیمت نفت برنت
-  0.99 قیمت نفت برنت امروز 1405/09/27 - سیگنال | https://isignal.ir/global-market/brent-oil/
-  0.99 قیمت نفت برنت جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/brent
   0.92 قیمت نفت برنت (UKOIL) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/ukoil
   1.00 قیمت نفت برنت به ۸۹ دلار رسید | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1422046-%D9%82%DB%8C
   0.98 قیمت نفت امروز شنبه ۲۱ آذر ۱۴۰۵ / قیمت نفت برنت چند؟ + تحلیل | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148747-%D9%82%DB
+  1.00 قیمت نفت برنت به 85 دلار و 74 سنت رسید - تسنیم | https://www.tasnimnews.ir/fa/news/1405/09/23/3772075/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%81%D8%AA-%D8%A8%D8%B1%
+  1.00 قیمت نفت برنت به ۸۵ دلار و ۷۴ سنت رسید | https://www.javanonline.ir/fa/news/1396077/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%81%D8%AA-%D8%A8%D8%B1%D9%86%D8%A
 قیمت انس جهانی طلا
-  0.98 قیمت انس جهانی طلا امروز 1405/09/27 - سیگنال | https://isignal.ir/gold-currency/gold/
-  0.98 قیمت انس جهانی طلا امروز جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/ons
   0.99 قیمت انس جهانی طلا امروز ۲۳ آذر | قیمت اونس جهانی با نمودار | https://exiraz.com/ounce-gold-price
+  0.98 قیمت انس جهانی طلا امروز 1405/09/27 - سیگنال | https://isignal.ir/gold-currency/gold/
   1.00 قیمت انس جهانی طلا امروز - نرخ لحظه‌ای و نمودار | https://arzdigital.com/gold/gold-ounce/
   0.96 قیمت انس جهانی طلا امروز - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%A7%D9%86%D8%B3+%D8%AC%D9%87%D8%A7%D9%86%DB%8C+%D8%B7%D9%8
+  0.98 قیمت انس جهانی طلا امروز جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/ons
 وام ازدواج امسال
   0.93 وام ازدواج | https://www.yjc.ir/fa/tags/30045/1/%D9%88%D8%A7%D9%85-%D8%A7%D8%B2%D8%AF%D9%88%D8%A7%D8%AC
   0.78 سقف زمانی پرداخت وام ازدواج در سال ۱۴۰۶ مشخص شد | https://www.dana.ir/2159753/%D8%B3%D9%82%D9%81-%D8%B2%D9%85%D8%A7%D9%86%DB%8C-%D9%BE%D8%B1%D8%AF%D8%A7%D8%AE%D
@@ -800,9 +804,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 قیمت مسکن تهران
   1.00 قیمت مسکن تهران | https://www.eghtesadonline.com/fa/tags/8528/1/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B3%DA%A9%D9%86-%D8%AA%D9%87%D
   1.00 قیمت مسکن تهران | https://ecoiran.com/tags/%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D8%B3%DA%A9%D9%86_%D8%AA%D9%87%D8%B1%D8%A7%D9%86
-  0.85 قیمت مسکن تهران در آذر ۱۴۰۵؛ احتمال افزایش قیمت تا پایان سال چقدر است؟ | https://shahrebours.com/%d9%82%db%8c%d9%85%d8%aa-%d9%85%d8%b3%da%a9%d9%86-%d8%aa%d9%87%d8%b1%d8%a7%d9%86-%d8%a
   0.91 رشد ۱۱۳ درصدی قیمت مسکن تهران در ۱۴۰۵؛ آیا بازار وارد رونق شده است؟ | https://www.beytoote.com/news/economy-news/tehran-housing-price-rise-113-percent-1405-market-cycles.html
   0.96 قیمت مسکن تهران در یک سال از طلا پیشی گرفت؛ خرید خانه ۷۰ متری به طلای  | https://topnaz.com/%d9%82%db%8c%d9%85%d8%aa-%d9%85%d8%b3%da%a9%d9%86-%d8%aa%d9%87%d8%b1%d8%a7%d9%86-%d8%af%d8%
+  0.99 شکستن رکورد قیمت مسکن تهران در بازار کم‌معامله؛ تفاوت قیمت پیشنهادی و  | https://www.beytoote.com/news/economy-news/tehran-housing-price-record-azar-1405.html
 حقوق و دستمزد سال جدید
   0.83 حقوق و دستمزد - خبرآنلاین | https://www.khabaronline.ir/tag/%D8%AD%D9%82%D9%88%D9%82+%D9%88+%D8%AF%D8%B3%D8%AA%D9%85%D8%B2%D8%AF
   0.92 حقوق و دستمزد | https://www.eghtesadonline.com/fa/tags/22839/1/%D8%AD%D9%82%D9%88%D9%82-%D9%88-%D8%AF%D8%B3%D8%AA%D9%85%D8%B2%
@@ -810,11 +814,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.78 دستمزد سال ۹۶ - جدیدترین و آخرین اخبار دستمزد سال ۹۶ | شهر خبر | https://www.shahrekhabar.com/tag/%D8%AF%D8%B3%D8%AA%D9%85%D8%B2%D8%AF-%D8%B3%D8%A7%D9%84-%DB%B9%DB%B6
   0.92 حقوق و دستمزد | https://www.boursenews.ir/fa/tags/15626/1/%D8%AD%D9%82%D9%88%D9%82-%D9%88-%D8%AF%D8%B3%D8%AA%D9%85%D8%B2%D8%AF
 قیمت آیفون
-  0.79 لیست قیمت آیفون اپل – هفته سوم آذر ۱۴۰۵ - ترنجی | https://toranji.ir/2026/12/06/%d9%84%db%8c%d8%b3%d8%aa-%d9%82%db%8c%d9%85%d8%aa-%d8%a2%db%8c%d9%81%d9%88%d9%86
-  0.89 قیمت روز گوشی؛ کف قیمت آیفون ۱۷ چقدر است؟ | https://www.khabarfoori.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-145/3265195-%D9%82%D
   0.99 قیمت آیفون 17 | تجارت نیوز | https://tejaratnews.com/%D8%A2%DB%8C%D9%81%D9%88%D9%86-17/
   0.99 قیمت آیفون | https://fararu.com/fa/tags/36003/1/%D9%82%DB%8C%D9%85%D8%AA-%D8%A2%DB%8C%D9%81%D9%88%D9%86
   0.53 قیمت آیفون 18 پرو مکس امروز 25 آذر ؛ خرید iphone 18 pro max | https://www.technolife.com/category/mobile/mobile-phone/brand-apple/series-iphone-18-promax
+  0.87 قیمت آیفون 15 پرو مکس | تجارت نیوز | https://tejaratnews.com/%D8%A2%DB%8C%D9%81%D9%88%D9%86-15-%D9%BE%D8%B1%D9%88-%D9%85%DA%A9%D8%B3/
+  0.30 قیمت آیفون 18 پرو امروز 25 آذر ؛ خرید گوشی اپل iphone 18 pro | https://www.technolife.com/category/mobile/mobile-phone/brand-apple/series-iphone-18-pro
 خرید جاروبرقی
   0.92 قیمت و خرید جاروبرقی بیسل | https://bissel.ir/product-category/vacuum-cleaners/
   0.91 کامل‌ترین راهنمای خرید جاروبرقی رباتیک | https://janebi.com/mag/robot-vacuum-cleaner-buying-guide
@@ -825,8 +829,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.48 ماکروفر ال جی؛ لیست قیمت مایکروویو سولاردام ال جی LG اصل (۲۳ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D8%A7%DB%8C%DA%A9%D8%B1%D9%88%D9%88
   0.86 مایکروویو توکار بوش | خانه بوش 23 آذر 1405 | https://khanebosch.com/product-category/all-products/bosch-built-in-products/bosch-built-in-microwave/
   0.59 خرید و قیمت انواع مایکروویو و مایکروفر | https://gooshishop.com/category/microwaveoven
-  0.23 خرید مایکروویو 20 لیتر شیائومی مدل MWB010-2A | https://avaneed.com/product/ava-4628/%D9%85%D8%A7%DB%8C%DA%A9%D8%B1%D9%88%D9%88%DB%8C%D9%88-20-%D9%84%DB%8C%D8
   0.97 قیمت و خرید مایکروویو ال جی مدل MH8265CIS (23 آذر 1405) خانه ال جی | https://khanelg.com/product/microwaves-lg-mh8265cis/
+  0.36 لیست قیمت و خرید مایکروویو و توستر پاناسونیک ⚡ | https://gooshishop.com/category/microwaveoven/brand-panasonic
 خرید کفش ورزشی مردانه
   0.98 خرید کفش ورزشی مردانه اورجینال و اصل (پرداخت قسطی) | https://www.banimode.com/529/category-men-sport-shoes
   1.00 خرید کفش ورزشی مردانه - تنوع محصولات انواع کالا دست دوم و نو | https://esam.ir/search/%DA%A9%D9%81%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-%D9%85%D8%B1%D8%AF%D8%A7%D9%86%D9%87?
@@ -860,8 +864,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 قیمت کولر گازی
   0.98 خرید و قیمت کولر گازی اسپلیت اینورتر ایستاده و پرتابل (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%DA%A9%D9%88%D9%84%D8%B1-%DA%AF%D8%A7%D8%B
   0.92 خرید و قیمت کولر گازی زانتی ۳۶۰۰۰ | نصب رایگان و پرداخت درب منزل | https://zanite.ir/product-category/36000/
-  0.13 نصب کولر گازی اهواز با کمترین قیمت | https://www.komakkar.com/install-gas-cooler/ahvaz
   0.70 قیمت شارژ کولر گازی | https://www.komakkar.com/air-conditioner-gas-charge
+  0.40 تعمیر کولر گازی در محل - قیمت سرویس کولر گازی | https://www.komakkar.com/gas-cooler
   0.24 خرید کولر گازی گرین (Green-split) [کف قیمت + گارانتی] | https://www.delcosanat.com/pro/green-split
 خرید چرخ خیاطی
   0.97 خرید چرخ خیاطی برای مدرسه (بخش اول ژانومه) - نماشا | https://www.namasha.com/v/ePsYlTii
@@ -874,7 +878,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 قیمت اسپرسوساز و قهوه ساز دلونگی EC685 (۲۴ آذر) | https://emalls.ir/%D9%85%D8%B4%D8%AE%D8%B5%D8%A7%D8%AA_%D8%A7%D8%B3%D9%BE%D8%B1%D8%B3%D9%88-%D8%B3%D8%A7%D8%B2
   0.98 قیمت اسپرسوساز شیائومی میجیا CME003-GB | خرید اقساطی لیپک | https://lipak.com/categories/espresso-maker/lp-mi-mijia-cme003-semi-automatic-espresso-machine/
   0.96 قیمت اسپرسوساز ایکافیلاس مدل YJ04+خرید | https://lipak.com/categories/espresso-maker/lp-icafilas-yj04-espresso-maker/
-  0.39 خرید اسپرسوساز شیائومی CME003 | https://avaneed.com/product/ava-2891/%D8%A7%D8%B3%D9%BE%D8%B1%D8%B3%D9%88-%D8%B3%D8%A7%D8%B2-%D9%88-%D9%82%D9%
+  0.18 راهنمای خرید اسپرسوساز بوش + تشخیص اسپرسوساز اصل بوش | خانه بوش | https://khanebosch.com/blog/buying-bosch-espresso-machine/
 خرید دوربین عکاسی
   0.99 در زمان خرید دوربین عکاسی به چه مواردی توجه کنیم؟ | https://www.technolife.com/blog/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%D8%AE%D8%B1%DB%8C%D8%AF-%D8%AF%D9%
   0.97 راهنمای خرید دوربین عکاسی در ۷ مرحله | اسنپ‌پی | https://snapppay.ir/mag/photography-camera-buying-guide/
@@ -882,17 +886,17 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 خرید دوربین عکاسی در تهران | مرکز فروش دوربین و لنز | https://canon1.ir/%d8%ae%d8%b1%db%8c%d8%af-%d8%af%d9%88%d8%b1%d8%a8%db%8c%d9%86-%d8%b9%da%a9%d8%a7%d8%b3%db%8c
   0.99 راهنمای خرید دوربین عکاسی | معرفی بهترین مدل‌های 2026 | https://canon1.ir/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ae%d8%b1%db%8c%d8%af-%d8%af%d9%88%d8%b1%d8%a8
 قیمت سمند
+  0.90 قیمت سمند دوگانه سوز امروز 1 دی + جدول قیمت ها | https://www.fardanews.com/%D8%A8%D8%AE%D8%B4-%DA%AF%D9%88%DA%AF%D9%84-%D9%86%DB%8C%D9%88%D8%B2-253/1334343-%D9
   0.89 قیمت سمند - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%B3%D9%85%D9%86%D8%AF
-  0.98 قیمت سمند کارکرده در آذر ۱۴۰۵؛ از سمند ۴۷۰ میلیون تومانی تا مدل‌های می | https://vananews.com/fa/news/672147/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%D9%85%D9%86%D8%AF-%DA%A9%D8%A7%D8%B1%DA%A9
   0.21 قیمت سمند سورن Elx 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/soren/1399/160/
   0.17 قیمت سمند سورن پلاسTU5P 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/soren/1405/2988/?kilometer=0
   0.94 قیمت سمند سورن صفر | قیمت روز بازار و کارخانه – کارنامه | https://karnameh.com/car-price/samand/soren
 قیمت تیبا
+  0.32 قیمت تیبا SX 1401 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1401/209/
+  0.91 قیمت تیبا پلاس 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1400/2566/
   0.96 لیست قیمت تیبا کارکرده/ ارزان‌ترین تیبا در بازار چند؟+ جدول آذر ۱۴۰۵ | https://www.eghtesadonline.com/fa/news/2181075/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%DB%8C%
   0.99 قیمت تیبا کارکرده در آذر ۱۴۰۵؛ از تیبا ۸۰۰ میلیون تومانی تا هاچ‌بک یک  | https://vananews.com/fa/news/672236/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%DB%8C%D8%A8%D8%A7-%DA%A9%D8%A7%D8%B1%DA%A9
   0.99 قیمت تیبا کارکرده در آذر ۱۴۰۵؛ از ۸۰۰ میلیون تا یک میلیارد و ۵۵۰ میلیو | https://vananews.com/fa/news/672023/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%DB%8C%D8%A8%D8%A7-%DA%A9%D8%A7%D8%B1%DA%A9
-  0.32 قیمت تیبا SX 1401 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1401/209/
-  0.91 قیمت تیبا پلاس 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/tiba/1400/2566/
 قیمت دنا پلاس
   0.99 ریزش قیمت دنا پلاس امروز چهارشنبه ۱۸ آذر ۱۴۰۵؛ دنا اتوماتیک ۶۰ میلیون  | https://vananews.com/fa/news/672149/%D8%B1%DB%8C%D8%B2%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%86%D8%A7-%D9%B
   1.00 ریزش سنگین قیمت دنا پلاس در بازار آزاد؛ کاهش ۲۴۳ میلیون تومانی در یک ر | https://vananews.com/fa/news/672026/%D8%B1%DB%8C%D8%B2%D8%B4-%D8%B3%D9%86%DA%AF%DB%8C%D9%86-%D9%82%DB%8C%D9%85
@@ -939,8 +943,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 قیمت لاستیک خودرو ۱۹ آذر ۱۴۰۵ | https://www.tahlilbazaar.com/news/443835/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9-%D8%AE%
   1.00 قیمت لاستیک خودرو | https://www.tahlilbazaar.com/tag/%D9%82%DB%8C%D9%85%D8%AA+%D9%84%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9+%D8%AE%D9%88%D8
   0.32 قیمت لاستیک خودرو امروز یکشنبه ۲۲ آذر ۱۴۰۵ / جدول قیمت انواع لاستیک دا | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D
-  0.54 :::Noandish.com::: قیمت لاستیک خودرو (آذر ماه ۱۴۰۵): رازی، بارز، یزد،  | https://noandish.com/fa/news/224154/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9-%D8%AE%D9%88
   0.95 باز هم قیمت لاستیک خودرو افزایش یافت | https://www.tejaratefarda.com/%D8%A8%D8%AE%D8%B4-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7
+  0.54 :::Noandish.com::: قیمت لاستیک خودرو با افزایش شدید همراه شد | https://noandish.com/fa/news/222759/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9-%D8%AE%D9%88
 استخدام راننده
   0.76 آگهی استخدام راننده جرثقیل | سراسر کشور | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%B1%D8%A7%D9%86%D9%86%D8%AF%D9
   0.95 آگهی استخدام راننده وانت و نیسان | سراسر کشور | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%B1%D8%A7%D9%86%D9%86%D8%AF%D9
@@ -1548,40 +1552,40 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.95 قیمت لیر | https://aftabnews.ir/fa/tags/135915/1/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%DB%8C%D8%B1
   0.12 آخرین اخبار لیر, قیمت لیر ترکیه, نرخ لیر در برابر ریال, دلار و یورو | https://khabarpu.com/tags/eco/markets/lira.html
 قیمت سکه امامی
-  0.99 قیمت سکه امامی امروز جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/sekee
   0.78 قیمت سکه امامی امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_emami
   0.89 قیمت سکه امروز ۲۲ آذر ۱۴۰۵ | قیمت سکه امامی، نیم‌سکه و ربع‌سکه | https://namnak.com/coin-price-december-13-2026.p126447
-  1.00 قیمت سکه امامی امروز - نرخ لحظه ای و آنلاین | https://zarpin.com/live/emami-coin/
   0.99 قیمت سکه امامی امروز چهارشنبه ۱۸ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414360/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9%87-%D8%A7%D9%85%D8%A7%D
+  0.99 قیمت سکه امامی امروز دوشنبه ۲۳ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414928/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9%87-%D8%A7%D9%85%D8%A7%D
+  0.99 قیمت سکه امامی امروز شنبه ۲۱ آذر ۱۴۰۵ اعلام شد/ سکه ارزان شد | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148786-%D9%82%DB
 قیمت سکه گرمی
-  0.99 قیمت سکه گرمی امروز جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/gerami
-  1.00 قیمت سکه گرمی پارسیان امروز - نرخ لحظه‌ای | https://zarpin.com/live/gerami-coin/
   1.00 قیمت سکه گرمی | تجارت نیوز | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%da%a9%d9%87-%da%af%d8%b1%d9%85%db%8c
   0.98 قیمت سکه گرمی امروز سه‌شنبه, ۲۴ آذر ۱۴۰۵ | https://goldika.ir/coin/geram
   0.83 قیمت سکه گرمی امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/gerami
+  0.97 قیمت سکه گرمی - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%B3%DA%A9%D9%87+%DA%AF%D8%B1%D9%85%DB%8C
+  0.75 قیمت سکه گرمی امروز ۲۵ آذر ۱۴۰۵ | https://zarpay24.com/price-coin/gram
 قیمت مثقال طلا
-  0.99 قیمت مثقال طلا جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/mesghal
   0.99 قیمت مثقال طلا امروز ۲۴ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/mesghal
-  1.00 قیمت مثقال طلا امروز - نرخ لحظه‌ای مظنه طلا | https://zarpin.com/live/mesghal-gold/
   0.99 قیمت مثقال طلا امروز ( ۲۴ آذر ) | https://zarminex.ir/gold-price/mesghal
   0.99 قیمت مثقال طلا امروز سه‌شنبه, ۲۴ آذر ۱۴۰۵ | https://goldika.ir/gold/shekel
+  1.00 قیمت مثقال طلا امروز ۲۳ آذر | قیمت مظنه طلا با نمودار | https://exiraz.com/mithqal-price
+  0.99 قیمت مثقال طلا جمعه 27 آذر 1405 + نمودار | https://bazaretala.com/price/mesghal
 قیمت نقره
   0.97 قیمت نقره امروز یکشنبه ۲۲ آذر ۱۴۰۵ / افزایش قیمت نقره در بازار داخلی + | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149184-%D9%82%DB
-  1.00 قیمت نقره امروز | قیمت لحظه‌ای هر گرم نقره و انس نقره | https://zarpin.com/live/silver/
   0.90 دانلود برنامه نقره سی | خرید، فروش و قیمت نقره اندروید | بازار | https://cafebazaar.ir/app/com.novin.noghresea
   0.98 قیمت نقره امروز ۲۲ آذر ۱۴۰۵ + جدول قیمت نقره ۹۹۹، ۹۲۵ و مثقال - ایمنا | https://www.imna.ir/news/1027252/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%82%D8%B1%D9%87-%D8%A7%D9%85%D8%B1%D9%88%D8
   0.99 قیمت نقره - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D9%86%D9%82%D8%B1%D9%87
+  0.36 پیش بینی قیمت نقره تا آخر سال | آیا قیمت نقره بالا میرود؟ | https://learning.charisma.ir/investment/%d9%be%db%8c%d8%b4-%d8%a8%db%8c%d9%86%db%8c-%d9%82%db%8c%d9%85%d8%aa-%
 قیمت اتریوم
   1.00 قیمت اتریوم امروز - قیمت لحظه ای اتریوم | https://wallex.ir/price/eth
   0.97 قیمت اتریوم (ETH) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/coins/eth
-  0.99 قیمت اتریوم کلاسیک امروز - قیمت لحظه‌ای و نمودار ETC - خانه سرمایه | https://khanesarmaye.com/symbol/etc/
   1.00 قیمت اتریوم ETH - قیمت لحظه ای ارز اتریوم | نوبیتکس | https://nobitex.ir/price/eth/
   0.99 قیمت اتریوم امروز 19 آذر/ کاهش نرخ + جدول و جزئیات | https://ecoiran.com/%D8%A8%D8%AE%D8%B4-%D8%B1%D9%85%D8%B2-%D8%A7%D8%B1%D8%B2-141/114460-%D9%82%DB%8C%D9%85%D8%
+  0.99 پیش‌ بینی قیمت اتریوم؛ آیا بازگشت خریداران به معنای پایان ریزش است؟ | https://shahrebours.com/%d9%be%db%8c%d8%b4-%d8%a8%db%8c%d9%86%db%8c-%d9%82%db%8c%d9%85%d8%aa-%d8%a7%d8%aa%d8%b
 قیمت دوج کوین
-  1.00 قیمت دوج کوین امروز - قیمت لحظه‌ای و نمودار DOGE - خانه سرمایه | https://khanesarmaye.com/symbol/doge/
   1.00 قیمت دوج کوین DOGE | نوبیتکس | https://nobitex.ir/price/doge/
   1.00 قیمت دوج کوین DOGE به تومان و تتر | نمودار و قیمت لحظه ای | https://bitpin.ir/coin/DOGE/
   1.00 قیمت دوج کوین امروز | قیمت لحظه ای DOGE | https://wallex.ir/price/doge
+  1.00 قیمت دوج کوین امروز - قیمت لحظه‌ای و نمودار DOGE - خانه سرمایه | https://khanesarmaye.com/symbol/doge/
   0.99 قیمت دوج کوین امروز | نرخ زنده DOGE و نمودار ۱۴۰۵ | https://smartfxac.com/price/doge/
 قیمت خودرو در بازار
   0.74 قیمت خودرو در بازار آزاد جمعه ۲۰ آذر | https://www.yjc.ir/fa/news/9157590/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%AF%D8%B1-%D8%A8
@@ -1590,11 +1594,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.76 قیمت خودرو در بازار آزاد یکشنبه ۲۲ آذر | https://www.tinn.ir/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-63/328642-%D9%82%DB%8C%D9%85%D8%AA-%D8%A
   0.99 قیمت خودرو در بازار کاهش یافت | https://safheeghtesad.ir/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-35/364349-%D9%82%DB%8C%D9%85%D8%AA-
 قیمت سیمان
-  0.88 قیمت سیمان تیپ ۲ - ۲۷ آذر ۱۴۰۵ | https://omranmodern.com/materials/%D8%B3%DB%8C%D9%85%D8%A7%D9%86-%D9%BE%D8%B1%D8%AA%D9%84%D9%86%D8%AF-%D8%AA%D
-  0.95 قیمت سیمان امروز یکشنبه ۱۵ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1147290-%D9%82%DB
   0.95 قیمت سیمان امروز چهارشنبه ۱۸ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148091-%D9%82%DB
+  0.95 قیمت سیمان امروز دوشنبه ۱۶ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1147555-%D9%82%DB
   0.71 قیمت سیمان عمده امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://aftabnews.ir/fa/news/1083307/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DB%8C%D9%85%D8%A7%D9%86-%D8%B9%D9%85%D8%A
   0.97 قیمت سیمان عمده امروز شنبه ۲۱ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%db%8c%d9%85%d8%a7%d9%86-%d8%b9%d9%85%d8%af%d9%87-%d8%a
+  0.97 قیمت سیمان عمده امروز چهارشنبه ۱۸ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%db%8c%d9%85%d8%a7%d9%86-%d8%b9%d9%85%d8%af%d9%87-%d8%a
 قیمت آهن
   0.84 اخبار قیمت آهن | https://www.ghatreh.com/news/subcat/iron-%D9%82%DB%8C%D9%85%D8%AA%20%D8%A2%D9%87%D9%86/0/20
   0.71 پیش بینی قیمت آهن آلات در سال ۲۰۲۷ | https://ahanonline.com/213380/%D9%BE%DB%8C%D8%B4-%D8%A8%DB%8C%D9%86%DB%8C-%D9%86%D8%B1%D8%AE-%D8%A2%D9%87%D9%8
@@ -1602,11 +1606,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 قیمت آهن آلات | https://www.tahlilbazaar.com/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%A2%D9%87%D9%86+%D8%A2%D9%84%D8%A7%D8%AA
   0.84 قیمت آهن در بازار (امروز)| مرجع قیمت آنلاین آهن آلات | https://www.fooladiranian.com/
 قیمت میلگرد
-  0.99 قیمت میلگرد ساده | خرید میلگرد ساده (27 آذر) | https://ahanonline.com/product-category/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8
   0.53 بررسی قیمت میلگرد زاگرس و قیمت میلگرد ابرکوه و قیمت میلگرد اصفهان | https://khabarpu.com/rp/1658291417.htm
-  0.84 عوامل موثر بر قیمت میلگرد | عوامل تاثیرگذار جهانی بر قیمت میلگرد | https://ahanonline.com/158854/%D8%B9%D9%88%D8%A7%D9%85%D9%84-%D8%AA%D8%A7%D8%AB%DB%8C%D8%B1%DA%AF%D8%B0%D8%A7%
-  0.99 قیمت میلگرد + خرید و قیمت روز میلگرد(آذر ۱۴۰۵) - مرکزآهن | https://www.markazeahan.com/product-category/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF/
+  0.98 قیمت میلگرد کلاف | خرید میلگرد کلاف (24 آذر) | https://ahanonline.com/product-category/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D
+  0.98 قیمت میلگرد بافق | خرید میلگرد بافق یزد (24 آذر) | https://ahanonline.com/product-category/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D
   0.98 قیمت میلگرد کوثر اهواز | قیمت میلگرد اهواز | https://www.fooladiranian.com/productlist/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF-%D8%A2%D8%AC%D8%AF%D8%A7%D8%B1/
+  0.93 قیمت میلگرد اروند | قیمت میلگرد کاوه اروند | https://www.fooladiranian.com/productlist/%D9%85%DB%8C%D9%84%DA%AF%D8%B1%D8%AF-%D8%A2%D8%AC%D8%AF%D8%A7%D8%B1/
 قیمت مرغ
   0.92 قیمت مرغ امروز شنبه ۲۱ آذر ۱۴۰۵؛ جدول قیمت مرغ و تخم‌مرغ | https://namnak.com/chicken-price-today-1405-09-21.p126419
   0.99 قیمت مرغ تازه اعلام شد | https://dana.ir/2172063/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B1%D8%BA-%D8%AA%D8%A7%D8%B2%D9%87-%D8%A7%D8%B9%D9%8
@@ -1614,11 +1618,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 قیمت مرغ - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D9%85%D8%B1%D8%BA
   0.99 قیمت مرغ به کیلویی ۳۶۰ هزار تومان رسید | رویداد24 | https://www.rouydad24.ir/fa/news/481285/%D9%82%DB%8C%D9%85%D8%AA-%D9%85%D8%B1%D8%BA-%D8%A8%D9%87-%DA%A9%DB%8C%
 قیمت برنج ایرانی
-  1.00 قیمت برنج ایرانی در بازار اعلام شد | پایگاه خبری طلا | https://www.tala.ir/news/detail/214730/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%D8%AC-%D8%A7%DB%8C%D8%B1%D8
-  0.99 کاهش 50 تا 60 هزار تومانی قیمت برنج ایرانی در بازار | بانک اقتصاد | https://bankeghtesad.com/agriculture-and-food-industry/406932/
-  0.98 کاهش 50 تا 60 هزار تومانی قیمت برنج ایرانی در بازار | https://poolvaeghtesad.com/agriculture-and-food-industry/249782/
   0.86 قیمت برنج ایرانی - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%A8%D8%B1%D9%86%D8%AC+%D8%A7%DB%8C%D8%B1%D8%A7%D9%86
   0.98 کاهش قیمت برنج ایرانی در بازار | https://www.tahlilbazaar.com/news/443752/%DA%A9%D8%A7%D9%87%D8%B4-%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%
+  1.00 قیمت برنج ایرانی در بازار اعلام شد | پایگاه خبری طلا | https://www.tala.ir/news/detail/214730/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%D8%AC-%D8%A7%DB%8C%D8%B1%D8
+  0.99 کاهش 50 تا 60 هزار تومانی قیمت برنج ایرانی در بازار | بانک اقتصاد | https://bankeghtesad.com/agriculture-and-food-industry/406932/
+  0.99 قیمت برنج ایرانی | قیمت برنج وارداتی | https://www.iranjib.ir/showgroup/91/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%B1%D9%86%D8%AC/
 قیمت گوشت گوسفندی
   0.99 قیمت گوشت گوسفندی - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%D8%AA+%DA%AF%D9%88%D8%B3%D9%81%D9%86
   0.94 آرشیو قیمت گوشت گوسفندی | https://jahansanatnews.ir/tag/%D9%82%DB%8C%D9%85%D8%AA-%DA%AF%D9%88%D8%B4%D8%AA-%DA%AF%D9%88%D8%B3%D9%81%D9%86
@@ -1680,23 +1684,23 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 عبور دلار مبادله‌ای از مرز ۲۰۰هزار تومان | https://www.econegar.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%B1%D8%B2-%D8%B7%D9%84%D8%A7-6/40185-%D8%B9%D8%A8%D9%88%D
   0.95 قیمت دلار و یورو مرکز مبادله ایران اعلام شد | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1878272-%D9%82%DB%8C%D9%85
 قیمت تبلت
-  0.99 قیمت تبلت | انواع و لیست خرید تبلت روز 27 آذر | https://www.19kala.com/tablets
-  0.93 قیمت تبلت شیائومی | لیست خرید تبلت Xiaomi تخفیف روز 27 آذر | https://www.19kala.com/Xiaomi-Tablet
   0.12 قیمت تبلت سرفیس و سامسونگ امروز + جدول | اقتصاد24 | https://eghtesaad24.ir/fa/news/97901/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%D8%A8%D9%84%D8%AA-%D8%B3%D8%B1%D9%81%DB%8
   0.45 تبلت سامسونگ، قیمت تبلت سامسونگ 24 آذر | https://gooshishop.com/category/tablet/brand-samsung
   0.36 تبلت شیائومی، قیمت تبلت شیائومی 24 آذر | https://gooshishop.com/category/tablet/brand-xiaomi
+  0.99 قیمت تبلت | انواع و لیست خرید تبلت روز 27 آذر | https://www.19kala.com/tablets
+  0.93 قیمت تبلت شیائومی | لیست خرید تبلت Xiaomi تخفیف روز 27 آذر | https://www.19kala.com/Xiaomi-Tablet
 قیمت مانیتور
   0.80 خرید و قیمت مانیتور کامپیوتر و گیمینگ 4k امروز (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D8%A7%D9%86%DB%8C%D8%AA%D9%88%D8%B1
   0.43 قیمت مانیتور گیمینگ و اداری؛ فروشندگان + پیشنهاد خرید - زوبین | https://www.zoomit.ir/product/list/monitor/
-  0.93 بهترین قیمت مانیتور صنعتی سامسونگ 55 اینچ Samsung QM55-C | https://www.projectorstore.ir/product/%D9%85%D8%A7%D9%86%DB%8C%D8%AA%D9%88%D8%B1-%D8%B5%D9%86%D8%B9%D8%AA%DB%8
   0.99 قیمت مانیتور ال جی {مدل های روز بازار} خرید مانیتور الجی | https://mehreganit.com/product-category/janebi/monitor/%d8%a7%d9%84-%d8%ac%db%8c-%d9%85%d8%a7%d9%86%db%8c%d8%a
   0.51 بررسی خوش‌قیمت‌ترین مانیتور خمیده 34 اینچی بازار؟ | Redragon GMQ3418RV | https://www.namasha.com/v/8mfXhUN2
+  1.00 خرید مانیتور | قیمت مانیتور کامپیوتر و گیمینگ | https://www.qmita.com/subcat/1077-1/%D9%85%D8%A7%D9%86%DB%8C%D8%AA%D9%88%D8%B1.aspx
 قیمت کیبورد گیمینگ
-  0.99 قیمت کیبورد گیمینگ اونیکوما G67 | مکانیکال با سوئیچ مغناطیسی | https://mehreganit.com/product/onikuma-g67-gaming-keyboard/
   0.85 قیمت کیبورد گیمینگ لاجیتک G715 | https://lipak.com/categories/keyboard/lp-logitech-wireless-gaming-keyboard-g715-linear-920-010694/
   0.72 قیمت کیبورد گیمینگ لاجیتک G715 سوئیچ قهوه ای | https://lipak.com/categories/keyboard/lp-logitech-wireless-gaming-keyboard-g715-tactile-920-010469/
   1.00 خرید کیبورد گیمینگ - قیمت انواع کیبوردهای حرفه‌ای گیمینگ | https://www.technolife.com/category/pc-equipment/keyboard/type-gaming
   0.79 خرید و قیمت کیبورد کامپیوتر گیمینگ، ساده و بی سیم (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%DA%A9%DB%8C%D8%A8%D9%88%D8%B1%D8%AF~categ
+  0.99 قیمت کیبورد گیمینگ اونیکوما G67 | مکانیکال با سوئیچ مغناطیسی | https://mehreganit.com/product/onikuma-g67-gaming-keyboard/
 قیمت اسپیکر بلوتوثی
   0.46 قیمت اسپیکر بلوتوثی و خانگی | خرید مدل‌هایی کوچک و بزرگ | https://www.zoomit.ir/product/list/speaker/
   0.99 قیمت اسپیکر بلوتوثی + خرید اسپیکر قابل حمل - مبیت | https://www.mobit.ir/search/category-speaker
@@ -1719,8 +1723,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 قیمت بخاری گازی امروز ۲۳ آذر ۱۴۰۵؛ ثبات نسبی بازار لوازم گرمایشی در آس | https://vananews.com/fa/news/672427/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%AE%D8%A7%D8%B1%DB%8C-%DA%AF%D8%A7%D8%B2
   0.99 خرید و قیمت بخاری گازی دودکش دار- انتخاب سنتر | https://www.entekhabcenter.com/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%AE%D8%A7%D8%B1%DB%8C-%DA%AF%D8%A7%D8%B2%DB%8
   0.86 بخاری گازی، لیست قیمت بخاری گازی بدون دودکش | https://gooshishop.com/category/gas_heater
+  0.04 تعمیر بخاری گازی افسریه | https://www.komakkar.com/gas-heater-repair/afsariyeh
   0.04 تعمیر بخاری گازی اهواز | https://www.komakkar.com/gas-heater-repair/ahvaz
-  0.16 نصب بخاری گازی در اهواز - قیمت و اجرت نصاب | https://www.komakkar.com/gas-heater-installation/ahvaz
 قیمت آبگرمکن
   0.55 خرید و قیمت آبگرمکن دیواری و پکیج ایستاده، برقی و گازی (۲۷ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D8%A2%D8%A8%DA%AF%D8%B1%D9%85%DA%A9%D9%86
   0.99 خرید و قیمت آبگرمکن دیواری ، آبگرمکن برقی و خورشیدی | https://esam.ir/search/%D8%A2%D8%A8%DA%AF%D8%B1%D9%85%DA%A9%D9%86?cc=131407
@@ -1731,26 +1735,26 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.63 خرید و قیمت اجاق گاز طرح فر، فردار و بدون فر ساده (۲۷ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D8%A7%D8%AC%D8%A7%D9%82-%DA%AF%D8%A7%D8%B
   0.23 قیمت اجاق گاز رومیزی صفحه ای ساده لمسی شیشه ای استیل (۲۷ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%DA%AF%D8%A7%D8%B2-%D8%B1%D9%88%D9%85%DB%8
   0.43 اجاق گاز صنعتی چیست؟ | قیمت اجاق گاز صنعتی استیل | https://silver-co.ir/category/industrial-gas-stove
-  0.83 قیمت اجاق گاز و فر بوش اصل (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/oven/
-  0.90 قیمت انواع اجاق گاز بوش (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/oven/freestanding-stove/
+  0.97 خرید اجاق گاز مسافرتی با بهترین قیمت و تنوع بالا | https://www.technolife.com/category/sports-travel/outdoor/camping/outdoor-cooking/camping-stoves
+  0.04 تعمیر اجاق گاز در منزل و شرکت شما - هزینه تعمیر اجاق گاز | https://www.komakkar.com/stove-repair
 قیمت ماشین ظرفشویی
   0.89 قیمت ماشین ظرفشویی مبله بوش (22 آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/dishwasher/freestanding-dishwasher/
   0.99 خرید انواع ماشین ظرفشویی💥 قیمت روز ظرفشویی 23 آذر | https://www.technolife.com/category/home-app/electric/cleaning/dishwasher
   0.50 قیمت ماشین ظرفشویی ال جی مدل DFC612FV (23 آذر 1405) خانه ال جی | https://khanelg.com/product/lg-dishwasher-model-dfc612fv/
   0.49 قیمت ماشین ظرفشویی ال جی مدل DFC335HP (23 آذر 1405) خانه ال جی | https://khanelg.com/product/lg-dishwasher-model-dfc335hp/
-  0.04 نصب ماشین ظرفشویی در اهواز - فوری با کمترین قیمت | https://www.komakkar.com/dishwasher-installation/ahvaz
+  0.86 قیمت ماشین ظرفشویی بوش سری 4 (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/dishwasher/series-4-dishwasher/
 قیمت سرخ کن بدون روغن
   0.99 قیمت سرخ کن بدون روغن الکترولوکس مدل E5AF1-710S مشخصات | https://www.technolife.com/product-74035/%D8%B3%D8%B1%D8%AE-%DA%A9%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D8%B1%D9%88
-  0.78 سرخ کن بدون روغن نینجا مدل Ninja AF400ME | https://avaneed.com/product/ava-4764/%D8%B3%D8%B1%D8%AE-%DA%A9%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D8%B1%D9%88%D8%
-  0.82 خرید سرخ کن بدون روغن دوقلو نینجا مدل AF300ME | https://avaneed.com/product/ava-4765/%D8%B3%D8%B1%D8%AE-%DA%A9%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D8%B1%D9%88%D8%
   0.93 سرخ کن بدون روغن، قیمت ایرفرایر و انواع سرخ کن | https://gooshishop.com/category/fryer
-  0.99 خرید ایرفرایر و سرخ کن بدون روغن | قیمت ایرفرایر در 27 آذر 1405 | https://lipak.com/categories/air-fryer/
+  0.61 خرید و قیمت هواپز و سرخ کن بدون روغن امروز (۲۵ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D8%B3%D8%B1%D8%AE-%DA%A9%D9%86~category~5
+  0.04 روش پخت کیک در سرخ‌کن بدون روغن | https://www.beytoote.com/cookery/pastry/cake-in-air-fryer-recipe.html
+  0.93 سرخ کن گوسونیک، قیمت ایرافرایر و سرخ کن بدون روغن Gosonic | https://gooshishop.com/category/fryer/brand-gosonic
 قیمت فرش ماشینی
   0.80 قیمت فرش ماشینی و لیست قیمت فرش در انواع متراژ شانه و تراکم (26 آذر) | https://www.bfarsh.com/price-machine-carpet/
   0.98 قیمت فرش ماشینی 6 متری قسطی و ارسال رایگان (25 آذر) | https://mohtashamcarpet.com/category/six-meter-carpet
   0.97 قیمت فرش ماشینی ۶ متری درجه یک | قیمت فرش ۶ متری {ابعاد / قیمت براساس  | https://www.bfarsh.com/saiz/%D9%81%D8%B1%D8%B4-6-%D9%85%D8%AA%D8%B1%DB%8C/
-  0.48 خرید اقساطی فرش ماشینی اصل با قیمت کارخانه | https://asemooni.com/mag/installment-machine-made-carpet
   0.93 قیمت روز فرش ماشینی ۱۲۰۰ شانه و ۷۰۰ شانه درب کارخانه کاشان | https://www.alef.ir/news/4050902022.html
+  0.08 از فرش ماشینی تا فرش چاپی؛ چرا فرشینه حسن نیا انتخابی متفاوت برای خانه | https://parsfootball.com/na/2523164/%d8%a7%d8%b2-%d9%81%d8%b1%d8%b4-%d9%85%d8%a7%d8%b4%db%8c%d9%86%db%8c-%d8%a
 قیمت تخت خواب
   0.97 قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی | https://sofamobl.com/product-category/double-bed/
   0.99 خرید و قیمت تخت خواب بهترین مدل با ضمانت(+اقساطی) | آف دکور | https://www.offdecor.com/category/1145/%D8%AA%D8%AE%D8%AA-%D8%AE%D9%88%D8%A7%D8%A8-%D8%B3%D9%84%D8%B7%D9%86%D8
@@ -1820,21 +1824,21 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 قیمت پژو پارس
   0.98 قیمت پژو پارس کارکرده ۱۴۰۵؛ پارس، پرشیا یا ELX کدام ارزش خرید دارد؟ | https://www.beytoote.com/news/economy-news/used-peugeot-pars-price-buying-guide-1405.html
   0.49 قیمت پژو پارس اتوماتیک 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1399/183/
+  0.71 قیمت پژو پارس LX 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1400/182/
   0.82 مظنه قیمت پژو پارس کارکرده در بازار+ جدول آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414842/%D9%85%D8%B8%D9%86%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D
   0.65 لیست قیمت پژو پارس کارکرده/ ارزان‌ترین پژو پارس در بازار چند؟+ جدول آذ | https://www.eghtesadonline.com/fa/news/2181484/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%
-  0.71 قیمت پژو پارس LX 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1400/182/
 قیمت کوییک
-  0.96 لیست قیمت کوییک کارکرده/ کوییک مدل ۹۹ در بازار چند؟+ جدول آذر ۱۴۰۵ | https://www.eghtesadonline.com/fa/news/2181294/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%DA%A9%D9%88%
   0.78 قیمت کوییک - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%A9%D9%88%DB%8C%DB%8C%DA%A9
   0.99 قیمت کوییک امروز یکشنبه ۲۲ آذر ۱۴۰۵؛ کاهش ۳۵ میلیون تومانی کوییک RS در | https://vananews.com/fa/news/672354/%D9%82%DB%8C%D9%85%D8%AA-%DA%A9%D9%88%DB%8C%DB%8C%DA%A9-%D8%A7%D9%85%D8%B1
-  0.98 لیست قیمت کوییک کارکرده/ کوییک مدل ۹۹ در بازار چند؟+ جدول آذر ۱۴۰۵ | https://www.shahrekhabar.com/news/179710170043115
   0.96 کاهش قیمت کوییک در بازار آزاد؛ رکود خریداران به بازار خودرو رسید | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-19/613536-%DA%A9%D8%A7%D9%87%D8%B
+  0.30 قیمت کوییک S 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/quick/1405/2603/?kilometer=0
+  0.89 قیمت خودروهای سایپا امروز شنبه ۲۱ آذر ۱۴۰۵/ قیمت کوییک چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148744-%D9%82%DB
 قیمت ساینا
-  0.81 ریزش ناگهانی قیمت ساینا در بازار آزاد/ ساینا چقدر ارزان شد؟+ جدول آذر  | https://www.eghtesadonline.com/fa/news/2181231/%D8%B1%DB%8C%D8%B2%D8%B4-%D9%86%D8%A7%DA%AF%D9%87%D8%A7%D9%86%D
   1.00 قیمت ساینا - جدیدترین و آخرین اخبار قیمت ساینا | شهر خبر | https://www.shahrekhabar.com/tag/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%D8%A7%DB%8C%D9%86%D8%A7
   0.86 قیمت ساینا - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%B3%D8%A7%DB%8C%D9%86%D8%A7
-  0.99 ریزش ناگهانی قیمت ساینا در بازار آزاد/ ساینا چقدر ارزان شد؟+ جدول آذر  | https://www.shahrekhabar.com/news/17970825001212
   1.00 قیمت ساینا | https://www.fardanews.com/tags/%D9%82%DB%8C%D9%85%D8%AA_%D8%B3%D8%A7%DB%8C%D9%86%D8%A7
+  0.97 قیمت ساینا صفر | https://www.fardanews.com/tags/%D9%82%DB%8C%D9%85%D8%AA_%D8%B3%D8%A7%DB%8C%D9%86%D8%A7_%D8%B5%D9%81%D8%B1
+  0.30 قیمت ساینا S - ESP 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/saipa/saina/1405/2691/?kilometer=0
 قیمت تارا
   0.93 قیمت تارا - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%AA%D8%A7%D8%B1%D8%A7
   0.24 قیمت تارا اتومات V4 1405 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/tara/1405/2669/?kilometer=0
@@ -1861,10 +1865,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.58 ام وی ام ایکس ۲۲ پرو ام تی - ساتیا خودرو | https://satiakhodro.com/product/mvm/x22-pro-mt/
 قیمت نیسان آبی
   0.16 قیمت محصولات نیسان کارخانه و بازار "دوشنبه ۲۳ آذر" - Nissan | https://khodro45.com/pricing/brand-nissan/
-  0.01 خرید و قیمت کولر آبی پوشالی کم مصرف(۲۷ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%DA%A9%D9%88%D9%84%D8%B1-%D8%A2%D8%A8%DB%8
   0.03 داستان متفاوت نیسان آبی در ایران و ژاپن - زومان | https://www.zoomon.ir/world-economy/9986-nissan-junior-history-iran-japan/
   0.52 خرید و فروش نیسان وانت آبی زامیاد + مشخصات و قیمت نیسان آبی | https://dieseliran.com/blue-nissan-vanet/
   0.46 نیسان آبی | پایگاه خبری تحلیلی نیمروز ۲۴ | https://nimrooz24.ir/tag/%D9%86%DB%8C%D8%B3%D8%A7%D9%86-%D8%A2%D8%A8%DB%8C/
+  0.03 نیسان وانت زامیاد Z24 محصولی از شرکت سایپا: قدیمی اما استوار | https://bimeh.com/mag/zamyad-pickup/
 قیمت موتور هوندا
   0.99 خرید و فروش موتور هوندا صفر و کارکرده در ایران | شیپور | https://www.sheypoor.com/s/iran/motorcycles/honda
   0.26 اجاره موتور هوندا CBR۲۵۰RR در تهران | کرایه موتور با قیمت | https://www.saadatrent.com/car/honda-cbr-250rr
@@ -2614,7 +2618,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 نتایج ارشد 98 + دفترچه انتخاب رشته - سامانه دانشگاهیان | https://isic.ir/news/%d9%86%d8%aa%d8%a7%db%8c%d8%ac-%d8%a7%d8%b1%d8%b4%d8%af-98%d8%af%d9%81%d8%aa%d8%b1%da%86%
   0.43 اسامی دعوت شدگان ارشد وزارت بهداشت دانشگاه شاهد ۱۴۰۵ - نتایج مصاحبه پز | https://www.heyvagroup.com/shownews/9497/%D8%A7%D8%B3%D8%A7%D9%85%DB%8C-%D8%AF%D8%B9%D9%88%D8%AA-%D8%B4%D8%AF%
   0.27 اسامی دعوت شدگان ارشد وزارت بهداشت دانشگاه ارتش ۱۴۰۵ - نتایج مصاحبه پز | https://www.heyvagroup.com/shownews/9498/%D8%A7%D8%B3%D8%A7%D9%85%DB%8C-%D8%AF%D8%B9%D9%88%D8%AA-%D8%B4%D8%AF%
-  0.18 استخدام حسابدار ارشد و کارشناس ارشد حسابداری (آذر 1405) | https://www.irantalent.com/jobs/senior-accountant
+  0.85 نتایج نهایی پذیرش کارشناسی ارشد بدون آزمون سال ۱۴۰۵ - دانشگاه علم و صن | https://gto.iust.ac.ir/content/86239/%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D9%86%D9%87%D8%A7%DB%8C%DB%8C-%D9%BE%D8%B
 دانشگاه تهران
   0.96 دانشگاه تهران - خبرآنلاین | https://www.khabaronline.ir/tag/%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87+%D8%AA%D9%87%D8%B1%D8%A7%D9%86
   1.00 دانشگاه تهران | https://shayanews.com/fa/tags/101/1/%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87-%D8%AA%D9%87%D8%B1%D8%A7%D9%86
@@ -2862,11 +2866,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 اخبار روز | اخرین اخبار ایران؛ اخبار ورزشی امروز - زنده و جدید | https://khabarban.com/Daily_News
   0.79 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
 اخبار دانشگاه
-  1.00 آخرین اخبار - دانشگاه | https://vista.ir/t/11/%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87
-  0.98 آخرین اخبار - دانشگاه شهید بهشتی | https://vista.ir/t/11/%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87+%D8%B4%D9%87%DB%8C%D8%AF+%D8%A8%D9%87%D8%B4%D
   0.90 بازتاب اخبار دانشگاه | دانشگاه سمنان | https://semnan.ac.ir/%D8%A8%D8%A7%D8%B2%D8%AA%D8%A7%D8%A8-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%AF%D8%A7%D9%86%D8
   1.00 اخبار > دانشگاه | https://namnak.com/c34-%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87
+  1.00 آخرین اخبار - دانشگاه | https://vista.ir/t/11/%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87
   0.94 آخرین اخبار دانشگاه پیام نور | https://khabarpu.com/tags/education/universities/payame-noor.html
+  0.89 آخرین اخبار - دانشگاه تبریز | https://vista.ir/t/6/%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87+%D8%AA%D8%A8%D8%B1%DB%8C%D8%B2
 اخبار سلامت
   1.00 اخبار سلامت | https://www.rouydad24.ir/fa/tags/110909/1/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%B3%D9%84%D8%A7%D9%85%D8%AA
   1.00 اخبار سلامت | سلامت نیوز | https://www.salamatnews.com/
@@ -2895,8 +2899,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 وضعیت جاده چالوس در 24 ساعت آینده - شماره تلفن - امروز ترافیک است | https://www.samanehha.com/web/3477/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%AC%D8%A7%D8%AF%D9%87-%DA%86%D8%A7%D9%84%
   0.98 جاده چالوس - جدیدترین و آخرین اخبار جاده چالوس | شهر خبر | https://www.shahrekhabar.com/tag/%D8%AC%D8%A7%D8%AF%D9%87-%DA%86%D8%A7%D9%84%D9%88%D8%B3
   0.98 جاده چالوس - مشرق نیوز | https://www.mashreghnews.ir/tag/%D8%AC%D8%A7%D8%AF%D9%87+%DA%86%D8%A7%D9%84%D9%88%D8%B3
-  0.94 هشدار پلیس به مسافران شمال؛ جاده چالوس از ساعت ۱۴ یک‌طرفه می‌شود | https://ecoiran.com/%D8%A8%D8%AE%D8%B4-%D8%B3%D9%81%D8%B1-%DA%AF%D8%B1%D8%AF%D8%B4%DA%AF%D8%B1%DB%8C-177/16073
   0.04 عکس / قابی تاریخی از جاده چالوس حدود ۹۰ سال قبل | اقتصاد24 | https://eghtesaad24.ir/fa/news/391040/%D8%B9%DA%A9%D8%B3-%D9%82%D8%A7%D8%A8%DB%8C-%D8%AA%D8%A7%D8%B1%DB%8C%D8%
+  0.79 جاده چالوس - خبرگزاری میراث آریا | https://www.chtn.ir/tag/%D8%AC%D8%A7%D8%AF%D9%87+%DA%86%D8%A7%D9%84%D9%88%D8%B3
 ترافیک تهران
   0.97 طرح ترافیک تهران - مشرق نیوز | https://www.mashreghnews.ir/tag/%D8%B7%D8%B1%D8%AD+%D8%AA%D8%B1%D8%A7%D9%81%DB%8C%DA%A9+%D8%AA%D9%87%D8%B1%D8%
   0.96 عکس/ترافیک تهران | https://www.seratnews.com/fa/news/39621/%D8%B9%DA%A9%D8%B3%D8%AA%D8%B1%D8%A7%D9%81%DB%8C%DA%A9-%D8%AA%D9%87%D8
