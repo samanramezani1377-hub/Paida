@@ -28,7 +28,15 @@ def run(cmd, *, cwd=None, timeout=1800, check=True, log_path=None):
                     line = output_queue.get(timeout=30)
                 except queue.Empty:
                     elapsed = int(time.monotonic() - started)
-                    heartbeat = f"[PAIDA-TEST] subprocess still running; elapsed={elapsed}s; log={log_path}; bytes={log_path.stat().st_size if log_path.exists() else 0}\n"
+                    if timeout is not None and elapsed >= timeout:
+                        proc.terminate()
+                        try:
+                            proc.wait(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            proc.kill()
+                            proc.wait(timeout=10)
+                        raise subprocess.TimeoutExpired(cmd, timeout, output="".join(chunks))
+                    heartbeat = f"[PAIDA-TEST] subprocess still running; elapsed={elapsed}s; timeout={timeout}s; log={log_path}; bytes={log_path.stat().st_size if log_path.exists() else 0}\n"
                     print(heartbeat, end="", flush=True)
                     log.write(heartbeat)
                     continue
