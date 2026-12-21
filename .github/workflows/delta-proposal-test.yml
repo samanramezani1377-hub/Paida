@@ -84,9 +84,9 @@ jobs:
         run: |
           set -euo pipefail
           available=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1 | tr -d ' ')
-          # Budget for the downloaded archive, extracted source, one full writable
-          # test generation, Rust build outputs and temporary SQLite files.
-          required=$((ARTIFACT_SIZE * 2 + 5 * 1024 * 1024 * 1024))
+          # Budget for the downloaded archive, extracted source, an isolated
+          # SQLite audit snapshot, two full test generations, Rust outputs and temp files.
+          required=$((ARTIFACT_SIZE * 3 + 5 * 1024 * 1024 * 1024))
           echo "Artifact archive: $ARTIFACT_SIZE bytes"
           echo "Runner disk available: $available bytes"
           echo "Conservative minimum before download: $required bytes"
