@@ -275,10 +275,10 @@ def main():
             after.commit()
         finally: after.close()
         import re
-        m = re.search(r"attempted\\s+(\\d+)\\s+URLs", crawl_result.stdout)
+        m = re.search(r"attempted\s+(\d+)\s+URLs", crawl_result.stdout)
         attempted = int(m.group(1)) if m else None
         metrics = re.search(
-            r"page URL attempts: revisits=(\\d+).*new-pages=(\\d+).*new-domains=(\\d+)",
+            r"page URL attempts: revisits=(\d+).*new-pages=(\d+).*new-domains=(\d+)",
             crawl_result.stdout,
         )
         if not metrics:
