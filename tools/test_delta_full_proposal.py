@@ -197,37 +197,54 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="paida-delta-crawl-") as tmp:
         crawl_copy = Path(tmp) / "crawl-live-copy"; clone_tree(source, crawl_copy); crawl_db = find_db(crawl_copy)
-        crawl_url, _ = choose_page(crawl_db, seed_only=True)
+        crawl_limit = 50
+        c = sqlite3.connect(f"file:{crawl_db.resolve()}?mode=ro", uri=True)
+        try:
+            targets = c.execute("""SELECT u.url FROM urls u
+                WHERE u.text_z IS NOT NULL AND u.title IS NOT NULL AND length(trim(u.title))>0
+                  AND EXISTS (SELECT 1 FROM hosts h WHERE h.host=u.host AND h.seed=1)
+                  AND u.host LIKE '%.ir'
+                ORDER BY u.url LIMIT ?""", (crawl_limit,)).fetchall()
+        finally: c.close()
+        crawl_urls = [row[0] for row in targets]
+        if len(crawl_urls) != crawl_limit:
+            raise RuntimeError(f"real crawler test requires {crawl_limit} eligible stored .ir seed pages; found {len(crawl_urls)}")
         c = sqlite3.connect(crawl_db)
         try:
-            # Isolate the real target URL in the disposable copy so the crawler
-            # cannot spend its single-page budget on another already-due URL.
+            # Only these 50 existing real .ir seed pages are due in the disposable copy.
+            # No synthetic URLs are inserted and the source artifact remains read-only.
             c.execute("UPDATE urls SET next_fetch=4102444800")
-            c.execute("UPDATE urls SET next_fetch=0, failures=0, error=NULL WHERE url=?", (crawl_url,))
+            c.executemany("UPDATE urls SET next_fetch=0, failures=0, error=NULL WHERE url=?",
+                          [(url,) for url in crawl_urls])
             c.commit()
             due_count = c.execute("SELECT COUNT(*) FROM urls WHERE next_fetch<=unixepoch()").fetchone()[0]
-            if due_count != 1:
-                raise RuntimeError(f"expected exactly one due URL in isolated crawler copy, found {due_count}")
+            if due_count != crawl_limit:
+                raise RuntimeError(f"expected exactly {crawl_limit} due URLs in isolated crawler copy, found {due_count}")
         finally: c.close()
         before = sqlite3.connect(f"file:{crawl_db.resolve()}?mode=ro", uri=True)
         try: before_count = before.execute("SELECT COUNT(*) FROM urls").fetchone()[0]
         finally: before.close()
         crawl_result = run([str(binary), "--data", str(crawl_copy), "crawl",
-                            "--max-pages", "1", "--max-depth", "0", "--concurrency", "1",
-                            "--requests", "2", "--max-minutes", "2", "--delay-ms", "100",
-                            "--max-disk-gb", "90"], timeout=240)
+                            "--max-pages", str(crawl_limit), "--max-depth", "0", "--concurrency", "4",
+                            "--requests", "64", "--max-minutes", "10", "--delay-ms", "100",
+                            "--max-disk-gb", "90"], timeout=720)
         after = sqlite3.connect(f"file:{crawl_db.resolve()}?mode=ro", uri=True)
         try:
             after_count = after.execute("SELECT COUNT(*) FROM urls").fetchone()[0]
-            current = after.execute("SELECT status,fetched_at,error FROM urls WHERE url=?", (crawl_url,)).fetchone()
+            target_rows_after = after.execute(
+                "SELECT url,status,fetched_at,error FROM urls WHERE url IN (" +
+                ",".join("?" for _ in crawl_urls) + ") ORDER BY url", crawl_urls).fetchall()
         finally: after.close()
         import re
         m = re.search(r"attempted\s+(\d+)\s+URLs", crawl_result.stdout); attempted = int(m.group(1)) if m else None
-        if attempted != 1: raise RuntimeError(f"isolated crawler should attempt exactly the forced-due real .ir seed URL, attempted={attempted}")
+        if attempted != crawl_limit:
+            raise RuntimeError(f"isolated crawler should attempt exactly {crawl_limit} forced-due real .ir seed URLs, attempted={attempted}")
         report["stages"]["5_real_crawler"] = {
-            "status": "PASS", "source_url": crawl_url, "attempted_urls": attempted, "isolated_due_urls_before_run": due_count,
-            "urls_count_before": before_count, "urls_count_after": after_count, "target_row_after": current,
-            "detail": "Production crawler binary ran against a separate writable full copy. Only a real existing .ir seed URL was made due; source artifact remained read-only.",
+            "status": "PASS", "source_urls": crawl_urls, "eligible_seed_urls": len(crawl_urls),
+            "attempted_urls": attempted, "isolated_due_urls_before_run": due_count,
+            "urls_count_before": before_count, "urls_count_after": after_count,
+            "target_rows_after": target_rows_after,
+            "detail": "Production crawler binary attempted 50 existing real .ir seed pages at depth 0 against a separate writable full copy. No synthetic URLs were inserted; source artifact remained read-only.",
             "crawler_output_tail": crawl_result.stdout[-5000:]}
 
     source_after = snapshot_tree(source); unchanged = source_snapshot == source_after
