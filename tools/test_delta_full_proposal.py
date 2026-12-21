@@ -54,10 +54,8 @@ def choose_page(db, *, seed_only=False, exclude=None):
         return row[0], row[1]
     finally: c.close()
 
-def update_index(binary, data):
-    return run([str(binary), "--data", str(data), "crawl", "--max-pages", "0", "--max-depth", "0",
-                "--concurrency", "1", "--requests", "1", "--max-minutes", "1",
-                "--delay-ms", "0", "--max-disk-gb", "90"], timeout=1800)
+def update_index(updater, data):
+    return run([str(updater), str(data)], timeout=1800)
 
 def index_doc_count(probe, data):
     p = run([str(probe), str(Path(data) / "index3")], timeout=120)
@@ -83,7 +81,8 @@ def main():
     binary = (a.repo_root / "target/release/paida").resolve()
     server = (a.repo_root / "target/release/examples/delta_hot_reload_server").resolve()
     index_probe = (a.repo_root / "target/release/examples/delta_index_probe").resolve()
-    if not binary.exists() or not server.exists() or not index_probe.exists():
+    index_updater = (a.repo_root / "target/release/examples/delta_index_update_probe").resolve()
+    if not binary.exists() or not server.exists() or not index_probe.exists() or not index_updater.exists():
         raise RuntimeError("release binary or isolated Delta probe examples are missing")
     basic = json.loads(a.basic_report.read_text(encoding="utf-8"))
     report = {"source_artifact_read_only": True, "production_data_modified": False,
@@ -113,7 +112,7 @@ def main():
             c.execute("UPDATE urls SET title=?, dirty=1 WHERE url=?", (original_title + " " + marker, url)); c.commit()
         finally: c.close()
         docs_before_update = index_doc_count(index_probe, clone)
-        update_index(binary, clone)
+        update_index(index_updater, clone)
         docs_after_update = index_doc_count(index_probe, clone)
         hits = search(binary, clone, marker)
         if not any(h.get("url") == url for h in hits): raise RuntimeError("Tantivy did not expose real-page title update after dirty-row indexing")
