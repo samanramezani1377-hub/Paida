@@ -79,7 +79,7 @@ jobs:
 
       - name: Preflight runner disk capacity
         env:
-          ARTIFACT_SIZE: \${{ steps.source.outputs.artifact_size }}
+          ARTIFACT_SIZE: ${{ steps.source.outputs.artifact_size }}
         shell: bash
         run: |
           set -euo pipefail
