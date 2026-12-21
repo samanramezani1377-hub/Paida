@@ -34,6 +34,9 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
 
+      - name: Validate Python harness syntax
+        run: python3 -m py_compile tools/test_delta_proposal.py
+
       - name: Run existing Rust test suite
         run: cargo test --locked
 
