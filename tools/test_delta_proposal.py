@@ -228,7 +228,11 @@ def main():
         "request_uses_held_index":"app.index.search(&store" in api,
         "reload_route_present":'.route("/reload"' in api,
         "reload_method_present":"pub fn reload" in index or "pub async fn reload" in index,
-        "current_assessment":"در وضعیت فعلی، مسیر Hot Reload امن وجود ندارد؛ SQLite در هر درخواست باز می‌شود اما Tantivy در App نگه داشته می‌شود. تعویض Symlink می‌تواند دو نسل متفاوت از DB و Index را مخلوط کند. برای تعویض سازگار منبع Search، فعلاً Restart کنترل‌شده لازم است."
+        "index_reads_dirty_rows":"store.dirty(5000)" in index,
+        "tantivy_delete_for_dirty_documents":"writer.delete_term" in index,
+        "explicit_delete_tombstone_support":"tombstone" in index.lower(),
+        "deletion_gap":"The current dirty-row index update cannot discover a URL removed from SQLite; Delta deletes need explicit index tombstones or a separately verified index rebuild.",
+        "current_assessment":"در وضعیت فعلی، مسیر Hot Reload امن وجود ندارد؛ SQLite در هر درخواست باز می‌شود اما Tantivy در App نگه داشته می‌شود. تعویض Symlink می‌تواند دو نسل متفاوت از DB و Index را مخلوط کند. برای تعویض سازگار منبع Search، فعلاً Restart کنترل‌شده لازم است. همچنین حذف رکورد از SQLite به‌تنهایی سند متناظر را از Tantivy حذف نمی‌کند؛ Delta باید Tombstone ایندکس یا بازسازی/اعتبارسنجی مستقل ایندکس را پوشش دهد."
     }
     report["elapsed_seconds"] = round(time.time()-start,2)
     report["result"] = "PASS"
@@ -246,6 +250,8 @@ def main():
       "",
       "## Hot Reload",
       report["hot_reload_review"]["current_assessment"],
+      "",
+      "نکتهٔ مهم ایندکس: مسیر فعلی update فقط رکوردهای dirty موجود در SQLite را می‌بیند. حذف URL از SQLite لزوماً dirty row باقی نمی‌گذارد تا سند Tantivy حذف شود؛ Tombstone مستقل یا مسیر بازسازی و تطبیق ایندکس لازم است. این آزمون، ایندکس کامل ۱.۵M صفحه‌ای را بازسازی نمی‌کند و این مورد را به‌عنوان مانع معماری گزارش می‌کند.
       "",
       "همه تغییرات فقط روی دو کپی موقت دیتابیس در Runner انجام شدند. آرتیفکت اصلی نه تغییر کرد و نه دوباره آپلود شد. قالب JSONL صرفاً قالب تست است و قالب تولیدی Delta محسوب نمی‌شود.",
       f"- زمان اجرا: {report['elapsed_seconds']} ثانیه"
