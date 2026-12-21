@@ -18,7 +18,7 @@ jobs:
       - name: Validate Delta workflow helpers
         run: |
           python3 -m py_compile tools/test_delta_proposal.py tools/test_delta_full_proposal.py
-          cargo build --locked --example delta_hot_reload_server
+          cargo build --locked --example delta_hot_reload_server --example delta_index_probe
       - name: spam audit SQL tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'
       - run: cargo test --locked
