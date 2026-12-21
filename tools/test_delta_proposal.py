@@ -300,6 +300,33 @@ def apply_reversible_delta(db, path, direction="forward", rollback_after=None):
     return applied
 
 
+def open_audit_snapshot(source_path):
+    """
+    Open a private writable audit copy while keeping the downloaded artifact untouched.
+
+    SQLite may need to create/update its WAL shared-memory file even for read-only
+    integrity checks. A chmod-protected artifact directory prevents that. Copy the
+    database and any durable journal sidecars to a writable scratch directory first;
+    deliberately do not copy -shm because SQLite rebuilds it from the WAL.
+    """
+    audit_dir = Path(tempfile.mkdtemp(prefix="paida-delta-audit-"))
+    audit_path = audit_dir / "paida-audit.db"
+    copied_sidecars = []
+    try:
+        shutil.copy2(source_path, audit_path)
+        for suffix in ("-wal", "-journal"):
+            original_sidecar = Path(str(source_path) + suffix)
+            if original_sidecar.is_file():
+                shutil.copy2(original_sidecar, Path(str(audit_path) + suffix))
+                copied_sidecars.append(suffix)
+        db = sqlite3.connect(audit_path, timeout=60)
+        db.execute("PRAGMA query_only=ON")
+        return db, audit_dir, copied_sidecars
+    except Exception:
+        shutil.rmtree(audit_dir, ignore_errors=True)
+        raise
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, required=True)
@@ -310,10 +337,14 @@ def main():
     dbfiles = list(a.data.rglob("paida.db"))
     if len(dbfiles) != 1: raise RuntimeError(f"Expected one paida.db, found {len(dbfiles)}")
     source_path = dbfiles[0]
-    source = sqlite3.connect(source_path.resolve().as_uri()+"?mode=ro", uri=True, timeout=60)
-    source.execute("PRAGMA query_only=ON")
+    # The artifact remains chmod-protected. SQLite auditing happens only on a
+    # scratch copy so WAL/SHM bookkeeping cannot attempt writes in source-data.
+    source, audit_dir, copied_sidecars = open_audit_snapshot(source_path)
     report = {"source_artifact_read_only":True, "production_data_modified":False,
-              "source_db_bytes":source_path.stat().st_size}
+              "source_db_bytes":source_path.stat().st_size,
+              "audit_copy_bytes":(audit_dir / "paida-audit.db").stat().st_size,
+              "audit_sidecars_copied":copied_sidecars,
+              "audit_copy_only":True}
     try:
         check = source.execute("PRAGMA integrity_check").fetchone()[0]
         if check != "ok": raise RuntimeError("SQLite integrity_check: "+str(check))
@@ -431,6 +462,7 @@ def main():
                 base.close(); target.close()
     finally:
         source.close()
+        shutil.rmtree(audit_dir, ignore_errors=True)
 
     api = (a.repo_root/"src/api.rs").read_text(encoding="utf-8")
     index = (a.repo_root/"src/index.rs").read_text(encoding="utf-8")
