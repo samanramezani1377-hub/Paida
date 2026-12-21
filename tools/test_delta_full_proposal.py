@@ -197,55 +197,127 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="paida-delta-crawl-") as tmp:
         crawl_copy = Path(tmp) / "crawl-live-copy"; clone_tree(source, crawl_copy); crawl_db = find_db(crawl_copy)
-        crawl_limit = 50
+        crawl_limit = 2000
+        old_page_target = 1000
         c = sqlite3.connect(f"file:{crawl_db.resolve()}?mode=ro", uri=True)
         try:
-            targets = c.execute("""SELECT u.url FROM urls u
-                WHERE u.text_z IS NOT NULL AND u.title IS NOT NULL AND length(trim(u.title))>0
+            old_targets = c.execute("""SELECT u.url,u.host FROM urls u
+                WHERE u.text_z IS NOT NULL AND u.title IS NOT NULL
+                  AND length(trim(u.title))>0 AND u.hash IS NOT NULL
+                  AND u.fetched_at IS NOT NULL
                   AND EXISTS (SELECT 1 FROM hosts h WHERE h.host=u.host AND h.seed=1)
                   AND u.host LIKE '%.ir'
-                ORDER BY u.url LIMIT ?""", (crawl_limit,)).fetchall()
+                ORDER BY u.host,u.url LIMIT ?""", (old_page_target,)).fetchall()
         finally: c.close()
-        crawl_urls = [row[0] for row in targets]
-        if len(crawl_urls) != crawl_limit:
-            raise RuntimeError(f"real crawler test requires {crawl_limit} eligible stored .ir seed pages; found {len(crawl_urls)}")
+        old_urls = [row[0] for row in old_targets]
+        old_hosts = sorted({row[1] for row in old_targets})
+        if len(old_urls) != old_page_target:
+            raise RuntimeError(
+                f"real crawler test requires {old_page_target} eligible previously fetched .ir seed pages; found {len(old_urls)}"
+            )
         c = sqlite3.connect(crawl_db)
         try:
-            # Only these 50 existing real .ir seed pages are due in the disposable copy.
-            # No synthetic URLs are inserted and the source artifact remains read-only.
+            # Snapshot URL identities inside the disposable copy so pages created
+            # during this run can be distinguished from URLs already in the artifact.
+            c.execute("CREATE TABLE __delta_test_initial_urls(url TEXT PRIMARY KEY)")
+            c.execute("INSERT INTO __delta_test_initial_urls(url) SELECT url FROM urls")
+            # Freeze every pre-existing URL, then make exactly 1,000 previously
+            # fetched pages due for refresh. Age their fetched_at only in this copy.
             c.execute("UPDATE urls SET next_fetch=4102444800")
-            c.executemany("UPDATE urls SET next_fetch=0, failures=0, error=NULL WHERE url=?",
-                          [(url,) for url in crawl_urls])
+            c.executemany(
+                "UPDATE urls SET next_fetch=0, fetched_at=1, failures=0, error=NULL WHERE url=?",
+                [(url,) for url in old_urls],
+            )
+            # Force sitemap discovery only for the selected seed hosts. This lets
+            # the real crawler add previously unseen pages without flooding the run
+            # with sitemap work from every seed in the full corpus.
+            c.execute("""INSERT OR REPLACE INTO sitemap_runs(host,next_fetch)
+                         SELECT host,4102444800 FROM hosts WHERE seed=1""")
+            c.executemany(
+                "INSERT OR REPLACE INTO sitemap_runs(host,next_fetch) VALUES(?,0)",
+                [(host,) for host in old_hosts],
+            )
             c.commit()
             due_count = c.execute("SELECT COUNT(*) FROM urls WHERE next_fetch<=unixepoch()").fetchone()[0]
-            if due_count != crawl_limit:
-                raise RuntimeError(f"expected exactly {crawl_limit} due URLs in isolated crawler copy, found {due_count}")
+            sitemap_due_count = c.execute(
+                "SELECT COUNT(*) FROM hosts h JOIN sitemap_runs s ON s.host=h.host "
+                "WHERE h.seed=1 AND s.next_fetch<=unixepoch()"
+            ).fetchone()[0]
+            if due_count != old_page_target:
+                raise RuntimeError(f"expected exactly {old_page_target} pre-existing due URLs, found {due_count}")
+            if sitemap_due_count != len(old_hosts):
+                raise RuntimeError(f"expected {len(old_hosts)} selected seed sitemaps due, found {sitemap_due_count}")
         finally: c.close()
         before = sqlite3.connect(f"file:{crawl_db.resolve()}?mode=ro", uri=True)
         try: before_count = before.execute("SELECT COUNT(*) FROM urls").fetchone()[0]
         finally: before.close()
         crawl_result = run([str(binary), "--data", str(crawl_copy), "crawl",
-                            "--max-pages", str(crawl_limit), "--max-depth", "0", "--concurrency", "4",
-                            "--requests", "64", "--max-minutes", "10", "--delay-ms", "100",
-                            "--max-disk-gb", "90"], timeout=720)
-        after = sqlite3.connect(f"file:{crawl_db.resolve()}?mode=ro", uri=True)
+                            "--max-pages", str(crawl_limit), "--max-depth", "1", "--concurrency", "16",
+                            "--requests", "10000", "--max-minutes", "45", "--delay-ms", "250",
+                            "--max-disk-gb", "90"], timeout=2700)
+        after = sqlite3.connect(crawl_db)
         try:
             after_count = after.execute("SELECT COUNT(*) FROM urls").fetchone()[0]
-            target_rows_after = after.execute(
-                "SELECT url,status,fetched_at,error FROM urls WHERE url IN (" +
-                ",".join("?" for _ in crawl_urls) + ") ORDER BY url", crawl_urls).fetchall()
+            new_urls_added = after.execute(
+                "SELECT COUNT(*) FROM urls u LEFT JOIN __delta_test_initial_urls i ON i.url=u.url "
+                "WHERE i.url IS NULL"
+            ).fetchone()[0]
+            new_urls_fetched = after.execute(
+                "SELECT COUNT(*) FROM urls u LEFT JOIN __delta_test_initial_urls i ON i.url=u.url "
+                "WHERE i.url IS NULL AND u.fetched_at IS NOT NULL AND u.text_z IS NOT NULL AND u.hash IS NOT NULL"
+            ).fetchone()[0]
+            old_rows_after = after.execute(
+                "SELECT COUNT(*) FROM urls WHERE url IN (" + ",".join("?" for _ in old_urls) +
+                ") AND fetched_at>1 AND text_z IS NOT NULL AND hash IS NOT NULL",
+                old_urls,
+            ).fetchone()[0]
+            after.execute("DROP TABLE __delta_test_initial_urls")
+            after.commit()
         finally: after.close()
         import re
-        m = re.search(r"attempted\s+(\d+)\s+URLs", crawl_result.stdout); attempted = int(m.group(1)) if m else None
+        m = re.search(r"attempted\\s+(\\d+)\\s+URLs", crawl_result.stdout)
+        attempted = int(m.group(1)) if m else None
+        metrics = re.search(
+            r"page URL attempts: revisits=(\\d+).*new-pages=(\\d+).*new-domains=(\\d+)",
+            crawl_result.stdout,
+        )
+        if not metrics:
+            raise RuntimeError("crawler did not emit its revisit/new-page allocation metrics")
+        revisits, new_pages, new_domains = map(int, metrics.groups())
         if attempted != crawl_limit:
-            raise RuntimeError(f"isolated crawler should attempt exactly {crawl_limit} forced-due real .ir seed URLs, attempted={attempted}")
+            raise RuntimeError(f"isolated crawler should attempt exactly {crawl_limit} URLs, attempted={attempted}")
+        if revisits + new_pages + new_domains != attempted:
+            raise RuntimeError(
+                f"crawler allocation metrics do not reconcile: revisits={revisits}, "
+                f"new_pages={new_pages}, new_domains={new_domains}, attempted={attempted}"
+            )
+        if revisits < 100 or new_pages < 100:
+            raise RuntimeError(
+                f"mixed crawl coverage too low: revisits={revisits}, newly discovered page attempts={new_pages}"
+            )
+        if old_rows_after == 0:
+            raise RuntimeError("no previously stored page was successfully refreshed")
+        if new_urls_added == 0 or new_urls_fetched == 0:
+            raise RuntimeError(
+                f"no successfully stored newly discovered pages: added={new_urls_added}, fetched={new_urls_fetched}"
+            )
         report["stages"]["5_real_crawler"] = {
-            "status": "PASS", "source_urls": crawl_urls, "eligible_seed_urls": len(crawl_urls),
-            "attempted_urls": attempted, "isolated_due_urls_before_run": due_count,
-            "urls_count_before": before_count, "urls_count_after": after_count,
-            "target_rows_after": target_rows_after,
-            "detail": "Production crawler binary attempted 50 existing real .ir seed pages at depth 0 against a separate writable full copy. No synthetic URLs were inserted; source artifact remained read-only.",
-            "crawler_output_tail": crawl_result.stdout[-5000:]}
+            "status": "PASS",
+            "total_page_attempt_limit": crawl_limit,
+            "attempted_urls": attempted,
+            "old_pages_marked_for_refresh": old_page_target,
+            "selected_seed_hosts_for_sitemap_discovery": len(old_hosts),
+            "sitemaps_for_selected_hosts_due": sitemap_due_count,
+            "attempted_old_page_revisits": revisits,
+            "attempted_new_pages": new_pages,
+            "attempted_new_domains": new_domains,
+            "successfully_refreshed_old_pages": old_rows_after,
+            "new_urls_added_during_test": new_urls_added,
+            "new_urls_successfully_fetched_during_test": new_urls_fetched,
+            "urls_count_before": before_count,
+            "urls_count_after": after_count,
+            "detail": "Production crawler ran up to 2,000 total page URL attempts on a separate writable full copy. It refreshed previously fetched real .ir seed pages and discovered/fetched previously unseen URLs from selected real seed-host sitemaps/links. All original artifact data remained read-only.",
+            "crawler_output_tail": crawl_result.stdout[-10000:]}
 
     source_after = snapshot_tree(source); unchanged = source_snapshot == source_after
     report["source_immutability"] = {"status": "PASS" if unchanged else "FAIL",
