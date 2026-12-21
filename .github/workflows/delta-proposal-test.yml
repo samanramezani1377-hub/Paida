@@ -94,7 +94,7 @@ jobs:
           set -euo pipefail
           python3 tools/test_delta_proposal.py --data source-data --repo-root . --out delta-proposal-basic-report
 
-      - name: Stage 3, 4 and 5 - Tantivy, live switch and real crawler
+      - name: Stage 3, 4 and 5 - Tantivy, live switch and 50-page real crawler
         shell: bash
         run: |
           set -euo pipefail
