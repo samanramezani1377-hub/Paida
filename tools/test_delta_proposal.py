@@ -235,11 +235,11 @@ def main():
         "current_assessment":"در وضعیت فعلی، مسیر Hot Reload امن وجود ندارد؛ SQLite در هر درخواست باز می‌شود اما Tantivy در App نگه داشته می‌شود. تعویض Symlink می‌تواند دو نسل متفاوت از DB و Index را مخلوط کند. برای تعویض سازگار منبع Search، فعلاً Restart کنترل‌شده لازم است. همچنین حذف رکورد از SQLite به‌تنهایی سند متناظر را از Tantivy حذف نمی‌کند؛ Delta باید Tombstone ایندکس یا بازسازی/اعتبارسنجی مستقل ایندکس را پوشش دهد."
     }
     report["elapsed_seconds"] = round(time.time()-start,2)
-    report["result"] = "PASS"
+    report["result"] = "PASS_WITH_ARCHITECTURE_BLOCKERS"
     (a.out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     md = [
       "# گزارش آزمون مستقل طرح Delta","",
-      "- نتیجه: **PASS**",
+      "- نتیجهٔ آزمون SQL: **PASS** (موانع معماری ایندکس و Hot Reload در ادامه ثبت شده‌اند)",
       f"- SQLite integrity_check: **{report['sqlite_integrity_check']}**",
       f"- جدول‌های بررسی‌شده: **{report['table_count']}**",
       f"- عملیات Delta: درج {counts['insert']}، ویرایش {counts['update']}، حذف {counts['delete']}",
@@ -251,7 +251,7 @@ def main():
       "## Hot Reload",
       report["hot_reload_review"]["current_assessment"],
       "",
-      "نکتهٔ مهم ایندکس: مسیر فعلی update فقط رکوردهای dirty موجود در SQLite را می‌بیند. حذف URL از SQLite لزوماً dirty row باقی نمی‌گذارد تا سند Tantivy حذف شود؛ Tombstone مستقل یا مسیر بازسازی و تطبیق ایندکس لازم است. این آزمون، ایندکس کامل ۱.۵M صفحه‌ای را بازسازی نمی‌کند و این مورد را به‌عنوان مانع معماری گزارش می‌کند.
+      "نکتهٔ مهم ایندکس: مسیر فعلی update فقط رکوردهای dirty موجود در SQLite را می‌بیند. حذف URL از SQLite لزوماً dirty row باقی نمی‌گذارد تا سند Tantivy حذف شود؛ Tombstone مستقل یا مسیر بازسازی و تطبیق ایندکس لازم است. این آزمون، ایندکس کامل ۱.۵M صفحه‌ای را بازسازی نمی‌کند و این مورد را به‌عنوان مانع معماری گزارش می‌کند.",
       "",
       "همه تغییرات فقط روی دو کپی موقت دیتابیس در Runner انجام شدند. آرتیفکت اصلی نه تغییر کرد و نه دوباره آپلود شد. قالب JSONL صرفاً قالب تست است و قالب تولیدی Delta محسوب نمی‌شود.",
       f"- زمان اجرا: {report['elapsed_seconds']} ثانیه"
