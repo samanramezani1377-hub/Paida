@@ -241,7 +241,7 @@ def create_reversible_delta(base, target, path):
                 item = {"t": table, "o": op, "c": names, "p": keys,
                         "before": None if old is None else [enc(v) for v in old],
                         "after": None if new is None else [enc(v) for v in new]}
-                out.write(json.dumps(item, separators=(",", ":"), ensure_ascii=False) + "\\n")
+                out.write(json.dumps(item, separators=(",", ":"), ensure_ascii=False) + "\n")
     return counts
 
 
