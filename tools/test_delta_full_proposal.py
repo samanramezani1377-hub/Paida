@@ -168,7 +168,15 @@ def main():
         crawl_copy = Path(tmp) / "crawl-live-copy"; clone_tree(source, crawl_copy); crawl_db = find_db(crawl_copy)
         crawl_url, _ = choose_page(crawl_db, seed_only=True)
         c = sqlite3.connect(crawl_db)
-        try: c.execute("UPDATE urls SET next_fetch=0, failures=0, error=NULL WHERE url=?", (crawl_url,)); c.commit()
+        try:
+            # Isolate the real target URL in the disposable copy so the crawler
+            # cannot spend its single-page budget on another already-due URL.
+            c.execute("UPDATE urls SET next_fetch=4102444800")
+            c.execute("UPDATE urls SET next_fetch=0, failures=0, error=NULL WHERE url=?", (crawl_url,))
+            c.commit()
+            due_count = c.execute("SELECT COUNT(*) FROM urls WHERE next_fetch<=unixepoch()").fetchone()[0]
+            if due_count != 1:
+                raise RuntimeError(f"expected exactly one due URL in isolated crawler copy, found {due_count}")
         finally: c.close()
         before = sqlite3.connect(f"file:{crawl_db.resolve()}?mode=ro", uri=True)
         try: before_count = before.execute("SELECT COUNT(*) FROM urls").fetchone()[0]
@@ -184,9 +192,9 @@ def main():
         finally: after.close()
         import re
         m = re.search(r"attempted\s+(\d+)\s+URLs", crawl_result.stdout); attempted = int(m.group(1)) if m else None
-        if attempted is None or attempted < 1: raise RuntimeError("isolated crawler did not attempt the forced-due real .ir seed URL")
+        if attempted != 1: raise RuntimeError(f"isolated crawler should attempt exactly the forced-due real .ir seed URL, attempted={attempted}")
         report["stages"]["5_real_crawler"] = {
-            "status": "PASS", "source_url": crawl_url, "attempted_urls": attempted,
+            "status": "PASS", "source_url": crawl_url, "attempted_urls": attempted, "isolated_due_urls_before_run": due_count,
             "urls_count_before": before_count, "urls_count_after": after_count, "target_row_after": current,
             "detail": "Production crawler binary ran against a separate writable full copy. Only a real existing .ir seed URL was made due; source artifact remained read-only.",
             "crawler_output_tail": crawl_result.stdout[-5000:]}
