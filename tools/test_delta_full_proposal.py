@@ -252,7 +252,7 @@ def main():
         try: before_count = before.execute("SELECT COUNT(*) FROM urls").fetchone()[0]
         finally: before.close()
         crawl_result = run([str(binary), "--data", str(crawl_copy), "crawl",
-                            "--max-pages", str(crawl_limit), "--max-depth", "1", "--concurrency", "16",
+                            "--max-pages", str(crawl_limit), "--max-depth", "1", "--concurrency", "128",
                             "--requests", "10000", "--max-minutes", "45", "--delay-ms", "250",
                             "--max-disk-gb", "90"], timeout=2700)
         after = sqlite3.connect(crawl_db)
