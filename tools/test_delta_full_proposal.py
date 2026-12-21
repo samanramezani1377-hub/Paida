@@ -98,8 +98,11 @@ def main():
         "evidence": cdc}
     report["stages"]["2_all_table_delta"] = {
         "status": "PASS",
-        "detail": "The real-data test compared every populated table with a primary key, applied logical Delta to a second SQLite copy, verified full logical digest, rollback, replay and foreign keys.",
-        "evidence": basic.get("delta", {})}
+        "detail": "The real-data test compared every populated table with a primary key, verified forward Delta, reverse Delta exact restoration, interrupted reverse atomicity, forward re-application, replay and foreign keys.",
+        "evidence": {
+            "forward_delta": basic.get("delta", {}),
+            "reversible_delta": basic.get("reversible_delta", {})
+        }}
 
     with tempfile.TemporaryDirectory(prefix="paida-delta-full-") as tmp:
         tmp = Path(tmp); clone = tmp / "generation-a"; clone_tree(source, clone)
