@@ -28,7 +28,7 @@ def run(cmd, *, cwd=None, timeout=1800, check=True, log_path=None):
                     line = output_queue.get(timeout=30)
                 except queue.Empty:
                     elapsed = int(time.monotonic() - started)
-                    heartbeat = f"[PAIDA-TEST] subprocess still running; elapsed={elapsed}s; log={log_path}; bytes={log_path.stat().st_size if log_path.exists() else 0}\\n"
+                    heartbeat = f"[PAIDA-TEST] subprocess still running; elapsed={elapsed}s; log={log_path}; bytes={log_path.stat().st_size if log_path.exists() else 0}\n"
                     print(heartbeat, end="", flush=True)
                     log.write(heartbeat)
                     continue
@@ -41,7 +41,7 @@ def run(cmd, *, cwd=None, timeout=1800, check=True, log_path=None):
             returncode = proc.wait()
         p = subprocess.CompletedProcess(cmd, returncode, stdout="".join(chunks), stderr=None)
     if check and p.returncode:
-        raise RuntimeError(f"command failed ({p.returncode}): {' '.join(map(str, cmd))}\\n{p.stdout[-12000:]}")
+        raise RuntimeError(f"command failed ({p.returncode}): {' '.join(map(str, cmd))}\n{p.stdout[-12000:]}")
     return p
 
 def save_checkpoint(out_dir, report, started, phase):
@@ -50,7 +50,7 @@ def save_checkpoint(out_dir, report, started, phase):
     snapshot["overall"] = "IN_PROGRESS"
     snapshot["elapsed_seconds"] = round(time.time() - started, 2)
     path = Path(out_dir) / "progress-report.json"
-    path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, default=str) + "\\n", encoding="utf-8")
+    path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
 
 def find_db(root):
     found = list(Path(root).rglob("paida.db"))
