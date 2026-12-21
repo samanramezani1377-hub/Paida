@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: "Run ID containing paida-data (defaults to the previously evaluated real dataset)"
+        description: "Run ID containing paida-data-backup from the Backup workflow"
         required: false
         type: string
-        default: "50694816296"
+        default: "49664485957"
 permissions:
   contents: read
   actions: read
@@ -57,7 +57,7 @@ jobs:
             run_id="$REQUESTED_RUN_ID"
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.id' | grep -qx "$run_id"
             artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
-              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
+              --jq '[.artifacts[] | select(.name == "paida-data-backup" and (.expired | not))] | sort_by(.created_at) | last')
           else
             artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
               --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
@@ -67,7 +67,7 @@ jobs:
           artifact_size=$(jq -r '.size_in_bytes // empty' <<< "$artifact")
           artifact_created_at=$(jq -r '.created_at // empty' <<< "$artifact")
           test -n "$run_id" && test -n "$artifact_id" && test "$artifact_size" -gt 0 || {
-            echo "::error::No usable paida-data artifact found."; exit 1;
+            echo "::error::No usable paida-data-backup artifact found."; exit 1;
           }
           {
             echo "run_id=$run_id"
@@ -75,7 +75,7 @@ jobs:
             echo "artifact_size=$artifact_size"
             echo "artifact_created_at=$artifact_created_at"
           } >> "$GITHUB_OUTPUT"
-          echo "::notice::Selected paida-data artifact $artifact_id from run $run_id ($artifact_size bytes; created $artifact_created_at)"
+          echo "::notice::Selected paida-data-backup artifact $artifact_id from run $run_id ($artifact_size bytes; created $artifact_created_at)"
 
       - name: Preflight runner disk capacity
         env:
@@ -99,7 +99,7 @@ jobs:
       - name: Download source artifact
         uses: actions/download-artifact@v8
         with:
-          name: paida-data
+          name: paida-data-backup
           path: source-data
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
