@@ -243,7 +243,7 @@ def main():
       f"- SQLite integrity_check: **{report['sqlite_integrity_check']}**",
       f"- جدول‌های بررسی‌شده: **{report['table_count']}**",
       f"- عملیات Delta: درج {counts['insert']}، ویرایش {counts['update']}، حذف {counts['delete']}",
-      f"- حجم بسته آزمایشی: **{delta.stat().st_size:,} bytes**",
+      f"- حجم بسته آزمایشی: **{report['delta']['bytes']:,} bytes**",
       "- اعمال Delta و برابری منطقی کامل: **موفق**",
       "- Rollback تراکنش نیمه‌کاره: **موفق**",
       "- اجرای مجدد Delta پس از Commit: **موفق**",
