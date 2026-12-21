@@ -1,0 +1,104 @@
+name: Delta Proposal Test
+
+# Manual-only evaluation. Reads a real artifact; mutations stay in disposable
+# SQLite copies on the runner. Never crawls or uploads/replaces paida-data.
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Optional run ID containing paida-data; blank selects the newest artifact"
+        required: false
+        type: string
+        default: ""
+      max_runtime_minutes:
+        description: "Maximum runtime (30–180 minutes)"
+        required: true
+        type: number
+        default: 120
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: paida-delta-proposal-test
+  cancel-in-progress: false
+
+jobs:
+  delta-proposal-test:
+    name: Isolated real-data Delta validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 190
+    steps:
+      - name: Validate inputs
+        env:
+          REQUESTED_MINUTES: \${{ inputs.max_runtime_minutes }}
+          SOURCE_RUN_ID: \${{ inputs.source_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$REQUESTED_MINUTES" =~ ^[0-9]+([.]0+)?$ ]] || { echo "::error::Runtime must be a whole number."; exit 1; }
+          minutes=$(printf '%s' "$REQUESTED_MINUTES" | cut -d. -f1)
+          (( minutes >= 30 && minutes <= 180 )) || { echo "::error::Runtime must be 30–180 minutes."; exit 1; }
+          if [[ -n "$SOURCE_RUN_ID" && ! "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::source_run_id must contain digits only."
+            exit 1
+          fi
+          echo "TEST_MINUTES=$minutes" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - name: Select source artifact
+        id: source
+        env:
+          GH_TOKEN: \${{ github.token }}
+          REQUESTED_RUN_ID: \${{ inputs.source_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$REQUESTED_RUN_ID" ]]; then
+            run_id="$REQUESTED_RUN_ID"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.id' | grep -qx "$run_id"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+              --jq '.artifacts[] | select(.name == "paida-data" and (.expired | not)) | .id' | grep -q .
+          else
+            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          fi
+          test -n "$run_id" || { echo "::error::No usable paida-data artifact found."; exit 1; }
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "::notice::Using read-only paida-data from run $run_id"
+
+      - name: Download source artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: paida-data
+          path: source-data
+          run-id: \${{ steps.source.outputs.run_id }}
+          github-token: \${{ github.token }}
+
+      - name: Inspect source and runner capacity
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=$(find source-data -name paida.db -type f -print -quit)
+          test -s "$db"
+          echo "Database: $db"
+          du -sh source-data
+          df -h "$RUNNER_TEMP"
+          echo "Source artifact is input-only; no source files are modified."
+
+      - name: Run real-data Delta round-trip test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_delta_proposal.py --data source-data --repo-root . --out delta-proposal-report
+
+      - name: Upload report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paida-delta-proposal-report-\${{ github.run_id }}
+          path: delta-proposal-report/
+          if-no-files-found: warn
+          retention-days: 30
