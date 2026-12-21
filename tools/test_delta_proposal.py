@@ -86,7 +86,8 @@ def install_cdc_prototype(db):
     """Install temporary full-row SQLite triggers on the disposable target copy."""
     db.execute("""CREATE TABLE delta_change_log(
         id INTEGER PRIMARY KEY, table_name TEXT NOT NULL, operation TEXT NOT NULL,
-        pk_json TEXT NOT NULL, row_json TEXT NOT NULL)""")
+        pk_json TEXT NOT NULL, row_json TEXT NOT NULL,
+        old_row_json TEXT, new_row_json TEXT)""")
     installed = 0
     for table in tables(db):
         keys = pk_cols(db, table)
@@ -96,11 +97,13 @@ def install_cdc_prototype(db):
         for suffix, op, prefix in (("ai", "insert", "NEW"), ("au", "update", "NEW"), ("ad", "delete", "OLD")):
             key_json = json_object_expr(table, prefix, keys)
             row_json = json_object_expr(table, prefix, all_cols)
+            old_json = json_object_expr(table, "OLD", all_cols) if op in ("update", "delete") else "NULL"
+            new_json = json_object_expr(table, "NEW", all_cols) if op in ("insert", "update") else "NULL"
             trigger = f"delta_probe_{table}_{suffix}"
             db.execute(
                 f"CREATE TRIGGER {q(trigger)} AFTER {op.upper()} ON {q(table)} "
-                f"BEGIN INSERT INTO delta_change_log(table_name,operation,pk_json,row_json) "
-                f"VALUES({sql_lit(table)},{sql_lit(op)},{key_json},{row_json}); END"
+                f"BEGIN INSERT INTO delta_change_log(table_name,operation,pk_json,row_json,old_row_json,new_row_json) "
+                f"VALUES({sql_lit(table)},{sql_lit(op)},{key_json},{row_json},{old_json},{new_json}); END"
             )
             installed += 1
     db.commit()
@@ -195,6 +198,108 @@ def apply_delta(db, path, rollback_after=None):
         db.execute("PRAGMA foreign_keys=ON")
     return n
 
+def create_reversible_delta(base, target, path):
+    """Write a reversible logical Delta containing full before/after row images."""
+    counts = {"insert": 0, "update": 0, "delete": 0, "tables": 0}
+    if set(tables(base)) != set(tables(target)):
+        raise RuntimeError("Schema differs; schema migrations need a separate versioned protocol")
+    with path.open("w", encoding="utf-8") as out:
+        for table in tables(base):
+            keys = pk_cols(base, table)
+            if not keys:
+                if base.execute(f"SELECT COUNT(*) FROM {q(table)}").fetchone()[0]:
+                    raise RuntimeError(f"Cannot safely diff table without PK: {table}")
+                continue
+            counts["tables"] += 1
+            names = cols(base, table)
+            positions = [names.index(k) for k in keys]
+            left, right = iter(stream_rows(base, table, keys)), iter(stream_rows(target, table, keys))
+            before, after = next(left, None), next(right, None)
+            while before is not None or after is not None:
+                if before is None:
+                    op, old, new = "insert", None, after
+                    after = next(right, None)
+                elif after is None:
+                    op, old, new = "delete", before, None
+                    before = next(left, None)
+                else:
+                    old_key = tuple(before[i] for i in positions)
+                    new_key = tuple(after[i] for i in positions)
+                    if old_key < new_key:
+                        op, old, new = "delete", before, None
+                        before = next(left, None)
+                    elif new_key < old_key:
+                        op, old, new = "insert", None, after
+                        after = next(right, None)
+                    else:
+                        if before == after:
+                            before, after = next(left, None), next(right, None)
+                            continue
+                        op, old, new = "update", before, after
+                        before, after = next(left, None), next(right, None)
+                counts[op] += 1
+                item = {"t": table, "o": op, "c": names, "p": keys,
+                        "before": None if old is None else [enc(v) for v in old],
+                        "after": None if new is None else [enc(v) for v in new]}
+                out.write(json.dumps(item, separators=(",", ":"), ensure_ascii=False) + "\\n")
+    return counts
+
+
+def apply_reversible_delta(db, path, direction="forward", rollback_after=None):
+    """Apply a reversible Delta forward or backward, refusing an unexpected base row."""
+    if direction not in ("forward", "reverse"):
+        raise ValueError("direction must be forward or reverse")
+    db.execute("PRAGMA foreign_keys=OFF")
+    db.execute("BEGIN IMMEDIATE")
+    applied = 0
+    try:
+        with path.open(encoding="utf-8") as src:
+            for line in src:
+                item = json.loads(line)
+                table, columns, keys, op = item["t"], item["c"], item["p"], item["o"]
+                before = None if item["before"] is None else tuple(dec(v) for v in item["before"])
+                after = None if item["after"] is None else tuple(dec(v) for v in item["after"])
+                if direction == "forward":
+                    expected, desired = before, after
+                else:
+                    expected, desired = after, before
+                key_values = tuple((desired if desired is not None else expected)[columns.index(k)] for k in keys)
+                where = " AND ".join(q(k) + "=?" for k in keys)
+                current = db.execute(f"SELECT {','.join(q(c) for c in columns)} FROM {q(table)} WHERE {where}", key_values).fetchone()
+                if expected is None:
+                    if current is not None:
+                        raise RuntimeError(f"{direction} Delta conflict: expected absent row in {table} for {key_values}")
+                elif current is None or tuple(current) != expected:
+                    raise RuntimeError(f"{direction} Delta conflict: current row differs from expected image in {table} for {key_values}")
+                if desired is None:
+                    db.execute(f"DELETE FROM {q(table)} WHERE {where}", key_values)
+                else:
+                    non_keys = [c for c in columns if c not in keys]
+                    conflict = ",".join(q(k) for k in keys)
+                    if non_keys:
+                        sets = ",".join(q(c) + "=excluded." + q(c) for c in non_keys)
+                        sql = (f"INSERT INTO {q(table)} ({','.join(q(c) for c in columns)}) "
+                               f"VALUES ({','.join('?' for _ in columns)}) ON CONFLICT ({conflict}) DO UPDATE SET {sets}")
+                    else:
+                        sql = (f"INSERT OR IGNORE INTO {q(table)} ({','.join(q(c) for c in columns)}) "
+                               f"VALUES ({','.join('?' for _ in columns)})")
+                    db.execute(sql, desired)
+                applied += 1
+                if rollback_after is not None and applied >= rollback_after:
+                    db.rollback()
+                    return applied
+        violations = db.execute("PRAGMA foreign_key_check").fetchall()
+        if violations:
+            raise RuntimeError(f"foreign_key_check failed after {direction}: {len(violations)} violations")
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.execute("PRAGMA foreign_keys=ON")
+    return applied
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, required=True)
@@ -250,10 +355,16 @@ def main():
                     "SELECT COALESCE(SUM(length(pk_json)+length(row_json)),0) FROM delta_change_log"
                 ).fetchone()[0]
                 update_payload = target.execute(
-                    "SELECT row_json FROM delta_change_log WHERE table_name='urls' AND operation='update' ORDER BY id DESC LIMIT 1"
-                ).fetchone()[0]
-                if "delta-probe-update" not in json.loads(update_payload).get("title", ""):
-                    raise RuntimeError("CDC trigger did not preserve the updated row payload")
+                    "SELECT old_row_json,new_row_json FROM delta_change_log WHERE table_name='urls' AND operation='update' ORDER BY id DESC LIMIT 1"
+                ).fetchone()
+                old_image, new_image = (json.loads(value) for value in update_payload)
+                if "delta-probe-update" in old_image.get("title", "") or "delta-probe-update" not in new_image.get("title", ""):
+                    raise RuntimeError("CDC trigger did not preserve both OLD and NEW update row images")
+                delete_payload = target.execute(
+                    "SELECT old_row_json,new_row_json FROM delta_change_log WHERE table_name='urls' AND operation='delete' ORDER BY id DESC LIMIT 1"
+                ).fetchone()
+                if not delete_payload or not json.loads(delete_payload[0]) or delete_payload[1] is not None:
+                    raise RuntimeError("CDC trigger did not preserve the deleted row OLD image")
                 report["cdc_prototype"] = {
                     "passed": True, "trigger_count": trigger_count,
                     "captured_operations": cdc_counts, "rollback_log_entries_before": before_log,
@@ -283,6 +394,39 @@ def main():
                 report["apply"] = {"operations":applied,"digest_matches_target":True,"foreign_key_violations":0}
                 report["replay"] = {"operations":replayed,"digest_unchanged":True}
                 report["table_counts_after_apply"] = counts_after
+
+                reversible_path = Path(tmp) / "reversible-delta.jsonl"
+                reversible_counts = create_reversible_delta(base, target, reversible_path)
+                reversible_bytes = reversible_path.stat().st_size
+                # Reverse must be atomic too: an interrupted reverse leaves target unchanged.
+                reverse_interrupted = apply_reversible_delta(base, reversible_path, direction="reverse", rollback_after=1)
+                after_interrupted_reverse, _ = digest(base)
+                if after_interrupted_reverse != target_hash:
+                    raise RuntimeError("Interrupted reverse Delta did not preserve target generation")
+                reverse_ops = apply_reversible_delta(base, reversible_path, direction="reverse")
+                restored_hash, restored_counts = digest(base)
+                if restored_hash != base_hash:
+                    raise RuntimeError("Reverse Delta failed to restore the exact original logical generation")
+                reverse_fk = base.execute("PRAGMA foreign_key_check").fetchall()
+                if reverse_fk:
+                    raise RuntimeError(f"Foreign key violations after reverse Delta: {len(reverse_fk)}")
+                forward_ops = apply_reversible_delta(base, reversible_path, direction="forward")
+                forward_hash, forward_counts = digest(base)
+                if forward_hash != target_hash:
+                    raise RuntimeError("Re-applying reversible Delta after reverse did not restore target generation")
+                report["reversible_delta"] = {
+                    "passed": True, "format": "test-only JSONL with complete before/after row images",
+                    "operations": reversible_counts, "bytes": reversible_bytes,
+                    "reverse_operations": reverse_ops, "reverse_restored_base_digest": True,
+                    "reverse_foreign_key_violations": 0,
+                    "interrupted_reverse_operations": reverse_interrupted,
+                    "interrupted_reverse_preserved_target": True,
+                    "forward_reapply_operations": forward_ops,
+                    "forward_reapply_restored_target_digest": True,
+                    "restored_table_counts": restored_counts,
+                    "forward_table_counts": forward_counts,
+                    "detail": "Verified exact logical restoration across every populated primary-key table, including BLOB values, then re-applied the same Delta to recover the target generation."
+                }
             finally:
                 base.close(); target.close()
     finally:
@@ -316,6 +460,12 @@ def main():
       "- اعمال Delta و برابری منطقی کامل: **موفق**",
       "- Rollback تراکنش نیمه‌کاره: **موفق**",
       "- اجرای مجدد Delta پس از Commit: **موفق**",
+      "- Delta معکوس: **موفق؛ بازگردانی دقیق تمام جدول‌ها به هش نسل مبدأ**",
+      "- اعمال مجدد Delta پس از Rollback: **موفق؛ بازگشت دقیق به هش نسل مقصد**",
+      "- Rollback نیمه‌کاره: **تراکنش بدون تغییر نسل مقصد برگشت داده شد**",
+      "",
+      "## Reversible Delta",
+      "نسخهٔ آزمایشی، تصویر کامل OLD و NEW را برای هر تغییر نگه می‌دارد. حذف‌ها با OLD image بازیابی می‌شوند و Updateها مقدار قبلی را دقیقاً برمی‌گردانند. این قالب هنوز قالب تولیدی تأییدشده نیست.",
       "",
       "## Hot Reload",
       report["hot_reload_review"]["current_assessment"],
