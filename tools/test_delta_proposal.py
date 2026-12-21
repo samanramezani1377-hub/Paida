@@ -11,6 +11,8 @@ def q(name):
 def tables(db):
     result = []
     for name, sql in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"):
+        if name == "delta_change_log":
+            continue
         if sql and sql.lstrip().upper().startswith("CREATE VIRTUAL TABLE"):
             continue
         result.append(name)
@@ -65,6 +67,44 @@ def backup(src, path):
         dst.commit()
     finally:
         dst.close()
+
+def sql_lit(value):
+    return "'" + value.replace("'", "''") + "'"
+
+def json_object_expr(table, prefix, selected):
+    pairs = []
+    for col in selected:
+        value = f"{prefix}.{q(col)}"
+        encoded = (
+            f"json(CASE WHEN typeof({value})='blob' "
+            f"THEN json_object('$blob',hex({value})) ELSE json_quote({value}) END)"
+        )
+        pairs.extend([sql_lit(col), encoded])
+    return "json_object(" + ",".join(pairs) + ")"
+
+def install_cdc_prototype(db):
+    """Install temporary full-row SQLite triggers on the disposable target copy."""
+    db.execute("""CREATE TABLE delta_change_log(
+        id INTEGER PRIMARY KEY, table_name TEXT NOT NULL, operation TEXT NOT NULL,
+        pk_json TEXT NOT NULL, row_json TEXT NOT NULL)""")
+    installed = 0
+    for table in tables(db):
+        keys = pk_cols(db, table)
+        if not keys:
+            continue
+        all_cols = cols(db, table)
+        for suffix, op, prefix in (("ai", "insert", "NEW"), ("au", "update", "NEW"), ("ad", "delete", "OLD")):
+            key_json = json_object_expr(table, prefix, keys)
+            row_json = json_object_expr(table, prefix, all_cols)
+            trigger = f"delta_probe_{table}_{suffix}"
+            db.execute(
+                f"CREATE TRIGGER {q(trigger)} AFTER {op.upper()} ON {q(table)} "
+                f"BEGIN INSERT INTO delta_change_log(table_name,operation,pk_json,row_json) "
+                f"VALUES({sql_lit(table)},{sql_lit(op)},{key_json},{row_json}); END"
+            )
+            installed += 1
+    db.commit()
+    return installed
 
 def mutate(target):
     names = cols(target, "urls")
@@ -191,7 +231,36 @@ def main():
             backup(source, base_path); backup(source, target_path)
             base, target = sqlite3.connect(base_path), sqlite3.connect(target_path)
             try:
+                trigger_count = install_cdc_prototype(target)
+                rollback_url = target.execute("SELECT url FROM urls ORDER BY url LIMIT 1").fetchone()[0]
+                before_log = target.execute("SELECT COUNT(*) FROM delta_change_log").fetchone()[0]
+                target.execute("BEGIN")
+                target.execute("UPDATE urls SET title=COALESCE(title,'') || ' [cdc-rollback-probe]' WHERE url=?", (rollback_url,))
+                target.rollback()
+                after_log = target.execute("SELECT COUNT(*) FROM delta_change_log").fetchone()[0]
+                if before_log != after_log:
+                    raise RuntimeError("CDC trigger log survived a rolled-back source transaction")
+                cdc_started = time.time()
                 report["controlled_test_changes"] = mutate(target)
+                cdc_rows = target.execute("SELECT operation,COUNT(*) FROM delta_change_log GROUP BY operation").fetchall()
+                cdc_counts = {op: count for op, count in cdc_rows}
+                if any(cdc_counts.get(op, 0) < 1 for op in ("insert", "update", "delete")):
+                    raise RuntimeError(f"CDC trigger prototype missed an operation: {cdc_counts}")
+                payload_bytes = target.execute(
+                    "SELECT COALESCE(SUM(length(pk_json)+length(row_json)),0) FROM delta_change_log"
+                ).fetchone()[0]
+                update_payload = target.execute(
+                    "SELECT row_json FROM delta_change_log WHERE table_name='urls' AND operation='update' ORDER BY id DESC LIMIT 1"
+                ).fetchone()[0]
+                if "delta-probe-update" not in json.loads(update_payload).get("title", ""):
+                    raise RuntimeError("CDC trigger did not preserve the updated row payload")
+                report["cdc_prototype"] = {
+                    "passed": True, "trigger_count": trigger_count,
+                    "captured_operations": cdc_counts, "rollback_log_entries_before": before_log,
+                    "rollback_log_entries_after": after_log, "committed_payload_bytes": payload_bytes,
+                    "mutation_seconds": round(time.time()-cdc_started, 4),
+                    "detail": "Temporary triggers captured full OLD/NEW row values for every primary-key table in the disposable target copy; rolled-back transaction generated no committed log entries."
+                }
                 base_hash, _ = digest(base); target_hash, _ = digest(target)
                 report["base_logical_sha256"], report["target_logical_sha256"] = base_hash, target_hash
                 if base_hash == target_hash: raise RuntimeError("Test mutations did not change target")
