@@ -56,15 +56,45 @@ jobs:
           if [[ -n "$REQUESTED_RUN_ID" ]]; then
             run_id="$REQUESTED_RUN_ID"
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.id' | grep -qx "$run_id"
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
-              --jq '.artifacts[] | select(.name == "paida-data" and (.expired | not)) | .id' | grep -q .
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
           else
-            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
-              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last | .workflow_run.id // empty')
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
+            run_id=$(jq -r '.workflow_run.id // empty' <<< "$artifact")
           fi
-          test -n "$run_id" || { echo "::error::No usable paida-data artifact found."; exit 1; }
-          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
-          echo "::notice::Using read-only paida-data from run $run_id"
+          artifact_id=$(jq -r '.id // empty' <<< "$artifact")
+          artifact_size=$(jq -r '.size_in_bytes // empty' <<< "$artifact")
+          artifact_created_at=$(jq -r '.created_at // empty' <<< "$artifact")
+          test -n "$run_id" && test -n "$artifact_id" && test "$artifact_size" -gt 0 || {
+            echo "::error::No usable paida-data artifact found."; exit 1;
+          }
+          {
+            echo "run_id=$run_id"
+            echo "artifact_id=$artifact_id"
+            echo "artifact_size=$artifact_size"
+            echo "artifact_created_at=$artifact_created_at"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice::Selected paida-data artifact $artifact_id from run $run_id ($artifact_size bytes; created $artifact_created_at)"
+
+      - name: Preflight runner disk capacity
+        env:
+          ARTIFACT_SIZE: \${{ steps.source.outputs.artifact_size }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          available=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1 | tr -d ' ')
+          # Budget for the downloaded archive, extracted source, one full writable
+          # test generation, Rust build outputs and temporary SQLite files.
+          required=$((ARTIFACT_SIZE * 2 + 5 * 1024 * 1024 * 1024))
+          echo "Artifact archive: $ARTIFACT_SIZE bytes"
+          echo "Runner disk available: $available bytes"
+          echo "Conservative minimum before download: $required bytes"
+          df -h "$RUNNER_TEMP"
+          if (( available < required )); then
+            echo "::error::Insufficient runner disk. Select/configure a runner with at least $((required / 1024 / 1024 / 1024)) GiB free before downloading this artifact."
+            exit 1
+          fi
 
       - name: Download source artifact
         uses: actions/download-artifact@v8
