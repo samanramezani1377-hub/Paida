@@ -1,6 +1,6 @@
 name: Delta Proposal Test
 
-# Manual-only evaluation. The selected paida-data artifact is input-only.
+# Manual-only evaluation. The selected paida-data-backup artifact is input-only.
 # All SQL, Tantivy, symlink and crawler writes happen in disposable runner copies.
 on:
   workflow_dispatch:
@@ -59,8 +59,8 @@ jobs:
             artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
               --jq '[.artifacts[] | select(.name == "paida-data-backup" and (.expired | not))] | sort_by(.created_at) | last')
           else
-            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
-              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data-backup&per_page=100" \
+              --jq '[.artifacts[] | select(.name == "paida-data-backup" and (.expired | not))] | sort_by(.created_at) | last')
             run_id=$(jq -r '.workflow_run.id // empty' <<< "$artifact")
           fi
           artifact_id=$(jq -r '.id // empty' <<< "$artifact")
