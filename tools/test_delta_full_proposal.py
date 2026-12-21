@@ -3,11 +3,54 @@
 import argparse, json, os, shutil, signal, sqlite3, subprocess, tempfile, time, urllib.parse, urllib.request
 from pathlib import Path
 
-def run(cmd, *, cwd=None, timeout=1800, check=True):
-    p = subprocess.run(cmd, cwd=cwd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+def run(cmd, *, cwd=None, timeout=1800, check=True, log_path=None):
+    if log_path is None:
+        p = subprocess.run(cmd, cwd=cwd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+    else:
+        import queue, threading
+        chunks = []
+        output_queue = queue.Queue()
+        started = time.monotonic()
+        log_path = Path(log_path)
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open("w", encoding="utf-8", buffering=1) as log:
+            proc = subprocess.Popen(cmd, cwd=cwd, text=True, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, bufsize=1)
+            def pump_output():
+                for line in proc.stdout:
+                    output_queue.put(line)
+                output_queue.put(None)
+            reader = threading.Thread(target=pump_output, daemon=True)
+            reader.start()
+            finished = False
+            while not finished:
+                try:
+                    line = output_queue.get(timeout=30)
+                except queue.Empty:
+                    elapsed = int(time.monotonic() - started)
+                    heartbeat = f"[PAIDA-TEST] subprocess still running; elapsed={elapsed}s; log={log_path}; bytes={log_path.stat().st_size if log_path.exists() else 0}\\n"
+                    print(heartbeat, end="", flush=True)
+                    log.write(heartbeat)
+                    continue
+                if line is None:
+                    finished = True
+                    continue
+                chunks.append(line)
+                print(line, end="", flush=True)
+                log.write(line)
+            returncode = proc.wait()
+        p = subprocess.CompletedProcess(cmd, returncode, stdout="".join(chunks), stderr=None)
     if check and p.returncode:
-        raise RuntimeError(f"command failed ({p.returncode}): {' '.join(map(str, cmd))}\n{p.stdout[-12000:]}")
+        raise RuntimeError(f"command failed ({p.returncode}): {' '.join(map(str, cmd))}\\n{p.stdout[-12000:]}")
     return p
+
+def save_checkpoint(out_dir, report, started, phase):
+    snapshot = dict(report)
+    snapshot["checkpoint"] = phase
+    snapshot["overall"] = "IN_PROGRESS"
+    snapshot["elapsed_seconds"] = round(time.time() - started, 2)
+    path = Path(out_dir) / "progress-report.json"
+    path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, default=str) + "\\n", encoding="utf-8")
 
 def find_db(root):
     found = list(Path(root).rglob("paida.db"))
@@ -88,6 +131,12 @@ def main():
     report = {"source_artifact_read_only": True, "production_data_modified": False,
               "basic_sql_delta_result": basic.get("result"), "stages": {}}
     source_snapshot = snapshot_tree(source); started = time.time()
+    report["crawler_test_configuration"] = {
+        "max_pages": 2000, "max_depth": 1, "concurrency": 128,
+        "requests": 10000, "max_minutes": 45, "delay_ms": 250,
+        "max_disk_gb": 90, "timeout_seconds": 2700
+    }
+    save_checkpoint(a.out, report, started, "initialized")
 
     cdc = basic.get("cdc_prototype", {})
     if not cdc.get("passed"): raise RuntimeError("Stage 1 CDC trigger prototype did not pass in the basic report")
@@ -103,6 +152,7 @@ def main():
             "forward_delta": basic.get("delta", {}),
             "reversible_delta": basic.get("reversible_delta", {})
         }}
+    save_checkpoint(a.out, report, started, "stages_1_2_passed")
 
     with tempfile.TemporaryDirectory(prefix="paida-delta-full-") as tmp:
         tmp = Path(tmp); clone = tmp / "generation-a"; clone_tree(source, clone)
@@ -149,6 +199,7 @@ def main():
             "hard_deleted_url": hard_url, "document_count_after_hard_delete": docs_after_hard_delete_update,
             "hard_sql_delete": "CONFIRMED GAP: physically deleting the SQLite row leaves its Tantivy document behind because no dirty tombstone remains. Search filters it via ranking_info, but the orphan remains in the index.",
             "detail": "Verified on a copied real index with actual stored pages. No full-corpus rebuild was forced."}
+        save_checkpoint(a.out, report, started, "stage_3_tantivy_passed")
 
         hot_url, hot_title = choose_page(db_a, exclude=(url, hard_url))
         old_marker, new_marker = "deltaoldgenerationprobe", "deltanewgenerationprobe"
@@ -190,6 +241,7 @@ def main():
                 "status": "BLOCKED_AS_EXPECTED", "hot_reload_safe": False, "mixed_generation_reproduced": True,
                 "old_index_query": old_marker, "new_sqlite_title_marker": new_marker,
                 "detail": "The running API retained Tantivy generation A in memory while requests reopened SQLite through the switched symlink to generation B. It returned the B title for an A-index match. A symlink swap without process restart/reopen is unsafe."}
+            save_checkpoint(a.out, report, started, "stage_4_generation_mismatch_reproduced")
         finally:
             proc.send_signal(signal.SIGTERM)
             try: proc.wait(timeout=15)
@@ -254,7 +306,8 @@ def main():
         crawl_result = run([str(binary), "--data", str(crawl_copy), "crawl",
                             "--max-pages", str(crawl_limit), "--max-depth", "1", "--concurrency", "128",
                             "--requests", "10000", "--max-minutes", "45", "--delay-ms", "250",
-                            "--max-disk-gb", "90"], timeout=2700)
+                            "--max-disk-gb", "90"], timeout=2700,
+                           log_path=a.out / "crawler.log")
         after = sqlite3.connect(crawl_db)
         try:
             after_count = after.execute("SELECT COUNT(*) FROM urls").fetchone()[0]
@@ -303,6 +356,8 @@ def main():
             )
         report["stages"]["5_real_crawler"] = {
             "status": "PASS",
+            "concurrency": 128, "requests_limit": 10000, "max_minutes": 45,
+            "delay_ms": 250, "process_timeout_seconds": 2700,
             "total_page_attempt_limit": crawl_limit,
             "attempted_urls": attempted,
             "old_pages_marked_for_refresh": old_page_target,
@@ -318,6 +373,7 @@ def main():
             "urls_count_after": after_count,
             "detail": "Production crawler ran up to 2,000 total page URL attempts on a separate writable full copy. It refreshed previously fetched real .ir seed pages and discovered/fetched previously unseen URLs from selected real seed-host sitemaps/links. All original artifact data remained read-only.",
             "crawler_output_tail": crawl_result.stdout[-10000:]}
+        save_checkpoint(a.out, report, started, "stage_5_crawler_passed")
 
     source_after = snapshot_tree(source); unchanged = source_snapshot == source_after
     report["source_immutability"] = {"status": "PASS" if unchanged else "FAIL",
