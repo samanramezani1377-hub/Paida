@@ -43,7 +43,7 @@ jobs:
         run: cargo test --locked
 
       - name: Build production crawler and isolated API probe
-        run: cargo build --release --locked --bin paida --example delta_hot_reload_server --example delta_index_probe
+        run: cargo build --release --locked --bin paida --example delta_hot_reload_server --example delta_index_probe --example delta_index_update_probe
 
       - name: Select source artifact
         id: source
