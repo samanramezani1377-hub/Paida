@@ -126,6 +126,10 @@ def apply(data_dir, package, binary, direction="forward"):
                 apply_reversible_delta(db, delta_path, direction=direction, target_generation=target)
             finally:
                 delta_path.unlink(missing_ok=True)
+        actual_hash, _ = digest(db)
+        expected_hash = manifest["target_logical_sha256"] if direction == "forward" else manifest["base_logical_sha256"]
+        if actual_hash != expected_hash:
+            raise RuntimeError(f"logical generation digest mismatch: expected={expected_hash}, actual={actual_hash}")
     finally:
         db.close()
     # Idempotent: if SQL committed before a crash, the generation marker tells
