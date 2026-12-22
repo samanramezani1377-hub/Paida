@@ -69,6 +69,7 @@ PAIDA_NO_RESTART=1 /usr/local/sbin/paida-update apply "$WANT"
 if [[ ! -x /opt/paida/current/ops/paida-sync || ! -f /opt/paida/current/ops/paida_delta_runtime.py || ! -f /opt/paida/current/ops/paida_delta_core.py ]]; then
   echo "error: the selected Release does not include the complete Delta operations bundle (paida-ops.tar.gz)." >&2
   echo "Publish a new Release from the current main branch, then rerun install.sh." >&2
+  (( restart == 0 )) || systemctl start paida
   exit 1
 fi
 (( restart == 0 )) || systemctl start paida
