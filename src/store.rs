@@ -1009,17 +1009,20 @@ impl Store {
             "SELECT url, title, description, text_z, published, outbound_links, text_chars
                FROM urls WHERE dirty = 1
              UNION ALL
-             SELECT t.url, NULL, NULL, NULL, NULL, 0, 0
+             SELECT t.url, u.title, u.description, u.text_z, u.published,
+                    COALESCE(u.outbound_links, 0), COALESCE(u.text_chars, 0)
                FROM index_tombstones t
-              WHERE NOT EXISTS (SELECT 1 FROM urls u WHERE u.url = t.url)
+               LEFT JOIN urls u ON u.url = t.url
+              WHERE u.dirty IS NOT 1
              LIMIT ?1",
         )?;
         let rows = q.query_map([limit as i64], Self::doc_from_row)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Records a physical URL deletion before removing its SQLite row. The
-    /// tombstone is consumed only after Tantivy's delete commit succeeds.
+    /// Queues a URL for Tantivy replacement or deletion. Call before applying
+    /// a logical Delta mutation to urls/anchors; the durable queue is consumed
+    /// only after Tantivy's delete/add commit succeeds.
     pub fn record_index_tombstone(&self, url: &str) -> Result<()> {
         self.db.execute(
             "INSERT INTO index_tombstones(url, created_at) VALUES(?1, ?2)
