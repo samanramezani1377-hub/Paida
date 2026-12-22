@@ -77,7 +77,11 @@ send(){
   local remote=$1 label=${2:-transfer-$(date -u +%Y%m%dT%H%M%SZ)}
   [[ "$remote" =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:/[A-Za-z0-9_./-]+$ ]] || die "destination must be user@host:/absolute/path (no spaces)"
   valid_name "$label" || die "invalid snapshot label"
-  snapshot "$label"
+  if [[ -d "$SNAPSHOT_DIR/$label" ]]; then
+    "$DATA_TOOL" verify "$label"
+  else
+    snapshot "$label"
+  fi
   local host=${remote%%:*} path=${remote#*:}
   ssh "$host" "mkdir -p -- '$path/$label'"
   rsync -a --no-owner --no-group --partial --human-readable --info=progress2 "$SNAPSHOT_DIR/$label/" "$host:$path/$label/"
@@ -106,8 +110,12 @@ install_dataset(){
     [[ -z "$(find "$target" -mindepth 1 -maxdepth 1 -print -quit)" ]] || die "destination is not empty; refusing to overwrite existing Paida data"
   fi
 
-  tmp="$parent/.paida-import.$$.partial"
-  old="$parent/.paida-import.$$.empty"
+  local required available
+  required=$(du -sb "$source" | awk '{print $1}')
+  available=$(df -PB1 "$parent" | awk 'NR==2 {print $4}')
+  (( available > required + 536870912 )) || die "insufficient destination disk space: need about $((required + 536870912)) bytes, available $available"
+  tmp="$parent/.paida-import.$.partial"
+  old="$parent/.paida-import.$.empty"
   [[ ! -e "$tmp" && ! -e "$old" ]] || die "temporary import path already exists"
   mkdir -m 700 "$tmp"
   trap 'rm -rf -- "$tmp"' EXIT
