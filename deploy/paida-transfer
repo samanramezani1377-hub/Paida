@@ -70,7 +70,7 @@ send(){
   snapshot "$label"
   local host=${remote%%:*} path=${remote#*:}
   ssh "$host" "mkdir -p -- '$path/$label'"
-  rsync -a --partial --human-readable --info=progress2 "$SNAPSHOT_DIR/$label/" "$host:$path/$label/"
+  rsync -a --no-owner --no-group --partial --human-readable --info=progress2 "$SNAPSHOT_DIR/$label/" "$host:$path/$label/"
   echo
   echo "Transfer finished. On the destination VPS run:"
   echo "  sudo paida-transfer verify '$path/$label'"
