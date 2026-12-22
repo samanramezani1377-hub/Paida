@@ -189,7 +189,7 @@ impl Store {
                url TEXT PRIMARY KEY, created_at INTEGER NOT NULL
              );
              CREATE INDEX IF NOT EXISTS index_tombstones_created
-               ON index_tombstones(created_at);"
+               ON index_tombstones(created_at);",
         )?;
         // Data collected before publication dates were recorded.
         let dated: i64 = db.query_row(
@@ -2311,27 +2311,33 @@ mod tests {
 
     #[test]
     fn physical_delete_tombstone_survives_until_index_acknowledgement() {
-        let dir = std::env::temp_dir().join(format!("paida-index-tombstone-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("paida-index-tombstone-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         let url = "https://tombstone.ir/page";
         store.enqueue(url, "tombstone.ir", 1).unwrap();
-        store.save_page(
-            &Doc {
-                url: url.into(),
-                title: "صفحه آزمایشی".into(),
-                description: String::new(),
-                text: "متن آزمایشی برای tombstone".into(),
-                published: None,
-                outbound_links: 0,
-                ext_links: None,
-                text_chars: 20,
-            },
-            200,
-        ).unwrap();
+        store
+            .save_page(
+                &Doc {
+                    url: url.into(),
+                    title: "صفحه آزمایشی".into(),
+                    description: String::new(),
+                    text: "متن آزمایشی برای tombstone".into(),
+                    published: None,
+                    outbound_links: 0,
+                    ext_links: None,
+                    text_chars: 20,
+                },
+                200,
+            )
+            .unwrap();
         store.mark_clean(&[url.to_string()]).unwrap();
         store.record_index_tombstone(url).unwrap();
-        store.db.execute("DELETE FROM urls WHERE url = ?1", [url]).unwrap();
+        store
+            .db
+            .execute("DELETE FROM urls WHERE url = ?1", [url])
+            .unwrap();
 
         let dirty = store.dirty(10).unwrap();
         assert_eq!(dirty.len(), 1);
