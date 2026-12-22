@@ -9,6 +9,8 @@ from test_delta_proposal import (
     apply_reversible_delta,
     backup,
     create_reversible_delta,
+    create_delta_packages,
+    apply_delta,
     digest,
 )
 
@@ -106,6 +108,33 @@ class ReversibleDeltaTests(unittest.TestCase):
 
             apply_reversible_delta(base, self.delta_path, "reverse")
             self.assertEqual(digest(base)[0], original_hash)
+        finally:
+            base.close()
+            target.close()
+
+    def test_combined_package_builder_matches_independent_digests_and_round_trips(self):
+        base = sqlite3.connect(self.base_path)
+        target = sqlite3.connect(self.target_path)
+        try:
+            target.execute("UPDATE parents SET name='combined-target' WHERE id=1")
+            target.execute("DELETE FROM children WHERE id=20")
+            target.execute("INSERT INTO parents VALUES (3, 'new-parent', X'0102')")
+            target.commit()
+            expected_base = digest(base)[0]
+            expected_target = digest(target)[0]
+            forward_path = self.root / "forward.jsonl"
+            reversible_path = self.root / "combined-reversible.jsonl"
+
+            result = create_delta_packages(base, target, forward_path, reversible_path)
+            self.assertEqual(result["base_hash"], expected_base)
+            self.assertEqual(result["target_hash"], expected_target)
+            self.assertGreater(result["forward_counts"]["delete"], 0)
+            self.assertGreater(result["reversible_counts"]["insert"], 0)
+
+            apply_delta(base, forward_path)
+            self.assertEqual(digest(base)[0], expected_target)
+            apply_reversible_delta(base, reversible_path, "reverse")
+            self.assertEqual(digest(base)[0], expected_base)
         finally:
             base.close()
             target.close()
