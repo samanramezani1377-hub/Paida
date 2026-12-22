@@ -3,6 +3,14 @@ name: Delta Proposal Test
 # Manual-only evaluation. The selected paida-data artifact is input-only.
 # All SQL, Tantivy, symlink and crawler writes happen in disposable runner copies.
 on:
+  # Run the real-data acceptance suite when the production Delta switch or its
+  # validation harness changes. Manual dispatch remains available for reruns.
+  push:
+    branches: [main]
+    paths:
+      - "deploy/paida-sync"
+      - "tools/test_delta_full_proposal.py"
+      - ".github/workflows/delta-proposal-test.yml"
   workflow_dispatch:
     inputs:
       source_run_id:
