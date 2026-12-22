@@ -198,6 +198,79 @@ def apply_delta(db, path, rollback_after=None):
         db.execute("PRAGMA foreign_keys=ON")
     return n
 
+
+def create_delta_packages(base, target, forward_path, reversible_path):
+    """Build both test Delta formats and both generation digests in one table scan."""
+    forward_counts = {"insert": 0, "update": 0, "delete": 0, "tables": 0}
+    reverse_counts = {"insert": 0, "update": 0, "delete": 0, "tables": 0}
+    if set(tables(base)) != set(tables(target)):
+        raise RuntimeError("Schema differs; schema migrations need a separate versioned protocol")
+    base_hash, target_hash = hashlib.sha256(), hashlib.sha256()
+    with forward_path.open("w", encoding="utf-8") as forward, reversible_path.open("w", encoding="utf-8") as reversible:
+        for table in tables(base):
+            keys = pk_cols(base, table)
+            if not keys:
+                if base.execute(f"SELECT COUNT(*) FROM {q(table)}").fetchone()[0]:
+                    raise RuntimeError(f"Cannot safely diff table without PK: {table}")
+                continue
+            forward_counts["tables"] += 1
+            reverse_counts["tables"] += 1
+            base_hash.update(table.encode())
+            target_hash.update(table.encode())
+            names = cols(base, table)
+            positions = [names.index(k) for k in keys]
+            left = iter(stream_rows(base, table, keys))
+            right = iter(stream_rows(target, table, keys))
+            before, after = next(left, None), next(right, None)
+            while before is not None or after is not None:
+                if before is None:
+                    op, old, new = "insert", None, after
+                    after = next(right, None)
+                elif after is None:
+                    op, old, new = "delete", before, None
+                    before = next(left, None)
+                else:
+                    old_key = tuple(before[i] for i in positions)
+                    new_key = tuple(after[i] for i in positions)
+                    if old_key < new_key:
+                        op, old, new = "delete", before, None
+                        before = next(left, None)
+                    elif new_key < old_key:
+                        op, old, new = "insert", None, after
+                        after = next(right, None)
+                    else:
+                        old, new = before, after
+                        before, after = next(left, None), next(right, None)
+                        if old == new:
+                            base_hash.update(row_bytes(old)); base_hash.update(b"\\n")
+                            target_hash.update(row_bytes(new)); target_hash.update(b"\\n")
+                            continue
+                        op = "update"
+                if old is not None:
+                    base_hash.update(row_bytes(old)); base_hash.update(b"\\n")
+                if new is not None:
+                    target_hash.update(row_bytes(new)); target_hash.update(b"\\n")
+                forward_counts[op] += 1
+                reverse_counts[op] += 1
+                forward_row = new if op != "delete" else old
+                forward_op = "delete" if op == "delete" else "upsert"
+                forward.write(json.dumps(
+                    {"t": table, "o": forward_op, "c": names, "p": keys,
+                     "r": [enc(v) for v in forward_row]},
+                    separators=(",", ":"), ensure_ascii=False) + "\\n")
+                reversible.write(json.dumps(
+                    {"t": table, "o": op, "c": names, "p": keys,
+                     "before": None if old is None else [enc(v) for v in old],
+                     "after": None if new is None else [enc(v) for v in new]},
+                    separators=(",", ":"), ensure_ascii=False) + "\\n")
+    return {
+        "forward_counts": forward_counts,
+        "reversible_counts": reverse_counts,
+        "base_hash": base_hash.hexdigest(),
+        "target_hash": target_hash.hexdigest(),
+    }
+
+
 def create_reversible_delta(base, target, path):
     """Write a reversible logical Delta containing full before/after row images."""
     counts = {"insert": 0, "update": 0, "delete": 0, "tables": 0}
@@ -418,26 +491,21 @@ def main():
                     "detail": "Temporary triggers captured full OLD/NEW row values for every primary-key table in the disposable target copy; rolled-back transaction generated no committed log entries."
                 }
                 phase_seconds = {}
-                phase_started = time.monotonic()
-                base_hash, _ = digest(base)
-                target_hash, _ = digest(target)
-                phase_seconds["initial_generation_digests"] = round(time.monotonic() - phase_started, 3)
-                report["base_logical_sha256"], report["target_logical_sha256"] = base_hash, target_hash
-                if base_hash == target_hash: raise RuntimeError("Test mutations did not change target")
-
-                # Capture reversible OLD/NEW images before the ordinary Delta
-                # mutates base into target. Otherwise the reversible package is
-                # empty and reverse cannot restore the original generation.
+                # Build forward + reversible packages and both full-generation
+                # digests together. This avoids four repeated full-table scans
+                # over the large BLOB-heavy production database.
+                delta = Path(tmp) / "delta.jsonl"
                 reversible_path = Path(tmp) / "reversible-delta.jsonl"
                 phase_started = time.monotonic()
-                reversible_counts = create_reversible_delta(base, target, reversible_path)
+                packages = create_delta_packages(base, target, delta, reversible_path)
+                phase_seconds["build_both_delta_packages_and_generation_digests"] = round(
+                    time.monotonic() - phase_started, 3)
+                counts = packages["forward_counts"]
+                reversible_counts = packages["reversible_counts"]
                 reversible_bytes = reversible_path.stat().st_size
-                phase_seconds["create_reversible_delta"] = round(time.monotonic() - phase_started, 3)
-
-                delta = Path(tmp)/"delta.jsonl"
-                phase_started = time.monotonic()
-                counts = create_delta(base,target,delta)
-                phase_seconds["create_forward_delta"] = round(time.monotonic() - phase_started, 3)
+                base_hash, target_hash = packages["base_hash"], packages["target_hash"]
+                report["base_logical_sha256"], report["target_logical_sha256"] = base_hash, target_hash
+                if base_hash == target_hash: raise RuntimeError("Test mutations did not change target")
                 report["delta"] = {**counts,"bytes":delta.stat().st_size,
                                    "note":"JSONL is test harness format, not approved production format"}
                 interrupted = apply_delta(base,delta,rollback_after=1)
