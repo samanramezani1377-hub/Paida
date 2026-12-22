@@ -11,7 +11,9 @@ def q(name):
 def tables(db):
     result = []
     for name, sql in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"):
-        if name == "delta_change_log":
+        if name in ("delta_change_log", "index_tombstones"):
+            # Tantivy's durable work queue is operational state, not part of the
+            # logical SQLite generation being compared by Delta.
             continue
         if sql and sql.lstrip().upper().startswith("CREATE VIRTUAL TABLE"):
             continue
@@ -323,6 +325,10 @@ def apply_reversible_delta(db, path, direction="forward", rollback_after=None):
     if direction not in ("forward", "reverse"):
         raise ValueError("direction must be forward or reverse")
     db.execute("PRAGMA foreign_keys=OFF")
+    # Keep index work outside the logical Delta rows: it must survive a crash
+    # after SQLite commit and be consumed only after Tantivy commits.
+    db.execute("""CREATE TABLE IF NOT EXISTS index_tombstones(
+        url TEXT PRIMARY KEY, created_at INTEGER NOT NULL)""")
     db.execute("BEGIN IMMEDIATE")
     applied = 0
     try:
@@ -337,6 +343,19 @@ def apply_reversible_delta(db, path, direction="forward", rollback_after=None):
                 else:
                     expected, desired = after, before
                 key_values = tuple((desired if desired is not None else expected)[columns.index(k)] for k in keys)
+                # URLs and anchor text affect the Tantivy document. Queue the
+                # owning URL before any insert/update/delete; the queue is
+                # durable in the same SQLite transaction as the Delta.
+                owner_url = None
+                if table == "urls" and "url" in keys:
+                    owner_url = key_values[keys.index("url")]
+                elif table == "anchors" and "url" in keys:
+                    owner_url = key_values[keys.index("url")]
+                if owner_url is not None:
+                    db.execute(
+                        "INSERT INTO index_tombstones(url, created_at) VALUES(?, ?) "
+                        "ON CONFLICT(url) DO UPDATE SET created_at=excluded.created_at",
+                        (owner_url, int(time.time())))
                 where = " AND ".join(q(k) + "=?" for k in keys)
                 current = db.execute(f"SELECT {','.join(q(c) for c in columns)} FROM {q(table)} WHERE {where}", key_values).fetchone()
                 if expected is None:
