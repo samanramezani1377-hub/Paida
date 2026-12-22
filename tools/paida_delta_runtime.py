@@ -145,11 +145,11 @@ def apply(data_dir, package, binary, direction="forward"):
     (data_dir / "generation.json").write_text(json.dumps({"generation": target, "updated_at": int(time.time())}) + "\n")
     print(json.dumps({"already_applied": already, "direction": direction, **state}, ensure_ascii=False))
 
-def init(data_dir):
+def init(data_dir, requested_generation=None):
     data_dir = Path(data_dir)
     db = connect(data_dir / "paida.db")
     try:
-        gen = generation(db) or str(uuid.uuid4())
+        gen = requested_generation or generation(db) or str(uuid.uuid4())
         set_generation(db, gen)
     finally:
         db.close()
@@ -160,11 +160,11 @@ def init(data_dir):
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
-    i = sub.add_parser("init"); i.add_argument("--data", required=True)
+    i = sub.add_parser("init"); i.add_argument("--data", required=True); i.add_argument("--generation")
     b = sub.add_parser("build"); b.add_argument("--base", required=True); b.add_argument("--target", required=True); b.add_argument("--output", required=True)
     a = sub.add_parser("apply"); a.add_argument("--data", required=True); a.add_argument("--package", required=True); a.add_argument("--binary", required=True); a.add_argument("--direction", choices=("forward","reverse"), default="forward")
     args = p.parse_args()
-    if args.cmd == "init": init(args.data)
+    if args.cmd == "init": init(args.data, args.generation)
     elif args.cmd == "build": build(args.base, args.target, args.output)
     else: apply(args.data, args.package, args.binary, args.direction)
 
