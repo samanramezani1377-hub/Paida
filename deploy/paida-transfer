@@ -12,6 +12,7 @@ ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
 DATA_DIR=${PAIDA_DATA_DIR:-/var/lib/paida/data}
 SNAPSHOT_DIR=${PAIDA_SNAPSHOT_DIR:-/var/lib/paida/snapshots}
 DATA_TOOL=${PAIDA_DATA_TOOL:-/usr/local/sbin/paida-data}
+SYNC_STATE=${PAIDA_SYNC_STATE_DIR:-/var/lib/paida/sync}/state.json
 SERVICE=${PAIDA_SERVICE:-paida.service}
 RUN_USER=${PAIDA_USER:-paida}
 LOCK=/run/paida-maintenance.lock
@@ -42,6 +43,15 @@ PY
 }
 
 snapshot(){
+  if [[ -f "$SYNC_STATE" ]]; then
+    phase=$(python3 - "$SYNC_STATE" <<'PY'
+import json,sys
+try: print(json.load(open(sys.argv[1])).get("phase","unknown"))
+except Exception: print("unknown")
+PY
+)
+    [[ "$phase" == completed || "$phase" == ready ]] || die "Delta cycle is not complete (phase=$phase); finish or recover it before exporting the latest crawl data"
+  fi
   local label=${1:-transfer-$(date -u +%Y%m%dT%H%M%SZ)}
   valid_name "$label" || die "invalid snapshot label"
   "$DATA_TOOL" snapshot "$label"
