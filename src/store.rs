@@ -181,6 +181,16 @@ impl Store {
         let db = Connection::open(dir.join("paida.db"))?;
         db.busy_timeout(std::time::Duration::from_secs(5))?;
         db.execute_batch(SCHEMA)?;
+        // Physical row deletes need a durable Tantivy tombstone. The tombstone
+        // survives a process crash until SearchIndex commits the corresponding
+        // delete and mark_clean acknowledges it.
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS index_tombstones(
+               url TEXT PRIMARY KEY, created_at INTEGER NOT NULL
+             );
+             CREATE INDEX IF NOT EXISTS index_tombstones_created
+               ON index_tombstones(created_at);"
+        )?;
         // Data collected before publication dates were recorded.
         let dated: i64 = db.query_row(
             "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'published'",
@@ -992,20 +1002,38 @@ impl Store {
         Ok((url, Some(doc)))
     }
 
-    /// Changed rows; `None` means the URL must leave the index.
+    /// Changed rows; `None` means the URL must leave the index. Includes
+    /// durable tombstones for rows physically removed from SQLite.
     pub fn dirty(&self, limit: usize) -> Result<Vec<(String, Option<Doc>)>> {
         let mut q = self.db.prepare(
-            "SELECT url, title, description, text_z, published, outbound_links, text_chars FROM urls
-             WHERE dirty = 1 LIMIT ?1",
+            "SELECT url, title, description, text_z, published, outbound_links, text_chars
+               FROM urls WHERE dirty = 1
+             UNION ALL
+             SELECT t.url, NULL, NULL, NULL, NULL, 0, 0
+               FROM index_tombstones t
+              WHERE NOT EXISTS (SELECT 1 FROM urls u WHERE u.url = t.url)
+             LIMIT ?1",
         )?;
         let rows = q.query_map([limit as i64], Self::doc_from_row)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Records a physical URL deletion before removing its SQLite row. The
+    /// tombstone is consumed only after Tantivy's delete commit succeeds.
+    pub fn record_index_tombstone(&self, url: &str) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO index_tombstones(url, created_at) VALUES(?1, ?2)
+             ON CONFLICT(url) DO UPDATE SET created_at = excluded.created_at",
+            params![url, now()],
+        )?;
+        Ok(())
     }
 
     pub fn mark_clean(&self, urls: &[String]) -> Result<()> {
         let tx = self.db.unchecked_transaction()?;
         for url in urls {
             tx.execute("UPDATE urls SET dirty = 0 WHERE url = ?1", [url])?;
+            tx.execute("DELETE FROM index_tombstones WHERE url = ?1", [url])?;
         }
         tx.commit()?;
         Ok(())
