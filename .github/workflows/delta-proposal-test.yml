@@ -1,15 +1,15 @@
 name: Delta Proposal Test
 
-# Manual-only evaluation. The selected paida-data-backup artifact is input-only.
+# Manual-only evaluation. The selected paida-data artifact is input-only.
 # All SQL, Tantivy, symlink and crawler writes happen in disposable runner copies.
 on:
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: "Run ID containing paida-data-backup from the Backup workflow"
+        description: "Optional run ID containing the latest paida-data artifact; leave blank to select the newest available one"
         required: false
         type: string
-        default: "49664485957"
+        default: ""
 permissions:
   contents: read
   actions: read
@@ -45,7 +45,7 @@ jobs:
       - name: Build production crawler and isolated API probe
         run: cargo build --release --locked --bin paida --example delta_hot_reload_server --example delta_index_probe --example delta_index_update_probe
 
-      - name: Select source artifact
+      - name: Select latest source artifact
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,17 +57,17 @@ jobs:
             run_id="$REQUESTED_RUN_ID"
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.id' | grep -qx "$run_id"
             artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
-              --jq '[.artifacts[] | select(.name == "paida-data-backup" and (.expired | not))] | sort_by(.created_at) | last')
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
           else
-            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data-backup&per_page=100" \
-              --jq '[.artifacts[] | select(.name == "paida-data-backup" and (.expired | not))] | sort_by(.created_at) | last')
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
             run_id=$(jq -r '.workflow_run.id // empty' <<< "$artifact")
           fi
           artifact_id=$(jq -r '.id // empty' <<< "$artifact")
           artifact_size=$(jq -r '.size_in_bytes // empty' <<< "$artifact")
           artifact_created_at=$(jq -r '.created_at // empty' <<< "$artifact")
           test -n "$run_id" && test -n "$artifact_id" && test "$artifact_size" -gt 0 || {
-            echo "::error::No usable paida-data-backup artifact found."; exit 1;
+            echo "::error::No usable paida-data artifact found. Select a recent successful Crawler run."; exit 1;
           }
           {
             echo "run_id=$run_id"
@@ -75,7 +75,7 @@ jobs:
             echo "artifact_size=$artifact_size"
             echo "artifact_created_at=$artifact_created_at"
           } >> "$GITHUB_OUTPUT"
-          echo "::notice::Selected paida-data-backup artifact $artifact_id from run $run_id ($artifact_size bytes; created $artifact_created_at)"
+          echo "::notice::Selected paida-data artifact $artifact_id from run $run_id ($artifact_size bytes; created $artifact_created_at)"
 
       - name: Preflight runner disk capacity
         env:
@@ -99,7 +99,7 @@ jobs:
       - name: Download source artifact
         uses: actions/download-artifact@v8
         with:
-          name: paida-data-backup
+          name: paida-data
           path: source-data
           run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
