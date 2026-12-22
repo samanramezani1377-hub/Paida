@@ -25,6 +25,72 @@ jobs:
       - name: spam audit SQL tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'
       - run: cargo test --locked
+      - name: Build Paida binary for admin smoke test
+        run: cargo build --locked --bin paida
+      - name: Verify single-manager login, CSRF, session and dashboard
+        run: |
+          python3 - <<'PY'
+          import http.cookiejar, json, secrets, socket, subprocess, tempfile, time, urllib.error, urllib.request, os
+          from pathlib import Path
+          binary = Path("target/debug/paida").resolve()
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          with tempfile.TemporaryDirectory(prefix="paida-admin-ci-") as root:
+              root = Path(root); data = root / "data"; db = root / "admin.db"
+              subprocess.run([str(binary), "--data", str(data), "synth", "--pages", "100", "--queries", "5"],
+                             check=True, stdout=subprocess.DEVNULL, timeout=180)
+              password = "Paida-" + secrets.token_urlsafe(18)
+              env = os.environ.copy(); env["PAIDA_ADMIN_DB"] = str(db)
+              subprocess.run([str(binary), "--data", str(data), "admin-init", "manager", "--password-stdin"],
+                             input=password + "\\n", text=True, env=env, check=True,
+                             stdout=subprocess.DEVNULL, timeout=60)
+              admin_port, public_port = port(), port()
+              while admin_port == public_port: public_port = port()
+              env.update({"PAIDA_ADMIN_ALLOWED_CIDRS":"127.0.0.0/8,::1/128",
+                          "PAIDA_ADMIN_ADDR":f"127.0.0.1:{admin_port}",
+                          "PAIDA_ADMIN_COOKIE_SECURE":"false"})
+              proc = subprocess.Popen([str(binary), "--data", str(data), "serve", "--addr", f"127.0.0.1:{public_port}"],
+                                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              try:
+                  base = f"http://127.0.0.1:{admin_port}"
+                  for _ in range(90):
+                      if proc.poll() is not None: raise RuntimeError("Paida exited before admin smoke test")
+                      try:
+                          with urllib.request.urlopen(base + "/admin", timeout=2) as response:
+                              page = response.read().decode()
+                              if response.status == 200 and 'id="loginForm"' in page: break
+                      except Exception: time.sleep(1)
+                  else: raise RuntimeError("admin login page did not become available")
+                  jar = http.cookiejar.CookieJar()
+                  client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+                  with client.open(base + "/admin/api/csrf", timeout=10) as response:
+                      csrf = json.load(response)["csrfToken"]
+                  payload = json.dumps({"username":"manager","password":password}).encode()
+                  req = urllib.request.Request(base + "/admin/api/login", data=payload,
+                      headers={"Content-Type":"application/json","x-paida-csrf":csrf}, method="POST")
+                  with client.open(req, timeout=30) as response: login = json.load(response)
+                  assert login["ok"] and login["user"]["role"] == "manager"
+                  with client.open(base + "/admin/api/me", timeout=10) as response: me = json.load(response)
+                  assert me["user"]["username"] == "manager" and me["user"]["role"] == "manager"
+                  with client.open(base + "/admin/api/dashboard", timeout=20) as response:
+                      dashboard = json.load(response)
+                  assert "stats" in dashboard and "health" in dashboard
+                  req = urllib.request.Request(base + "/admin/api/logout", data=b"{}",
+                      headers={"Content-Type":"application/json","x-paida-csrf":csrf}, method="POST")
+                  with client.open(req, timeout=10): pass
+                  try:
+                      client.open(base + "/admin/api/me", timeout=10)
+                      raise RuntimeError("logout did not revoke the session")
+                  except urllib.error.HTTPError as error:
+                      assert error.code == 401
+                  print("ADMIN_LOGIN_SMOKE=PASS manager=1 csrf=PASS session=PASS dashboard=PASS logout=PASS")
+              finally:
+                  proc.terminate()
+                  try: proc.wait(timeout=15)
+                  except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=10)
+          PY
       - name: clippy
         if: ${{ !cancelled() }}
         shell: bash
