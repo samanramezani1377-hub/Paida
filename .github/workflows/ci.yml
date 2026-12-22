@@ -44,7 +44,7 @@ jobs:
               password = "Paida-" + secrets.token_urlsafe(18)
               env = os.environ.copy(); env["PAIDA_ADMIN_DB"] = str(db)
               subprocess.run([str(binary), "--data", str(data), "admin-init", "manager", "--password-stdin"],
-                             input=password + "\\n", text=True, env=env, check=True,
+                             input=password + "\n", text=True, env=env, check=True,
                              stdout=subprocess.DEVNULL, timeout=60)
               admin_port, public_port = port(), port()
               while admin_port == public_port: public_port = port()
