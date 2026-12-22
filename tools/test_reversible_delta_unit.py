@@ -88,6 +88,28 @@ class ReversibleDeltaTests(unittest.TestCase):
             base.close()
             target.close()
 
+    def test_reversible_delta_is_captured_before_forward_delta_application(self):
+        base = sqlite3.connect(self.base_path)
+        target = sqlite3.connect(self.target_path)
+        try:
+            target.execute("UPDATE parents SET name='target-generation' WHERE id=1")
+            target.execute("DELETE FROM children WHERE id=20")
+            target.commit()
+            original_hash = digest(base)[0]
+            target_hash = digest(target)[0]
+
+            # This is the real-data workflow order: capture reversible images
+            # while base is still the original generation, then apply forward.
+            create_reversible_delta(base, target, self.delta_path)
+            apply_reversible_delta(base, self.delta_path, "forward")
+            self.assertEqual(digest(base)[0], target_hash)
+
+            apply_reversible_delta(base, self.delta_path, "reverse")
+            self.assertEqual(digest(base)[0], original_hash)
+        finally:
+            base.close()
+            target.close()
+
     def test_reverse_refuses_unexpected_generation(self):
         base = sqlite3.connect(self.base_path)
         target = sqlite3.connect(self.target_path)
