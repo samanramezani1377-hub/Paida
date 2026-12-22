@@ -24,11 +24,11 @@ curl -fsSL https://raw.githubusercontent.com/samanramezani1377-hub/Paida/main/de
 
 ### روش پیشنهادی: انتقال مستقیم از سرور قبلی
 
-روی سرور مبدأ (یا ماشینی که دیتاست کامل روی آن قرار دارد):
+روی سرور مبدأ (یا ماشینی که دیتاست کامل روی آن قرار دارد). در دستور زیر `SSH_USER` را با نام کاربر SSH روی VPS جایگزین کن؛ مسیر مقصد باید برای همان کاربر قابل نوشتن باشد:
 
 ~~~bash
 sudo paida-transfer snapshot before-vps-migration
-sudo paida-transfer send USER@VPS_IP:/var/lib/paida/incoming before-vps-migration
+sudo paida-transfer send SSH_USER@VPS_IP:/home/SSH_USER/paida-incoming before-vps-migration
 ~~~
 
 این کار ابتدا Snapshot سازگار می‌سازد: سرویس برای checkpoint کردن SQLite و کپی کل پوشه‌ی داده به‌طور کنترل‌شده متوقف و دوباره راه‌اندازی می‌شود. سپس Snapshot با rsync و قابلیت ادامه‌ی انتقال به VPS فرستاده می‌شود. پوشه‌ی اصلی خزش در حین انتقال بعد از Snapshot می‌تواند به کار ادامه دهد.
@@ -36,8 +36,8 @@ sudo paida-transfer send USER@VPS_IP:/var/lib/paida/incoming before-vps-migratio
 روی VPS مقصد، پس از اجرای `install.sh` و قبل از روشن‌کردن سرویس:
 
 ~~~bash
-sudo paida-transfer verify /var/lib/paida/incoming/before-vps-migration
-sudo paida-transfer install /var/lib/paida/incoming/before-vps-migration
+sudo paida-transfer verify /home/SSH_USER/paida-incoming/before-vps-migration
+sudo paida-transfer install /home/SSH_USER/paida-incoming/before-vps-migration
 ~~~
 
 دستور `install` فقط وقتی مقصد خالی و سرویس متوقف است داده را می‌پذیرد؛ دیتاست موجود را بازنویسی نمی‌کند. صحت SHA-256 (اگر Manifest موجود باشد)، سلامت SQLite، جدول‌های اصلی خزش و وجود Index بررسی می‌شوند. پس از نصب، مالکیت فایل‌ها به کاربر سرویس `paida` داده می‌شود.
