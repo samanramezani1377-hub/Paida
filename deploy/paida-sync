@@ -12,8 +12,10 @@ SEARCH_LINK=${PAIDA_SEARCH_DATA_DIR:-/var/lib/paida/search-current}
 DELTA_DIR=${PAIDA_DELTA_DIR:-/var/lib/paida/delta}
 STATE_DIR=${PAIDA_SYNC_STATE_DIR:-/var/lib/paida/sync}
 STATE=$STATE_DIR/state.json
-ENGINE=${PAIDA_DELTA_ENGINE:-/usr/local/lib/paida/paida_delta_runtime.py}
-BIN=$ROOT/current/paida
+# Binary and Delta engine come from one release, resolved once per run.
+REL=$(readlink -f "$ROOT/current" || true)
+ENGINE=${PAIDA_DELTA_ENGINE:-$REL/ops/paida_delta_runtime.py}
+BIN=$REL/paida
 HEALTH_URL=${PAIDA_HEALTH_URL:-http://127.0.0.1:8080/health}
 LOCK=/run/paida-maintenance.lock
 die(){ echo "error: $*" >&2; exit 1; }
@@ -116,21 +118,31 @@ os.chmod(tmp,0o640); os.replace(tmp,path)
 PY
 }
 init(){
-  [[ -d "$LIVE" || -d /var/lib/paida/data ]] || die "no existing Paida dataset found"
-  if [[ ! -d "$LIVE" && -d /var/lib/paida/data ]]; then
-    mv /var/lib/paida/data "$LIVE"
-  fi
+  local legacy=/var/lib/paida/data src
+  if [[ -d "$LIVE" ]]; then src=$LIVE
+  elif [[ -d "$legacy" && ! -L "$legacy" ]]; then src=$legacy
+  else die "no existing Paida dataset found"; fi
+  [[ -f "$ENGINE" ]] || die "the current release has no Delta tools; run: paida-update apply latest"
   [[ ! -e "$BACKUP" ]] || die "backup already exists; refusing to overwrite it"
-  validate "$LIVE"
+  validate "$src"
+  # Nothing may hold the database open while it is moved and copied.
+  systemctl stop "$SERVICE"
+  trap 'systemctl start "$SERVICE" || true' EXIT
+  # An early start of the service may have created an empty real directory here.
+  if [[ -d "$SEARCH_LINK" && ! -L "$SEARCH_LINK" ]]; then
+    mv "$SEARCH_LINK" "${SEARCH_LINK}.stray-$(date +%s)"
+  fi
+  [[ "$src" == "$LIVE" ]] || mv "$src" "$LIVE"
+  ln -sfn "$LIVE" "${SEARCH_LINK}.new"; mv -Tf "${SEARCH_LINK}.new" "$SEARCH_LINK"
+  set_env
   cp -a --reflink=auto "$LIVE" "$BACKUP"
   chown -R "$RUN_USER:$RUN_USER" "$LIVE" "$BACKUP"
   local gen
   gen=$(run_paida python3 "$ENGINE" init --data "$LIVE")
   run_paida python3 "$ENGINE" init --data "$BACKUP" --generation "$gen"
-  ln -sfn "$LIVE" "${SEARCH_LINK}.new"; mv -Tf "${SEARCH_LINK}.new" "$SEARCH_LINK"
-  set_env
   systemctl daemon-reload
   systemctl restart "$SERVICE"
+  trap - EXIT
   healthy || die "Search did not pass health check after dataset-layout initialization"
   set_state completed "initialized generation $gen"
   echo "initialized two generations: $gen"
@@ -144,6 +156,7 @@ status(){
 }
 cycle(){
   [[ -d "$LIVE" && -d "$BACKUP" && -L "$SEARCH_LINK" ]] || die "run paida-sync init first"
+  [[ -f "$ENGINE" && -x "$BIN" ]] || die "the current release has no Delta tools; run: paida-update apply latest"
   local p; p=$(phase)
   [[ "$p" == completed || "$p" == ready ]] && p=apply_delta
   while :; do

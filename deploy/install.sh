@@ -16,7 +16,21 @@ id paida >/dev/null 2>&1 || useradd --system --home-dir /var/lib/paida --shell /
 
 install -d -o root  -g root  -m 755 /opt/paida /opt/paida/releases
 install -d -o root  -g paida -m 750 /etc/paida
-install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/data /var/lib/paida/snapshots /var/log/paida
+install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/snapshots /var/log/paida
+[[ -d /var/lib/paida/data-live ]] || install -d -o paida -g paida -m 750 /var/lib/paida/data
+
+# The service reads search-current: it must be a link to real data before the first start.
+search=/var/lib/paida/search-current
+restart=0
+if [[ -d $search && ! -L $search && ! -d /var/lib/paida/data-live ]]; then
+  # an empty directory left by an earlier start; kept aside, never deleted
+  if systemctl is-active --quiet paida; then restart=1; systemctl stop paida; fi
+  mv "$search" "$search.stray-$(date +%s)"
+fi
+if [[ ! -e $search && ! -L $search ]]; then
+  if [[ -d /var/lib/paida/data-live ]]; then ln -s /var/lib/paida/data-live "$search"
+  else ln -s /var/lib/paida/data "$search"; fi
+fi
 install -d -o paida -g paida -m 700 /var/lib/paida/admin
 install -d -o root  -g root  -m 755 /var/lib/paida/update
 install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
@@ -26,7 +40,7 @@ install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
 ref=main
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for f in paida-update paida-job paida-data paida-data-panel paida-sync paida.service sudoers-paida paida.env.example; do
+for f in paida-update paida-job paida-data paida-data-panel paida.service sudoers-paida paida.env.example; do
   curl -fsSL "$raw/$f" -o "$tmp/$f"
 done
 
@@ -34,12 +48,16 @@ install -m 755 -o root -g root "$tmp/paida-update" /usr/local/sbin/paida-update
 install -m 755 -o root -g root "$tmp/paida-job" /usr/local/sbin/paida-job
 install -m 755 -o root -g root "$tmp/paida-data" /usr/local/sbin/paida-data
 install -m 755 -o root -g root "$tmp/paida-data-panel" /usr/local/sbin/paida-data-panel
+# paida-sync belongs to the installed release, so upgrades and rollbacks move it too.
+cat > "$tmp/paida-sync" <<'WRAPPER'
+#!/usr/bin/env bash
+ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
+[[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
+tool=${PAIDA_ROOT:-/opt/paida}/current/ops/paida-sync
+[[ -x "$tool" ]] || { echo "error: the current release has no Delta tools; run: paida-update apply latest" >&2; exit 1; }
+exec "$tool" "$@"
+WRAPPER
 install -m 755 -o root -g root "$tmp/paida-sync" /usr/local/sbin/paida-sync
-install -d -o root -g root -m 755 /usr/local/lib/paida
-curl -fsSL "https://raw.githubusercontent.com/$REPO/main/tools/paida_delta_runtime.py" -o "$tmp/paida_delta_runtime.py"
-curl -fsSL "https://raw.githubusercontent.com/$REPO/main/tools/test_delta_proposal.py" -o "$tmp/test_delta_proposal.py"
-install -m 644 -o root -g root "$tmp/paida_delta_runtime.py" /usr/local/lib/paida/paida_delta_runtime.py
-install -m 644 -o root -g root "$tmp/test_delta_proposal.py" /usr/local/lib/paida/test_delta_proposal.py
 install -m 644 -o root -g root "$tmp/paida.service" /etc/systemd/system/paida.service
 visudo -cf "$tmp/sudoers-paida" >/dev/null
 install -m 440 -o root -g root "$tmp/sudoers-paida" /etc/sudoers.d/paida
@@ -47,6 +65,7 @@ install -m 440 -o root -g root "$tmp/sudoers-paida" /etc/sudoers.d/paida
 systemctl daemon-reload
 
 PAIDA_NO_RESTART=1 /usr/local/sbin/paida-update apply "$WANT"
+(( restart == 0 )) || systemctl start paida
 
 cat <<MSG
 

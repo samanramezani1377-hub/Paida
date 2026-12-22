@@ -89,7 +89,10 @@ jobs:
           mkdir dist
           cp target/release/paida dist/paida-linux-x86_64
           strip dist/paida-linux-x86_64
-          (cd dist && sha256sum paida-linux-x86_64 > SHA256SUMS && cat SHA256SUMS)
+          mkdir ops
+          cp deploy/paida-sync tools/paida_delta_runtime.py tools/paida_delta_core.py ops/
+          tar -C ops -czf dist/paida-ops.tar.gz paida-sync paida_delta_runtime.py paida_delta_core.py
+          (cd dist && sha256sum paida-linux-x86_64 paida-ops.tar.gz > SHA256SUMS && cat SHA256SUMS)
 
       - name: Publish the release
         env:
@@ -99,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           subject=$(git log -1 --format=%s)
-          gh release create "$VERSION" dist/paida-linux-x86_64 dist/SHA256SUMS \
+          gh release create "$VERSION" dist/paida-linux-x86_64 dist/paida-ops.tar.gz dist/SHA256SUMS \
             --target "$GITHUB_SHA" \
             --title "Paida $VERSION" \
             --notes "Built from commit \`${GITHUB_SHA:0:7}\`: $subject" \

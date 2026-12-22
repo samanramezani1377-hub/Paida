@@ -148,6 +148,22 @@ prune() {
   done < <(ls -1dt "$ROOT"/releases/v* 2>/dev/null || true)
 }
 
+# Tools that must match the binary (paida-sync and the Delta engine) travel with
+# the release. Releases published without them are still installable.
+ensure_ops() {
+  local dir=$1 tag=$2 ops=paida-ops.tar.gz
+  [[ -x "$dir/ops/paida-sync" ]] && return 0
+  grep -q " $ops\$" "$dir/SHA256SUMS" 2>/dev/null || return 0
+  curl_plain -o "$dir/$ops" "https://github.com/$REPO/releases/download/$tag/$ops" || return 1
+  ( cd "$dir" && grep " $ops\$" SHA256SUMS | sha256sum -c --status ) || return 1
+  rm -rf -- "$dir/ops.partial" "$dir/ops"
+  mkdir -m 755 "$dir/ops.partial" || return 1
+  tar -xzf "$dir/$ops" -C "$dir/ops.partial" --no-same-owner || return 1
+  chmod 755 "$dir/ops.partial" "$dir/ops.partial/paida-sync" || return 1
+  chmod 644 "$dir/ops.partial"/*.py || return 1
+  mv "$dir/ops.partial" "$dir/ops" && rm -f -- "$dir/$ops"
+}
+
 do_apply() {
   local want=$1 force=${2:-no}
   STARTED_AT=$(date +%s)
@@ -163,6 +179,7 @@ do_apply() {
   fail() { log "FAILED: $*"; write_status failed "$from" "$tag" "$*"; exit 1; }
 
   if [[ "$tag" == "$from" ]]; then
+    ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
     log "$tag is already the running version"
     write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
     return 0
@@ -192,6 +209,8 @@ do_apply() {
     fi
     rm -rf -- "$dir"; mv "$dir.partial" "$dir"
   fi
+
+  ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
 
   log "switching $from -> $tag"
   if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi

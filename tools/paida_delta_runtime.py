@@ -13,7 +13,7 @@ import uuid
 import zipfile
 from pathlib import Path
 
-from test_delta_proposal import create_delta_packages, apply_reversible_delta, digest
+from paida_delta_core import create_delta_packages, apply_reversible_delta, digest
 
 def connect(path, readonly=False):
     if readonly:
@@ -123,13 +123,12 @@ def apply(data_dir, package, binary, direction="forward"):
             with tempfile.NamedTemporaryFile("wb", suffix=".jsonl", delete=False) as f:
                 f.write(payload); delta_path = Path(f.name)
             try:
-                apply_reversible_delta(db, delta_path, direction=direction, target_generation=target)
+                apply_reversible_delta(
+                    db, delta_path, direction=direction, target_generation=target,
+                    expected_digest=manifest["target_logical_sha256" if direction == "forward"
+                                             else "base_logical_sha256"])
             finally:
                 delta_path.unlink(missing_ok=True)
-        actual_hash, _ = digest(db)
-        expected_hash = manifest["target_logical_sha256"] if direction == "forward" else manifest["base_logical_sha256"]
-        if actual_hash != expected_hash:
-            raise RuntimeError(f"logical generation digest mismatch: expected={expected_hash}, actual={actual_hash}")
     finally:
         db.close()
     # Idempotent: if SQL committed before a crash, the generation marker tells
