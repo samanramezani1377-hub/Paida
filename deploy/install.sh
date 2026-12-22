@@ -10,7 +10,7 @@ set -euo pipefail
 REPO=${PAIDA_REPO:-samanramezani1377-hub/Paida}
 WANT=${1:-latest}
 
-apt-get install -y -qq curl python3 sudo >/dev/null
+apt-get install -y -qq curl python3 sudo rsync >/dev/null
 
 id paida >/dev/null 2>&1 || useradd --system --home-dir /var/lib/paida --shell /usr/sbin/nologin paida
 
@@ -40,7 +40,7 @@ install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
 ref=main
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for f in paida-update paida-job paida-data paida-data-panel paida.service sudoers-paida paida.env.example; do
+for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida.service sudoers-paida paida.env.example; do
   curl -fsSL "$raw/$f" -o "$tmp/$f"
 done
 
@@ -48,6 +48,7 @@ install -m 755 -o root -g root "$tmp/paida-update" /usr/local/sbin/paida-update
 install -m 755 -o root -g root "$tmp/paida-job" /usr/local/sbin/paida-job
 install -m 755 -o root -g root "$tmp/paida-data" /usr/local/sbin/paida-data
 install -m 755 -o root -g root "$tmp/paida-data-panel" /usr/local/sbin/paida-data-panel
+install -m 755 -o root -g root "$tmp/paida-transfer" /usr/local/sbin/paida-transfer
 # paida-sync belongs to the installed release, so upgrades and rollbacks move it too.
 cat > "$tmp/paida-sync" <<'WRAPPER'
 #!/usr/bin/env bash
