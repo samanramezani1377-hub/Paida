@@ -7,7 +7,8 @@ Wants=network-online.target
 User=paida
 Group=paida
 EnvironmentFile=/etc/paida/paida.env
-ExecStart=/opt/paida/current/paida --data /var/lib/paida/data serve --addr ${PAIDA_ADDR}
+Environment=PAIDA_SEARCH_DATA_DIR=/var/lib/paida/search-current
+ExecStart=/opt/paida/current/paida --data ${PAIDA_SEARCH_DATA_DIR} serve --addr ${PAIDA_ADDR}
 Restart=on-failure
 # Keep interactive Search/API work ahead of maintenance workloads.
 CPUWeight=1000
