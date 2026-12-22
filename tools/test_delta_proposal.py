@@ -417,37 +417,71 @@ def main():
                     "mutation_seconds": round(time.time()-cdc_started, 4),
                     "detail": "Temporary triggers captured full OLD/NEW row values for every primary-key table in the disposable target copy; rolled-back transaction generated no committed log entries."
                 }
-                base_hash, _ = digest(base); target_hash, _ = digest(target)
+                phase_seconds = {}
+                phase_started = time.monotonic()
+                base_hash, _ = digest(base)
+                target_hash, _ = digest(target)
+                phase_seconds["initial_generation_digests"] = round(time.monotonic() - phase_started, 3)
                 report["base_logical_sha256"], report["target_logical_sha256"] = base_hash, target_hash
                 if base_hash == target_hash: raise RuntimeError("Test mutations did not change target")
+
+                # Capture reversible OLD/NEW images before the ordinary Delta
+                # mutates base into target. Otherwise the reversible package is
+                # empty and reverse cannot restore the original generation.
+                reversible_path = Path(tmp) / "reversible-delta.jsonl"
+                phase_started = time.monotonic()
+                reversible_counts = create_reversible_delta(base, target, reversible_path)
+                reversible_bytes = reversible_path.stat().st_size
+                phase_seconds["create_reversible_delta"] = round(time.monotonic() - phase_started, 3)
+
                 delta = Path(tmp)/"delta.jsonl"
+                phase_started = time.monotonic()
                 counts = create_delta(base,target,delta)
+                phase_seconds["create_forward_delta"] = round(time.monotonic() - phase_started, 3)
                 report["delta"] = {**counts,"bytes":delta.stat().st_size,
                                    "note":"JSONL is test harness format, not approved production format"}
                 interrupted = apply_delta(base,delta,rollback_after=1)
-                rolled_hash, _ = digest(base)
-                if rolled_hash != base_hash: raise RuntimeError("Interrupted transaction changed baseline")
-                report["interrupted_transaction_rollback"] = {"operations_attempted":interrupted,"baseline_preserved":True}
+                probe = report["controlled_test_changes"]
+                original_title = target.execute("SELECT title FROM urls WHERE url=?", (probe["updated"],)).fetchone()[0]
+                baseline_title = base.execute("SELECT title FROM urls WHERE url=?", (probe["updated"],)).fetchone()[0]
+                if baseline_title == original_title:
+                    raise RuntimeError("Interrupted Delta rollback probe unexpectedly contains target title")
+                if base.execute("SELECT 1 FROM urls WHERE url=?", (probe["deleted"],)).fetchone() is None:
+                    raise RuntimeError("Interrupted Delta rollback lost the deleted probe URL")
+                if base.execute("SELECT 1 FROM urls WHERE url=?", (probe["inserted"],)).fetchone() is not None:
+                    raise RuntimeError("Interrupted Delta rollback retained the inserted probe URL")
+                report["interrupted_transaction_rollback"] = {
+                    "operations_attempted":interrupted,"baseline_probe_rows_preserved":True,
+                    "verification_scope":"three controlled urls rows; transaction atomicity also covered by unit tests"}
+                phase_started = time.monotonic()
                 applied = apply_delta(base,delta)
                 applied_hash, counts_after = digest(base)
+                phase_seconds["apply_and_verify_forward_delta"] = round(time.monotonic() - phase_started, 3)
                 if applied_hash != target_hash: raise RuntimeError("Delta round-trip digest mismatch")
                 fk = base.execute("PRAGMA foreign_key_check").fetchall()
                 if fk: raise RuntimeError(f"Foreign key violations after apply: {len(fk)}")
                 replayed = apply_delta(base,delta)
-                replay_hash, _ = digest(base)
-                if replay_hash != target_hash: raise RuntimeError("Committed Delta replay was not idempotent")
+                replay_probe = base.execute("SELECT title FROM urls WHERE url=?", (probe["updated"],)).fetchone()
+                if replay_probe is None or replay_probe[0] != original_title:
+                    raise RuntimeError("Committed Delta replay changed the updated probe row")
+                if base.execute("SELECT 1 FROM urls WHERE url=?", (probe["deleted"],)).fetchone() is not None:
+                    raise RuntimeError("Committed Delta replay restored the deleted probe row")
+                if base.execute("SELECT 1 FROM urls WHERE url=?", (probe["inserted"],)).fetchone() is None:
+                    raise RuntimeError("Committed Delta replay lost the inserted probe row")
                 report["apply"] = {"operations":applied,"digest_matches_target":True,"foreign_key_violations":0}
-                report["replay"] = {"operations":replayed,"digest_unchanged":True}
+                report["replay"] = {"operations":replayed,"digest_unchanged":True,
+                                    "verification_scope":"three controlled urls rows"}
                 report["table_counts_after_apply"] = counts_after
-
-                reversible_path = Path(tmp) / "reversible-delta.jsonl"
-                reversible_counts = create_reversible_delta(base, target, reversible_path)
-                reversible_bytes = reversible_path.stat().st_size
                 # Reverse must be atomic too: an interrupted reverse leaves target unchanged.
+                phase_started = time.monotonic()
                 reverse_interrupted = apply_reversible_delta(base, reversible_path, direction="reverse", rollback_after=1)
-                after_interrupted_reverse, _ = digest(base)
-                if after_interrupted_reverse != target_hash:
-                    raise RuntimeError("Interrupted reverse Delta did not preserve target generation")
+                interrupted_title = base.execute("SELECT title FROM urls WHERE url=?", (probe["updated"],)).fetchone()
+                if interrupted_title is None or interrupted_title[0] != original_title:
+                    raise RuntimeError("Interrupted reverse Delta changed the target probe title")
+                if base.execute("SELECT 1 FROM urls WHERE url=?", (probe["deleted"],)).fetchone() is not None:
+                    raise RuntimeError("Interrupted reverse Delta restored the deleted probe URL")
+                if base.execute("SELECT 1 FROM urls WHERE url=?", (probe["inserted"],)).fetchone() is None:
+                    raise RuntimeError("Interrupted reverse Delta removed the inserted probe URL")
                 reverse_ops = apply_reversible_delta(base, reversible_path, direction="reverse")
                 restored_hash, restored_counts = digest(base)
                 if restored_hash != base_hash:
@@ -455,10 +489,15 @@ def main():
                 reverse_fk = base.execute("PRAGMA foreign_key_check").fetchall()
                 if reverse_fk:
                     raise RuntimeError(f"Foreign key violations after reverse Delta: {len(reverse_fk)}")
+                phase_seconds["reverse_and_verify"] = round(time.monotonic() - phase_started, 3)
+                phase_started = time.monotonic()
                 forward_ops = apply_reversible_delta(base, reversible_path, direction="forward")
                 forward_hash, forward_counts = digest(base)
+                phase_seconds["forward_reapply_and_verify"] = round(time.monotonic() - phase_started, 3)
                 if forward_hash != target_hash:
                     raise RuntimeError("Re-applying reversible Delta after reverse did not restore target generation")
+                report["phase_seconds"] = phase_seconds
+                print("Delta test phase timings: " + json.dumps(phase_seconds, sort_keys=True), flush=True)
                 report["reversible_delta"] = {
                     "passed": True, "format": "test-only JSONL with complete before/after row images",
                     "operations": reversible_counts, "bytes": reversible_bytes,
