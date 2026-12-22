@@ -11,7 +11,7 @@ def q(name):
 def tables(db):
     result = []
     for name, sql in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"):
-        if name in ("delta_change_log", "index_tombstones"):
+        if name in ("delta_change_log", "index_tombstones", "paida_meta"):
             # Tantivy's durable work queue is operational state, not part of the
             # logical SQLite generation being compared by Delta.
             continue
@@ -320,7 +320,7 @@ def create_reversible_delta(base, target, path):
     return counts
 
 
-def apply_reversible_delta(db, path, direction="forward", rollback_after=None):
+def apply_reversible_delta(db, path, direction="forward", rollback_after=None, target_generation=None):
     """Apply a reversible Delta forward or backward, refusing an unexpected base row."""
     if direction not in ("forward", "reverse"):
         raise ValueError("direction must be forward or reverse")
@@ -329,6 +329,8 @@ def apply_reversible_delta(db, path, direction="forward", rollback_after=None):
     # after SQLite commit and be consumed only after Tantivy commits.
     db.execute("""CREATE TABLE IF NOT EXISTS index_tombstones(
         url TEXT PRIMARY KEY, created_at INTEGER NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS paida_meta(
+        key TEXT PRIMARY KEY, value TEXT NOT NULL)""")
     db.execute("BEGIN IMMEDIATE")
     applied = 0
     try:
@@ -383,6 +385,11 @@ def apply_reversible_delta(db, path, direction="forward", rollback_after=None):
         violations = db.execute("PRAGMA foreign_key_check").fetchall()
         if violations:
             raise RuntimeError(f"foreign_key_check failed after {direction}: {len(violations)} violations")
+        if target_generation is not None:
+            db.execute(
+                "INSERT INTO paida_meta(key, value) VALUES('generation', ?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (target_generation,))
         db.commit()
     except Exception:
         db.rollback()
