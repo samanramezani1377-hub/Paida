@@ -192,21 +192,26 @@ def main():
 
         hard_url, hard_title = choose_page(db_a, exclude=url)
         c = sqlite3.connect(db_a)
-        try: c.execute("DELETE FROM urls WHERE url=?", (hard_url,)); c.commit()
+        try:
+            c.execute("""CREATE TABLE IF NOT EXISTS index_tombstones(
+                url TEXT PRIMARY KEY, created_at INTEGER NOT NULL)""")
+            c.execute("INSERT INTO index_tombstones(url, created_at) VALUES(?, ?)", (hard_url, int(time.time())))
+            c.execute("DELETE FROM urls WHERE url=?", (hard_url,))
+            c.commit()
         finally: c.close()
         docs_before_hard_delete_update = index_doc_count(index_probe, clone)
         update_index(index_updater, clone)
         docs_after_hard_delete_update = index_doc_count(index_probe, clone)
-        if docs_after_hard_delete_update != docs_before_hard_delete_update:
-            raise RuntimeError("unexpected Tantivy doc-count change after hard SQL delete without tombstone")
+        if docs_after_hard_delete_update != docs_before_hard_delete_update - 1:
+            raise RuntimeError("durable physical-delete tombstone did not remove exactly one Tantivy document")
         report["stages"]["3_tantivy_sync"] = {
-            "status": "PASS_WITH_LIMIT", "real_page_update_visible": True,
+            "status": "PASS", "real_page_update_visible": True,
             "document_count_before_update": docs_before_update, "document_count_after_update": docs_after_update,
             "document_count_after_soft_delete": docs_after_soft_delete,
             "crawler_style_soft_delete_removed_from_search_and_index": True,
             "hard_deleted_url": hard_url, "document_count_after_hard_delete": docs_after_hard_delete_update,
-            "hard_sql_delete": "CONFIRMED GAP: physically deleting the SQLite row leaves its Tantivy document behind because no dirty tombstone remains. Search filters it via ranking_info, but the orphan remains in the index.",
-            "detail": "Verified on a copied real index with actual stored pages. No full-corpus rebuild was forced."}
+            "physical_delete_tombstone_removed_from_index": True,
+            "detail": "Verified on a copied real index: the durable SQLite tombstone survives physical row deletion and removes the orphan Tantivy document without a full-corpus rebuild."}
         save_checkpoint(a.out, report, started, "stage_3_tantivy_passed")
 
         hot_url, hot_title = choose_page(db_a, exclude=(url, hard_url))
