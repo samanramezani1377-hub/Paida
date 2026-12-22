@@ -137,6 +137,33 @@ jobs:
           done
           (( ready == 1 )) || { cat paida-server.log; echo "::error::Paida did not become ready."; exit 1; }
 
+          # Exercise the real browser authentication contract before exposing the
+          # temporary panel: CSRF cookie/header, manager login, session cookie,
+          # authenticated identity and dashboard endpoint.
+          python3 - <<'PY'
+          import http.cookiejar, json, os, urllib.request
+          base = "http://127.0.0.1:8080"
+          jar = http.cookiejar.CookieJar()
+          client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+          with client.open(base + "/admin/api/csrf", timeout=10) as response:
+              csrf = json.load(response)["csrfToken"]
+          payload = json.dumps({"username": "manager", "password": os.environ["ADMIN_PASSWORD"]}).encode()
+          request = urllib.request.Request(base + "/admin/api/login", data=payload,
+              headers={"Content-Type": "application/json", "x-paida-csrf": csrf}, method="POST")
+          with client.open(request, timeout=30) as response:
+              login = json.load(response)
+          if not login.get("ok") or login.get("user", {}).get("role") != "manager":
+              raise SystemExit("manager login did not return an active manager session")
+          with client.open(base + "/admin/api/me", timeout=10) as response:
+              me = json.load(response)
+          if me.get("user", {}).get("username") != "manager" or me.get("user", {}).get("role") != "manager":
+              raise SystemExit("authenticated identity did not match the manager account")
+          with client.open(base + "/admin/api/dashboard", timeout=20) as response:
+              if response.status != 200:
+                  raise SystemExit("authenticated dashboard request failed")
+          print("ADMIN_LOGIN_TEST=PASS username=manager role=manager csrf=session dashboard=200")
+          PY
+
           cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080 > cloudflared.log 2>&1 &
           CLOUDFLARED_PID=$!
           base=""
