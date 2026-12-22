@@ -2307,6 +2307,44 @@ mod tests {
     }
 
     #[test]
+    fn physical_delete_tombstone_survives_until_index_acknowledgement() {
+        let dir = std::env::temp_dir().join(format!("paida-index-tombstone-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        let url = "https://tombstone.ir/page";
+        store.enqueue(url, "tombstone.ir", 1).unwrap();
+        store.save_page(
+            &Doc {
+                url: url.into(),
+                title: "صفحه آزمایشی".into(),
+                description: String::new(),
+                text: "متن آزمایشی برای tombstone".into(),
+                published: None,
+                outbound_links: 0,
+                ext_links: None,
+                text_chars: 20,
+            },
+            200,
+        ).unwrap();
+        store.mark_clean(&[url.to_string()]).unwrap();
+        store.record_index_tombstone(url).unwrap();
+        store.db.execute("DELETE FROM urls WHERE url = ?1", [url]).unwrap();
+
+        let dirty = store.dirty(10).unwrap();
+        assert_eq!(dirty.len(), 1);
+        assert_eq!(dirty[0].0, url);
+        assert!(dirty[0].1.is_none());
+
+        // A failed/unfinished Tantivy commit must leave the tombstone pending.
+        assert_eq!(store.dirty(10).unwrap().len(), 1);
+        store.mark_clean(&[url.to_string()]).unwrap();
+        assert!(store.dirty(10).unwrap().is_empty());
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn due_takes_turns_between_hosts() {
         let dir = std::env::temp_dir().join(format!("paida-due-{}", std::process::id()));
         let store = Store::open(&dir).unwrap();
