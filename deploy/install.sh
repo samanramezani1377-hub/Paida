@@ -26,7 +26,7 @@ install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
 ref=main
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for f in paida-update paida-job paida-data paida-data-panel paida.service sudoers-paida paida.env.example; do
+for f in paida-update paida-job paida-data paida-data-panel paida-sync paida.service sudoers-paida paida.env.example; do
   curl -fsSL "$raw/$f" -o "$tmp/$f"
 done
 
@@ -34,6 +34,12 @@ install -m 755 -o root -g root "$tmp/paida-update" /usr/local/sbin/paida-update
 install -m 755 -o root -g root "$tmp/paida-job" /usr/local/sbin/paida-job
 install -m 755 -o root -g root "$tmp/paida-data" /usr/local/sbin/paida-data
 install -m 755 -o root -g root "$tmp/paida-data-panel" /usr/local/sbin/paida-data-panel
+install -m 755 -o root -g root "$tmp/paida-sync" /usr/local/sbin/paida-sync
+install -d -o root -g root -m 755 /usr/local/lib/paida
+curl -fsSL "https://raw.githubusercontent.com/$REPO/main/tools/paida_delta_runtime.py" -o "$tmp/paida_delta_runtime.py"
+curl -fsSL "https://raw.githubusercontent.com/$REPO/main/tools/test_delta_proposal.py" -o "$tmp/test_delta_proposal.py"
+install -m 644 -o root -g root "$tmp/paida_delta_runtime.py" /usr/local/lib/paida/paida_delta_runtime.py
+install -m 644 -o root -g root "$tmp/test_delta_proposal.py" /usr/local/lib/paida/test_delta_proposal.py
 install -m 644 -o root -g root "$tmp/paida.service" /etc/systemd/system/paida.service
 visudo -cf "$tmp/sudoers-paida" >/dev/null
 install -m 440 -o root -g root "$tmp/sudoers-paida" /etc/sudoers.d/paida
