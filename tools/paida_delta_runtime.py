@@ -163,9 +163,11 @@ def main():
     i = sub.add_parser("init"); i.add_argument("--data", required=True); i.add_argument("--generation")
     b = sub.add_parser("build"); b.add_argument("--base", required=True); b.add_argument("--target", required=True); b.add_argument("--output", required=True)
     a = sub.add_parser("apply"); a.add_argument("--data", required=True); a.add_argument("--package", required=True); a.add_argument("--binary", required=True); a.add_argument("--direction", choices=("forward","reverse"), default="forward")
+    v = sub.add_parser("validate"); v.add_argument("--data", required=True)
     args = p.parse_args()
     if args.cmd == "init": init(args.data, args.generation)
     elif args.cmd == "build": build(args.base, args.target, args.output)
+    elif args.cmd == "validate": print(json.dumps(validate(args.data), ensure_ascii=False))
     else: apply(args.data, args.package, args.binary, args.direction)
 
 if __name__ == "__main__":
