@@ -242,14 +242,14 @@ def create_delta_packages(base, target, forward_path, reversible_path):
                         old, new = before, after
                         before, after = next(left, None), next(right, None)
                         if old == new:
-                            base_hash.update(row_bytes(old)); base_hash.update(b"\\n")
-                            target_hash.update(row_bytes(new)); target_hash.update(b"\\n")
+                            base_hash.update(row_bytes(old)); base_hash.update(b"\n")
+                            target_hash.update(row_bytes(new)); target_hash.update(b"\n")
                             continue
                         op = "update"
                 if old is not None:
-                    base_hash.update(row_bytes(old)); base_hash.update(b"\\n")
+                    base_hash.update(row_bytes(old)); base_hash.update(b"\n")
                 if new is not None:
-                    target_hash.update(row_bytes(new)); target_hash.update(b"\\n")
+                    target_hash.update(row_bytes(new)); target_hash.update(b"\n")
                 forward_counts[op] += 1
                 reverse_counts[op] += 1
                 forward_row = new if op != "delete" else old
@@ -257,12 +257,12 @@ def create_delta_packages(base, target, forward_path, reversible_path):
                 forward.write(json.dumps(
                     {"t": table, "o": forward_op, "c": names, "p": keys,
                      "r": [enc(v) for v in forward_row]},
-                    separators=(",", ":"), ensure_ascii=False) + "\\n")
+                    separators=(",", ":"), ensure_ascii=False) + "\n")
                 reversible.write(json.dumps(
                     {"t": table, "o": op, "c": names, "p": keys,
                      "before": None if old is None else [enc(v) for v in old],
                      "after": None if new is None else [enc(v) for v in new]},
-                    separators=(",", ":"), ensure_ascii=False) + "\\n")
+                    separators=(",", ":"), ensure_ascii=False) + "\n")
     return {
         "forward_counts": forward_counts,
         "reversible_counts": reverse_counts,
