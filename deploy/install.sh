@@ -10,7 +10,7 @@ set -euo pipefail
 REPO=${PAIDA_REPO:-samanramezani1377-hub/Paida}
 WANT=${1:-latest}
 
-apt-get install -y -qq curl python3 sudo rsync >/dev/null
+apt-get install -y -qq curl python3 sudo rsync openssh-client >/dev/null
 
 id paida >/dev/null 2>&1 || useradd --system --home-dir /var/lib/paida --shell /usr/sbin/nologin paida
 
