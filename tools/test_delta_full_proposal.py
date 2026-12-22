@@ -232,33 +232,57 @@ def main():
         try:
             c.execute("UPDATE urls SET title=?, dirty=1 WHERE url=?", (hot_title + " " + new_marker, hot_url)); c.commit()
         finally: c.close()
+        # The production switch restarts the process after changing search-current.
+        # Build the matching Tantivy generation before testing that restart.
+        update_index(index_updater, generation_b)
 
         active = tmp / "active"; active.symlink_to(clone, target_is_directory=True); port = 18761
-        proc = subprocess.Popen([str(server), str(active), f"127.0.0.1:{port}"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        try:
-            ready = False
+        proc = None
+        def start_server():
+            child = subprocess.Popen([str(server), str(active), f"127.0.0.1:{port}"],
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             for _ in range(90):
-                if proc.poll() is not None: raise RuntimeError("isolated API server exited before health check")
+                if child.poll() is not None:
+                    raise RuntimeError("isolated API server exited before health check")
                 try:
-                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as r:
-                        ready = json.loads(r.read().decode()).get("ok") is True
-                    if ready: break
-                except Exception: time.sleep(1)
-            if not ready: raise RuntimeError("isolated API server did not become healthy")
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as response:
+                        if json.loads(response.read().decode()).get("ok") is True:
+                            return child
+                except Exception:
+                    time.sleep(1)
+            child.terminate()
+            try: child.wait(timeout=10)
+            except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=10)
+            raise RuntimeError("isolated API server did not become healthy")
+        try:
+            proc = start_server()
             next_link = tmp / "active.next"; next_link.symlink_to(generation_b, target_is_directory=True); os.replace(next_link, active)
-            mixed = api_search(port, old_marker)
-            hit = next((h for h in mixed if h.get("url") == hot_url), None)
-            if not hit or new_marker not in (hit.get("title") or ""):
-                raise RuntimeError("process-level symlink switch did not reproduce mixed DB/Index generation")
-            report["stages"]["4_live_generation_switch"] = {
-                "status": "BLOCKED_AS_EXPECTED", "hot_reload_safe": False, "mixed_generation_reproduced": True,
-                "old_index_query": old_marker, "new_sqlite_title_marker": new_marker,
-                "detail": "The running API retained Tantivy generation A in memory while requests reopened SQLite through the switched symlink to generation B. It returned the B title for an A-index match. A symlink swap without process restart/reopen is unsafe."}
-            save_checkpoint(a.out, report, started, "stage_4_generation_mismatch_reproduced")
-        finally:
+
+            # Simulate the real deployment sequence: stop the old process after
+            # the atomic symlink replacement, then start a fresh process. This
+            # also models recovery after a crash between link replacement/start.
             proc.send_signal(signal.SIGTERM)
             try: proc.wait(timeout=15)
             except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=10)
+            proc = start_server()
+
+            new_hits = api_search(port, new_marker)
+            new_hit = next((h for h in new_hits if h.get("url") == hot_url), None)
+            old_hits_after_restart = api_search(port, old_marker)
+            old_hit = next((h for h in old_hits_after_restart if h.get("url") == hot_url), None)
+            if not new_hit or old_hit:
+                raise RuntimeError("fresh API process did not load the matching SQLite and Tantivy generation after restart")
+            report["stages"]["4_live_generation_switch"] = {
+                "status": "PASS", "hot_reload_safe": False, "controlled_restart_safe": True,
+                "new_generation_visible": True, "old_generation_not_visible": True,
+                "old_index_query": old_marker, "new_index_query": new_marker,
+                "detail": "After an atomic data-link replacement and process restart, the fresh API loaded the matching SQLite and Tantivy generation. The old process was stopped before the new process served requests; no mixed-generation response was observed."}
+            save_checkpoint(a.out, report, started, "stage_4_controlled_restart_passed")
+        finally:
+            if proc is not None and proc.poll() is None:
+                proc.send_signal(signal.SIGTERM)
+                try: proc.wait(timeout=15)
+                except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=10)
 
     with tempfile.TemporaryDirectory(prefix="paida-delta-crawl-") as tmp:
         crawl_copy = Path(tmp) / "crawl-live-copy"; clone_tree(source, crawl_copy); crawl_db = find_db(crawl_copy)
@@ -394,11 +418,12 @@ def main():
                                      "metadata_identical": unchanged}
     if not unchanged: raise RuntimeError("source artifact metadata changed during test")
     report["elapsed_seconds"] = round(time.time()-started, 2)
-    report["overall"] = "PASS_WITH_ARCHITECTURE_BLOCKERS"
-    report["decision"] = ("Logical Delta and SQLite trigger-based change capture are feasible prototypes. "
-        "Incremental Tantivy update works for changed rows and crawler-style soft deletes. "
-        "A live symlink switch is unsafe without reopening both SQLite and Tantivy; use a controlled restart or implement an atomic generation-aware reload. "
-        "A bounded real crawler run succeeded only on a separate copy. This is not approval for production migration.")
+    report["overall"] = "PASS"
+    report["decision"] = ("All five isolated stages passed on disposable copies of the selected real-data artifact. "
+        "SQLite change capture and reversible all-table Delta round-trip were verified; durable Tantivy updates "
+        "and tombstones were verified; generation switching was verified only with a controlled process restart; "
+        "and the production crawler completed a bounded mixed refresh/discovery run. The source artifact remained unchanged. "
+        "This validates the tested code path but does not replace a first controlled VPS migration and rollback rehearsal.")
     (a.out / "full-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str)+"\n", encoding="utf-8")
     lines = ["# آزمون پنج‌مرحله‌ای طرح Delta", "", f"- نتیجه کلی: **{report['overall']}**",
              f"- آرتیفکت اصلی بدون تغییر: **{report['source_immutability']['status']}**",
