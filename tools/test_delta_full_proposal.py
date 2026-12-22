@@ -225,6 +225,8 @@ def main():
         if not any(h.get("url") == hot_url for h in old_hits): raise RuntimeError("could not prepare old-generation Tantivy marker")
 
         generation_b = tmp / "generation-b"; generation_b.mkdir(); bdb = generation_b / "paida.db"
+        shutil.copytree(clone / "index3", generation_b / "index3")
+        shutil.copy2(clone / "index3.built", generation_b / "index3.built")
         src = sqlite3.connect(f"file:{db_a.resolve()}?mode=ro", uri=True); dst = sqlite3.connect(bdb)
         try: src.backup(dst, pages=4096, sleep=.01)
         finally: dst.close(); src.close()
