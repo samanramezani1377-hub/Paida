@@ -130,6 +130,8 @@ init(){
   ln -sfn "$LIVE" "${SEARCH_LINK}.new"; mv -Tf "${SEARCH_LINK}.new" "$SEARCH_LINK"
   set_env
   systemctl daemon-reload
+  systemctl restart "$SERVICE"
+  healthy || die "Search did not pass health check after dataset-layout initialization"
   set_state completed "initialized generation $gen"
   echo "initialized two generations: $gen"
 }
