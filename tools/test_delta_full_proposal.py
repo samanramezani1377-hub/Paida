@@ -183,7 +183,7 @@ def main():
         try:
             c.execute("""UPDATE urls SET title=NULL, description=NULL, text_z=NULL, hash=NULL, dirty=1 WHERE url=?""", (url,)); c.commit()
         finally: c.close()
-        update_index(binary, clone)
+        update_index(index_updater, clone)
         docs_after_soft_delete = index_doc_count(index_probe, clone)
         after_remove = search(binary, clone, marker)
         if any(h.get("url") == url for h in after_remove): raise RuntimeError("soft-delete tombstone remained visible after Tantivy update")
@@ -195,7 +195,7 @@ def main():
         try: c.execute("DELETE FROM urls WHERE url=?", (hard_url,)); c.commit()
         finally: c.close()
         docs_before_hard_delete_update = index_doc_count(index_probe, clone)
-        update_index(binary, clone)
+        update_index(index_updater, clone)
         docs_after_hard_delete_update = index_doc_count(index_probe, clone)
         if docs_after_hard_delete_update != docs_before_hard_delete_update:
             raise RuntimeError("unexpected Tantivy doc-count change after hard SQL delete without tombstone")
@@ -215,7 +215,7 @@ def main():
         try:
             c.execute("UPDATE urls SET title=?, dirty=1 WHERE url=?", (hot_title + " " + old_marker, hot_url)); c.commit()
         finally: c.close()
-        update_index(binary, clone)
+        update_index(index_updater, clone)
         old_hits = search(binary, clone, old_marker)
         if not any(h.get("url") == hot_url for h in old_hits): raise RuntimeError("could not prepare old-generation Tantivy marker")
 
