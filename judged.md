@@ -1,12 +1,12 @@
 ## Summary
 
 ```
-relevant in top 5 466/471, first result relevant 451/471, share of top 5 relevant 0.89, MRR 0.971
-time-sensitive queries 137; first result: current-year evidence 80, older-year evidence 13, undated 44, no result 0
+relevant in top 5 466/471, first result relevant 450/471, share of top 5 relevant 0.90, MRR 0.970
+time-sensitive queries 137; first result: current-year evidence 81, older-year evidence 13, undated 43, no result 0
 spam domains in top 5: 0
 economy: relevant in top 5 46/46, first result relevant 45/46, share of top 5 relevant 0.92, MRR 0.986
 shopping: relevant in top 5 44/44, first result relevant 40/44, share of top 5 relevant 0.82, MRR 0.949
-cars: relevant in top 5 33/33, first result relevant 28/33, share of top 5 relevant 0.79, MRR 0.909
+cars: relevant in top 5 33/33, first result relevant 27/33, share of top 5 relevant 0.79, MRR 0.894
 jobs: relevant in top 5 32/32, first result relevant 32/32, share of top 5 relevant 0.89, MRR 1.000
 programming and courses: relevant in top 5 40/42, first result relevant 40/42, share of top 5 relevant 0.85, MRR 0.952
 health: relevant in top 5 43/43, first result relevant 43/43, share of top 5 relevant 0.98, MRR 1.000
@@ -19,16 +19,16 @@ daily life: relevant in top 5 36/36, first result relevant 35/36, share of top 5
 technology: relevant in top 5 28/28, first result relevant 26/28, share of top 5 relevant 0.91, MRR 0.964
 news: relevant in top 5 29/29, first result relevant 29/29, share of top 5 relevant 0.96, MRR 1.000
 services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relevant 1.00, MRR 1.000
-freshness economy: current 30, old 1, undated 9, no_result 0
-freshness shopping: current 18, old 0, undated 6, no_result 0
-freshness cars: current 8, old 4, undated 6, no_result 0
+freshness economy: current 31, old 1, undated 8, no_result 0
+freshness shopping: current 19, old 0, undated 5, no_result 0
+freshness cars: current 7, old 4, undated 7, no_result 0
 freshness video: current 3, old 0, undated 1, no_result 0
 freshness sport: current 2, old 0, undated 7, no_result 0
 freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 1, old 2, undated 3, no_result 0
 freshness news: current 10, old 2, undated 6, no_result 0
-same queries now: relevant in top 5 466/471, first result relevant 451/471, share of top 5 relevant 0.89, MRR 0.971
-before: relevant in top 5 466/471, first result relevant 453/471, share of top 5 relevant 0.90, MRR 0.974
+same queries now: relevant in top 5 466/471, first result relevant 450/471, share of top 5 relevant 0.90, MRR 0.970
+before: relevant in top 5 466/471, first result relevant 451/471, share of top 5 relevant 0.89, MRR 0.971
 lost: none
 gained: none
 ```
@@ -36,9 +36,8 @@ gained: none
 ## Freshness audit (explicit or inferred Jalali date evidence)
 
 ```
-time-sensitive queries 137; first result: current-year evidence 80, older-year evidence 13, undated 44, no result 0
+time-sensitive queries 137; first result: current-year evidence 81, older-year evidence 13, undated 43, no result 0
 top five contain at least one current-year date: 128/137
-undated: شاخص بورس امروز | year=- source=- | صعود سنگین شاخص بورس امروز دوشنبه
 old: نرخ تورم ایران | year=1399 source=excerpt | نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه
 undated: قیمت پژو ۲۰۶ | year=- source=- | قیمت پژو 206 تیپ 5 99 - همراه مکانیک
 undated: قیمت خودرو صفر | year=- source=- | خرید و فروش و قیمت خودرو صفر و کارکرده در ایران | شیپور
@@ -80,9 +79,9 @@ undated: ثبت نام سهام | year=- source=- | مهلت ثبت نام سه�
 undated: قیمت تبلت | year=- source=- | قیمت تبلت سرفیس و سامسونگ امروز + جدول | اقتصاد24
 undated: قیمت کیبورد گیمینگ | year=- source=- | قیمت کیبورد گیمینگ لاجیتک G715
 undated: قیمت اسپیکر بلوتوثی | year=- source=- | قیمت اسپیکر بلوتوثی و خانگی | خرید مدل‌هایی کوچک و بزرگ
-undated: قیمت مودم | year=- source=- | خرید و قیمت مودم روتر +ADSL2 نتربیت مدل NSL-122
 undated: قیمت سرخ کن بدون روغن | year=- source=- | قیمت سرخ کن بدون روغن الکترولوکس مدل E5AF1-710S مشخصات
 undated: قیمت تخت خواب | year=- source=- | قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی
+undated: قیمت پژو پارس | year=- source=- | قیمت پژو پارس اتوماتیک 99 - همراه مکانیک
 undated: قیمت ساینا | year=- source=- | قیمت ساینا - جدیدترین و آخرین اخبار قیمت ساینا | شهر خبر
 undated: قیمت هایما | year=- source=- | قیمت هایما کارکرده و صفر، قیمت محصولات هایما - همراه مکانیک
 old: قیمت جک S5 | year=1400 source=title | قیمت جک S5 اتوماتیک 1400 - همراه مکانیک
@@ -166,9 +165,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 قیمت بیت کوین امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1422572-%D9%82%DB%8C
   0.97 قیمت بیت کوین امروز شنبه ۲۱ آذر ۱۴۰۵ | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1422321-%D9%82%DB%8C
 شاخص بورس امروز
-  0.99 صعود سنگین شاخص بورس امروز دوشنبه | https://www.iranjib.ir/shownews/150741/%D8%B5%D8%B9%D9%88%D8%AF-%D8%B3%D9%86%DA%AF%DB%8C%D9%86-%D8%B4%D8%A7%D8
   1.00 شاخص بورس امروز - ایمنا | https://www.imna.ir/tag/%D8%B4%D8%A7%D8%AE%D8%B5+%D8%A8%D9%88%D8%B1%D8%B3+%D8%A7%D9%85%D8%B1%D9%88%D8%B2
   1.00 نمودار شاخص بورس امروز - ایمنا | https://www.imna.ir/tag/%D9%86%D9%85%D9%88%D8%AF%D8%A7%D8%B1+%D8%B4%D8%A7%D8%AE%D8%B5+%D8%A8%D9%88%D8%B1%D8%B3
+  0.99 صعود سنگین شاخص بورس امروز دوشنبه | https://www.iranjib.ir/shownews/150741/%D8%B5%D8%B9%D9%88%D8%AF-%D8%B3%D9%86%DA%AF%DB%8C%D9%86-%D8%B4%D8%A7%D8
   1.00 شاخص کل بورس در معاملات امروز 25 آذر | تابناک | https://tabnak.ir/fa/news/1346215/%D8%B4%D8%A7%D8%AE%D8%B5-%DA%A9%D9%84-%D8%A8%D9%88%D8%B1%D8%B3-%D8%AF%D8%B1-
   0.98 کاهش ۲۷ هزار واحدی شاخص کل بورس | https://www.mizanonline.ir/fa/news/4934744/%DA%A9%D8%A7%D9%87%D8%B4-27-%D9%87%D8%B2%D8%A7%D8%B1-%D9%88%D8%A7%D
 نرخ تورم ایران
@@ -182,7 +181,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.40 قیمت درهم امارات امروز شنبه 21 آذر 1405 + جدول | https://shayanews.com/fa/news/504249/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D8%B1%D9%87%D9%85-%D8%A7%D9%85%D8%A7%D8%B
   0.45 قیمت درهم امارات امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://aftabnews.ir/fa/news/1083332/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D8%B1%D9%87%D9%85-%D8%A7%D9%85%D8%A7%D8%B
-  1.00 قیمت درهم امارات امروز - نرخ لحظه‌ ای بازار آزاد + نمودار | https://arzdigital.com/currencies/united-arab-emirates-dirham/
+  0.99 قیمت درهم امارات امروز دوشنبه ۲۳ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414938/%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D8%B1%D9%87%D9%85-%D8%A7%D9%85%D
 قیمت گوشی سامسونگ
   0.96 قیمت گوشی سامسونگ امروز 22 اذر - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
   0.99 قیمت گوشی سامسونگ - ایمنا | https://www.imna.ir/tag/%D9%82%DB%8C%D9%85%D8%AA+%DA%AF%D9%88%D8%B4%DB%8C+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86
@@ -535,8 +534,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 تیم ملی والیبال - جدیدترین و آخرین اخبار تیم ملی والیبال | شهر خبر | https://www.shahrekhabar.com/tag/%D8%AA%DB%8C%D9%85-%D9%85%D9%84%DB%8C-%D9%88%D8%A7%D9%84%DB%8C%D8%A8%D8%A7%D9
   0.83 رسمی؛ آلبرتو جولیانی سرمربی تیم ملی والیبال ایران شد | https://tejaratnews.com/%d8%b1%d8%b3%d9%85%db%8c%d8%9b-%d8%a2%d9%84%d8%a8%d8%b1%d8%aa%d9%88-%d8%ac%d9%88%d9%84
   0.48 بیوگرافی آلبرتو جولیانی سرمربی جدید تیم ملی والیبال ایران | https://snn.ir/fa/news/1502558/%D8%A8%DB%8C%D9%88%DA%AF%D8%B1%D8%A7%D9%81%DB%8C-%D8%A2%D9%84%D8%A8%D8%B1%D8%AA
-  0.41 روبرتو پیاتزا سرمربی تیم والیبال بلژیک شد | https://www.mojnews.com/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-7/749088-%D8%B1%D9%88%D8%A8%D8%B1%D8
   0.98 تیم ملی والیبال ایران - قدس آنلاین | https://www.qudsonline.ir/tag/%D8%AA%DB%8C%D9%85+%D9%85%D9%84%DB%8C+%D9%88%D8%A7%D9%84%DB%8C%D8%A8%D8%A7%D9%84
+  0.81 جولیانی سرمربی جدید تیم ملی والیبال ایران شد | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-8/1272695-%D8%AC%D9%88%D9%84%DB%8C%D8%
 نقل و انتقالات فوتبال
   0.98 اخبار آخرین نقل و انتقالات فوتبال اروپا و لیگ برتر ایران | https://khabarpu.com/p/sport/football/football-transfers.htm
   0.80 اخبار نقل و انتقالات فوتبال اروپا | ایپنا | https://www.ipna.ir/%d8%a7%d8%ae%d8%a8%d8%a7%d8%b1-%d9%86%d9%82%d9%84-%d9%88-%d8%a7%d9%86%d8%aa%d9%82%d8%a7%d9
@@ -695,10 +694,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 شاخص آلودگی هوای تهران امروز شنبه ۲۱ آذر ۱۴۰۵؛ هوای پایتخت در چه وضعیت | https://namnak.com/tehran-air-pollution-december-12-2026.p126424
 تعطیلی مدارس فردا
   1.00 وضعیت تعطیلی مدارس فردا شنبه ۲۱ آذرماه | رویداد24 | https://www.rouydad24.ir/fa/news/481105/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D
-  1.00 وضعیت تعطیلی مدارس فردا و پس فردا ۱۵ و ۱۶ آذر + لیست استان‌ ها | https://www.tinn.ir/%D8%A8%D8%AE%D8%B4-%D8%B9%D9%85%D9%88%D9%85%DB%8C-2/328221-%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-
   0.99 تعطیلی مدارس فردا سه‌شنبه ۱۷ آذر؛ مدارس کدام استان‌ها غیرحضوری شد؟ | https://jamejamonline.ir/fa/news/1577451/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%
   0.99 تعطیلی مدارس فردا تهران | https://www.fardanews.com/tags/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C_%D9%85%D8%AF%D8%A7%D8%B1%D8%B3_%D9%81%D8%B
   1.00 تعطیلی مدارس فردا شنبه ؛ غیرحضوری شدن کلاس های درس در تهران و استان ها | https://snn.ir/fa/news/1504254/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D9%81%D8%B
+  0.99 وضعیت تعطیلی مدارس فردا سه‌شنبه ۱۷ آذر | https://fararu.com/fa/news/1022486/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%
 یارانه این ماه
   0.96 خبر فوری اول صبح در مورد یارانه این ماه |طرح جدید وزارت رفاه برای بازت | https://www.namehnews.com/%D8%A8%D8%AE%D8%B4-%D8%AE%D8%A8%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/7
   0.96 خبر فوری اول صبح در مورد یارانه این ماه |طرح جدید وزارت رفاه برای بازت | https://www.mosalasonline.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-2/166065-%D8%AE%D8%A8%D8%B1-%D
@@ -743,8 +742,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 راهنمای کامل پیگیری مرسوله پستی با کد رهگیری و آموزش رهگیری بسته پستی  | https://www.portal.ir/how-to-track-the-order
 قیمت دینار عراق
   1.00 قیمت دینار عراق امروز شنبه ۲۱ آذر ۱۴۰۵ | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%af%db%8c%d9%86%d8%a7%d8%b1-%d8%b9%d8%b1%d8%a7%d9%82-%d8%a
-  1.00 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%af%db%8c%d9%86%d8%a7%d8%b1-%d8%b9%d8%b1%d8%a7%d9%82-%d8%a
   0.99 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-6/613376-%D9%82%DB%8C
+  1.00 قیمت دینار عراق امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%af%db%8c%d9%86%d8%a7%d8%b1-%d8%b9%d8%b1%d8%a7%d9%82-%d8%a
   1.00 🇮🇶 قیمت دینار عراق به تومان امروز | نرخ لحظه ای دینار عراق | https://bitpin.ir/academy/live/currency/iqd/
   0.99 قیمت دینار عراق امروز سه شنبه ۲۴ آذر ۱۴۰۵ | https://www.fartaknews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-6/613988-%D9%82%DB%8C
 قیمت لیر ترکیه
@@ -766,8 +765,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 قیمت ربع سکه | تجارت نیوز | https://tejaratnews.com/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D8%A8%D8%B9-%D8%B3%DA%A9%D9%87
   0.98 قیمت ربع سکه امروز 1405/09/26 - سیگنال | https://isignal.ir/gold-currency/rob/
 قیمت تتر امروز
-  1.00 قیمت تتر امروز پنجشنبه ۱۹ آذر ۱۴۰۵/ افزایش قیمت تتر | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D8%B1%D8%B2-%D8%AF%DB%8C
   1.00 قیمت تتر امروز دوشنبه ۲۳ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414931/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%D8%AA%D8%B1-%D8%A7%D9%85%D8%B1%D
+  1.00 قیمت تتر امروز پنجشنبه ۱۹ آذر ۱۴۰۵/ افزایش قیمت تتر | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D8%B1%D8%B2-%D8%AF%DB%8C
   1.00 قیمت تتر امروز شنبه ۲۱ آذر ۱۴۰۵/ کاهش قیمت تتر | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D8%B1%D8%B2-%D8%AF%DB%8C
   1.00 قیمت تتر امروز سه‌شنبه ۱۷ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414344/%D9%82%DB%8C%D9%85%D8%AA-%D8%AA%D8%AA%D8%B1-%D8%A7%D9%85%D8%B1%D
   0.91 قیمت تتر امروز دوشنبه ۲۳ آذر ۱۴۰۵/ کاهش قیمت تتر | https://www.shahrekhabar.com/news/17972360403362
@@ -864,8 +863,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 قیمت کولر گازی
   0.98 خرید و قیمت کولر گازی اسپلیت اینورتر ایستاده و پرتابل (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%DA%A9%D9%88%D9%84%D8%B1-%DA%AF%D8%A7%D8%B
   0.92 خرید و قیمت کولر گازی زانتی ۳۶۰۰۰ | نصب رایگان و پرداخت درب منزل | https://zanite.ir/product-category/36000/
-  0.70 قیمت شارژ کولر گازی | https://www.komakkar.com/air-conditioner-gas-charge
-  0.40 تعمیر کولر گازی در محل - قیمت سرویس کولر گازی | https://www.komakkar.com/gas-cooler
+  0.10 شارژ کولر گازی افسریه - شارژ گاز کولر گازی با کمترین قیمت | https://www.komakkar.com/air-conditioner-gas-charge/afsariyeh
+  0.08 شارژ کولر گازی اهواز - شارژ گاز کولر گازی با کمترین قیمت | https://www.komakkar.com/air-conditioner-gas-charge/ahvaz
   0.24 خرید کولر گازی گرین (Green-split) [کف قیمت + گارانتی] | https://www.delcosanat.com/pro/green-split
 خرید چرخ خیاطی
   0.97 خرید چرخ خیاطی برای مدرسه (بخش اول ژانومه) - نماشا | https://www.namasha.com/v/ePsYlTii
@@ -1553,8 +1552,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.12 آخرین اخبار لیر, قیمت لیر ترکیه, نرخ لیر در برابر ریال, دلار و یورو | https://khabarpu.com/tags/eco/markets/lira.html
 قیمت سکه امامی
   0.78 قیمت سکه امامی امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_emami
-  0.89 قیمت سکه امروز ۲۲ آذر ۱۴۰۵ | قیمت سکه امامی، نیم‌سکه و ربع‌سکه | https://namnak.com/coin-price-december-13-2026.p126447
   0.99 قیمت سکه امامی امروز چهارشنبه ۱۸ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414360/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9%87-%D8%A7%D9%85%D8%A7%D
+  0.89 قیمت سکه امروز ۲۲ آذر ۱۴۰۵ | قیمت سکه امامی، نیم‌سکه و ربع‌سکه | https://namnak.com/coin-price-december-13-2026.p126447
   0.99 قیمت سکه امامی امروز دوشنبه ۲۳ آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414928/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DA%A9%D9%87-%D8%A7%D9%85%D8%A7%D
   0.99 قیمت سکه امامی امروز شنبه ۲۱ آذر ۱۴۰۵ اعلام شد/ سکه ارزان شد | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148786-%D9%82%DB
 قیمت سکه گرمی
@@ -1580,7 +1579,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 قیمت اتریوم (ETH) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/coins/eth
   1.00 قیمت اتریوم ETH - قیمت لحظه ای ارز اتریوم | نوبیتکس | https://nobitex.ir/price/eth/
   0.99 قیمت اتریوم امروز 19 آذر/ کاهش نرخ + جدول و جزئیات | https://ecoiran.com/%D8%A8%D8%AE%D8%B4-%D8%B1%D9%85%D8%B2-%D8%A7%D8%B1%D8%B2-141/114460-%D9%82%DB%8C%D9%85%D8%
-  0.99 پیش‌ بینی قیمت اتریوم؛ آیا بازگشت خریداران به معنای پایان ریزش است؟ | https://shahrebours.com/%d9%be%db%8c%d8%b4-%d8%a8%db%8c%d9%86%db%8c-%d9%82%db%8c%d9%85%d8%aa-%d8%a7%d8%aa%d8%b
+  1.00 قیمت اتریوم امروز | نمودار قیمت لحظه ای ETH | https://www.ompfinex.com/markets/eth-price
 قیمت دوج کوین
   1.00 قیمت دوج کوین DOGE | نوبیتکس | https://nobitex.ir/price/doge/
   1.00 قیمت دوج کوین DOGE به تومان و تتر | نمودار و قیمت لحظه ای | https://bitpin.ir/coin/DOGE/
@@ -1595,10 +1594,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 قیمت خودرو در بازار کاهش یافت | https://safheeghtesad.ir/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-35/364349-%D9%82%DB%8C%D9%85%D8%AA-
 قیمت سیمان
   0.95 قیمت سیمان امروز چهارشنبه ۱۸ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148091-%D9%82%DB
-  0.95 قیمت سیمان امروز دوشنبه ۱۶ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1147555-%D9%82%DB
   0.71 قیمت سیمان عمده امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://aftabnews.ir/fa/news/1083307/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DB%8C%D9%85%D8%A7%D9%86-%D8%B9%D9%85%D8%A
   0.97 قیمت سیمان عمده امروز شنبه ۲۱ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%db%8c%d9%85%d8%a7%d9%86-%d8%b9%d9%85%d8%af%d9%87-%d8%a
   0.97 قیمت سیمان عمده امروز چهارشنبه ۱۸ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%db%8c%d9%85%d8%a7%d9%86-%d8%b9%d9%85%d8%af%d9%87-%d8%a
+  0.99 قیمت سیمان امروز شنبه ۲۱ آذر ۱۴۰۵/ سیمان پاکتی امروز چند؟ + جدول | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148765-%D9%82%DB
 قیمت آهن
   0.84 اخبار قیمت آهن | https://www.ghatreh.com/news/subcat/iron-%D9%82%DB%8C%D9%85%D8%AA%20%D8%A2%D9%87%D9%86/0/20
   0.71 پیش بینی قیمت آهن آلات در سال ۲۰۲۷ | https://ahanonline.com/213380/%D9%BE%DB%8C%D8%B4-%D8%A8%DB%8C%D9%86%DB%8C-%D9%86%D8%B1%D8%AE-%D8%A2%D9%87%D9%8
@@ -1656,8 +1655,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 مالیات بر ارزش افزوده
   0.99 قانون مالیات بر ارزش افزوده | https://dotic.ir/news/9684/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D
   0.82 هزینه کفن و دفن از مالیات بر ارزش افزوده معاف است/ مالیات بر ارزش افزو | https://tejaratnews.com/%D9%87%D8%B2%DB%8C%D9%86%D9%87-%DA%A9%D9%81%D9%86-%D9%88-%D8%AF%D9%81%D9%86-%D8%A7%D8%
-  0.99 قانون جدید مالیات بر ارزش افزوده - تغییرات قانون مالیات بر ارزش افزوده | https://www.parmisit.com/item/2710-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%AC%D8%AF%DB%8C%D8%AF-%D9%85%D8%A7%D9%84%
   1.00 مالیات بر ارزش افزوده | https://ecoiran.com/tags/%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA_%D8%A8%D8%B1_%D8%A7%D8%B1%D8%B2%D8%B4_%D8%A7%D9%
+  0.99 قانون جدید مالیات بر ارزش افزوده - تغییرات قانون مالیات بر ارزش افزوده | https://www.parmisit.com/item/2710-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%AC%D8%AF%DB%8C%D8%AF-%D9%85%D8%A7%D9%84%
   0.99 نرخ مالیات بر ارزش افزوده از امروز ۸ درصد شد | https://tejaratnews.com/%D9%86%D8%B1%D8%AE-%D9%85%D8%A7%D9%84%DB%8C%D8%A7%D8%AA-%D8%A8%D8%B1-%D8%A7%D8%B1%D8%B
 بیمه تامین اجتماعی
   1.00 بیمه تامین اجتماعی | https://www.yjc.ir/fa/tags/174525/1/%D8%A8%DB%8C%D9%85%D9%87-%D8%AA%D8%A7%D9%85%DB%8C%D9%86-%D8%A7%D8%AC%D8%AA
@@ -1714,11 +1713,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.96 پاوربانک 10 هزار-خرید و قیمت پاوربانک 10000 میلی آمپرساعت | https://www.technolife.com/category/mobile/power-bank/storage-10000-mah
   0.33 خرید پاور بانک و شارژر همراه؛ قیمت پاوربانک با گارانتی و پرداخت اقساطی | https://janebi.com/mobile-accessories/power-banks
 قیمت مودم
-  0.87 خرید و قیمت مودم روتر +ADSL2 نتربیت مدل NSL-122 | https://www.technolife.com/product-100312/%D9%85%D9%88%D8%AF%D9%85-%D8%B1%D9%88%D8%AA%D8%B1-+adsl2-%D9%86%D8%A
   0.57 قیمت مودم | خرید مودم ADSL ، وای فای خانگی و روتر (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D9%88%D8%AF%D9%85-adsl~category~101
   0.96 قیمت مودم دی لینک DSL-2750U D-Link (۲۴ آذر) | https://emalls.ir/%D9%85%D8%B4%D8%AE%D8%B5%D8%A7%D8%AA_d-link-dsl-2750u-new-n300-adsl2-wireless-router~id~1370
   0.32 قیمت مودم و تجهیزات شبکه | مقایسه، مشخصات فنی و فروشندگان | https://www.zoomit.ir/product/category-groups/network/
   0.91 قیمت مودم فیبر نوری نزتک مدل 8245Q2 مشخصات | https://www.technolife.com/product-610649/%D9%85%D9%88%D8%AF%D9%85-%D9%81%DB%8C%D8%A8%D8%B1-%D9%86%D9%88%D8%B1
+  1.00 خرید و قیمت مودم - انواع modem پرسرعت خانگی، جیبی و محل کار | https://www.technolife.com/category/networking/modem
 قیمت بخاری گازی
   0.99 قیمت بخاری گازی امروز ۲۳ آذر ۱۴۰۵؛ ثبات نسبی بازار لوازم گرمایشی در آس | https://vananews.com/fa/news/672427/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%AE%D8%A7%D8%B1%DB%8C-%DA%AF%D8%A7%D8%B2
   0.99 خرید و قیمت بخاری گازی دودکش دار- انتخاب سنتر | https://www.entekhabcenter.com/%D9%82%DB%8C%D9%85%D8%AA-%D8%A8%D8%AE%D8%A7%D8%B1%DB%8C-%DA%AF%D8%A7%D8%B2%DB%8
@@ -1736,7 +1735,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.23 قیمت اجاق گاز رومیزی صفحه ای ساده لمسی شیشه ای استیل (۲۷ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%DA%AF%D8%A7%D8%B2-%D8%B1%D9%88%D9%85%DB%8
   0.43 اجاق گاز صنعتی چیست؟ | قیمت اجاق گاز صنعتی استیل | https://silver-co.ir/category/industrial-gas-stove
   0.97 خرید اجاق گاز مسافرتی با بهترین قیمت و تنوع بالا | https://www.technolife.com/category/sports-travel/outdoor/camping/outdoor-cooking/camping-stoves
-  0.04 تعمیر اجاق گاز در منزل و شرکت شما - هزینه تعمیر اجاق گاز | https://www.komakkar.com/stove-repair
+  0.83 قیمت اجاق گاز و فر بوش اصل (آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/oven/
 قیمت ماشین ظرفشویی
   0.89 قیمت ماشین ظرفشویی مبله بوش (22 آذر 1405) | خانه بوش | https://khanebosch.com/product-category/all-products/dishwasher/freestanding-dishwasher/
   0.99 خرید انواع ماشین ظرفشویی💥 قیمت روز ظرفشویی 23 آذر | https://www.technolife.com/category/home-app/electric/cleaning/dishwasher
@@ -1754,7 +1753,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 قیمت فرش ماشینی 6 متری قسطی و ارسال رایگان (25 آذر) | https://mohtashamcarpet.com/category/six-meter-carpet
   0.97 قیمت فرش ماشینی ۶ متری درجه یک | قیمت فرش ۶ متری {ابعاد / قیمت براساس  | https://www.bfarsh.com/saiz/%D9%81%D8%B1%D8%B4-6-%D9%85%D8%AA%D8%B1%DB%8C/
   0.93 قیمت روز فرش ماشینی ۱۲۰۰ شانه و ۷۰۰ شانه درب کارخانه کاشان | https://www.alef.ir/news/4050902022.html
-  0.08 از فرش ماشینی تا فرش چاپی؛ چرا فرشینه حسن نیا انتخابی متفاوت برای خانه | https://parsfootball.com/na/2523164/%d8%a7%d8%b2-%d9%81%d8%b1%d8%b4-%d9%85%d8%a7%d8%b4%db%8c%d9%86%db%8c-%d8%a
+  0.03 دور دوزی فرش و موکت در اهواز - انواع فرش دستباف و ماشینی | https://www.komakkar.com/carpet-embroidery/ahvaz
 قیمت تخت خواب
   0.97 قیمت تخت خواب دو نفره جدید | خرید تخت خواب 2 نفره از تولیدی | https://sofamobl.com/product-category/double-bed/
   0.99 خرید و قیمت تخت خواب بهترین مدل با ضمانت(+اقساطی) | آف دکور | https://www.offdecor.com/category/1145/%D8%AA%D8%AE%D8%AA-%D8%AE%D9%88%D8%A7%D8%A8-%D8%B3%D9%84%D8%B7%D9%86%D8
@@ -1822,9 +1821,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 خرید و قیمت چادر مسافرتی کمپینگ بادی و بزرگ - فروشگاه اینترنتی ویلاساز | https://villasaze.ir/%da%86%d8%a7%d8%af%d8%b1-%d9%85%d8%b3%d8%a7%d9%81%d8%b1%d8%aa%db%8c-%d9%88-%da%a9%d9%85%d
   0.00 لیست چادر دوزی و خیمه سرا های شیراز | پی جو - بانک مشاغل برتر شیراز | https://payju.ir/content/%D9%84%DB%8C%D8%B3%D8%AA-%DA%86%D8%A7%D8%AF%D8%B1-%D8%AF%D9%88%D8%B2%DB%8C-%D9%88-%D8
 قیمت پژو پارس
-  0.98 قیمت پژو پارس کارکرده ۱۴۰۵؛ پارس، پرشیا یا ELX کدام ارزش خرید دارد؟ | https://www.beytoote.com/news/economy-news/used-peugeot-pars-price-buying-guide-1405.html
   0.49 قیمت پژو پارس اتوماتیک 99 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1399/183/
   0.71 قیمت پژو پارس LX 1400 - همراه مکانیک | https://www.hamrah-mechanic.com/carprice/irankhodro/peugeotpars/1400/182/
+  0.98 قیمت پژو پارس کارکرده ۱۴۰۵؛ پارس، پرشیا یا ELX کدام ارزش خرید دارد؟ | https://www.beytoote.com/news/economy-news/used-peugeot-pars-price-buying-guide-1405.html
   0.82 مظنه قیمت پژو پارس کارکرده در بازار+ جدول آذر ۱۴۰۵ | https://www.taadolnewspaper.ir/fa/news/414842/%D9%85%D8%B8%D9%86%D9%87-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%D
   0.65 لیست قیمت پژو پارس کارکرده/ ارزان‌ترین پژو پارس در بازار چند؟+ جدول آذ | https://www.eghtesadonline.com/fa/news/2181484/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA-%D9%BE%DA%98%
 قیمت کوییک
@@ -2810,7 +2809,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 Gap Messenger 13.0 – دانلود گپ اندروید - آپدیت مسنجر-پیام رسان ایرانی | https://www.farsroid.com/gap-messenger/
   0.88 iGap 6.0.0 - دانلود آیگپ اندروید-اپلیکیشن پیام‌ رسان ایرانی آی گپ+ویند | https://www.farsroid.com/igap-messenger-android/
   0.96 توسعه ارز دیجیتال با پشتوانه ریال توسط پیام‌رسان ایرانی ! - ارزدیجیتال | https://arzdigital.com/blog/iranian-gap-messenger-to-launch-cryptocurrency/
-  0.85 بررسی پیام‌رسان‌های ایرانی در «صبح بخیر ایران» | شبکه یک | https://tv1.ir/news/514506
+  0.98 رشد چشمگیر پیام‌رسان‌های ایرانی | همراه پرس | https://hamrahpress.ir/14943/%D8%B1%D8%B4%D8%AF-%DA%86%D8%B4%D9%85%DA%AF%DB%8C%D8%B1-%D9%BE%DB%8C%D8%A7%D9%85%
 خودرو برقی
   0.99 خودرو برقی - مشرق نیوز | https://www.mashreghnews.ir/tag/%D8%AE%D9%88%D8%AF%D8%B1%D9%88+%D8%A8%D8%B1%D9%82%DB%8C
   0.72 منطقه پایلوت خودرو‌های برقی | https://fararu.com/fa/news/702298/%D9%85%D9%86%D8%B7%D9%82%D9%87-%D9%BE%D8%A7%DB%8C%D9%84%D9%88%D8%AA-%D8%AE%D
