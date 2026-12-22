@@ -12,12 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shell syntax check
-        run: bash -n deploy/paida-update && bash -n deploy/paida-job && bash -n deploy/paida-data && bash -n deploy/paida-data-panel && bash -n deploy/install.sh
+        run: bash -n deploy/paida-update && bash -n deploy/paida-job && bash -n deploy/paida-data && bash -n deploy/paida-data-panel && bash -n deploy/paida-sync && bash -n deploy/install.sh
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - name: Validate Delta workflow helpers
         run: |
-          python3 -m py_compile tools/test_delta_proposal.py tools/test_delta_full_proposal.py
+          python3 -m py_compile tools/test_delta_proposal.py tools/test_delta_full_proposal.py tools/paida_delta_runtime.py tools/test_paida_delta_runtime.py
+          python3 tools/test_paida_delta_runtime.py
           cargo build --locked --example delta_hot_reload_server --example delta_index_probe --example delta_index_update_probe
       - name: spam audit SQL tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'
