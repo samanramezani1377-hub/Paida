@@ -59,6 +59,8 @@ enum Cmd {
     },
     /// Rebuild the index from stored text
     Reindex,
+    /// Apply pending incremental SQLite-to-Tantivy updates, including durable delete tombstones
+    IndexUpdate,
     Search {
         query: String,
     },
@@ -169,6 +171,10 @@ async fn main() -> Result<()> {
         Cmd::Reindex => {
             let n = SearchIndex::open(&cli.data)?.rebuild(&store)?;
             println!("reindexed {n} pages");
+        }
+        Cmd::IndexUpdate => {
+            let n = SearchIndex::open_current(&cli.data, &store)?.update(&store)?;
+            println!("applied {n} incremental index changes");
         }
         Cmd::Search { query } => {
             let hits =
