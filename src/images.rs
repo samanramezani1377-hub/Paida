@@ -30,20 +30,7 @@ CREATE TABLE IF NOT EXISTS images(
  image_url TEXT NOT NULL, page_url TEXT NOT NULL,
  alt TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '',
  width INTEGER, height INTEGER, last_seen INTEGER NOT NULL,
- index_dirty INTEGER NOT NULL DEFAULT 1,
  PRIMARY KEY(image_url,page_url)
-);
-CREATE TABLE IF NOT EXISTS videos(
- video_url TEXT NOT NULL, page_url TEXT NOT NULL,
- title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
- thumbnail_url TEXT NOT NULL DEFAULT '', duration TEXT NOT NULL DEFAULT '',
- last_seen INTEGER NOT NULL, index_dirty INTEGER NOT NULL DEFAULT 1,
- PRIMARY KEY(video_url,page_url)
-);
-CREATE INDEX IF NOT EXISTS videos_page ON videos(page_url);
-CREATE TABLE IF NOT EXISTS video_changes(
- id INTEGER PRIMARY KEY AUTOINCREMENT, producer TEXT NOT NULL,
- record_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS images_url ON images(image_url);
 CREATE INDEX IF NOT EXISTS images_page ON images(page_url);
@@ -82,8 +69,6 @@ pub struct ImageManifest {
     pub format_version: u32,
     pub created_at: i64,
     pub records: usize,
-    #[serde(default)]
-    pub video_records: usize,
     pub checksum: String,
     pub crawl_state: String,
 }
@@ -92,19 +77,6 @@ pub struct ImageManifest {
 pub struct ImageBundle {
     pub manifest: ImageManifest,
     pub records: Vec<ImageRecord>,
-    #[serde(default)]
-    pub videos: Vec<VideoRecord>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub struct VideoRecord {
-    pub video_url: String,
-    pub page_url: String,
-    pub title: String,
-    pub description: String,
-    pub thumbnail_url: String,
-    pub duration: String,
-    pub last_seen: i64,
 }
 
 fn hex_sha256(bytes: &[u8]) -> String {
@@ -141,24 +113,11 @@ fn open(data: &Path) -> Result<Connection> {
             [],
         )?;
     }
-    let has_index_dirty: bool = c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('images') WHERE name='index_dirty')",
-        [],
-        |r| r.get(0),
-    )?;
-    if !has_index_dirty {
-        c.execute("ALTER TABLE images ADD COLUMN index_dirty INTEGER NOT NULL DEFAULT 1", [])?;
-    }
     c.execute_batch(
         "CREATE INDEX IF NOT EXISTS pages_due ON pages(state,retry_at,depth);
          UPDATE pages SET state=0,retry_at=0 WHERE state IN (2,3);",
     )?;
     Ok(c)
-}
-
-pub fn ensure_initialized(data: &Path) -> Result<()> {
-    drop(open(data)?);
-    Ok(())
 }
 
 fn meta(c: &Connection, key: &str) -> Result<u64> {
@@ -297,124 +256,10 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     out
 }
 
-fn extract_video_records(page_url: &Url, html: &str, seen: i64) -> Vec<VideoRecord> {
-    let doc = Html::parse_document(html);
-    let mut out = Vec::new();
-    let mut unique = std::collections::BTreeSet::new();
-    let page_title = doc.select(&selector("title")).next()
-        .map(|n| n.text().collect::<String>().trim().to_string()).unwrap_or_default();
-    let page_description = doc.select(&selector("meta[name='description'][content],meta[property='og:description'][content]"))
-        .next().and_then(|n| n.value().attr("content")).unwrap_or("").trim().to_string();
-    let mut add = |raw: &str, title: String, description: String, thumbnail: String, duration: String| {
-        if let Some(video_url) = safe_http_url(page_url, raw) {
-            let thumbnail_url = if thumbnail.is_empty() { String::new() }
-                else { safe_http_url(page_url, &thumbnail).unwrap_or_default() };
-            if unique.insert(video_url.clone()) {
-                out.push(VideoRecord {
-                    video_url, page_url: page_url.to_string(),
-                    title: title.chars().take(500).collect(),
-                    description: description.chars().take(2000).collect(),
-                    thumbnail_url, duration: duration.chars().take(64).collect(),
-                    last_seen: seen,
-                });
-            }
-        }
-    };
-    for node in doc.select(&selector("video[src], video source[src], iframe[src]")) {
-        let v = node.value();
-        let raw = v.attr("src").unwrap_or("");
-        if raw.is_empty() { continue; }
-        let title = v.attr("title").unwrap_or(&page_title).to_string();
-        add(raw, title, page_description.clone(), String::new(), String::new());
-    }
-    for node in doc.select(&selector("meta[property='og:video'][content],meta[property='og:video:url'][content],meta[name='twitter:player:stream'][content]")) {
-        if let Some(raw) = node.value().attr("content") {
-            add(raw, page_title.clone(), page_description.clone(), String::new(), String::new());
-        }
-    }
-    for script in doc.select(&selector("script[type='application/ld+json']")) {
-        let raw = script.text().collect::<String>();
-        let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw) else { continue };
-        fn walk(value: &serde_json::Value, out: &mut Vec<(String,String,String,String,String)>) {
-            match value {
-                serde_json::Value::Array(items) => for item in items { walk(item,out); },
-                serde_json::Value::Object(map) => {
-                    let is_video = map.get("@type").is_some_and(|t| {
-                        t.as_str().is_some_and(|s| s.eq_ignore_ascii_case("VideoObject"))
-                        || t.as_array().is_some_and(|a| a.iter().any(|v| v.as_str().is_some_and(|s| s.eq_ignore_ascii_case("VideoObject"))))
-                    });
-                    if is_video {
-                        let string = |key: &str| map.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string();
-                        let thumb = map.get("thumbnailUrl").and_then(|v| v.as_str().or_else(|| v.as_array().and_then(|a| a.first()?.as_str()))).unwrap_or("").to_string();
-                        let video = if !string("contentUrl").is_empty() { string("contentUrl") } else { string("embedUrl") };
-                        if !video.is_empty() {
-                            out.push((video,string("name"),string("description"),thumb,string("duration")));
-                        }
-                    }
-                    if let Some(graph) = map.get("@graph") { walk(graph,out); }
-                },
-                _ => {}
-            }
-        }
-        let mut found = Vec::new(); walk(&value,&mut found);
-        for (url,title,description,thumb,duration) in found {
-            add(&url, if title.is_empty(){page_title.clone()}else{title},
-                if description.is_empty(){page_description.clone()}else{description},thumb,duration);
-        }
-    }
-    out
-}
-
-fn validate_video_record(record: &VideoRecord) -> Result<()> {
-    for raw in [&record.video_url, &record.page_url] {
-        let url = Url::parse(raw).context("invalid video URL in media bundle")?;
-        if !public_web_url(&url) || raw.len() > 4096 { bail!("unsafe video URL in media bundle"); }
-    }
-    if !record.thumbnail_url.is_empty() {
-        let url = Url::parse(&record.thumbnail_url).context("invalid video thumbnail URL")?;
-        if !public_web_url(&url) { bail!("unsafe video thumbnail URL"); }
-    }
-    if record.title.len() > 2000 || record.description.len() > 4000
-        || record.duration.len() > 64 || record.last_seen < 0 {
-        bail!("invalid video metadata record");
-    }
-    Ok(())
-}
-
-fn save_video_record(c: &Connection, record: &VideoRecord) -> Result<()> {
-    c.execute(
-        "INSERT INTO videos(video_url,page_url,title,description,thumbnail_url,duration,last_seen)
-         VALUES(?1,?2,?3,?4,?5,?6,?7)
-         ON CONFLICT(video_url,page_url) DO UPDATE SET title=excluded.title,
-         description=excluded.description,thumbnail_url=excluded.thumbnail_url,
-         duration=excluded.duration,last_seen=excluded.last_seen,index_dirty=1",
-        params![record.video_url,record.page_url,record.title,record.description,
-            record.thumbnail_url,record.duration,record.last_seen],
-    )?;
-    Ok(())
-}
-
-fn add_video_change(c: &Connection, producer: &str, record: &VideoRecord) -> Result<()> {
-    let old: Option<String> = c.query_row(
-        "SELECT title || char(0) || description || char(0) || thumbnail_url || char(0) || duration
-         FROM videos WHERE video_url=?1 AND page_url=?2",
-        params![record.video_url,record.page_url], |r| r.get(0)).optional()?;
-    let signature = format!("{}\\0{}\\0{}\\0{}",record.title,record.description,record.thumbnail_url,record.duration);
-    if old.as_deref() == Some(signature.as_str()) {
-        c.execute("UPDATE videos SET last_seen=?3,index_dirty=1 WHERE video_url=?1 AND page_url=?2",
-            params![record.video_url,record.page_url,record.last_seen])?;
-        return Ok(());
-    }
-    save_video_record(c,record)?;
-    c.execute("INSERT INTO video_changes(producer,record_json) VALUES(?1,?2)",
-        params![producer,serde_json::to_string(record)?])?;
-    Ok(())
-}
-
 fn save_record(c: &Connection, record: &ImageRecord) -> Result<()> {
     c.execute(
         "INSERT INTO images(image_url,page_url,alt,title,width,height,last_seen) VALUES(?1,?2,?3,?4,?5,?6,?7)
-         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen,index_dirty=1,index_dirty=1",
+         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen",
         params![record.image_url, record.page_url, record.alt, record.title, record.width, record.height, record.last_seen])?;
     Ok(())
 }
@@ -432,7 +277,7 @@ fn add_change(c: &Connection, producer: &str, record: &ImageRecord) -> Result<()
     );
     if old.as_deref() == Some(signature.as_str()) {
         c.execute(
-            "UPDATE images SET last_seen=?3,index_dirty=1 WHERE image_url=?1 AND page_url=?2",
+            "UPDATE images SET last_seen=?3 WHERE image_url=?1 AND page_url=?2",
             params![record.image_url, record.page_url, record.last_seen],
         )?;
         return Ok(());
@@ -502,21 +347,7 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
         max_id = max_id.max(id as u64);
         records.push(serde_json::from_str::<ImageRecord>(&json)?);
     }
-    let mut video_stmt = c.prepare(
-        "SELECT id,record_json FROM video_changes WHERE producer=?1 AND id>?2 ORDER BY id"
-    )?;
-    let video_cursor = meta(c, &format!("exported_video_change:{producer}"))?;
-    let video_rows = video_stmt.query_map(params![producer, i64::try_from(video_cursor)?], |r| {
-        Ok((r.get::<_,i64>(0)?, r.get::<_,String>(1)?))
-    })?;
-    let mut videos = Vec::new();
-    let mut max_video_id = video_cursor;
-    for row in video_rows {
-        let (id, json) = row?;
-        max_video_id = max_video_id.max(id as u64);
-        videos.push(serde_json::from_str::<VideoRecord>(&json)?);
-    }
-    let bytes = if videos.is_empty() { serde_json::to_vec(&records)? } else { serde_json::to_vec(&(&records, &videos))? };
+    let bytes = serde_json::to_vec(&records)?;
     let checksum = hex_sha256(&bytes);
     let parent_db = c
         .query_row(
@@ -538,16 +369,15 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
         format_version: 1,
         created_at: now(),
         records: records.len(),
-        video_records: videos.len(),
         checksum,
         crawl_state: state.into(),
     };
-    Ok((ImageBundle { manifest, records, videos }, max_id, max_video_id))
+    Ok((ImageBundle { manifest, records }, max_id))
 }
 
 fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     let mut c = open(data)?;
-    let (b, max_id, max_video_id) = bundle(&c, producer, state)?;
+    let (b, max_id) = bundle(&c, producer, state)?;
     let dir = data.join("images").join("outgoing");
     std::fs::create_dir_all(&dir)?;
     let path = dir.join(format!("{}-{:06}.json", producer, b.manifest.version));
@@ -556,15 +386,10 @@ fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     std::fs::rename(&tmp, &path)?;
     let tx = c.transaction()?;
     set_meta(&tx, &format!("exported_change:{producer}"), max_id)?;
-    set_meta(&tx, &format!("exported_video_change:{producer}"), max_video_id)?;
     let max_id_db = i64::try_from(max_id).context("image change cursor exceeds SQLite range")?;
     tx.execute(
         "DELETE FROM changes WHERE producer=?1 AND id<=?2",
         params![producer, max_id_db],
-    )?;
-    tx.execute(
-        "DELETE FROM video_changes WHERE producer=?1 AND id<=?2",
-        params![producer, i64::try_from(max_video_id)?],
     )?;
     tx.execute(
         "INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
@@ -735,14 +560,10 @@ pub async fn crawl(
                     let html = crate::extract::decode(&body, charset.as_deref());
                     let seen = now();
                     let records = extract_records(&current, &html, seen);
-                    let video_records = extract_video_records(&current, &html, seen);
                     let doc = Html::parse_document(&html);
                     let c = open(data)?;
                     for record in &records {
                         add_change(&c, producer, record)?;
-                    }
-                    for record in &video_records {
-                        add_video_change(&c, producer, record)?;
                     }
                     if depth < 3 {
                         for a in doc.select(&selector("a[href]")) {
@@ -792,8 +613,7 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
     if b.manifest.dataset != "paida-images"
         || b.manifest.format_version != 1
         || b.manifest.records != b.records.len()
-        || b.manifest.video_records != b.videos.len()
-        || b.records.len() + b.videos.len() > 1_000_000
+        || b.records.len() > 1_000_000
         || b.manifest.producer.is_empty()
         || b.manifest.producer.len() > 32
         || !b
@@ -821,7 +641,7 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
             bail!("invalid image metadata record");
         }
     }
-    let checksum_bytes = if b.videos.is_empty() { serde_json::to_vec(&b.records)? } else { serde_json::to_vec(&(&b.records, &b.videos))? };
+    let checksum_bytes = serde_json::to_vec(&b.records)?;
     let checksum = hex_sha256(&checksum_bytes);
     if checksum != b.manifest.checksum {
         bail!("image bundle checksum mismatch");
@@ -860,18 +680,12 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
     }
     let version_db =
         i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
-    for record in &b.videos {
-        validate_video_record(record)?;
-    }
-    let records_db = i64::try_from(b.records.len() + b.videos.len())
-        .context("media record count exceeds SQLite range")?;
+    let records_db =
+        i64::try_from(b.records.len()).context("image record count exceeds SQLite range")?;
     let mut c = c;
     let tx = c.transaction()?;
     for record in &b.records {
         save_record(&tx, record)?;
-    }
-    for record in &b.videos {
-        save_video_record(&tx, record)?;
     }
     tx.execute(
         "INSERT INTO imports(producer,version,checksum,imported_at,records) VALUES(?1,?2,?3,?4,?5)",
@@ -905,21 +719,6 @@ pub struct ImageHit {
 
 pub fn search(data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
     crate::media_index::search_images(data, query, page)
-}
-
-#[derive(Clone, Debug, Serialize)]
-pub struct VideoHit {
-    pub video_url: String,
-    pub page_url: String,
-    pub title: String,
-    pub description: String,
-    pub thumbnail_url: String,
-    pub duration: String,
-    pub last_seen: i64,
-}
-
-pub fn search_videos(data: &Path, query: &str, page: usize) -> Result<Vec<VideoHit>> {
-    crate::media_index::search_videos(data, query, page)
 }
 
 #[derive(Serialize)]
