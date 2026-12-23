@@ -1372,9 +1372,10 @@ fn health_report(s: &AdminState) -> Value {
         "cpu_usage",
         "مصرف CPU",
         cpu_usage.map_or("unknown", |v| if v >= 90.0 { "warning" } else { "healthy" }),
-        cpu_usage.map_or("در حال نمونه‌برداری اولیه CPU".into(), |v| {
-            format!("مصرف کل CPU: {v:.1}%")
-        }),
+        cpu_usage.map_or(
+            "در حال نمونه‌برداری اولیه CPU".into(),
+            |v| format!("مصرف کل CPU: {v:.1}%"),
+        ),
     ));
     let disk_status = bytes.map_or("unknown", |v| {
         if v < 5_000_000_000 {
