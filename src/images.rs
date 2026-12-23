@@ -259,7 +259,7 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
 fn save_record(c: &Connection, record: &ImageRecord) -> Result<()> {
     c.execute(
         "INSERT INTO images(image_url,page_url,alt,title,width,height,last_seen) VALUES(?1,?2,?3,?4,?5,?6,?7)
-         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen,index_dirty=1",
+         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen",
         params![record.image_url, record.page_url, record.alt, record.title, record.width, record.height, record.last_seen])?;
     Ok(())
 }

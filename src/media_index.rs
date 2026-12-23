@@ -5,7 +5,7 @@ use anyhow::Result;
 use rusqlite::{Connection, params};
 use tantivy::collector::TopDocs;
 use tantivy::query::QueryParser;
-use tantivy::schema::{IndexRecordOption, STORED, Schema, TextFieldIndexing, TextOptions, STRING};
+use tantivy::schema::{IndexRecordOption, STORED, Schema, TextFieldIndexing, TextOptions, STRING, Value};
 use tantivy::{Index, TantivyDocument, Term, doc};
 use crate::images::ImageHit;
 use crate::normalize::{for_index, for_query};
@@ -116,6 +116,7 @@ pub fn search_images(data: &Path, raw: &str, page: usize) -> Result<Vec<ImageHit
     let c = connect(data)?;
     let (index, reader, f) = index(data)?;
     sync(&index,&f,&c)?;
+    reader.reload()?;
     let terms = for_query(raw);
     if terms.is_empty() { return Ok(Vec::new()); }
     let query_text = terms.join(" ");
