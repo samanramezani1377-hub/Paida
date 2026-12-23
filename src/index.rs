@@ -579,7 +579,41 @@ impl SearchIndex {
 
 #[cfg(test)]
 mod tests {
-    use super::{authority, diverse_page, partial_minimum, snippet};
+    use super::{
+        INDEX_DIR, SearchIndex, authority, diverse_page, partial_minimum, reindex_version, snippet,
+    };
+    use crate::store::{Doc, Store};
+    use std::fs;
+
+    #[test]
+    fn open_current_rebuilds_when_the_build_marker_is_stale() {
+        let dir = std::env::temp_dir().join(format!("paida-index-marker-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        store.add_seed("marker.ir", "https://marker.ir/").unwrap();
+        let doc = Doc {
+            url: "https://marker.ir/".into(),
+            title: "آزمون بازسازی ایندکس".into(),
+            description: String::new(),
+            text: "محتوای ذخیره‌شده برای آزمون بازسازی".into(),
+            published: None,
+            outbound_links: 0,
+            ext_links: None,
+            text_chars: 36,
+        };
+        store.save_page(&doc, 200).unwrap();
+
+        // A legacy/empty marker must not suppress a schema-version rebuild.
+        let marker = dir.join(format!("{INDEX_DIR}.built"));
+        fs::write(&marker, "").unwrap();
+        let index = SearchIndex::open_current(&dir, &store).unwrap();
+        assert_eq!(index.search(&store, "بازسازی", 0, 10).unwrap().len(), 1);
+        assert_eq!(fs::read_to_string(marker).unwrap(), reindex_version());
+
+        drop(index);
+        drop(store);
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn partial_queries_require_a_meaningful_fraction_of_terms() {

@@ -140,6 +140,15 @@ pub fn title_day(title: &str) -> Option<i64> {
         let day = w[0].parse().ok()?;
         calendar_day(jalali_year(&w[2])?, month_number(&w[1])?, day)
     });
+    // Do not reinterpret an impossible day/month/year as a month-only date.
+    let has_written_date = words.windows(3).any(|w| {
+        w[0].parse::<i64>().is_ok()
+            && month_number(&w[1]).is_some()
+            && jalali_year(&w[2]).is_some()
+    });
+    if has_written_date {
+        return written;
+    }
     let numeric = || {
         words
             .windows(3)
