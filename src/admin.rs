@@ -3701,7 +3701,10 @@ mod tests {
             "execution"
         );
         assert_eq!(error_class("systemd-run: permission denied"), "execution");
-        assert_eq!(error_class("temporary failure in name resolution"), "network");
+        assert_eq!(
+            error_class("temporary failure in name resolution"),
+            "network"
+        );
     }
 
     #[test]
