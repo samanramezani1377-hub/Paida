@@ -127,10 +127,12 @@ fn sync(index: &Index, fields: &Fields, c: &Connection) -> Result<()> {
         }
         writer.commit()?;
         let tx = c.unchecked_transaction()?;
-        for (image_url, page_url, _, _, _, _, _) in &batch {
+        for (image_url, page_url, alt, title, width, height, _) in &batch {
             tx.execute(
-                "UPDATE images SET index_dirty=0 WHERE image_url=?1 AND page_url=?2",
-                params![image_url, page_url],
+                "UPDATE images SET index_dirty=0
+                 WHERE image_url=?1 AND page_url=?2 AND alt=?3 AND title=?4
+                   AND width IS ?5 AND height IS ?6",
+                params![image_url, page_url, alt, title, width, height],
             )?;
         }
         tx.commit()?;
@@ -273,10 +275,12 @@ fn sync_videos(i: &Index, f: &VideoFields, c: &Connection) -> Result<()> {
         }
         w.commit()?;
         let tx = c.unchecked_transaction()?;
-        for (url, page, _, _, _, _, _) in &batch {
+        for (url, page, title, description, thumb, duration, _) in &batch {
             tx.execute(
-                "UPDATE videos SET index_dirty=0 WHERE video_url=?1 AND page_url=?2",
-                params![url, page],
+                "UPDATE videos SET index_dirty=0
+                 WHERE video_url=?1 AND page_url=?2 AND title=?3 AND description=?4
+                   AND thumbnail_url=?5 AND duration=?6",
+                params![url, page, title, description, thumb, duration],
             )?;
         }
         tx.commit()?;

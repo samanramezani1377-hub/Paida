@@ -1,4 +1,4 @@
-name: Image Crawler
+name: Media Crawler
 
 on:
   workflow_dispatch:
