@@ -13,6 +13,10 @@ ROOT=${PAIDA_ROOT:-/opt/paida}
 DATA_DIR=${PAIDA_DATA_DIR:-/var/lib/paida/data}
 SERVICE=${PAIDA_SERVICE:-paida.service}
 RUN_USER=${PAIDA_USER:-paida}
+STOP_DIR=/run/paida-job-stops
+
+# Readable by paida for in-unit cancellation checks; only root can write.
+install -d -o root -g "$RUN_USER" -m 750 "$STOP_DIR"
 
 die() { echo "error: $*" >&2; exit 1; }
 is_int() { [[ "$1" =~ ^[0-9]{1,9}$ ]]; }
@@ -43,25 +47,46 @@ case "${1:-}" in
       shift 2
     done
     # Hold the shared maintenance lock for the entire job. Snapshot/Rollback
-    # takes the same lock before stopping paida.service, closing the start/stop race.
+    # takes the same lock before stopping paida.service.
     exec 8>/run/paida-maintenance.lock
     flock -n 8 || die "data maintenance is active; retry this job later"
-    # BindsTo: the job stops when the service stops or restarts, so a restart can
-    # never leave a crawl running behind the panel's back.
-    exec systemd-run --quiet --wait --collect --pipe \
-      --uid="$RUN_USER" --gid="$RUN_USER" \
-      --unit="paida-job-$id" \
-      --property="CPUQuota=${cpu}%" --property="MemoryMax=${mem}M" \
-      --property=IOWeight=10 --property=Nice=10 --property=IOSchedulingClass=idle \
-      --property="BindsTo=$SERVICE" --property="After=$SERVICE" \
-      -- "$ROOT/current/paida" --data "$DATA_DIR" "$sub" "${flags[@]}"
-    ;;
-  stop)
+
+    marker="$STOP_DIR/$id"
+    [[ ! -e "$marker" ]] || die "job was cancelled before its process started"
+    # A unique unit per execution avoids collisions with units systemd has not
+    # garbage-collected yet, including retries of the same database job ID.
+    token=$(tr -d '-' </proc/sys/kernel/random/uuid)
+    unit="paida-job-$id-$token"
+    trap 'rm -f "$marker"' EXIT
+
+    # Check cancellation inside the unit too, closing the race between the
+    # outer check and systemd registering the transient unit.
+    systemd-run --quiet --wait --collect --pipe \\
+      --uid="$RUN_USER" --gid="$RUN_USER" \\
+      --unit="$unit" \\
+      --property="CPUQuota=${cpu}%" --property="MemoryMax=${mem}M" \\
+      --property=IOWeight=10 --property=Nice=10 --property=IOSchedulingClass=idle \\
+      --property="BindsTo=$SERVICE" --property="After=$SERVICE" \\
+      -- /bin/bash -c 'marker=$1; shift; [[ ! -e "$marker" ]] || exit 143; exec "$@"' \\
+      paida-job "$marker" "$ROOT/current/paida" --data "$DATA_DIR" "$sub" "${flags[@]}"
+    ;;  stop)
     id=${2:-}
     [[ "$id" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
-    systemctl stop "paida-job-$id.service"
-    ;;
-  *)
+    marker="$STOP_DIR/$id"
+    touch "$marker"
+    chown "root:$RUN_USER" "$marker"
+    chmod 640 "$marker"
+
+    # Stop every attempt for this job, plus any legacy fixed-name unit.
+    mapfile -t units < <({
+      systemctl list-units --all --plain --no-legend --no-pager "paida-job-$id-*.service"
+      systemctl list-units --all --plain --no-legend --no-pager "paida-job-$id.service"
+    } | awk 'NF {print $1}' | sort -u)
+    for unit in "${units[@]}"; do
+      [[ "$unit" == "paida-job-$id-"*.service || "$unit" == "paida-job-$id.service" ]] || continue
+      systemctl stop "$unit"
+    done
+    ;;  *)
     die "usage: paida-job run <id> <cpu%> <mem-mb> <crawl|expand|spam-scan|reindex|check> [--flag N]... | stop <id>"
     ;;
 esac
