@@ -1442,7 +1442,7 @@ fn recent_search_percentiles(c: &Connection, since: i64) -> (Option<i64>, Option
         }
     }
     if values.is_empty() {
-        return (None, None);
+        return (None, None, 0);
     }
     values.sort_unstable();
     let at = |p: f64| -> i64 {
