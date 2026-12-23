@@ -3660,7 +3660,9 @@ mod tests {
     #[test]
     fn systemd_start_failures_are_classified_as_execution_errors() {
         assert_eq!(
-            error_class("Failed to start transient service unit: Unit paida-job-1.service was already loaded"),
+            error_class(
+                "Failed to start transient service unit: Unit paida-job-1.service was already loaded"
+            ),
             "execution"
         );
         assert_eq!(error_class("systemd-run: permission denied"), "execution");
