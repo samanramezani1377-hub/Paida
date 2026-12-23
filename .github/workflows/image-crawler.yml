@@ -73,9 +73,9 @@ jobs:
           DELAY_MS: ${{ inputs.delay_ms }}
         run: |
           set -euo pipefail
-          minutes=\${MINUTES%.*}
-          pages=\${MAX_PAGES%.*}
-          delay=\${DELAY_MS%.*}
+          minutes=${MINUTES%.*}
+          pages=${MAX_PAGES%.*}
+          delay=${DELAY_MS%.*}
           (( minutes > 300 )) && minutes=300
           (( pages > 100000 )) && pages=100000
           (( delay < 250 )) && delay=250
