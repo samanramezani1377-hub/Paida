@@ -1915,14 +1915,7 @@ async fn stop_job(
         };
         let tool =
             std::env::var("PAIDA_JOB_TOOL").unwrap_or_else(|_| "/usr/local/sbin/paida-job".into());
-        let stop = tokio::task::spawn_blocking(move || {
-            Command::new("sudo")
-                .arg("-n")
-                .arg(tool)
-                .arg("stop")
-                .arg(unit_id.to_string())
-                .output()
-        })
+        let stop = tokio::task::spawn_blocking(move || stop_systemd_job(&tool, unit_id))
         .await;
         let output = match stop {
             Ok(Ok(out)) => out,
@@ -1939,6 +1932,13 @@ async fn stop_job(
             }
         };
         if !output.status.success() {
+            let current: Option<String> = c
+                .query_row("SELECT status FROM admin_jobs WHERE id=?1", [id], |r| r.get(0))
+                .optional()
+                .unwrap_or(None);
+            if current.as_deref() == Some("cancelled") {
+                return Json(json!({"ok":true,"jobId":id,"status":"cancelled"})).into_response();
+            }
             let _ = c.execute(
                 "UPDATE admin_jobs SET status='running' WHERE id=?1 AND status='stopping'",
                 [id],
@@ -2685,6 +2685,34 @@ async fn update_status(State(s): State<AdminState>, h: HeaderMap) -> Response {
     }
     Json(json!({"running":crate::VERSION,"status":read_update_status()})).into_response()
 }
+fn systemd_unit_not_loaded(stderr: &str) -> bool {
+    let value = stderr.to_ascii_lowercase();
+    value.contains("not loaded")
+        || value.contains("could not be found")
+        || value.contains("not found")
+}
+
+fn stop_systemd_job(tool: &str, unit_id: i64) -> Result<std::process::Output> {
+    let mut last = None;
+    for attempt in 0..=50 {
+        let output = Command::new("sudo")
+            .arg("-n")
+            .arg(tool)
+            .arg("stop")
+            .arg(unit_id.to_string())
+            .output()
+            .context("اجرای ابزار توقف Job ممکن نشد")?;
+        if output.status.success() || !systemd_unit_not_loaded(&String::from_utf8_lossy(&output.stderr)) {
+            return Ok(output);
+        }
+        last = Some(output);
+        if attempt < 50 {
+            std::thread::sleep(Duration::from_millis(200));
+        }
+    }
+    Ok(last.expect("stop helper was called at least once"))
+}
+
 /// Derive a systemd helper ID from the database job ID and its attempt number.
 /// The helper accepts numeric IDs only; this keeps retries isolated even when
 /// an older installed helper still uses fixed unit names.
@@ -2796,6 +2824,23 @@ fn execute_job(s: &AdminState, j: &Claimed) -> Result<(bool, String, String)> {
             .args(args.iter().skip(3));
         helper
     };
+    // Stop can be requested after claim_job but before systemd has created
+    // the transient unit. Re-check the database immediately before dispatch.
+    let status: String = c.query_row(
+        "SELECT status FROM admin_jobs WHERE id=?1",
+        [j.id],
+        |r| r.get(0),
+    )?;
+    if status == "stopping" {
+        return Ok((
+            false,
+            "درخواست مدیر پیش از شروع فرایند اجرایی دریافت شد".to_string(),
+            "Job پیش از شروع فرایند اجرایی لغو شد".to_string(),
+        ));
+    }
+    if status != "running" {
+        bail!("وضعیت Job پیش از اجرای فرایند تغییر کرده است: {status}");
+    }
     let out = cmd
         .output()
         .context("sudo یا ابزار paida-job برای اجرای Job با محدودیت منابع در دسترس نیست")?;
@@ -3681,6 +3726,13 @@ mod tests {
             .unwrap();
         assert_eq!(count, 1);
     }
+    #[test]
+    fn systemd_stop_retries_only_missing_units() {
+        assert!(systemd_unit_not_loaded("Unit paida-job-1001.service not loaded."));
+        assert!(systemd_unit_not_loaded("Unit was not found."));
+        assert!(!systemd_unit_not_loaded("sudo: a password is required"));
+    }
+
     #[test]
     fn systemd_unit_ids_are_unique_per_job_attempt_and_bounded() {
         assert_eq!(systemd_job_id(1, 1).unwrap(), 1001);
