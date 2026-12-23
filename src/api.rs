@@ -41,7 +41,7 @@ async fn search(
         .unwrap_or("unknown")
         .to_string();
     let result = tokio::task::spawn_blocking(move || {
-        let store = Store::open(&app.data)?;
+        let store = Store::open_search(&app.data)?;
         let hits = app.index.search(&store, &p.q, p.page, 10)?;
         let _ = crate::admin::record_search(
             &p.q,
