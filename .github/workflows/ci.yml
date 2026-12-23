@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: shell syntax check
         run: bash -n deploy/paida-update && bash -n deploy/paida-job && bash -n deploy/paida-data && bash -n deploy/paida-data-panel && bash -n deploy/paida-sync && bash -n deploy/paida-transfer && bash -n deploy/install.sh
+      - name: Test transient job unit lifecycle and cancellation
+        run: sudo -n bash tools/test_paida_job_helper.sh
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - name: Validate Delta workflow helpers
