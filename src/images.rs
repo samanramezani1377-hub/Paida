@@ -1,6 +1,5 @@
 //! Independent image metadata crawler and versioned delta exchange.
 //! Image binaries are never downloaded or stored; only source URLs and metadata are kept.
-// Temporary formatting pass marker.
 
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
@@ -23,7 +22,8 @@ PRAGMA synchronous=NORMAL;
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS pages(
  url TEXT PRIMARY KEY, host TEXT NOT NULL, depth INTEGER NOT NULL,
- state INTEGER NOT NULL DEFAULT 0, last_seen INTEGER NOT NULL DEFAULT 0
+ state INTEGER NOT NULL DEFAULT 0, last_seen INTEGER NOT NULL DEFAULT 0,
+ retry_at INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS pages_queue ON pages(state,depth);
 CREATE TABLE IF NOT EXISTS images(
@@ -102,6 +102,21 @@ fn open(data: &Path) -> Result<Connection> {
     std::fs::create_dir_all(&dir)?;
     let c = Connection::open(dir.join("images.db"))?;
     c.execute_batch(SCHEMA)?;
+    let has_retry_at: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('pages') WHERE name='retry_at')",
+        [],
+        |r| r.get(0),
+    )?;
+    if !has_retry_at {
+        c.execute(
+            "ALTER TABLE pages ADD COLUMN retry_at INTEGER NOT NULL DEFAULT 0",
+            [],
+        )?;
+    }
+    c.execute_batch(
+        "CREATE INDEX IF NOT EXISTS pages_due ON pages(state,retry_at,depth);
+         UPDATE pages SET state=0,retry_at=0 WHERE state IN (2,3);",
+    )?;
     Ok(c)
 }
 
@@ -261,6 +276,10 @@ fn add_change(c: &Connection, producer: &str, record: &ImageRecord) -> Result<()
         record.height.map(|v| v as i64).unwrap_or(-1)
     );
     if old.as_deref() == Some(signature.as_str()) {
+        c.execute(
+            "UPDATE images SET last_seen=?3 WHERE image_url=?1 AND page_url=?2",
+            params![record.image_url, record.page_url, record.last_seen],
+        )?;
         return Ok(());
     }
     save_record(c, record)?;
@@ -289,8 +308,8 @@ fn enqueue(c: &Connection, url: &Url, depth: u32) -> Result<()> {
 fn next_page(c: &Connection) -> Result<Option<(String, u32)>> {
     let row = c
         .query_row(
-            "SELECT url,depth FROM pages WHERE state=0 ORDER BY depth,url LIMIT 1",
-            [],
+            "SELECT url,depth FROM pages WHERE state IN (0,1) AND retry_at<=?1 ORDER BY retry_at,depth,url LIMIT 1",
+            [now()],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .optional()?;
@@ -302,9 +321,11 @@ fn next_page(c: &Connection) -> Result<Option<(String, u32)>> {
 }
 
 fn finish_page(c: &Connection, url: &str, success: bool) -> Result<()> {
+    let seen = now();
+    let retry_at = seen + if success { 7 * 24 * 3600 } else { 3600 };
     c.execute(
-        "UPDATE pages SET state=?2,last_seen=?3 WHERE url=?1",
-        params![url, if success { 1 } else { 3 }, now()],
+        "UPDATE pages SET state=1,last_seen=?2,retry_at=?3 WHERE url=?1",
+        params![url, seen, retry_at],
     )?;
     Ok(())
 }
@@ -337,8 +358,6 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
     let version = parent
         .checked_add(1)
         .context("image producer version overflow")?;
-    let version_db =
-        i64::try_from(version).context("image producer version exceeds SQLite range")?;
     let manifest = ImageManifest {
         dataset: "paida-images".into(),
         producer: producer.into(),
@@ -488,9 +507,9 @@ pub async fn crawl(
         bail!("invalid producer name");
     }
     let _lock = CrawlLock::acquire(data)?;
-    let mut c = open(data)?;
+    let c = open(data)?;
     // A previous process may have been killed while holding a page claim.
-    c.execute("UPDATE pages SET state=0 WHERE state=2", [])?;
+    c.execute("UPDATE pages SET state=0,retry_at=0 WHERE state=2", [])?;
     for line in std::fs::read_to_string(seed_file)?.lines() {
         let line = line.trim();
         if line.is_empty() || line.starts_with('#') {
@@ -511,7 +530,7 @@ pub async fn crawl(
     let mut attempted = 0usize;
     let mut robots_cache = std::collections::HashMap::new();
     while attempted < max_pages && Instant::now() < end {
-        let mut c = open(data)?;
+        let c = open(data)?;
         let Some((raw, depth)) = next_page(&c)? else {
             break;
         };
@@ -539,7 +558,7 @@ pub async fn crawl(
                     let seen = now();
                     let records = extract_records(&current, &html, seen);
                     let doc = Html::parse_document(&html);
-                    let mut c = open(data)?;
+                    let c = open(data)?;
                     for record in &records {
                         add_change(&c, producer, record)?;
                     }
@@ -742,6 +761,12 @@ pub fn incoming_versions(data: &Path) -> Result<Vec<LocalVersion>> {
         let entry = entry?;
         let path = entry.path();
         if path.extension().and_then(|v| v.to_str()) != Some("json") {
+            continue;
+        }
+        let Ok(metadata) = std::fs::metadata(&path) else {
+            continue;
+        };
+        if metadata.len() > 256 * 1024 * 1024 {
             continue;
         }
         let Ok(bytes) = std::fs::read(&path) else {
