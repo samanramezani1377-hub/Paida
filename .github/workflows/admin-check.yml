@@ -9,17 +9,12 @@ on:
       - "src/api.rs"
       - "src/lib.rs"
       - "src/main.rs"
-      - "src/images.rs"
-      - "src/media_index.rs"
-      - "src/store.rs"
-      - "src/extract.rs"
-      - "src/crawl.rs"
       - "Cargo.toml"
       - "Cargo.lock"
       - ".github/workflows/admin-check.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   admin-check:
@@ -33,15 +28,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Format Rust sources for verification
         run: cargo fmt --all
-      - name: Commit rustfmt changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: rustfmt media pipeline"
-            git push origin main
-          fi
       - name: Run admin unit tests
         run: cargo test --locked admin::tests -- --nocapture
       - name: Compile application binary
