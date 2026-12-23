@@ -156,6 +156,11 @@ fn open(data: &Path) -> Result<Connection> {
     Ok(c)
 }
 
+pub fn ensure_initialized(data: &Path) -> Result<()> {
+    drop(open(data)?);
+    Ok(())
+}
+
 fn meta(c: &Connection, key: &str) -> Result<u64> {
     Ok(
         c.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| {
@@ -409,7 +414,7 @@ fn add_video_change(c: &Connection, producer: &str, record: &VideoRecord) -> Res
 fn save_record(c: &Connection, record: &ImageRecord) -> Result<()> {
     c.execute(
         "INSERT INTO images(image_url,page_url,alt,title,width,height,last_seen) VALUES(?1,?2,?3,?4,?5,?6,?7)
-         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen,index_dirty=1",
+         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen,index_dirty=1,index_dirty=1",
         params![record.image_url, record.page_url, record.alt, record.title, record.width, record.height, record.last_seen])?;
     Ok(())
 }
@@ -900,6 +905,21 @@ pub struct ImageHit {
 
 pub fn search(data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
     crate::media_index::search_images(data, query, page)
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct VideoHit {
+    pub video_url: String,
+    pub page_url: String,
+    pub title: String,
+    pub description: String,
+    pub thumbnail_url: String,
+    pub duration: String,
+    pub last_seen: i64,
+}
+
+pub fn search_videos(data: &Path, query: &str, page: usize) -> Result<Vec<VideoHit>> {
+    crate::media_index::search_videos(data, query, page)
 }
 
 #[derive(Serialize)]
