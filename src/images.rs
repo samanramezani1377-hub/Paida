@@ -308,7 +308,7 @@ fn save_video_record(c:&Connection,r:&VideoRecord)->Result<()>{
 }
 fn add_video_change(c:&Connection,producer:&str,r:&VideoRecord)->Result<()>{
  let old:Option<String>=c.query_row("SELECT title||char(0)||description||char(0)||thumbnail_url||char(0)||duration FROM videos WHERE video_url=?1 AND page_url=?2",params![r.video_url,r.page_url],|x|x.get(0)).optional()?;
- let sig=format!("{}\\0{}\\0{}\\0{}",r.title,r.description,r.thumbnail_url,r.duration);
+ let sig = format!("{}\0{}\0{}\0{}", r.title, r.description, r.thumbnail_url, r.duration);
  if old.as_deref()==Some(sig.as_str()){c.execute("UPDATE videos SET last_seen=?3 WHERE video_url=?1 AND page_url=?2",params![r.video_url,r.page_url,r.last_seen])?;return Ok(());}
  save_video_record(c,r)?;c.execute("INSERT INTO video_changes(producer,record_json) VALUES(?1,?2)",params![producer,serde_json::to_string(r)?])?;Ok(())
 }
