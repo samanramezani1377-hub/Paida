@@ -73,8 +73,14 @@ fn index(data: &Path) -> Result<(Index, tantivy::IndexReader, Fields)> {
 }
 
 fn sync(index: &Index, fields: &Fields, c: &Connection) -> Result<()> {
-    let dirty: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)", [], |r| r.get(0))?;
-    if !dirty { return Ok(()); }
+    let dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)",
+        [],
+        |r| r.get(0),
+    )?;
+    if !dirty {
+        return Ok(());
+    }
     let mut writer = index.writer(32_000_000)?;
     loop {
         let mut stmt = c.prepare(
@@ -140,7 +146,9 @@ pub fn search_images(data: &Path, raw: &str, page: usize) -> Result<Vec<ImageHit
     if raw.trim().is_empty() {
         return Ok(Vec::new());
     }
-    let _guard = IMAGE_INDEX_LOCK.lock().map_err(|_| anyhow::anyhow!("image index lock poisoned"))?;
+    let _guard = IMAGE_INDEX_LOCK
+        .lock()
+        .map_err(|_| anyhow::anyhow!("image index lock poisoned"))?;
     let c = connect(data)?;
     let index_path = data.join(INDEX_DIR);
     if !index_path.join("meta.json").exists() {
@@ -228,8 +236,14 @@ fn video_index(data: &Path) -> Result<(Index, tantivy::IndexReader, VideoFields)
     Ok((i, r, f))
 }
 fn sync_videos(i: &Index, f: &VideoFields, c: &Connection) -> Result<()> {
-    let dirty: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)", [], |r| r.get(0))?;
-    if !dirty { return Ok(()); }
+    let dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)",
+        [],
+        |r| r.get(0),
+    )?;
+    if !dirty {
+        return Ok(());
+    }
     let mut w = i.writer(32_000_000)?;
     loop {
         let mut st=c.prepare("SELECT video_url,page_url,title,description,thumbnail_url,duration,last_seen FROM videos WHERE index_dirty=1 ORDER BY last_seen LIMIT 1000")?;
@@ -274,7 +288,9 @@ pub fn search_videos(data: &Path, raw: &str, page: usize) -> Result<Vec<crate::i
     if raw.trim().is_empty() {
         return Ok(Vec::new());
     }
-    let _guard = VIDEO_INDEX_LOCK.lock().map_err(|_| anyhow::anyhow!("video index lock poisoned"))?;
+    let _guard = VIDEO_INDEX_LOCK
+        .lock()
+        .map_err(|_| anyhow::anyhow!("video index lock poisoned"))?;
     let c = connect(data)?;
     let index_path = data.join("images/video-index-v1");
     if !index_path.join("meta.json").exists() {
