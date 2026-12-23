@@ -54,9 +54,9 @@ jobs:
           fi
           if [[ -z "$id" ]]; then
             prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/image-crawler.yml/runs?per_page=100" \
-              --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id" | head -1)
+              --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .conclusion == \"success\") | .id" | head -1)
             if [[ -n "$prior" ]]; then
-              echo "::error::Previous image crawler versions exist but their state artifact is missing or expired. Restore a valid version artifact; refusing to restart version numbering."
+              echo "::error::A previous successful image crawler version exists but its state artifact is missing or expired. Restore a valid version artifact; refusing to restart version numbering."
               exit 1
             fi
           fi
