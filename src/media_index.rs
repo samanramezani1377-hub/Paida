@@ -274,7 +274,12 @@ pub fn search_videos(data: &Path, raw: &str, page: usize) -> Result<Vec<crate::i
     if raw.trim().is_empty() {
         return Ok(Vec::new());
     }
+    let _guard = VIDEO_INDEX_LOCK.lock().map_err(|_| anyhow::anyhow!("video index lock poisoned"))?;
     let c = connect(data)?;
+    let index_path = data.join("images/video-index-v1");
+    if !index_path.join("meta.json").exists() {
+        c.execute("UPDATE videos SET index_dirty=1", [])?;
+    }
     let (i, r, f) = video_index(data)?;
     sync_videos(&i, &f, &c)?;
     r.reload()?;
