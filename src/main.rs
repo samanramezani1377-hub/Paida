@@ -134,12 +134,7 @@ async fn main() -> Result<()> {
             producer,
         } => {
             let path = paida::images::crawl(
-                &cli.data,
-                seed_file,
-                *max_pages,
-                *minutes,
-                *delay_ms,
-                producer,
+                &cli.data, seed_file, *max_pages, *minutes, *delay_ms, producer,
             )
             .await?;
             println!("{}", path.display());
