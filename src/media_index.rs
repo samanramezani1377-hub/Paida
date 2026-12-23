@@ -376,12 +376,14 @@ mod tests {
             "UPDATE images SET alt='book atlas', title='Atlas', index_dirty=1
              WHERE image_url='https://cdn.example.ir/book.jpg'",
             [],
-        ).unwrap();
+        )
+        .unwrap();
         db.execute(
             "UPDATE videos SET title='updated lessons', index_dirty=1
              WHERE video_url='https://cdn.example.ir/lesson.mp4'",
             [],
-        ).unwrap();
+        )
+        .unwrap();
         db.execute(
             "INSERT INTO images(image_url,page_url,alt,title,last_seen)
              VALUES('https://cdn.example.ir/guide.jpg','https://example.ir/guide','book guide','Guide',101)",
