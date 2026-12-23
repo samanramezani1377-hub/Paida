@@ -199,18 +199,18 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     let mut unique = std::collections::BTreeSet::new();
     let mut add =
         |raw: &str, alt: String, title: String, width: Option<u32>, height: Option<u32>| {
-            if let Some(image_url) = safe_http_url(page_url, raw) {
-                if unique.insert(image_url.clone()) {
-                    out.push(ImageRecord {
-                        image_url,
-                        page_url: page_url.to_string(),
-                        alt,
-                        title,
-                        width,
-                        height,
-                        last_seen: seen,
-                    });
-                }
+            if let Some(image_url) = safe_http_url(page_url, raw)
+                && unique.insert(image_url.clone())
+            {
+                out.push(ImageRecord {
+                    image_url,
+                    page_url: page_url.to_string(),
+                    alt,
+                    title,
+                    width,
+                    height,
+                    last_seen: seen,
+                });
             }
         };
     for img in doc.select(&selector(
@@ -240,10 +240,10 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
         {
             add(src, alt.clone(), title.clone(), width, height);
         }
-        if let Some(srcset) = v.attr("srcset") {
-            if let Some(src) = parse_srcset(srcset).last() {
-                add(src, alt, title, width, height);
-            }
+        if let Some(srcset) = v.attr("srcset")
+            && let Some(src) = parse_srcset(srcset).last()
+        {
+            add(src, alt, title, width, height);
         }
     }
     for meta in doc.select(&selector(
@@ -567,16 +567,15 @@ pub async fn crawl(
                     }
                     if depth < 3 {
                         for a in doc.select(&selector("a[href]")) {
-                            if let Some(href) = a.value().attr("href") {
-                                if let Some(url) = safe_http_url(&current, href) {
-                                    if let Ok(url) = Url::parse(&url) {
-                                        let host = url.host_str().unwrap_or("");
-                                        if host.ends_with(".ir")
-                                            || host == current.host_str().unwrap_or("")
-                                        {
-                                            enqueue(&c, &url, depth + 1)?;
-                                        }
-                                    }
+                            if let Some(href) = a.value().attr("href")
+                                && let Some(url) = safe_http_url(&current, href)
+                                && let Ok(url) = Url::parse(&url)
+                            {
+                                let host = url.host_str().unwrap_or("");
+                                if host.ends_with(".ir")
+                                    || host == current.host_str().unwrap_or("")
+                                {
+                                    enqueue(&c, &url, depth + 1)?;
                                 }
                             }
                         }
