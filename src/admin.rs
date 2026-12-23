@@ -2492,7 +2492,7 @@ fn claim_job(s: &AdminState) -> Result<Option<Claimed>> {
         return Ok(None);
     };
     tx.execute("UPDATE admin_jobs SET status='running',started_at=?2,attempts=attempts+1,error=NULL,error_class=NULL WHERE id=?1",params![id,now()])?;
-    tx.execute("INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,'info','Job توسط پردازشگر دریافت شد')",params![id,now()])?;
+    tx.execute("INSERT INTO admin_job_logs(job_id,occurred_at,level,message) VALUES(?1,?2,'info','Job توسط پردازشگر دریافت شد؛ آماده‌سازی برای شروع فرایند اجرایی')",params![id,now()])?;
     tx.commit()?;
     Ok(Some(Claimed {
         id,
@@ -2806,6 +2806,11 @@ fn error_class(s: &str) -> &'static str {
     .any(|v| s.contains(v))
     {
         "network"
+    } else if s.contains("failed to start transient service unit")
+        || s.contains("systemd-run")
+        || s.contains("paida-job")
+    {
+        "execution"
     } else if s.contains("sqlite") || s.contains("database is locked") || s.contains("disk i/o") {
         "storage"
     } else if s.contains("no space") || s.contains("memory") || s.contains("resource") {
@@ -3652,6 +3657,16 @@ mod tests {
             .unwrap();
         assert_eq!(count, 1);
     }
+    #[test]
+    fn systemd_start_failures_are_classified_as_execution_errors() {
+        assert_eq!(
+            error_class("Failed to start transient service unit: Unit paida-job-1.service was already loaded"),
+            "execution"
+        );
+        assert_eq!(error_class("systemd-run: permission denied"), "execution");
+        assert_eq!(error_class("temporary failure in name resolution"), "network");
+    }
+
     #[test]
     fn update_versions_are_strict() {
         assert!(valid_version("v0.1.12") && valid_version("latest"));
