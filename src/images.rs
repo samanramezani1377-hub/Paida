@@ -224,7 +224,7 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
             .chars()
             .take(500)
             .collect();
-        let title = v
+        let title: String = v
             .attr("title")
             .unwrap_or("")
             .trim()
@@ -332,9 +332,11 @@ fn finish_page(c: &Connection, url: &str, success: bool) -> Result<()> {
 
 fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u64)> {
     let last_export = meta(c, &format!("exported_change:{producer}"))?;
+    let last_export_db =
+        i64::try_from(last_export).context("image change cursor exceeds SQLite range")?;
     let mut stmt =
         c.prepare("SELECT id,record_json FROM changes WHERE producer=?1 AND id>?2 ORDER BY id")?;
-    let rows = stmt.query_map(params![producer, last_export], |r| {
+    let rows = stmt.query_map(params![producer, last_export_db], |r| {
         Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
     })?;
     let mut records = Vec::new();
@@ -383,9 +385,11 @@ fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     std::fs::rename(&tmp, &path)?;
     let tx = c.transaction()?;
     set_meta(&tx, &format!("exported_change:{producer}"), max_id)?;
+    let max_id_db =
+        i64::try_from(max_id).context("image change cursor exceeds SQLite range")?;
     tx.execute(
         "DELETE FROM changes WHERE producer=?1 AND id<=?2",
-        params![producer, max_id],
+        params![producer, max_id_db],
     )?;
     tx.execute(
         "INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
