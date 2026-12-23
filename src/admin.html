@@ -60,6 +60,7 @@
           <div class="card"><h2 class="card-title">مصرف فضای ذخیره‌سازی</h2><div id="diskSummary" class="health-list"><div class="empty">در حال دریافت…</div></div><div class="notice blue">داده‌های Crawl، ایندکس Tantivy، دیتابیس مدیریت، Snapshot، لاگ و فایل موقت جداگانه اندازه‌گیری می‌شوند.</div></div>
         </div>
         <div class="card" style="margin-top:14px"><h2 class="card-title">آخرین وضعیت سیستم</h2><div id="dashboardMeta" class="metric-line">در حال دریافت…</div></div>
+        <div class="card" style="margin-top:14px"><h2 class="card-title">گزارش صف خزش</h2><div id="crawlQueueSummary" class="health-list"><div class="empty">در حال دریافت گزارش آخرین Crawl…</div></div></div>
       </section>
       <section class="page" id="page-jobs">
         <div class="page-head"><div><h1>صف عملیات</h1><div class="sub">عملیات در پس‌زمینه، با وضعیت پایدار و محدودیت منابع سیستم‌عامل</div></div><div class="head-actions"><button data-refresh="jobs" class="secondary">به‌روزرسانی</button></div></div>
@@ -171,7 +172,34 @@ function showApp(user){state.user=user;state.role=user.role;$("loginView").class
 function navigate(name){if(!state.pages[name])return;state.page=name;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("page-"+name).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("crumb").textContent="مدیریت / "+state.pages[name];$("sidebar").classList.remove("open");load(name).catch(e=>toast(e.message));}
 function renderHealth(target,items){target.replaceChildren();if(!items||!items.length){target.appendChild(el("div","داده‌ای موجود نیست","empty"));return;}items.forEach(item=>{const row=el("div",null,"health-row");const left=el("div");left.appendChild(el("div",item.label,"health-label"));left.appendChild(el("div",item.detail,"health-detail"));row.appendChild(left);row.appendChild(tag(item.status));target.appendChild(row);});}
 function renderDisk(target,disk){target.replaceChildren();const fields=[["کل دیسک",disk.totalBytes],["دیسک مصرف‌شده",disk.usedBytes],["فضای آزاد",disk.freeBytes],["SQLite و داده",disk.dataBytes],["Tantivy",disk.indexBytes],["دیتابیس مدیریت",disk.adminBytes],["Snapshotها",disk.snapshotsBytes],["لاگ‌ها",disk.logsBytes],["فایل موقت",disk.tempBytes]];fields.forEach(([label,value])=>{const row=el("div",null,"health-row");row.appendChild(el("span",label,"health-label"));row.appendChild(el("b",value==null?"نامشخص":bytes(value)));target.appendChild(row);});}
-async function loadDashboard(){const d=await api("/dashboard");const s=d.stats||{};$("stat-pages").textContent=number(s.storedPages);$("stat-urls").textContent=number(s.knownUrls);$("stat-searches").textContent=number(s.searchesToday);$("stat-zero").textContent="بدون نتیجه: "+number(s.zeroResultsToday);$("stat-alerts").textContent=number(s.openAlerts);$("stat-jobs").textContent="Jobهای منتظر: "+number(s.pendingJobs)+" · ناموفق: "+number(s.failedJobs);const healthTag=tag(d.health.overall);$("overallHealth").className=healthTag.className;$("overallHealth").textContent=healthTag.textContent;$("dashboardHealth").replaceChildren();renderHealth($("dashboardHealth"),d.health.components);renderDisk($("diskSummary"),d.health.disk);$("dashboardMeta").textContent="RAM کل: "+bytes(d.health.memoryTotalBytes)+" · RAM آزاد: "+bytes(d.health.memoryAvailableBytes)+" · RAM پردازش: "+bytes(d.health.processMemoryBytes)+" · دیسک کل: "+bytes(d.health.diskTotalBytes)+" · مصرف دیسک: "+bytes(d.health.diskUsedBytes)+" · CPU: "+(d.health.cpuUsagePercent==null?"در حال نمونه‌برداری":d.health.cpuUsagePercent.toFixed(1)+"%")+" · Load: "+(d.health.loadAverage||"نامشخص")+" · "+number(d.health.cpuCount)+" هسته · میانگین جست‌وجو: "+number(Math.round(s.averageLatencyMs||0))+" ms · P50: "+(s.p50LatencyMs==null?"—":number(s.p50LatencyMs)+" ms")+" · P95: "+(s.p95LatencyMs==null?"—":number(s.p95LatencyMs)+" ms")+" · نمونهٔ P50/P95: "+number(s.latencySampleCount||0); }
+async function loadDashboard(){
+  const d=await api("/dashboard"),s=d.stats||{};
+  $("stat-pages").textContent=number(s.storedPages);
+  $("stat-urls").textContent=number(s.knownUrls);
+  $("stat-searches").textContent=number(s.searchesToday);
+  $("stat-zero").textContent="بدون نتیجه: "+number(s.zeroResultsToday);
+  $("stat-alerts").textContent=number(s.openAlerts);
+  $("stat-jobs").textContent="Jobهای منتظر: "+number(s.pendingJobs)+" · ناموفق: "+number(s.failedJobs);
+  const healthTag=tag(d.health.overall);
+  $("overallHealth").className=healthTag.className;
+  $("overallHealth").textContent=healthTag.textContent;
+  $("dashboardHealth").replaceChildren();
+  renderHealth($("dashboardHealth"),d.health.components);
+  renderDisk($("diskSummary"),d.health.disk);
+  $("dashboardMeta").textContent="RAM کل: "+bytes(d.health.memoryTotalBytes)+" · RAM آزاد: "+bytes(d.health.memoryAvailableBytes)+" · RAM پردازش: "+bytes(d.health.processMemoryBytes)+" · دیسک کل: "+bytes(d.health.diskTotalBytes)+" · مصرف دیسک: "+bytes(d.health.diskUsedBytes)+" · CPU: "+(d.health.cpuUsagePercent==null?"در حال نمونه‌برداری":d.health.cpuUsagePercent.toFixed(1)+"%")+" · Load: "+(d.health.loadAverage||"نامشخص")+" · "+number(d.health.cpuCount)+" هسته · میانگین جست‌وجو: "+number(Math.round(s.averageLatencyMs||0))+" ms · P50: "+(s.p50LatencyMs==null?"—":number(s.p50LatencyMs)+" ms")+" · P95: "+(s.p95LatencyMs==null?"—":number(s.p95LatencyMs)+" ms")+" · نمونهٔ P50/P95: "+number(s.latencySampleCount||0);
+  const target=$("crawlQueueSummary"),latest=d.latestCrawl;
+  target.replaceChildren();
+  if(!latest){
+    target.appendChild(el("div","هنوز عملیات Crawl ثبت نشده است.","empty"));
+  }else{
+    target.appendChild(el("div","Job #"+latest.id+" · وضعیت: "+latest.status+" · "+(latest.completedAt?time(latest.completedAt):"در حال اجرا یا بدون زمان پایان"),"metric-line"));
+    const report=latest.result||latest.error||"گزارش نهایی هنوز ثبت نشده است.";
+    const pre=el("pre",report,"mono");
+    pre.style.whiteSpace="pre-wrap";pre.style.maxHeight="260px";pre.style.overflow="auto";
+    target.appendChild(pre);
+    target.appendChild(actionButton("کپی گزارش خزش",()=>copyText(report),"secondary"));
+  }
+}
 function actionButton(label,action,className){const b=el("button",label,className||"secondary");b.type="button";b.addEventListener("click",action);return b;}
 async function loadJobs(){const [d,cap]=await Promise.all([api("/jobs?limit=100"),api("/capabilities")]);const body=$("jobsTable");body.replaceChildren();if(!d.items.length){body.appendChild(el("tr",null)).appendChild(el("td","صف خالی است","empty"));}d.items.forEach(job=>{const tr=el("tr");cell(tr,"#"+job.id);cell(tr,job.kind);const st=el("td");st.appendChild(tag(job.status));tr.appendChild(st);cell(tr,job.priority);cell(tr,job.attempts);cell(tr,time(job.started_at||job.queued_at));const td=el("td",null,"row-actions");td.appendChild(actionButton("کپی لاگ",()=>showJobLog(job.id),"copy"));if(["failed","blocked","stopped_after_restart"].includes(job.status))td.appendChild(actionButton("Retry",()=>retryJob(job.id),"secondary"));if(["queued","retry_wait","running"].includes(job.status)&&["manager","operator"].includes(state.role))td.appendChild(actionButton(job.status==="running"?"توقف":"لغو",()=>stopJob(job.id,job.status),"danger"));if(job.status==="queued")td.appendChild(actionButton("اولویت",()=>changePriority(job.id),"secondary"));tr.appendChild(td);body.appendChild(tr);});renderFeatures($("capabilities"),cap.features);}
 function renderFeatures(target,features){target.replaceChildren();Object.entries(features||{}).forEach(([key,value])=>{const row=el("div",null,"health-row");const left=el("div");left.appendChild(el("div",key,"health-label"));left.appendChild(el("div",value.reason,"health-detail"));row.appendChild(left);row.appendChild(tag(value.supported?"healthy":"unknown"));target.appendChild(row);});}
