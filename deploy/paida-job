@@ -15,12 +15,11 @@ SERVICE=${PAIDA_SERVICE:-paida.service}
 RUN_USER=${PAIDA_USER:-paida}
 STOP_DIR=/run/paida-job-stops
 
-# Readable by paida for in-unit cancellation checks; only root can write.
-install -d -o root -g "$RUN_USER" -m 750 "$STOP_DIR"
-
 die() { echo "error: $*" >&2; exit 1; }
 is_int() { [[ "$1" =~ ^[0-9]{1,9}$ ]]; }
 [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+# Readable by paida for in-unit cancellation checks; only root can write.
+install -d -o root -g "$RUN_USER" -m 750 "$STOP_DIR"
 
 case "${1:-}" in
   run)
@@ -69,7 +68,8 @@ case "${1:-}" in
       --property="BindsTo=$SERVICE" --property="After=$SERVICE" \\
       -- /bin/bash -c 'marker=$1; shift; [[ ! -e "$marker" ]] || exit 143; exec "$@"' \\
       paida-job "$marker" "$ROOT/current/paida" --data "$DATA_DIR" "$sub" "${flags[@]}"
-    ;;  stop)
+    ;;
+  stop)
     id=${2:-}
     [[ "$id" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
     marker="$STOP_DIR/$id"
@@ -86,7 +86,8 @@ case "${1:-}" in
       [[ "$unit" == "paida-job-$id-"*.service || "$unit" == "paida-job-$id.service" ]] || continue
       systemctl stop "$unit"
     done
-    ;;  *)
+    ;;
+  *)
     die "usage: paida-job run <id> <cpu%> <mem-mb> <crawl|expand|spam-scan|reindex|check> [--flag N]... | stop <id>"
     ;;
 esac
