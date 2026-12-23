@@ -60,13 +60,13 @@ case "${1:-}" in
 
     # Check cancellation inside the unit too, closing the race between the
     # outer check and systemd registering the transient unit.
-    systemd-run --quiet --wait --collect --pipe \\
-      --uid="$RUN_USER" --gid="$RUN_USER" \\
-      --unit="$unit" \\
-      --property="CPUQuota=${cpu}%" --property="MemoryMax=${mem}M" \\
-      --property=IOWeight=10 --property=Nice=10 --property=IOSchedulingClass=idle \\
-      --property="BindsTo=$SERVICE" --property="After=$SERVICE" \\
-      -- /bin/bash -c 'marker=$1; shift; [[ ! -e "$marker" ]] || exit 143; exec "$@"' \\
+    systemd-run --quiet --wait --collect --pipe \
+      --uid="$RUN_USER" --gid="$RUN_USER" \
+      --unit="$unit" \
+      --property="CPUQuota=${cpu}%" --property="MemoryMax=${mem}M" \
+      --property=IOWeight=10 --property=Nice=10 --property=IOSchedulingClass=idle \
+      --property="BindsTo=$SERVICE" --property="After=$SERVICE" \
+      -- /bin/bash -c 'marker=$1; shift; [[ ! -e "$marker" ]] || exit 143; exec "$@"' \
       paida-job "$marker" "$ROOT/current/paida" --data "$DATA_DIR" "$sub" "${flags[@]}"
     ;;
   stop)
