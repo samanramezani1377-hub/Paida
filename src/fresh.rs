@@ -88,7 +88,13 @@ fn jalali_leap_year(year: i64) -> bool {
     if jump - n < 6 {
         n = n - jump + (jump + 4).div_euclid(33) * 33;
     }
-    ((n + 1).rem_euclid(33) - 1).rem_euclid(4) == 0
+    let cycle_position = (n + 1).rem_euclid(33);
+    let leap = if cycle_position == 0 {
+        4
+    } else {
+        (cycle_position - 1).rem_euclid(4)
+    };
+    leap == 0
 }
 
 fn calendar_day(year: i64, month: i64, day: i64) -> Option<i64> {
