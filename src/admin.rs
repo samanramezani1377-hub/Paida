@@ -1915,8 +1915,7 @@ async fn stop_job(
         };
         let tool =
             std::env::var("PAIDA_JOB_TOOL").unwrap_or_else(|_| "/usr/local/sbin/paida-job".into());
-        let stop = tokio::task::spawn_blocking(move || stop_systemd_job(&tool, unit_id))
-        .await;
+        let stop = tokio::task::spawn_blocking(move || stop_systemd_job(&tool, unit_id)).await;
         let output = match stop {
             Ok(Ok(out)) => out,
             _ => {
@@ -1933,7 +1932,9 @@ async fn stop_job(
         };
         if !output.status.success() {
             let current: Option<String> = c
-                .query_row("SELECT status FROM admin_jobs WHERE id=?1", [id], |r| r.get(0))
+                .query_row("SELECT status FROM admin_jobs WHERE id=?1", [id], |r| {
+                    r.get(0)
+                })
                 .optional()
                 .unwrap_or(None);
             if current.as_deref() == Some("cancelled") {
@@ -2702,7 +2703,9 @@ fn stop_systemd_job(tool: &str, unit_id: i64) -> Result<std::process::Output> {
             .arg(unit_id.to_string())
             .output()
             .context("اجرای ابزار توقف Job ممکن نشد")?;
-        if output.status.success() || !systemd_unit_not_loaded(&String::from_utf8_lossy(&output.stderr)) {
+        if output.status.success()
+            || !systemd_unit_not_loaded(&String::from_utf8_lossy(&output.stderr))
+        {
             return Ok(output);
         }
         last = Some(output);
@@ -2826,11 +2829,9 @@ fn execute_job(s: &AdminState, j: &Claimed) -> Result<(bool, String, String)> {
     };
     // Stop can be requested after claim_job but before systemd has created
     // the transient unit. Re-check the database immediately before dispatch.
-    let status: String = c.query_row(
-        "SELECT status FROM admin_jobs WHERE id=?1",
-        [j.id],
-        |r| r.get(0),
-    )?;
+    let status: String = c.query_row("SELECT status FROM admin_jobs WHERE id=?1", [j.id], |r| {
+        r.get(0)
+    })?;
     if status == "stopping" {
         return Ok((
             false,
@@ -3728,7 +3729,9 @@ mod tests {
     }
     #[test]
     fn systemd_stop_retries_only_missing_units() {
-        assert!(systemd_unit_not_loaded("Unit paida-job-1001.service not loaded."));
+        assert!(systemd_unit_not_loaded(
+            "Unit paida-job-1001.service not loaded."
+        ));
         assert!(systemd_unit_not_loaded("Unit was not found."));
         assert!(!systemd_unit_not_loaded("sudo: a password is required"));
     }
