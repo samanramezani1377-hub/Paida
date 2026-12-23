@@ -303,3 +303,55 @@ pub fn search_videos(data: &Path, raw: &str, page: usize) -> Result<Vec<crate::i
     }
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn image_and_video_indexes_apply_new_and_changed_records_incrementally() {
+        let data = std::env::temp_dir().join(format!(
+            "paida-media-index-{}-{}",
+            std::process::id(),
+            crate::store::now()
+        ));
+        let _ = fs::remove_dir_all(&data);
+        crate::images::ensure_initialized(&data).unwrap();
+        let db_path = data.join("images/images.db");
+        let db = Connection::open(&db_path).unwrap();
+        db.execute(
+            "INSERT INTO images(image_url,page_url,alt,title,last_seen)
+             VALUES('https://cdn.example.ir/book.jpg','https://example.ir/book','book cover','Book',100)",
+            [],
+        ).unwrap();
+        db.execute(
+            "INSERT INTO videos(video_url,page_url,title,description,last_seen)
+             VALUES('https://cdn.example.ir/lesson.mp4','https://example.ir/lesson','video lessons','book tutorial',100)",
+            [],
+        ).unwrap();
+        drop(db);
+
+        let first_images = search_images(&data, "book", 0).unwrap();
+        let first_videos = search_videos(&data, "lessons", 0).unwrap();
+        assert_eq!(first_images.len(), 1);
+        assert_eq!(first_videos.len(), 1);
+
+        let db = Connection::open(&db_path).unwrap();
+        db.execute(
+            "INSERT INTO images(image_url,page_url,alt,title,last_seen)
+             VALUES('https://cdn.example.ir/guide.jpg','https://example.ir/guide','book guide','Guide',101)",
+            [],
+        ).unwrap();
+        db.execute(
+            "INSERT INTO videos(video_url,page_url,title,description,last_seen)
+             VALUES('https://cdn.example.ir/lesson-2.mp4','https://example.ir/lesson-2','advanced lessons','book tutorial',101)",
+            [],
+        ).unwrap();
+        drop(db);
+
+        assert_eq!(search_images(&data, "book", 0).unwrap().len(), 2);
+        assert_eq!(search_videos(&data, "lessons", 0).unwrap().len(), 2);
+        fs::remove_dir_all(&data).unwrap();
+    }
+}
