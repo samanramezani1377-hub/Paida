@@ -324,6 +324,26 @@ pub fn normalize_url(mut url: Url) -> Url {
     url
 }
 
+fn is_news_json(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::Array(items) => items.iter().any(is_news_json),
+        serde_json::Value::Object(map) => {
+            let is_article = map.get("@type").is_some_and(|kind| {
+                let matches_news = |s: &str| matches!(
+                    s,
+                    "NewsArticle" | "ReportageNewsArticle" | "AnalysisNewsArticle" | "LiveBlogPosting"
+                );
+                kind.as_str().is_some_and(matches_news)
+                    || kind.as_array().is_some_and(|items| {
+                        items.iter().any(|item| item.as_str().is_some_and(matches_news))
+                    })
+            });
+            is_article || map.get("@graph").is_some_and(is_news_json)
+        }
+        _ => false,
+    }
+}
+
 pub fn extract(base: &Url, html: &str) -> Page {
     let doc = Html::parse_document(html);
     let mut page = Page::default();
@@ -342,7 +362,14 @@ pub fn extract(base: &Url, html: &str) -> Page {
     }
     page.text = main_text(&doc);
     page.published = published_day(&doc);
-    page.is_news=doc.select(&selector("script[type='application/ld+json']")).any(|script|{let raw=script.text().collect::<String>();let Ok(v)=serde_json::from_str::<serde_json::Value>(&raw)else{return false;};fn is_news(v:&serde_json::Value)->bool{match v{serde_json::Value::Array(a)=>a.iter().any(is_news),serde_json::Value::Object(m)=>{let hit=m.get("@type").is_some_and(|t|t.as_str().is_some_and(|s|matches!(s,"NewsArticle"|"ReportageNewsArticle"|"AnalysisNewsArticle"|"LiveBlogPosting"))||t.as_array().is_some_and(|a|a.iter().any(|x|x.as_str().is_some_and(|s|matches!(s,"NewsArticle"|"ReportageNewsArticle"|"AnalysisNewsArticle"|"LiveBlogPosting"))));hit||m.get("@graph").is_some_and(is_news)},_=>false}}is_news(&v)});
+    page.is_news = doc
+        .select(&selector("script[type='application/ld+json']"))
+        .any(|script| {
+            let raw = script.text().collect::<String>();
+            serde_json::from_str::<serde_json::Value>(&raw)
+                .is_ok_and(|value| is_news_json(&value))
+        });
+
 
     let script_count = doc
         .select(&selector("script[src], script[type='module']"))
