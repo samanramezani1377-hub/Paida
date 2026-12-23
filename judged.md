@@ -28,9 +28,9 @@ freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 0, old 2, undated 4, no_result 0
 freshness news: current 10, old 2, undated 6, no_result 0
 same queries now: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.972
-before: relevant in top 5 466/471, first result relevant 450/471, share of top 5 relevant 0.89, MRR 0.970
+before: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.972
 lost: none
-gained: آموزش سویفت
+gained: none
 ```
 
 ## Freshness audit (explicit or inferred Jalali date evidence)
@@ -598,7 +598,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 طرز تهیه ماکارونی با پنیر چدار • مجله تصویر زندگی | https://www.tasvirezendegi.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%85%d8%a7%da%a9%d8%a7%d8%b1%d9%8
   0.98 طرز تهیه ماکارونی با مرغ – سایبرمسلم | ارائه خدمات امنیتی در ایران | https://lopid24.com/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d9%85%d8%a7%da%a9%d8%a7%d8%b1%d9%88%d9%86%db%
 تعبیر خواب
-  0.41 تعبیر خواب ببر-تعبیر خواب جنگیدن با ببر | https://hasti-li.ir/2018/tabir-khab-babr.html
+  0.42 تعبیر خواب ببر-تعبیر خواب جنگیدن با ببر | https://hasti-li.ir/2018/tabir-khab-babr.html
   0.71 تعبیر خواب بالا آوردن؛ تعبیر خواب استفراغ چیست و چه پیامی دارد؟ - چطور | https://www.chetor.com/332695-%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d8%a8%d8%a7%d9%84%d8%a7
   0.39 تعبیر خواب مرگ | https://hasti-li.ir/2019/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d9%85%d8%b1%da%af.html
   1.00 تعبیر خواب | تعبیر خواب از زبان معبران ایرانی و خارجی و مسلمان و غیر م | https://www.niksalehi.com/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8
@@ -842,7 +842,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 راهنمای خرید پرینتر | راهنمای انتخاب پرینتر | فالنیک | https://falnic.com/blog/printer-choice-guide.html
   0.93 خرید پرینتر تا 20 میلیون تومان | https://plazadigital.ir/blog/buy-guide/office-machine-buying-guide/printer-under-20-million/
   0.25 راهنمای خرید پرینتر کارت دانشجویی و کاربردها | https://www.plaza.ir/627848/introduction-to-the-use-and-criteria-for-purchasing-a-student-card-printer
-  0.90 بهترین پرینتر تا 2 میلیون | راهنمای خرید پرینتر اقتصادی | https://plazadigital.ir/blog/buy-guide/office-machine-buying-guide/printer-under-2-million/
+  0.99 ۸ نکته کلیدی برای خرید پرینتر که هر خریدار باید بداند | ایمالز | https://emalls.ir/text/314229/
 قیمت کنسول بازی
   0.29 قیمت کنسول بازی 🎮 مقایسه و خرید ارزان امروز ۲۲ آذر | https://www.zoomit.ir/product/list/gaming-console/
   0.99 قیمت کنسول بازی، خرید انواع ps5 و ایکس باکس (23 آذر) | https://www.technolife.com/category/gaming/gaming-consoles
@@ -1050,8 +1050,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 دوره امنیت شبکه
   0.99 دوره های امنیت شبکه - وینو سرور | https://vinoserver.com/security-courses/
   0.96 مجموعه دوره آموزش هک و امنیت شبکه – مقدماتی تا پیشرفته | https://tosinso.com/courses/security
-  0.98 دوره آموزش هک و امنیت شبکه | وبنا | https://webna.ir/3973/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%87%DA%A9-%D9%88-%D8%A7%D9%85
   0.61 امنیت شبکه چیست؟ بررسی مفاهیم، تهدیدات و راهکارهای امنیت شبکه - ماهان  | https://mahanshabake.com/what-is-network-security/
+  0.98 دوره آموزش هک و امنیت شبکه | وبنا | https://webna.ir/3973/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%87%DA%A9-%D9%88-%D8%A7%D9%85
   0.26 خدمات امنیت شبکه فوری توسط متخصص شبکه | فالنیک | https://falnic.com/services/network/security
 آموزش وردپرس
   1.00 آموزش وردپرس از صفر تا صد 💯 رایگان | https://www.zhaket.com/blog/wordpress-training/
@@ -1865,8 +1865,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.03 نیسان وانت زامیاد Z24 محصولی از شرکت سایپا: قدیمی اما استوار | https://bimeh.com/mag/zamyad-pickup/
 قیمت موتور هوندا
   0.99 خرید و فروش موتور هوندا صفر و کارکرده در ایران | شیپور | https://www.sheypoor.com/s/iran/motorcycles/honda
-  0.26 اجاره موتور هوندا CBR۲۵۰RR در تهران | کرایه موتور با قیمت | https://www.saadatrent.com/car/honda-cbr-250rr
   0.98 قیمت و خرید موتور سیکلت هوندا ADV 160-1405 | https://emalls.ir/%D9%85%D8%B4%D8%AE%D8%B5%D8%A7%D8%AA_%D9%85%D9%88%D8%AA%D9%88%D8%B1-%D8%B3%DB%8C%DA%A9%D9%84
+  0.26 اجاره موتور هوندا CBR۲۵۰RR در تهران | کرایه موتور با قیمت | https://www.saadatrent.com/car/honda-cbr-250rr
   0.89 قیمت محصولات هوندا کارخانه و بازار "دوشنبه ۲۳ آذر" - Honda | https://khodro45.com/pricing/brand-honda/
   0.65 قیمت روز هوندا وزل کارخانه و بازار "دوشنبه ۲۳ آذر" | https://khodro45.com/pricing/model-honda-vesel/
 خرید ماشین دست دوم ارزان
@@ -2088,9 +2088,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 آموزش علم داده
   0.98 آموزش علم داده | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/data-science/
   1.00 آموزش علم داده (Data Science) صفر تا صد + 8 درس رایگان | https://tosinso.com/courses/data-science
+  0.99 آموزش علم داده | آموزش دیتا ساینس | دوره دیتا ساینس | موسسه توسعه | https://tihe.ac.ir/
   0.97 آموزش علم داده با پایتون برای ورود به بازار کار + مدرک معتبر | سکان آک | https://sokanacademy.com/career-path/become-a-data-scientist
   0.52 استخدام متخصص علم داده | https://www.karlancer.com/hire/data-science
-  0.28 چیستیو متممی برای مهندسی نرم افزار و علم داده - اکوموتیو | https://ecomotive.ir/1397/11/02/chistio-introduction/
 آموزش اتوکد
   0.99 آموزش اتوکد از صفر تا صد | هزینه دوره اتوکد با تخفیف! | https://radmaniran.ir/course/autocad-tutorial/
   0.99 دوره رایگان آموزش اتوکد (AutoCAD) مقدماتی + تمرین عملی - دانشجویار | https://www.daneshjooyar.com/free-autocad/
@@ -2752,7 +2752,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.64 نگهداری گربه در دوران بارداری، خطر دارد؟ | https://niniban.com/%D8%A8%D8%AE%D8%B4-%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-15/136612-%D9%86%DA%AF%D9%87
   0.14 تاثیر اقتصاد و تورم روی هزینه نگهداری سگ و گربه | https://eghtesadafarin.com/iran-economic-news/agriculture-and-livestock-news/681982/
 چیدمان اتاق خواب
-  0.96 چیدمان اتاق خواب با استفاده از متد های روز طراحی دکوراسیون | https://arga-mag.com/51394/%DA%86%DB%8C%D8%AF%D9%85%D8%A7%D9%86-%D8%A7%D8%AA%D8%A7%D9%82-%D8%AE%D9%88%D8%A7%D8
+  0.96 چیدمان اتاق خواب با استفاده از متد های روز طراحی دکوراسیون | https://arga-mag.com/51394/%da%86%db%8c%d8%af%d9%85%d8%a7%d9%86-%d8%a7%d8%aa%d8%a7%d9%82-%d8%ae%d9%88%d8%a7%d8
   0.40 اشتباهات رایجی که والدین هنگام چیدمان اتاق خواب نوزاد مرتکب می شوند | https://khabarpu.com/rp/1660812276.htm
   0.95 چیدمان اتاق خواب 9 متری + 17 ایده جذاب - دکوچید | https://decochid.com/blog/%DA%86%DB%8C%D8%AF%D9%85%D8%A7%D9%86-%D8%A7%D8%AA%D8%A7%D9%82-%D8%AE%D9%88%D8%A7%D8%
   0.95 چیدمان اتاق خواب ۱۲ متری ؛ از ابعاد تا دکوراسیون - دکوچید | https://decochid.com/blog/%DA%86%DB%8C%D8%AF%D9%85%D8%A7%D9%86-%D8%A7%D8%AA%D8%A7%D9%82-%D8%AE%D9%88%D8%A7%D8%
