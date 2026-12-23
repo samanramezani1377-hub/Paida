@@ -113,10 +113,7 @@ fn open(data: &Path) -> Result<Connection> {
             [],
         )?;
     }
-    c.execute_batch(
-        "CREATE INDEX IF NOT EXISTS pages_due ON pages(state,retry_at,depth);
-         UPDATE pages SET state=0,retry_at=0 WHERE state IN (2,3);",
-    )?;
+    c.execute_batch("CREATE INDEX IF NOT EXISTS pages_due ON pages(state,retry_at,depth);")?;
     Ok(c)
 }
 
