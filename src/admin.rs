@@ -1337,20 +1337,38 @@ fn health_report(s: &AdminState) -> Value {
             .unwrap_or_else(|| "Load average نامشخص است".into()),
     ));
     let bytes = free_bytes(&s.data);
-    let (disk_total, disk_used) = disk_usage(&s.data).map_or((None, None), |(total, used)| (Some(total), Some(used)));
+    let (disk_total, disk_used) = disk_usage(&s.data)
+        .map_or((None, None), |(total, used)| (Some(total), Some(used)));
     let process_rss = process_memory_bytes();
     let cpu_usage = cpu_usage_percent();
     items.push(health_entry(
         "process_memory",
         "RAM پردازش Paida",
-        process_rss.map_or("unknown", |v| if v > 5 * 1024 * 1024 * 1024 { "warning" } else { "healthy" }),
-        process_rss.map_or("میزان RAM پردازش قابل خواندن نیست".into(), |v| format!("مصرف واقعی پردازش: {:.2} MB", v as f64 / 1_048_576.0)),
+        process_rss.map_or("unknown", |v| {
+            if v > 5 * 1024 * 1024 * 1024 {
+                "warning"
+            } else {
+                "healthy"
+            }
+        }),
+        process_rss.map_or(
+            "میزان RAM پردازش قابل خواندن نیست".into(),
+            |v| format!("مصرف واقعی پردازش: {:.2} MB", v as f64 / 1_048_576.0),
+        ),
     ));
     items.push(health_entry(
         "cpu_usage",
         "مصرف CPU",
-        cpu_usage.map_or("unknown", |v| if v >= 90.0 { "warning" } else { "healthy" }),
-        cpu_usage.map_or("در حال نمونه‌برداری اولیه CPU".into(), |v| format!("مصرف کل CPU: {v:.1}%")),
+        cpu_usage.map_or("unknown", |v| {
+            if v >= 90.0 {
+                "warning"
+            } else {
+                "healthy"
+            }
+        }),
+        cpu_usage.map_or("در حال نمونه‌برداری اولیه CPU".into(), |v| {
+            format!("مصرف کل CPU: {v:.1}%")
+        }),
     ));
     let disk_status = bytes.map_or("unknown", |v| {
         if v < 5_000_000_000 {
@@ -1419,7 +1437,9 @@ fn recent_search_percentiles(c: &Connection, since: i64) -> (Option<i64>, Option
     }
     values.sort_unstable();
     let at = |p: f64| -> i64 {
-        let index = ((values.len() as f64 * p).ceil() as usize).saturating_sub(1).min(values.len() - 1);
+        let index = ((values.len() as f64 * p).ceil() as usize)
+            .saturating_sub(1)
+            .min(values.len() - 1);
         values[index]
     };
     (Some(at(0.50)), Some(at(0.95)))
