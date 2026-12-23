@@ -1877,7 +1877,10 @@ impl Store {
              ), 0), h.host
              LIMIT ?2",
         )?;
-        let rows = q.query_map(params![now(), limit.min(i64::MAX as usize) as i64], |r| r.get(0))?;
+        let rows = q.query_map(
+            params![now(), limit.min(i64::MAX as usize) as i64],
+            |r| r.get(0),
+        )?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
@@ -1960,7 +1963,8 @@ mod tests {
 
     #[test]
     fn sitemap_due_batch_is_bounded_and_rotates_completed_hosts() {
-        let dir = std::env::temp_dir().join(format!("paida-sitemap-batch-{}", std::process::id()));
+        let dir = std::env::temp_dir()
+            .join(format!("paida-sitemap-batch-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         for i in 0..20 {
