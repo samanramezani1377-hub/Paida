@@ -124,7 +124,7 @@ pub fn db_path(data: &Path) -> PathBuf {
     data.join("images").join("images.db")
 }
 
-fn open(data: &Path) -> Result<Connection> {
+pub(crate) fn open(data: &Path) -> Result<Connection> {
     let dir = data.join("images");
     std::fs::create_dir_all(&dir)?;
     let c = Connection::open(dir.join("images.db"))?;
