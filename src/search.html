@@ -901,7 +901,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
       const fullUrl = resultKind !== "web" ? nextUrl + "&type=" + encodeURIComponent(resultKind) : nextUrl;
       history.replaceState({ query: value }, "", fullUrl);
     } else {
-      const fullUrl = resultKind === "images" ? nextUrl + "&type=images" : nextUrl;
+      const fullUrl = resultKind !== "web" ? nextUrl + "&type=" + encodeURIComponent(resultKind) : nextUrl;
       history.pushState({ query: value }, "", fullUrl);
     }
   }
