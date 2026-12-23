@@ -3522,8 +3522,10 @@ async fn job_logs(
 }
 
 fn images_data_root(s: &AdminState) -> PathBuf {
-    std::env::var("PAIDA_IMAGES_DATA_DIR").ok()
-        .filter(|v| !v.trim().is_empty()).map(PathBuf::from)
+    std::env::var("PAIDA_IMAGES_DATA_DIR")
+        .ok()
+        .filter(|v| !v.trim().is_empty())
+        .map(PathBuf::from)
         .unwrap_or_else(|| s.data.join("images-store"))
 }
 
@@ -3560,20 +3562,32 @@ async fn import_image_version(
     let data = images_data_root(&s);
     let filename = body.filename;
     let call_name = filename.clone();
-    let result = tokio::task::spawn_blocking(move || crate::images::import_incoming(&data, &call_name)).await;
+    let result =
+        tokio::task::spawn_blocking(move || crate::images::import_incoming(&data, &call_name))
+            .await;
     match result {
         Ok(Ok(status)) => {
             if let Ok(c) = s.connect() {
-                let _ = audit(&c, Some(&u), &u.username, "images_import", "success",
-                    "images", Some(&filename), "ورود نسخه داده تصاویر",
-                    None, Some(&json!({"status":status})));
+                let _ = audit(
+                    &c,
+                    Some(&u),
+                    &u.username,
+                    "images_import",
+                    "success",
+                    "images",
+                    Some(&filename),
+                    "ورود نسخه داده تصاویر",
+                    None,
+                    Some(&json!({"status":status})),
+                );
             }
             Json(json!({"ok":true,"status":status})).into_response()
         }
         Ok(Err(e)) => (
             StatusCode::CONFLICT,
             Json(json!({"error":format!("{e:#}")})),
-        ).into_response(),
+        )
+            .into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }

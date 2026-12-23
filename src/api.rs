@@ -77,7 +77,9 @@ async fn image_search(
         return Err(StatusCode::BAD_REQUEST);
     }
     let images_data = app.images_data.clone();
-    match tokio::task::spawn_blocking(move || crate::images::search(&images_data, &p.q, p.page)).await {
+    match tokio::task::spawn_blocking(move || crate::images::search(&images_data, &p.q, p.page))
+        .await
+    {
         Ok(Ok(hits)) => Ok(Json(hits)),
         _ => Err(StatusCode::INTERNAL_SERVER_ERROR),
     }
@@ -104,8 +106,10 @@ async fn home() -> impl IntoResponse {
 }
 
 pub fn router(data: PathBuf) -> anyhow::Result<Router> {
-    let images_data = std::env::var("PAIDA_IMAGES_DATA_DIR").ok()
-        .filter(|v| !v.trim().is_empty()).map(PathBuf::from)
+    let images_data = std::env::var("PAIDA_IMAGES_DATA_DIR")
+        .ok()
+        .filter(|v| !v.trim().is_empty())
+        .map(PathBuf::from)
         .unwrap_or_else(|| data.join("images-store"));
     let app = Arc::new(App {
         index: SearchIndex::open_current(&data, &Store::open(&data)?)?,

@@ -92,7 +92,9 @@ enum Cmd {
         producer: String,
     },
     /// Import a versioned image metadata bundle
-    ImagesImport { file: PathBuf },
+    ImagesImport {
+        file: PathBuf,
+    },
     /// List image metadata bundles staged for import
     ImagesVersions,
     /// Load test with synthetic pages, in an empty data directory
@@ -126,9 +128,24 @@ async fn main() -> Result<()> {
     let cli = Cli::parse();
     // Image-only operations must not open, migrate, or otherwise touch paida.db.
     match &cli.cmd {
-        Cmd::ImagesCrawl { seed_file, max_pages, minutes, concurrency, delay_ms, producer } => {
-            let path = paida::images::crawl(&cli.data, seed_file, *max_pages, *minutes,
-                *concurrency, *delay_ms, producer).await?;
+        Cmd::ImagesCrawl {
+            seed_file,
+            max_pages,
+            minutes,
+            concurrency,
+            delay_ms,
+            producer,
+        } => {
+            let path = paida::images::crawl(
+                &cli.data,
+                seed_file,
+                *max_pages,
+                *minutes,
+                *concurrency,
+                *delay_ms,
+                producer,
+            )
+            .await?;
             println!("{}", path.display());
             return Ok(());
         }
@@ -137,7 +154,10 @@ async fn main() -> Result<()> {
             return Ok(());
         }
         Cmd::ImagesVersions => {
-            println!("{}", serde_json::to_string_pretty(&paida::images::incoming_versions(&cli.data)?)?);
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&paida::images::incoming_versions(&cli.data)?)?
+            );
             return Ok(());
         }
         _ => {}
@@ -230,7 +250,9 @@ async fn main() -> Result<()> {
                 println!("{host}");
             }
         }
-        Cmd::ImagesCrawl { .. } | Cmd::ImagesImport { .. } | Cmd::ImagesVersions => unreachable!("handled before opening paida.db"),
+        Cmd::ImagesCrawl { .. } | Cmd::ImagesImport { .. } | Cmd::ImagesVersions => {
+            unreachable!("handled before opening paida.db")
+        }
         Cmd::Stats => {
             SearchIndex::open_current(&cli.data, &store)?;
             let s = store.stats()?;

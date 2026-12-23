@@ -11,8 +11,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use url::Url;
 use texting_robots::{Robot, get_robots_url};
+use url::Url;
 
 use crate::extract::normalize_url;
 use crate::fetch::{Fetcher, Response};
@@ -80,11 +80,17 @@ pub struct ImageBundle {
 }
 
 fn hex_sha256(bytes: &[u8]) -> String {
-    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 fn now() -> i64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() as i64
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs() as i64
 }
 
 pub fn db_path(data: &Path) -> PathBuf {
@@ -100,8 +106,14 @@ fn open(data: &Path) -> Result<Connection> {
 }
 
 fn meta(c: &Connection, key: &str) -> Result<u64> {
-    Ok(c.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| r.get::<_, String>(0))
-        .optional()?.and_then(|v| v.parse().ok()).unwrap_or(0))
+    Ok(
+        c.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| {
+            r.get::<_, String>(0)
+        })
+        .optional()?
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0),
+    )
 }
 
 fn set_meta(c: &Connection, key: &str, value: u64) -> Result<()> {
@@ -119,16 +131,24 @@ fn dimension(v: Option<&str>) -> Option<u32> {
         .filter(|n| *n > 0 && *n <= 100_000)
 }
 
-
 fn public_web_url(url: &Url) -> bool {
-    if !matches!(url.scheme(), "http" | "https") || !url.username().is_empty()
-        || url.password().is_some() || !matches!(url.port_or_known_default(), Some(80 | 443)) {
+    if !matches!(url.scheme(), "http" | "https")
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || !matches!(url.port_or_known_default(), Some(80 | 443))
+    {
         return false;
     }
-    let Some(host) = url.host_str() else { return false; };
+    let Some(host) = url.host_str() else {
+        return false;
+    };
     let host = host.to_ascii_lowercase();
-    if host == "localhost" || host.ends_with(".localhost") || host.ends_with(".local")
-        || host.ends_with(".internal") || host.ends_with(".lan") {
+    if host == "localhost"
+        || host.ends_with(".localhost")
+        || host.ends_with(".local")
+        || host.ends_with(".internal")
+        || host.ends_with(".lan")
+    {
         return false;
     }
     if let Ok(ip) = host.parse::<IpAddr>() {
@@ -143,13 +163,16 @@ fn safe_http_url(base: &Url, raw: &str) -> Option<String> {
         return None;
     }
     let mut u = base.join(raw).ok()?;
-    if !public_web_url(&u) { return None; }
+    if !public_web_url(&u) {
+        return None;
+    }
     u = normalize_url(u);
     Some(u.to_string())
 }
 
 fn parse_srcset(value: &str) -> Vec<&str> {
-    value.split(',')
+    value
+        .split(',')
         .filter_map(|part| part.split_whitespace().next())
         .filter(|s| !s.is_empty())
         .collect()
@@ -159,22 +182,47 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     let doc = Html::parse_document(html);
     let mut out = Vec::new();
     let mut unique = std::collections::BTreeSet::new();
-    let mut add = |raw: &str, alt: String, title: String, width: Option<u32>, height: Option<u32>| {
-        if let Some(image_url) = safe_http_url(page_url, raw) {
-            if unique.insert(image_url.clone()) {
-                out.push(ImageRecord {
-                    image_url, page_url: page_url.to_string(), alt, title, width, height, last_seen: seen,
-                });
+    let mut add =
+        |raw: &str, alt: String, title: String, width: Option<u32>, height: Option<u32>| {
+            if let Some(image_url) = safe_http_url(page_url, raw) {
+                if unique.insert(image_url.clone()) {
+                    out.push(ImageRecord {
+                        image_url,
+                        page_url: page_url.to_string(),
+                        alt,
+                        title,
+                        width,
+                        height,
+                        last_seen: seen,
+                    });
+                }
             }
-        }
-    };
-    for img in doc.select(&selector("img[src], img[data-src], img[data-original], img[srcset]")) {
+        };
+    for img in doc.select(&selector(
+        "img[src], img[data-src], img[data-original], img[srcset]",
+    )) {
         let v = img.value();
-        let alt: String = v.attr("alt").unwrap_or("").trim().chars().take(500).collect();
-        let title = v.attr("title").unwrap_or("").trim().chars().take(500).collect();
+        let alt: String = v
+            .attr("alt")
+            .unwrap_or("")
+            .trim()
+            .chars()
+            .take(500)
+            .collect();
+        let title = v
+            .attr("title")
+            .unwrap_or("")
+            .trim()
+            .chars()
+            .take(500)
+            .collect();
         let width = dimension(v.attr("width"));
         let height = dimension(v.attr("height"));
-        if let Some(src) = v.attr("src").or_else(|| v.attr("data-src")).or_else(|| v.attr("data-original")) {
+        if let Some(src) = v
+            .attr("src")
+            .or_else(|| v.attr("data-src"))
+            .or_else(|| v.attr("data-original"))
+        {
             add(src, alt.clone(), title.clone(), width, height);
         }
         if let Some(srcset) = v.attr("srcset") {
@@ -183,7 +231,9 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
             }
         }
     }
-    for meta in doc.select(&selector("meta[property='og:image'][content], meta[name='twitter:image'][content]")) {
+    for meta in doc.select(&selector(
+        "meta[property='og:image'][content], meta[name='twitter:image'][content]",
+    )) {
         if let Some(src) = meta.value().attr("content") {
             add(src, String::new(), String::new(), None, None);
         }
@@ -203,28 +253,47 @@ fn add_change(c: &Connection, producer: &str, record: &ImageRecord) -> Result<()
     let old: Option<String> = c.query_row(
         "SELECT alt || char(0) || title || char(0) || coalesce(width,-1) || char(0) || coalesce(height,-1) FROM images WHERE image_url=?1 AND page_url=?2",
         params![record.image_url, record.page_url], |r| r.get(0)).optional()?;
-    let signature = format!("{}\0{}\0{}\0{}", record.alt, record.title,
-        record.width.map(|v| v as i64).unwrap_or(-1), record.height.map(|v| v as i64).unwrap_or(-1));
-    if old.as_deref() == Some(signature.as_str()) { return Ok(()); }
+    let signature = format!(
+        "{}\0{}\0{}\0{}",
+        record.alt,
+        record.title,
+        record.width.map(|v| v as i64).unwrap_or(-1),
+        record.height.map(|v| v as i64).unwrap_or(-1)
+    );
+    if old.as_deref() == Some(signature.as_str()) {
+        return Ok(());
+    }
     save_record(c, record)?;
-    c.execute("INSERT INTO changes(producer,record_json) VALUES(?1,?2)",
-        params![producer, serde_json::to_string(record)?])?;
+    c.execute(
+        "INSERT INTO changes(producer,record_json) VALUES(?1,?2)",
+        params![producer, serde_json::to_string(record)?],
+    )?;
     Ok(())
 }
 
 fn enqueue(c: &Connection, url: &Url, depth: u32) -> Result<()> {
-    if !matches!(url.scheme(), "http" | "https") { return Ok(()); }
+    if !matches!(url.scheme(), "http" | "https") {
+        return Ok(());
+    }
     let host = url.host_str().unwrap_or_default();
-    if host.is_empty() { return Ok(()); }
-    c.execute("INSERT OR IGNORE INTO pages(url,host,depth) VALUES(?1,?2,?3)",
-        params![url.as_str(), host, depth])?;
+    if host.is_empty() {
+        return Ok(());
+    }
+    c.execute(
+        "INSERT OR IGNORE INTO pages(url,host,depth) VALUES(?1,?2,?3)",
+        params![url.as_str(), host, depth],
+    )?;
     Ok(())
 }
 
 fn next_page(c: &Connection) -> Result<Option<(String, u32)>> {
-    let row = c.query_row(
-        "SELECT url,depth FROM pages WHERE state=0 ORDER BY depth,url LIMIT 1", [],
-        |r| Ok((r.get(0)?, r.get(1)?))).optional()?;
+    let row = c
+        .query_row(
+            "SELECT url,depth FROM pages WHERE state=0 ORDER BY depth,url LIMIT 1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
     if let Some((url, depth)) = &row {
         c.execute("UPDATE pages SET state=2 WHERE url=?1", [url])?;
         let _ = depth;
@@ -233,15 +302,20 @@ fn next_page(c: &Connection) -> Result<Option<(String, u32)>> {
 }
 
 fn finish_page(c: &Connection, url: &str, success: bool) -> Result<()> {
-    c.execute("UPDATE pages SET state=?2,last_seen=?3 WHERE url=?1",
-        params![url, if success {1} else {3}, now()])?;
+    c.execute(
+        "UPDATE pages SET state=?2,last_seen=?3 WHERE url=?1",
+        params![url, if success { 1 } else { 3 }, now()],
+    )?;
     Ok(())
 }
 
 fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u64)> {
     let last_export = meta(c, &format!("exported_change:{producer}"))?;
-    let mut stmt = c.prepare("SELECT id,record_json FROM changes WHERE producer=?1 AND id>?2 ORDER BY id")?;
-    let rows = stmt.query_map(params![producer, last_export], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
+    let mut stmt =
+        c.prepare("SELECT id,record_json FROM changes WHERE producer=?1 AND id>?2 ORDER BY id")?;
+    let rows = stmt.query_map(params![producer, last_export], |r| {
+        Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+    })?;
     let mut records = Vec::new();
     let mut max_id = last_export;
     for row in rows {
@@ -251,15 +325,30 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
     }
     let bytes = serde_json::to_vec(&records)?;
     let checksum = hex_sha256(&bytes);
-    let parent_db = c.query_row("SELECT last_version FROM producer_state WHERE producer=?1",
-        [producer], |r| r.get::<_, i64>(0)).optional()?.unwrap_or(0);
+    let parent_db = c
+        .query_row(
+            "SELECT last_version FROM producer_state WHERE producer=?1",
+            [producer],
+            |r| r.get::<_, i64>(0),
+        )
+        .optional()?
+        .unwrap_or(0);
     let parent = u64::try_from(parent_db).context("invalid stored image producer version")?;
-    let version = parent.checked_add(1).context("image producer version overflow")?;
-    let version_db = i64::try_from(version).context("image producer version exceeds SQLite range")?;
+    let version = parent
+        .checked_add(1)
+        .context("image producer version overflow")?;
+    let version_db =
+        i64::try_from(version).context("image producer version exceeds SQLite range")?;
     let manifest = ImageManifest {
-        dataset: "paida-images".into(), producer: producer.into(), version,
-        parent_version: parent, format_version: 1, created_at: now(),
-        records: records.len(), checksum, crawl_state: state.into(),
+        dataset: "paida-images".into(),
+        producer: producer.into(),
+        version,
+        parent_version: parent,
+        format_version: 1,
+        created_at: now(),
+        records: records.len(),
+        checksum,
+        crawl_state: state.into(),
     };
     Ok((ImageBundle { manifest, records }, max_id))
 }
@@ -275,22 +364,33 @@ fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     std::fs::rename(&tmp, &path)?;
     let tx = c.transaction()?;
     set_meta(&tx, &format!("exported_change:{producer}"), max_id)?;
-    tx.execute("DELETE FROM changes WHERE producer=?1 AND id<=?2", params![producer, max_id])?;
-    tx.execute("INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
+    tx.execute(
+        "DELETE FROM changes WHERE producer=?1 AND id<=?2",
+        params![producer, max_id],
+    )?;
+    tx.execute(
+        "INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
         ON CONFLICT(producer) DO UPDATE SET last_version=excluded.last_version",
-        params![producer, i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?])?;
+        params![
+            producer,
+            i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?
+        ],
+    )?;
     tx.commit()?;
     Ok(path)
 }
-
 
 async fn robots_allowed(
     fetcher: &Fetcher,
     url: &Url,
     cache: &mut std::collections::HashMap<String, Option<Vec<u8>>>,
 ) -> (bool, Duration) {
-    let origin = format!("{}://{}:{}", url.scheme(), url.host_str().unwrap_or(""),
-        url.port_or_known_default().unwrap_or(0));
+    let origin = format!(
+        "{}://{}:{}",
+        url.scheme(),
+        url.host_str().unwrap_or(""),
+        url.port_or_known_default().unwrap_or(0)
+    );
     if !cache.contains_key(&origin) {
         let fetched = async {
             let raw = get_robots_url(url.as_str()).ok()?;
@@ -299,20 +399,31 @@ async fn robots_allowed(
                 match fetcher.get(&robots_url).await.ok()? {
                     Response::Page { body, .. } => return Some(Some(body)),
                     Response::Redirect(next) => robots_url = next,
-                    Response::Status(s) if (400..500).contains(&s) && !matches!(s,408|425) => return Some(Some(Vec::new())),
+                    Response::Status(s) if (400..500).contains(&s) && !matches!(s, 408 | 425) => {
+                        return Some(Some(Vec::new()));
+                    }
                     _ => return Some(None),
                 }
             }
             Some(None)
-        }.await.flatten();
+        }
+        .await
+        .flatten();
         cache.insert(origin.clone(), fetched);
     }
-    let Some(Some(body)) = cache.get(&origin) else { return (false, Duration::from_secs(1)); };
-    if body.is_empty() { return (true, Duration::ZERO); }
+    let Some(Some(body)) = cache.get(&origin) else {
+        return (false, Duration::from_secs(1));
+    };
+    if body.is_empty() {
+        return (true, Duration::ZERO);
+    }
     match Robot::new("PaidaBot", body) {
         Ok(robot) => {
-            let delay = robot.delay.filter(|d| d.is_finite() && *d > 0.0)
-                .map(|d| Duration::from_secs_f32(d.min(30.0))).unwrap_or(Duration::ZERO);
+            let delay = robot
+                .delay
+                .filter(|d| d.is_finite() && *d > 0.0)
+                .map(|d| Duration::from_secs_f32(d.min(30.0)))
+                .unwrap_or(Duration::ZERO);
             (robot.allowed(url.as_str()), delay)
         }
         Err(_) => (false, Duration::from_secs(1)),
@@ -327,14 +438,19 @@ impl CrawlLock {
         std::fs::create_dir_all(&dir)?;
         let path = dir.join("crawl.lock");
         for _ in 0..2 {
-            match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            match std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&path)
+            {
                 Ok(mut file) => {
                     use std::io::Write;
                     writeln!(file, "{}", std::process::id())?;
                     return Ok(Self(path));
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                    let pid = std::fs::read_to_string(&path).ok()
+                    let pid = std::fs::read_to_string(&path)
+                        .ok()
                         .and_then(|v| v.trim().parse::<u32>().ok());
                     if pid.is_some_and(|p| Path::new(&format!("/proc/{p}")).exists()) {
                         bail!("image crawler is already running (pid {})", pid.unwrap());
@@ -349,12 +465,26 @@ impl CrawlLock {
 }
 
 impl Drop for CrawlLock {
-    fn drop(&mut self) { let _ = std::fs::remove_file(&self.0); }
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
 }
 
-pub async fn crawl(data: &Path, seed_file: &Path, max_pages: usize, minutes: u64,
-                   concurrency: usize, delay_ms: u64, producer: &str) -> Result<PathBuf> {
-    if producer.is_empty() || producer.len() > 32 || !producer.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
+pub async fn crawl(
+    data: &Path,
+    seed_file: &Path,
+    max_pages: usize,
+    minutes: u64,
+    concurrency: usize,
+    delay_ms: u64,
+    producer: &str,
+) -> Result<PathBuf> {
+    if producer.is_empty()
+        || producer.len() > 32
+        || !producer
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    {
         bail!("invalid producer name");
     }
     let _lock = CrawlLock::acquire(data)?;
@@ -363,9 +493,17 @@ pub async fn crawl(data: &Path, seed_file: &Path, max_pages: usize, minutes: u64
     c.execute("UPDATE pages SET state=0 WHERE state=2", [])?;
     for line in std::fs::read_to_string(seed_file)?.lines() {
         let line = line.trim();
-        if line.is_empty() || line.starts_with('#') { continue; }
-        let full = if line.contains("://") { line.to_string() } else { format!("https://{line}/") };
-        if let Ok(url) = Url::parse(&full) { enqueue(&c, &normalize_url(url), 0)?; }
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let full = if line.contains("://") {
+            line.to_string()
+        } else {
+            format!("https://{line}/")
+        };
+        if let Ok(url) = Url::parse(&full) {
+            enqueue(&c, &normalize_url(url), 0)?;
+        }
     }
     drop(c);
     let fetcher = Fetcher::new(false)?.limit_requests(concurrency.max(1));
@@ -374,30 +512,46 @@ pub async fn crawl(data: &Path, seed_file: &Path, max_pages: usize, minutes: u64
     let mut robots_cache = std::collections::HashMap::new();
     while attempted < max_pages && Instant::now() < end {
         let mut c = open(data)?;
-        let Some((raw, depth)) = next_page(&c)? else { break; };
+        let Some((raw, depth)) = next_page(&c)? else {
+            break;
+        };
         drop(c);
         let mut current = Url::parse(&raw)?;
         let mut success = false;
         for _ in 0..6 {
-            let (allowed, robots_delay) = robots_allowed(&fetcher, &current, &mut robots_cache).await;
-            if !allowed { break; }
-            if !robots_delay.is_zero() { tokio::time::sleep(robots_delay).await; }
+            let (allowed, robots_delay) =
+                robots_allowed(&fetcher, &current, &mut robots_cache).await;
+            if !allowed {
+                break;
+            }
+            if !robots_delay.is_zero() {
+                tokio::time::sleep(robots_delay).await;
+            }
             match fetcher.get(&current).await {
                 Ok(Response::Redirect(next)) => current = next,
-                Ok(Response::Page { body, charset, content_type, .. }) if content_type.contains("html") || content_type.contains("xhtml") => {
+                Ok(Response::Page {
+                    body,
+                    charset,
+                    content_type,
+                    ..
+                }) if content_type.contains("html") || content_type.contains("xhtml") => {
                     let html = crate::extract::decode(&body, charset.as_deref());
                     let seen = now();
                     let records = extract_records(&current, &html, seen);
                     let doc = Html::parse_document(&html);
                     let mut c = open(data)?;
-                    for record in &records { add_change(&c, producer, record)?; }
+                    for record in &records {
+                        add_change(&c, producer, record)?;
+                    }
                     if depth < 3 {
                         for a in doc.select(&selector("a[href]")) {
                             if let Some(href) = a.value().attr("href") {
                                 if let Some(url) = safe_http_url(&current, href) {
                                     if let Ok(url) = Url::parse(&url) {
                                         let host = url.host_str().unwrap_or("");
-                                        if host.ends_with(".ir") || host == current.host_str().unwrap_or("") {
+                                        if host.ends_with(".ir")
+                                            || host == current.host_str().unwrap_or("")
+                                        {
                                             enqueue(&c, &url, depth + 1)?;
                                         }
                                     }
@@ -418,22 +572,37 @@ pub async fn crawl(data: &Path, seed_file: &Path, max_pages: usize, minutes: u64
             finish_page(&c, &raw, false)?;
         }
         attempted += 1;
-        if delay_ms > 0 { tokio::time::sleep(Duration::from_millis(delay_ms)).await; }
+        if delay_ms > 0 {
+            tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+        }
     }
     eprintln!("image crawler attempted {attempted} pages");
     write_bundle(data, producer, "complete")
 }
 
 pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
-    let size = std::fs::metadata(file).with_context(|| format!("reading image bundle metadata {}", file.display()))?.len();
-    if size > 256 * 1024 * 1024 { bail!("image bundle exceeds 256 MiB limit"); }
-    let bytes = std::fs::read(file).with_context(|| format!("reading image bundle {}", file.display()))?;
+    let size = std::fs::metadata(file)
+        .with_context(|| format!("reading image bundle metadata {}", file.display()))?
+        .len();
+    if size > 256 * 1024 * 1024 {
+        bail!("image bundle exceeds 256 MiB limit");
+    }
+    let bytes =
+        std::fs::read(file).with_context(|| format!("reading image bundle {}", file.display()))?;
     let b: ImageBundle = serde_json::from_slice(&bytes).context("invalid image bundle JSON")?;
-    if b.manifest.dataset != "paida-images" || b.manifest.format_version != 1
-        || b.manifest.records != b.records.len() || b.records.len() > 1_000_000
-        || b.manifest.producer.is_empty() || b.manifest.producer.len() > 32
-        || !b.manifest.producer.bytes().all(|v| v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-')
-        || b.manifest.version != b.manifest.parent_version + 1 {
+    if b.manifest.dataset != "paida-images"
+        || b.manifest.format_version != 1
+        || b.manifest.records != b.records.len()
+        || b.records.len() > 1_000_000
+        || b.manifest.producer.is_empty()
+        || b.manifest.producer.len() > 32
+        || !b
+            .manifest
+            .producer
+            .bytes()
+            .all(|v| v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-')
+        || b.manifest.version != b.manifest.parent_version + 1
+    {
         bail!("image bundle manifest is invalid");
     }
     for record in &b.records {
@@ -443,44 +612,79 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
                 bail!("unsafe URL in image bundle");
             }
         }
-        if record.alt.len() > 2000 || record.title.len() > 2000
+        if record.alt.len() > 2000
+            || record.title.len() > 2000
             || record.last_seen < 0
             || record.width.is_some_and(|v| v == 0 || v > 100_000)
-            || record.height.is_some_and(|v| v == 0 || v > 100_000) {
+            || record.height.is_some_and(|v| v == 0 || v > 100_000)
+        {
             bail!("invalid image metadata record");
         }
     }
     let checksum_bytes = serde_json::to_vec(&b.records)?;
     let checksum = hex_sha256(&checksum_bytes);
-    if checksum != b.manifest.checksum { bail!("image bundle checksum mismatch"); }
+    if checksum != b.manifest.checksum {
+        bail!("image bundle checksum mismatch");
+    }
     let c = open(data)?;
-    let existing: Option<String> = c.query_row(
-        "SELECT checksum FROM imports WHERE producer=?1 AND version=?2",
-        params![b.manifest.producer, i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?], |r| r.get(0)).optional()?;
+    let existing: Option<String> = c
+        .query_row(
+            "SELECT checksum FROM imports WHERE producer=?1 AND version=?2",
+            params![
+                b.manifest.producer,
+                i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?
+            ],
+            |r| r.get(0),
+        )
+        .optional()?;
     if let Some(old) = existing {
-        if old == b.manifest.checksum { return Ok("already_imported".into()); }
+        if old == b.manifest.checksum {
+            return Ok("already_imported".into());
+        }
         bail!("version identity collision: same producer/version has a different checksum");
     }
-    let last_db = c.query_row("SELECT last_version FROM producer_state WHERE producer=?1",
-        [&b.manifest.producer], |r| r.get::<_, i64>(0)).optional()?.unwrap_or(0);
+    let last_db = c
+        .query_row(
+            "SELECT last_version FROM producer_state WHERE producer=?1",
+            [&b.manifest.producer],
+            |r| r.get::<_, i64>(0),
+        )
+        .optional()?
+        .unwrap_or(0);
     let last = u64::try_from(last_db).context("invalid stored image producer version")?;
     if b.manifest.parent_version != last || b.manifest.version != last + 1 {
-        bail!("version chain mismatch: expected parent {last} and next version {}", last + 1);
+        bail!(
+            "version chain mismatch: expected parent {last} and next version {}",
+            last + 1
+        );
     }
-    let version_db = i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
-    let records_db = i64::try_from(b.records.len()).context("image record count exceeds SQLite range")?;
+    let version_db =
+        i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
+    let records_db =
+        i64::try_from(b.records.len()).context("image record count exceeds SQLite range")?;
     let mut c = c;
     let tx = c.transaction()?;
-    for record in &b.records { save_record(&tx, record)?; }
-    tx.execute("INSERT INTO imports(producer,version,checksum,imported_at,records) VALUES(?1,?2,?3,?4,?5)",
-        params![b.manifest.producer, version_db, b.manifest.checksum, now(), records_db])?;
-    tx.execute("INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
+    for record in &b.records {
+        save_record(&tx, record)?;
+    }
+    tx.execute(
+        "INSERT INTO imports(producer,version,checksum,imported_at,records) VALUES(?1,?2,?3,?4,?5)",
+        params![
+            b.manifest.producer,
+            version_db,
+            b.manifest.checksum,
+            now(),
+            records_db
+        ],
+    )?;
+    tx.execute(
+        "INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
         ON CONFLICT(producer) DO UPDATE SET last_version=excluded.last_version",
-        params![b.manifest.producer, version_db])?;
+        params![b.manifest.producer, version_db],
+    )?;
     tx.commit()?;
     Ok("imported".into())
 }
-
 
 #[derive(Clone, Debug, Serialize)]
 pub struct ImageHit {
@@ -494,18 +698,27 @@ pub struct ImageHit {
 }
 
 pub fn search(data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
-    if query.trim().is_empty() { return Ok(Vec::new()); }
+    if query.trim().is_empty() {
+        return Ok(Vec::new());
+    }
     let c = open(data)?;
     let like = format!("%{}%", query.trim());
     let mut stmt = c.prepare(
         "SELECT image_url,page_url,alt,title,width,height,last_seen FROM images
          WHERE alt LIKE ?1 OR title LIKE ?1 OR page_url LIKE ?1
-         ORDER BY last_seen DESC,image_url LIMIT 10 OFFSET ?2"
+         ORDER BY last_seen DESC,image_url LIMIT 10 OFFSET ?2",
     )?;
-    let rows = stmt.query_map(params![like, page.saturating_mul(10) as i64], |r| Ok(ImageHit {
-        image_url: r.get(0)?, page_url: r.get(1)?, alt: r.get(2)?, title: r.get(3)?,
-        width: r.get(4)?, height: r.get(5)?, last_seen: r.get(6)?,
-    }))?;
+    let rows = stmt.query_map(params![like, page.saturating_mul(10) as i64], |r| {
+        Ok(ImageHit {
+            image_url: r.get(0)?,
+            page_url: r.get(1)?,
+            alt: r.get(2)?,
+            title: r.get(3)?,
+            width: r.get(4)?,
+            height: r.get(5)?,
+            last_seen: r.get(6)?,
+        })
+    })?;
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
 }
 
@@ -528,30 +741,49 @@ pub fn incoming_versions(data: &Path) -> Result<Vec<LocalVersion>> {
     for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
-        if path.extension().and_then(|v| v.to_str()) != Some("json") { continue; }
-        let Ok(bytes) = std::fs::read(&path) else { continue; };
-        let Ok(b) = serde_json::from_slice::<ImageBundle>(&bytes) else { continue; };
+        if path.extension().and_then(|v| v.to_str()) != Some("json") {
+            continue;
+        }
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
+        let Ok(b) = serde_json::from_slice::<ImageBundle>(&bytes) else {
+            continue;
+        };
         let imported: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM imports WHERE producer=?1 AND version=?2 AND checksum=?3)",
             params![b.manifest.producer,i64::try_from(b.manifest.version).unwrap_or(i64::MAX),b.manifest.checksum], |r| r.get(0)).unwrap_or(false);
         out.push(LocalVersion {
-            filename: path.file_name().unwrap_or_default().to_string_lossy().to_string(),
-            producer: b.manifest.producer, version: b.manifest.version,
-            parent_version: b.manifest.parent_version, records: b.manifest.records,
-            checksum: b.manifest.checksum, imported,
+            filename: path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_string(),
+            producer: b.manifest.producer,
+            version: b.manifest.version,
+            parent_version: b.manifest.parent_version,
+            records: b.manifest.records,
+            checksum: b.manifest.checksum,
+            imported,
         });
     }
-    out.sort_by(|a,b| a.producer.cmp(&b.producer).then(a.version.cmp(&b.version)));
+    out.sort_by(|a, b| a.producer.cmp(&b.producer).then(a.version.cmp(&b.version)));
     Ok(out)
 }
 
 pub fn import_incoming(data: &Path, filename: &str) -> Result<String> {
-    if filename.is_empty() || filename.len() > 160
-        || !filename.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b,b'.'|b'_'|b'-')) {
+    if filename.is_empty()
+        || filename.len() > 160
+        || !filename
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+    {
         bail!("invalid bundle filename");
     }
     let path = data.join("images").join("incoming").join(filename);
     let root = data.join("images").join("incoming");
-    if path.parent() != Some(root.as_path()) { bail!("invalid incoming path"); }
+    if path.parent() != Some(root.as_path()) {
+        bail!("invalid incoming path");
+    }
     import_bundle(data, &path)
 }
 
@@ -569,14 +801,20 @@ mod tests {
         let record = ImageRecord {
             image_url: "https://cdn.example.ir/a.jpg".into(),
             page_url: "https://example.ir/news/1".into(),
-            alt: "عکس سفر".into(), title: "گزارش سفر".into(),
-            width: Some(640), height: Some(480), last_seen: 100,
+            alt: "عکس سفر".into(),
+            title: "گزارش سفر".into(),
+            width: Some(640),
+            height: Some(480),
+            last_seen: 100,
         };
         add_change(&c, "github", &record).unwrap();
         drop(c);
         let bundle_path = write_bundle(&source, "github", "complete").unwrap();
         assert_eq!(import_bundle(&target, &bundle_path).unwrap(), "imported");
-        assert_eq!(import_bundle(&target, &bundle_path).unwrap(), "already_imported");
+        assert_eq!(
+            import_bundle(&target, &bundle_path).unwrap(),
+            "already_imported"
+        );
         assert_eq!(search(&target, "سفر", 0).unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(&base);
     }
@@ -587,11 +825,18 @@ mod tests {
         let html = r#"<img src="/a.jpg" alt="عکس خبر" width="640" height="480"><img src="data:image/png;base64,xx"><meta property="og:image" content="https://cdn.example.ir/b.jpg">"#;
         let found = extract_records(&base, html, 10);
         assert_eq!(found.len(), 2);
-        assert!(found.iter().any(|r| r.alt == "عکس خبر" && r.width == Some(640)));
+        assert!(
+            found
+                .iter()
+                .any(|r| r.alt == "عکس خبر" && r.width == Some(640))
+        );
     }
     #[test]
     fn srcset_selects_largest_candidate_and_rejects_unsafe_urls() {
-        assert_eq!(parse_srcset("/a.jpg 320w, /b.jpg 640w"), vec!["/a.jpg","/b.jpg"]);
+        assert_eq!(
+            parse_srcset("/a.jpg 320w, /b.jpg 640w"),
+            vec!["/a.jpg", "/b.jpg"]
+        );
         let base = Url::parse("https://example.ir/").unwrap();
         assert!(safe_http_url(&base, "javascript:alert(1)").is_none());
         assert!(safe_http_url(&base, "data:image/png,abc").is_none());
