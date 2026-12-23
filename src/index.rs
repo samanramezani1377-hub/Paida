@@ -483,14 +483,14 @@ impl SearchIndex {
                     .map(|(score, address)| (1, score, address)),
             );
         }
+        let search_started = std::time::Instant::now();
+        let candidate_started = std::time::Instant::now();
         let sensitive = fresh::is_time_sensitive(&terms);
         let today = now() / 86_400;
-        let mut seen = HashSet::new();
-        let mut titles = HashSet::new();
         let about_subject = spam::asks_about_it(&terms);
-        let mut links: HashMap<String, i64> = HashMap::new();
-        let mut ranked = Vec::new();
-        for (tier, mut score, address) in found {
+        let mut seen = HashSet::new();
+        let mut candidates = Vec::new();
+        for (tier, score, address) in found {
             if !seen.insert(address) {
                 continue;
             }
@@ -498,36 +498,41 @@ impl SearchIndex {
             let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
                 continue;
             };
-            let Some((title, published, ..)) = store.ranking_info(url)? else {
-                continue;
-            };
             let host = url::Url::parse(url)
                 .ok()
                 .and_then(|u| u.host_str().map(str::to_string))
                 .unwrap_or_default();
+            candidates.push((tier, score, host, url.to_string()));
+        }
+        let candidate_ms = candidate_started.elapsed().as_millis();
+        let ranking_started = std::time::Instant::now();
+        let lookup: Vec<(String, String)> = candidates
+            .iter()
+            .map(|(_, _, host, url)| (url.clone(), host.clone()))
+            .collect();
+        let signals = store.search_rank_signals(&lookup, about_subject)?;
+        let mut titles = HashSet::new();
+        let mut ranked = Vec::new();
+        for (tier, mut score, host, url) in candidates {
+            let Some(signal) = signals.get(&url) else {
+                continue;
+            };
             let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
             // Same title on the same site is almost always the same listing.
-            let key = title.trim().to_string();
+            let key = signal.title.trim().to_string();
             if !key.is_empty() && !titles.insert((site.clone(), key)) {
                 continue;
             }
             if sensitive {
-                score *= fresh::factor(&title, published, today);
+                score *= fresh::factor(&signal.title, signal.published, today);
             }
-            let inbound = match links.get(&site) {
-                Some(n) => *n,
-                None => {
-                    let n = store.inbound_sites(&site)?;
-                    links.insert(site.clone(), n);
-                    n
-                }
-            };
             if self.use_links {
-                score *= authority(inbound);
+                score *= authority(signal.inbound_sites);
             }
-            score *= store.rank_factor(url, &host, about_subject)?;
-            ranked.push((tier, site, (score, host, url.to_string())));
+            score *= signal.rank_factor;
+            ranked.push((tier, site, (score, host, url)));
         }
+        let ranking_ms = ranking_started.elapsed().as_millis();
         // Stable, so equal scores keep the index order.
         ranked.sort_by(|a, b| a.0.cmp(&b.0).then(b.2.0.total_cmp(&a.2.0)));
         let ranked = ranked
@@ -550,6 +555,14 @@ impl SearchIndex {
                 score,
             });
         }
+        eprintln!(
+            "search_profile candidates={} results={} candidate_ms={} ranking_ms={} total_ms={}",
+            seen.len(),
+            hits.len(),
+            candidate_ms,
+            ranking_ms,
+            search_started.elapsed().as_millis()
+        );
         Ok(hits)
     }
 }
