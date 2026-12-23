@@ -175,6 +175,14 @@ pub struct Stats {
 
 pub type RankingInfo = (String, Option<i64>, usize, usize);
 
+#[derive(Debug, Clone)]
+pub struct SearchRankSignals {
+    pub title: String,
+    pub published: Option<i64>,
+    pub inbound_sites: i64,
+    pub rank_factor: f32,
+}
+
 impl Store {
     pub fn open(dir: &Path) -> Result<Self> {
         std::fs::create_dir_all(dir)?;
@@ -367,6 +375,18 @@ impl Store {
                  COMMIT;",
             )?;
         }
+        Ok(Self {
+            db,
+            queued: RefCell::default(),
+        })
+    }
+
+    /// Opens the initialized crawl database for search-only reads.
+    /// This skips schema creation and migrations on every search request.
+    pub fn open_search(dir: &Path) -> Result<Self> {
+        let db = Connection::open(dir.join("paida.db"))?;
+        db.busy_timeout(std::time::Duration::from_secs(5))?;
+        db.execute_batch("PRAGMA query_only=ON;")?;
         Ok(Self {
             db,
             queued: RefCell::default(),
@@ -1123,6 +1143,125 @@ impl Store {
             .db
             .prepare_cached("SELECT title FROM urls WHERE url = ?1 AND text_z IS NOT NULL")?;
         Ok(q.query_row([url], |r| r.get(0)).optional()?)
+    }
+
+    /// Loads ranking signals for all candidates with two indexed reads instead
+    /// of issuing several SQLite queries for every result.
+    pub fn search_rank_signals(
+        &self,
+        candidates: &[(String, String)],
+        about_subject: bool,
+    ) -> Result<HashMap<String, SearchRankSignals>> {
+        if candidates.is_empty() {
+            return Ok(HashMap::new());
+        }
+
+        let mut urls = Vec::with_capacity(candidates.len());
+        let mut unique_urls = HashSet::new();
+        for (url, _) in candidates {
+            if unique_urls.insert(url.as_str()) {
+                urls.push(url.as_str());
+            }
+        }
+        let url_marks = vec!["?"; urls.len()].join(",");
+        let page_sql = format!(
+            "SELECT u.url, COALESCE(u.title,''), u.published, u.spam,
+                    COALESCE(u.quality,50), u.host, sr.spam, sr.quality,
+                    EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=u.host)
+             FROM urls u
+             LEFT JOIN site_ratings sr
+               ON sr.host=CASE WHEN u.host LIKE 'www.%' THEN substr(u.host,5) ELSE u.host END
+             WHERE u.text_z IS NOT NULL AND u.url IN ({url_marks})"
+        );
+        let mut page_stmt = self.db.prepare(&page_sql)?;
+        let page_rows = page_stmt.query_map(rusqlite::params_from_iter(urls.iter()), |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Option<i64>>(2)?,
+                r.get::<_, Option<f64>>(3)?,
+                r.get::<_, f64>(4)?,
+                r.get::<_, String>(5)?,
+                r.get::<_, Option<f64>>(6)?,
+                r.get::<_, Option<f64>>(7)?,
+                r.get::<_, bool>(8)?,
+            ))
+        })?;
+        let pages = page_rows.collect::<rusqlite::Result<Vec<_>>>()?;
+        drop(page_stmt);
+
+        if pages.is_empty() {
+            return Ok(HashMap::new());
+        }
+
+        let mut sites = HashSet::new();
+        for row in &pages {
+            sites.insert(site_of(&row.5).to_string());
+        }
+        let mut targets = Vec::with_capacity(sites.len() * 2);
+        for site in &sites {
+            targets.push(site.clone());
+            targets.push(format!("www.{site}"));
+        }
+        let target_marks = vec!["?"; targets.len()].join(",");
+        let inbound_sql = format!(
+            "SELECT DISTINCT target, source,
+                    EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=host_links.source),
+                    EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source AND sr.spam >= {})
+             FROM host_links WHERE target IN ({target_marks})",
+            spam::SITE_SPAM
+        );
+        let mut inbound_stmt = self.db.prepare(&inbound_sql)?;
+        let inbound_rows = inbound_stmt.query_map(
+            rusqlite::params_from_iter(targets.iter()),
+            |r| Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, bool>(2)?,
+                r.get::<_, bool>(3)?,
+            )),
+        )?;
+        let mut inbound: HashMap<String, HashSet<String>> = HashMap::new();
+        for row in inbound_rows {
+            let (target, source, trusted, rated_spam) = row?;
+            if (trusted || !rated_spam) && !spam::is_spam_host(&source) {
+                inbound.entry(site_of(&target).to_string()).or_default().insert(source);
+            }
+        }
+        drop(inbound_stmt);
+
+        let mut result = HashMap::with_capacity(pages.len());
+        for (url, title, published, page_spam, page_quality, host, site_spam, site_quality, trusted) in pages {
+            let bad_host = spam::is_spam_host(&host);
+            let (mut effective_page_spam, effective_page_quality) = match page_spam {
+                Some(value) => (value, page_quality),
+                None => (0.0, 50.0),
+            };
+            if bad_host && page_spam.is_none() {
+                effective_page_spam = 95.0;
+            }
+            if about_subject && !bad_host {
+                effective_page_spam = 0.0;
+            }
+            let mut effective_site_spam = site_spam.unwrap_or(0.0);
+            if trusted {
+                effective_site_spam = 0.0;
+            }
+            let factor = spam::rank_factor(
+                effective_page_spam,
+                effective_site_spam,
+                effective_page_quality,
+                site_quality.unwrap_or(50.0),
+            );
+            let inbound_sites = inbound.get(site_of(&host)).map_or(0, |v| v.len() as i64);
+            result.insert(url, SearchRankSignals {
+                title,
+                published,
+                inbound_sites,
+                rank_factor: factor,
+            });
+        }
+        Ok(result)
     }
 
     /// Title and publication day of a stored page, for ranking.
