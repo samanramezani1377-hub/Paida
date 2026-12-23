@@ -572,9 +572,7 @@ pub async fn crawl(
                                 && let Ok(url) = Url::parse(&url)
                             {
                                 let host = url.host_str().unwrap_or("");
-                                if host.ends_with(".ir")
-                                    || host == current.host_str().unwrap_or("")
-                                {
+                                if host.ends_with(".ir") || host == current.host_str().unwrap_or("") {
                                     enqueue(&c, &url, depth + 1)?;
                                 }
                             }
