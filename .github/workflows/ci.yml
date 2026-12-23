@@ -78,7 +78,7 @@ jobs:
                   assert me["user"]["username"] == "manager" and me["user"]["role"] == "manager"
                   with client.open(base + "/admin/api/dashboard", timeout=20) as response:
                       dashboard = json.load(response)
-                  assert "stats" in dashboard and "health" in dashboard
+                  assert "stats" in dashboard and "health" in dashboard and "latestCrawl" in dashboard
                   req = urllib.request.Request(base + "/admin/api/logout", data=b"{}",
                       headers={"Content-Type":"application/json","x-paida-csrf":csrf}, method="POST")
                   with client.open(req, timeout=10): pass
