@@ -1225,13 +1225,27 @@ impl Store {
         for row in inbound_rows {
             let (target, source, trusted, rated_spam) = row?;
             if (trusted || !rated_spam) && !spam::is_spam_host(&source) {
-                inbound.entry(site_of(&target).to_string()).or_default().insert(source);
+                inbound
+                    .entry(site_of(&target).to_string())
+                    .or_default()
+                    .insert(source);
             }
         }
         drop(inbound_stmt);
 
         let mut result = HashMap::with_capacity(pages.len());
-        for (url, title, published, page_spam, page_quality, host, site_spam, site_quality, trusted) in pages {
+        for (
+            url,
+            title,
+            published,
+            page_spam,
+            page_quality,
+            host,
+            site_spam,
+            site_quality,
+            trusted,
+        ) in pages
+        {
             let bad_host = spam::is_spam_host(&host);
             let (mut effective_page_spam, effective_page_quality) = match page_spam {
                 Some(value) => (value, page_quality),
@@ -1254,12 +1268,15 @@ impl Store {
                 site_quality.unwrap_or(50.0),
             );
             let inbound_sites = inbound.get(site_of(&host)).map_or(0, |v| v.len() as i64);
-            result.insert(url, SearchRankSignals {
-                title,
-                published,
-                inbound_sites,
-                rank_factor: factor,
-            });
+            result.insert(
+                url,
+                SearchRankSignals {
+                    title,
+                    published,
+                    inbound_sites,
+                    rank_factor: factor,
+                },
+            );
         }
         Ok(result)
     }
@@ -2487,6 +2504,48 @@ mod tests {
         assert_eq!(store.dirty(10).unwrap().len(), 1);
         store.mark_clean(&[url.to_string()]).unwrap();
         assert!(store.dirty(10).unwrap().is_empty());
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn batched_search_rank_signals_match_single_page_ranking() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-search-rank-batch-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        let url = "https://batch-rank.ir/page";
+        store.enqueue(url, "batch-rank.ir", 1).unwrap();
+        store
+            .save_page(
+                &Doc {
+                    url: url.into(),
+                    title: "صفحه آزمایشی".into(),
+                    description: "توضیح آزمایشی".into(),
+                    text: "متن آزمایشی برای بررسی رتبه‌بندی دسته‌ای".into(),
+                    published: Some(1_700_000_000),
+                    outbound_links: 0,
+                    ext_links: None,
+                    text_chars: 40,
+                },
+                200,
+            )
+            .unwrap();
+
+        let candidates = vec![(url.to_string(), "batch-rank.ir".to_string())];
+        let signals = store.search_rank_signals(&candidates, false).unwrap();
+        let signal = signals.get(url).unwrap();
+        let legacy = store.ranking_info(url).unwrap().unwrap();
+        assert_eq!(signal.title, legacy.0);
+        assert_eq!(signal.published, legacy.1);
+        assert_eq!(signal.inbound_sites, store.inbound_sites("batch-rank.ir").unwrap());
+        assert!(
+            (signal.rank_factor - store.rank_factor(url, "batch-rank.ir", false).unwrap()).abs()
+                < 1e-6
+        );
 
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();
