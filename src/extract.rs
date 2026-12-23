@@ -329,13 +329,20 @@ fn is_news_json(value: &serde_json::Value) -> bool {
         serde_json::Value::Array(items) => items.iter().any(is_news_json),
         serde_json::Value::Object(map) => {
             let is_article = map.get("@type").is_some_and(|kind| {
-                let matches_news = |s: &str| matches!(
-                    s,
-                    "NewsArticle" | "ReportageNewsArticle" | "AnalysisNewsArticle" | "LiveBlogPosting"
-                );
+                let matches_news = |s: &str| {
+                    matches!(
+                        s,
+                        "NewsArticle"
+                            | "ReportageNewsArticle"
+                            | "AnalysisNewsArticle"
+                            | "LiveBlogPosting"
+                    )
+                };
                 kind.as_str().is_some_and(matches_news)
                     || kind.as_array().is_some_and(|items| {
-                        items.iter().any(|item| item.as_str().is_some_and(matches_news))
+                        items
+                            .iter()
+                            .any(|item| item.as_str().is_some_and(matches_news))
                     })
             });
             is_article || map.get("@graph").is_some_and(is_news_json)
@@ -366,10 +373,8 @@ pub fn extract(base: &Url, html: &str) -> Page {
         .select(&selector("script[type='application/ld+json']"))
         .any(|script| {
             let raw = script.text().collect::<String>();
-            serde_json::from_str::<serde_json::Value>(&raw)
-                .is_ok_and(|value| is_news_json(&value))
+            serde_json::from_str::<serde_json::Value>(&raw).is_ok_and(|value| is_news_json(&value))
         });
-
 
     let script_count = doc
         .select(&selector("script[src], script[type='module']"))
@@ -515,10 +520,16 @@ mod tests {
 
     #[test]
     fn identifies_schema_org_news_articles_but_not_generic_articles() {
-        let base=Url::parse("https://news.example.ir/story/1").unwrap();
-        let news=extract(&base,r#"<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"خبر امروز"}</script><title>خبر امروز</title><p>متن خبر</p>"#);
+        let base = Url::parse("https://news.example.ir/story/1").unwrap();
+        let news = extract(
+            &base,
+            r#"<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"خبر امروز"}</script><title>خبر امروز</title><p>متن خبر</p>"#,
+        );
         assert!(news.is_news);
-        let article=extract(&base,r#"<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"مقاله آموزشی"}</script><title>مقاله آموزشی</title><p>متن مقاله</p>"#);
+        let article = extract(
+            &base,
+            r#"<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"مقاله آموزشی"}</script><title>مقاله آموزشی</title><p>متن مقاله</p>"#,
+        );
         assert!(!article.is_news);
     }
 

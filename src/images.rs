@@ -96,7 +96,15 @@ pub struct ImageBundle {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub struct VideoRecord { pub video_url:String, pub page_url:String, pub title:String, pub description:String, pub thumbnail_url:String, pub duration:String, pub last_seen:i64 }
+pub struct VideoRecord {
+    pub video_url: String,
+    pub page_url: String,
+    pub title: String,
+    pub description: String,
+    pub thumbnail_url: String,
+    pub duration: String,
+    pub last_seen: i64,
+}
 
 fn hex_sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
@@ -132,8 +140,17 @@ fn open(data: &Path) -> Result<Connection> {
             [],
         )?;
     }
-    let has_index_dirty: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM pragma_table_info('images') WHERE name='index_dirty')", [], |r| r.get(0))?;
-    if !has_index_dirty { c.execute("ALTER TABLE images ADD COLUMN index_dirty INTEGER NOT NULL DEFAULT 1", [])?; }
+    let has_index_dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('images') WHERE name='index_dirty')",
+        [],
+        |r| r.get(0),
+    )?;
+    if !has_index_dirty {
+        c.execute(
+            "ALTER TABLE images ADD COLUMN index_dirty INTEGER NOT NULL DEFAULT 1",
+            [],
+        )?;
+    }
     c.execute_batch("CREATE INDEX IF NOT EXISTS pages_due ON pages(state,retry_at,depth);")?;
     Ok(c)
 }
@@ -274,43 +291,190 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     out
 }
 
-fn extract_video_records(page_url:&Url,html:&str,seen:i64)->Vec<VideoRecord>{
- let doc=Html::parse_document(html);let mut out=Vec::new();let mut unique=std::collections::BTreeSet::new();
- let page_title=doc.select(&selector("title")).next().map(|n|n.text().collect::<String>().trim().to_string()).unwrap_or_default();
- let page_desc=doc.select(&selector("meta[name='description'][content],meta[property='og:description'][content]")).next().and_then(|n|n.value().attr("content")).unwrap_or("").trim().to_string();
- let mut add=|raw:&str,title:String,description:String,thumb:String,duration:String|{
-  if let Some(video_url)=safe_http_url(page_url,raw){let thumbnail_url=if thumb.is_empty(){String::new()}else{safe_http_url(page_url,&thumb).unwrap_or_default()};
-   if unique.insert(video_url.clone()){out.push(VideoRecord{video_url,page_url:page_url.to_string(),title:title.chars().take(500).collect(),description:description.chars().take(2000).collect(),thumbnail_url,duration:duration.chars().take(64).collect(),last_seen:seen});}}
- };
- for node in doc.select(&selector("video[src],video source[src]")){if let Some(raw)=node.value().attr("src"){add(raw,page_title.clone(),page_desc.clone(),String::new(),String::new());}}
- for node in doc.select(&selector("iframe[src]")){if let Some(raw)=node.value().attr("src"){
-  let host=page_url.join(raw).ok().and_then(|u|u.host_str().map(str::to_ascii_lowercase)).unwrap_or_default();
-  if ["youtube.com","youtu.be","aparat.com","vimeo.com","dailymotion.com","namasha.com","telewebion.com"].iter().any(|d|host==*d||host.ends_with(&format!(".{d}"))){add(raw,node.value().attr("title").unwrap_or(&page_title).to_string(),page_desc.clone(),String::new(),String::new());}
- }}
- for node in doc.select(&selector("meta[property='og:video'][content],meta[property='og:video:url'][content],meta[name='twitter:player:stream'][content]")){if let Some(raw)=node.value().attr("content"){add(raw,page_title.clone(),page_desc.clone(),String::new(),String::new());}}
- for script in doc.select(&selector("script[type='application/ld+json']")){
-  let raw=script.text().collect::<String>();let Ok(value)=serde_json::from_str::<serde_json::Value>(&raw)else{continue};
-  fn collect(v:&serde_json::Value,out:&mut Vec<(String,String,String,String,String)>){match v{
-   serde_json::Value::Array(a)=>for x in a{collect(x,out)},
-   serde_json::Value::Object(m)=>{
-    let yes=m.get("@type").is_some_and(|t|t.as_str().is_some_and(|s|s.eq_ignore_ascii_case("VideoObject"))||t.as_array().is_some_and(|a|a.iter().any(|x|x.as_str().is_some_and(|s|s.eq_ignore_ascii_case("VideoObject")))));
-    if yes{let get=|k:&str|m.get(k).and_then(|x|x.as_str()).unwrap_or("").to_string();let thumb=m.get("thumbnailUrl").and_then(|x|x.as_str().or_else(||x.as_array().and_then(|a|a.first()?.as_str()))).unwrap_or("").to_string();let url=if get("contentUrl").is_empty(){get("embedUrl")}else{get("contentUrl")};if !url.is_empty(){out.push((url,get("name"),get("description"),thumb,get("duration")));}}
-    if let Some(g)=m.get("@graph"){collect(g,out);}
-   },_=>{}
-  }}
-  let mut found=Vec::new();collect(&value,&mut found);
-  for(url,title,desc,thumb,duration)in found{add(&url,if title.is_empty(){page_title.clone()}else{title},if desc.is_empty(){page_desc.clone()}else{desc},thumb,duration);}
- }
- out
+fn extract_video_records(page_url: &Url, html: &str, seen: i64) -> Vec<VideoRecord> {
+    let doc = Html::parse_document(html);
+    let mut out = Vec::new();
+    let mut unique = std::collections::BTreeSet::new();
+    let page_title = doc
+        .select(&selector("title"))
+        .next()
+        .map(|n| n.text().collect::<String>().trim().to_string())
+        .unwrap_or_default();
+    let page_desc = doc
+        .select(&selector(
+            "meta[name='description'][content],meta[property='og:description'][content]",
+        ))
+        .next()
+        .and_then(|n| n.value().attr("content"))
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    let mut add =
+        |raw: &str, title: String, description: String, thumb: String, duration: String| {
+            if let Some(video_url) = safe_http_url(page_url, raw) {
+                let thumbnail_url = if thumb.is_empty() {
+                    String::new()
+                } else {
+                    safe_http_url(page_url, &thumb).unwrap_or_default()
+                };
+                if unique.insert(video_url.clone()) {
+                    out.push(VideoRecord {
+                        video_url,
+                        page_url: page_url.to_string(),
+                        title: title.chars().take(500).collect(),
+                        description: description.chars().take(2000).collect(),
+                        thumbnail_url,
+                        duration: duration.chars().take(64).collect(),
+                        last_seen: seen,
+                    });
+                }
+            }
+        };
+    for node in doc.select(&selector("video[src],video source[src]")) {
+        if let Some(raw) = node.value().attr("src") {
+            add(
+                raw,
+                page_title.clone(),
+                page_desc.clone(),
+                String::new(),
+                String::new(),
+            );
+        }
+    }
+    for node in doc.select(&selector("iframe[src]")) {
+        if let Some(raw) = node.value().attr("src") {
+            let host = page_url
+                .join(raw)
+                .ok()
+                .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
+                .unwrap_or_default();
+            if [
+                "youtube.com",
+                "youtu.be",
+                "aparat.com",
+                "vimeo.com",
+                "dailymotion.com",
+                "namasha.com",
+                "telewebion.com",
+            ]
+            .iter()
+            .any(|d| host == *d || host.ends_with(&format!(".{d}")))
+            {
+                add(
+                    raw,
+                    node.value()
+                        .attr("title")
+                        .unwrap_or(&page_title)
+                        .to_string(),
+                    page_desc.clone(),
+                    String::new(),
+                    String::new(),
+                );
+            }
+        }
+    }
+    for node in doc.select(&selector("meta[property='og:video'][content],meta[property='og:video:url'][content],meta[name='twitter:player:stream'][content]")){if let Some(raw)=node.value().attr("content"){add(raw,page_title.clone(),page_desc.clone(),String::new(),String::new());}}
+    for script in doc.select(&selector("script[type='application/ld+json']")) {
+        let raw = script.text().collect::<String>();
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw) else {
+            continue;
+        };
+        fn collect(v: &serde_json::Value, out: &mut Vec<(String, String, String, String, String)>) {
+            match v {
+                serde_json::Value::Array(a) => {
+                    for x in a {
+                        collect(x, out)
+                    }
+                }
+                serde_json::Value::Object(m) => {
+                    let yes = m.get("@type").is_some_and(|t| {
+                        t.as_str()
+                            .is_some_and(|s| s.eq_ignore_ascii_case("VideoObject"))
+                            || t.as_array().is_some_and(|a| {
+                                a.iter().any(|x| {
+                                    x.as_str()
+                                        .is_some_and(|s| s.eq_ignore_ascii_case("VideoObject"))
+                                })
+                            })
+                    });
+                    if yes {
+                        let get =
+                            |k: &str| m.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+                        let thumb = m
+                            .get("thumbnailUrl")
+                            .and_then(|x| {
+                                x.as_str()
+                                    .or_else(|| x.as_array().and_then(|a| a.first()?.as_str()))
+                            })
+                            .unwrap_or("")
+                            .to_string();
+                        let url = if get("contentUrl").is_empty() {
+                            get("embedUrl")
+                        } else {
+                            get("contentUrl")
+                        };
+                        if !url.is_empty() {
+                            out.push((
+                                url,
+                                get("name"),
+                                get("description"),
+                                thumb,
+                                get("duration"),
+                            ));
+                        }
+                    }
+                    if let Some(g) = m.get("@graph") {
+                        collect(g, out);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut found = Vec::new();
+        collect(&value, &mut found);
+        for (url, title, desc, thumb, duration) in found {
+            add(
+                &url,
+                if title.is_empty() {
+                    page_title.clone()
+                } else {
+                    title
+                },
+                if desc.is_empty() {
+                    page_desc.clone()
+                } else {
+                    desc
+                },
+                thumb,
+                duration,
+            );
+        }
+    }
+    out
 }
-fn save_video_record(c:&Connection,r:&VideoRecord)->Result<()>{
- c.execute("INSERT INTO videos(video_url,page_url,title,description,thumbnail_url,duration,last_seen) VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(video_url,page_url) DO UPDATE SET title=excluded.title,description=excluded.description,thumbnail_url=excluded.thumbnail_url,duration=excluded.duration,last_seen=excluded.last_seen,index_dirty=1",params![r.video_url,r.page_url,r.title,r.description,r.thumbnail_url,r.duration,r.last_seen])?;Ok(())
+fn save_video_record(c: &Connection, r: &VideoRecord) -> Result<()> {
+    c.execute("INSERT INTO videos(video_url,page_url,title,description,thumbnail_url,duration,last_seen) VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(video_url,page_url) DO UPDATE SET title=excluded.title,description=excluded.description,thumbnail_url=excluded.thumbnail_url,duration=excluded.duration,last_seen=excluded.last_seen,index_dirty=1",params![r.video_url,r.page_url,r.title,r.description,r.thumbnail_url,r.duration,r.last_seen])?;
+    Ok(())
 }
-fn add_video_change(c:&Connection,producer:&str,r:&VideoRecord)->Result<()>{
- let old:Option<String>=c.query_row("SELECT title||char(0)||description||char(0)||thumbnail_url||char(0)||duration FROM videos WHERE video_url=?1 AND page_url=?2",params![r.video_url,r.page_url],|x|x.get(0)).optional()?;
- let sig = format!("{}\0{}\0{}\0{}", r.title, r.description, r.thumbnail_url, r.duration);
- if old.as_deref()==Some(sig.as_str()){c.execute("UPDATE videos SET last_seen=?3 WHERE video_url=?1 AND page_url=?2",params![r.video_url,r.page_url,r.last_seen])?;return Ok(());}
- save_video_record(c,r)?;c.execute("INSERT INTO video_changes(producer,record_json) VALUES(?1,?2)",params![producer,serde_json::to_string(r)?])?;Ok(())
+fn add_video_change(c: &Connection, producer: &str, r: &VideoRecord) -> Result<()> {
+    let old:Option<String>=c.query_row("SELECT title||char(0)||description||char(0)||thumbnail_url||char(0)||duration FROM videos WHERE video_url=?1 AND page_url=?2",params![r.video_url,r.page_url],|x|x.get(0)).optional()?;
+    let sig = format!(
+        "{}\0{}\0{}\0{}",
+        r.title, r.description, r.thumbnail_url, r.duration
+    );
+    if old.as_deref() == Some(sig.as_str()) {
+        c.execute(
+            "UPDATE videos SET last_seen=?3 WHERE video_url=?1 AND page_url=?2",
+            params![r.video_url, r.page_url, r.last_seen],
+        )?;
+        return Ok(());
+    }
+    save_video_record(c, r)?;
+    c.execute(
+        "INSERT INTO video_changes(producer,record_json) VALUES(?1,?2)",
+        params![producer, serde_json::to_string(r)?],
+    )?;
+    Ok(())
 }
 fn save_record(c: &Connection, record: &ImageRecord) -> Result<()> {
     c.execute(
@@ -403,12 +567,26 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
         max_id = max_id.max(id as u64);
         records.push(serde_json::from_str::<ImageRecord>(&json)?);
     }
-    let video_cursor=meta(c,&format!("exported_video_change:{producer}"))?;
-    let mut vs=c.prepare("SELECT id,record_json FROM video_changes WHERE producer=?1 AND id>?2 ORDER BY id")?;
-    let vr=vs.query_map(params![producer,i64::try_from(video_cursor)?],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?)))?;
-    let mut videos=Vec::new();let mut max_video_id=video_cursor;for row in vr{let(id,json)=row?;max_video_id=max_video_id.max(id as u64);videos.push(serde_json::from_str::<VideoRecord>(&json)?);}
-    let bytes=if videos.is_empty(){serde_json::to_vec(&records)?}else{serde_json::to_vec(&(&records,&videos))?};
-    let checksum=hex_sha256(&bytes);
+    let video_cursor = meta(c, &format!("exported_video_change:{producer}"))?;
+    let mut vs = c.prepare(
+        "SELECT id,record_json FROM video_changes WHERE producer=?1 AND id>?2 ORDER BY id",
+    )?;
+    let vr = vs.query_map(params![producer, i64::try_from(video_cursor)?], |r| {
+        Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+    })?;
+    let mut videos = Vec::new();
+    let mut max_video_id = video_cursor;
+    for row in vr {
+        let (id, json) = row?;
+        max_video_id = max_video_id.max(id as u64);
+        videos.push(serde_json::from_str::<VideoRecord>(&json)?);
+    }
+    let bytes = if videos.is_empty() {
+        serde_json::to_vec(&records)?
+    } else {
+        serde_json::to_vec(&(&records, &videos))?
+    };
+    let checksum = hex_sha256(&bytes);
     let parent_db = c
         .query_row(
             "SELECT last_version FROM producer_state WHERE producer=?1",
@@ -433,7 +611,15 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
         checksum,
         crawl_state: state.into(),
     };
-    Ok((ImageBundle { manifest, records, videos }, max_id, max_video_id))
+    Ok((
+        ImageBundle {
+            manifest,
+            records,
+            videos,
+        },
+        max_id,
+        max_video_id,
+    ))
 }
 
 fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
@@ -447,10 +633,20 @@ fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     std::fs::rename(&tmp, &path)?;
     let tx = c.transaction()?;
     set_meta(&tx, &format!("exported_change:{producer}"), max_id)?;
-    set_meta(&tx, &format!("exported_video_change:{producer}"), max_video_id)?;
+    set_meta(
+        &tx,
+        &format!("exported_video_change:{producer}"),
+        max_video_id,
+    )?;
     let max_id_db = i64::try_from(max_id).context("image change cursor exceeds SQLite range")?;
-    tx.execute("DELETE FROM changes WHERE producer=?1 AND id<=?2",params![producer,max_id_db])?;
-    tx.execute("DELETE FROM video_changes WHERE producer=?1 AND id<=?2",params![producer,i64::try_from(max_video_id)?])?;
+    tx.execute(
+        "DELETE FROM changes WHERE producer=?1 AND id<=?2",
+        params![producer, max_id_db],
+    )?;
+    tx.execute(
+        "DELETE FROM video_changes WHERE producer=?1 AND id<=?2",
+        params![producer, i64::try_from(max_video_id)?],
+    )?;
     tx.execute(
         "INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
         ON CONFLICT(producer) DO UPDATE SET last_version=excluded.last_version",
@@ -623,8 +819,12 @@ pub async fn crawl(
                     let video_records = extract_video_records(&current, &html, seen);
                     let doc = Html::parse_document(&html);
                     let c = open(data)?;
-                    for record in &records { add_change(&c, producer, record)?; }
-                    for record in &video_records { add_video_change(&c, producer, record)?; }
+                    for record in &records {
+                        add_change(&c, producer, record)?;
+                    }
+                    for record in &video_records {
+                        add_video_change(&c, producer, record)?;
+                    }
                     if depth < 3 {
                         for a in doc.select(&selector("a[href]")) {
                             if let Some(href) = a.value().attr("href")
@@ -674,7 +874,7 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
         || b.manifest.format_version != 1
         || b.manifest.records != b.records.len()
         || b.manifest.video_records != b.videos.len()
-        || b.records.len()+b.videos.len()>1_000_000
+        || b.records.len() + b.videos.len() > 1_000_000
         || b.manifest.producer.is_empty()
         || b.manifest.producer.len() > 32
         || !b
@@ -703,11 +903,31 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
         }
     }
     for r in &b.videos {
-        for raw in [&r.video_url,&r.page_url] { let u=Url::parse(raw).context("invalid video URL in bundle")?; if !public_web_url(&u)||raw.len()>4096{bail!("unsafe video URL in bundle");} }
-        if !r.thumbnail_url.is_empty(){let u=Url::parse(&r.thumbnail_url).context("invalid thumbnail URL")?;if !public_web_url(&u){bail!("unsafe thumbnail URL");}}
-        if r.title.len()>2000||r.description.len()>4000||r.duration.len()>64||r.last_seen<0{bail!("invalid video metadata");}
+        for raw in [&r.video_url, &r.page_url] {
+            let u = Url::parse(raw).context("invalid video URL in bundle")?;
+            if !public_web_url(&u) || raw.len() > 4096 {
+                bail!("unsafe video URL in bundle");
+            }
+        }
+        if !r.thumbnail_url.is_empty() {
+            let u = Url::parse(&r.thumbnail_url).context("invalid thumbnail URL")?;
+            if !public_web_url(&u) {
+                bail!("unsafe thumbnail URL");
+            }
+        }
+        if r.title.len() > 2000
+            || r.description.len() > 4000
+            || r.duration.len() > 64
+            || r.last_seen < 0
+        {
+            bail!("invalid video metadata");
+        }
     }
-    let checksum_bytes=if b.videos.is_empty(){serde_json::to_vec(&b.records)?}else{serde_json::to_vec(&(&b.records,&b.videos))?};
+    let checksum_bytes = if b.videos.is_empty() {
+        serde_json::to_vec(&b.records)?
+    } else {
+        serde_json::to_vec(&(&b.records, &b.videos))?
+    };
     let checksum = hex_sha256(&checksum_bytes);
     if checksum != b.manifest.checksum {
         bail!("image bundle checksum mismatch");
@@ -746,11 +966,16 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
     }
     let version_db =
         i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
-    let records_db=i64::try_from(b.records.len()+b.videos.len()).context("media record count exceeds SQLite range")?;
+    let records_db = i64::try_from(b.records.len() + b.videos.len())
+        .context("media record count exceeds SQLite range")?;
     let mut c = c;
     let tx = c.transaction()?;
-    for record in &b.records { save_record(&tx, record)?; }
-    for record in &b.videos { save_video_record(&tx, record)?; }
+    for record in &b.records {
+        save_record(&tx, record)?;
+    }
+    for record in &b.videos {
+        save_video_record(&tx, record)?;
+    }
     tx.execute(
         "INSERT INTO imports(producer,version,checksum,imported_at,records) VALUES(?1,?2,?3,?4,?5)",
         params![
@@ -781,11 +1006,26 @@ pub struct ImageHit {
     pub last_seen: i64,
 }
 
-pub fn search(data:&Path,query:&str,page:usize)->Result<Vec<ImageHit>>{crate::media_index::search_images(data,query,page)}
-#[derive(Clone,Debug,Serialize)]
-pub struct VideoHit{pub video_url:String,pub page_url:String,pub title:String,pub description:String,pub thumbnail_url:String,pub duration:String,pub last_seen:i64}
-pub fn search_videos(data:&Path,query:&str,page:usize)->Result<Vec<VideoHit>>{crate::media_index::search_videos(data,query,page)}
-pub fn ensure_initialized(data:&Path)->Result<()>{drop(open(data)?);Ok(())}
+pub fn search(data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
+    crate::media_index::search_images(data, query, page)
+}
+#[derive(Clone, Debug, Serialize)]
+pub struct VideoHit {
+    pub video_url: String,
+    pub page_url: String,
+    pub title: String,
+    pub description: String,
+    pub thumbnail_url: String,
+    pub duration: String,
+    pub last_seen: i64,
+}
+pub fn search_videos(data: &Path, query: &str, page: usize) -> Result<Vec<VideoHit>> {
+    crate::media_index::search_videos(data, query, page)
+}
+pub fn ensure_initialized(data: &Path) -> Result<()> {
+    drop(open(data)?);
+    Ok(())
+}
 
 #[derive(Serialize)]
 pub struct LocalVersion {
@@ -915,4 +1155,19 @@ mod tests {
 }
 
 #[cfg(test)]
-mod video_tests { use super::*; #[test] fn extracts_native_and_schema_video_metadata_without_downloading_media(){let page=Url::parse("https://media.example.ir/watch/1").unwrap();let html=r#"<title>آموزش کتاب</title><meta name="description" content="توضیحات ویدیو"><video><source src="/media/lesson.mp4"></video><script type="application/ld+json">{"@type":"VideoObject","name":"آموزش کتاب","description":"شرح ویدیو","contentUrl":"https://cdn.example.ir/lesson.mp4","thumbnailUrl":"https://cdn.example.ir/thumb.jpg","duration":"PT5M"}</script>"#;let records=extract_video_records(&page,html,123);assert_eq!(records.len(),2);assert!(records.iter().any(|r|r.video_url.ends_with("/lesson.mp4")&&r.duration=="PT5M"));assert!(records.iter().all(|r|r.page_url==page.as_str()));}}
+mod video_tests {
+    use super::*;
+    #[test]
+    fn extracts_native_and_schema_video_metadata_without_downloading_media() {
+        let page = Url::parse("https://media.example.ir/watch/1").unwrap();
+        let html = r#"<title>آموزش کتاب</title><meta name="description" content="توضیحات ویدیو"><video><source src="/media/lesson.mp4"></video><script type="application/ld+json">{"@type":"VideoObject","name":"آموزش کتاب","description":"شرح ویدیو","contentUrl":"https://cdn.example.ir/lesson.mp4","thumbnailUrl":"https://cdn.example.ir/thumb.jpg","duration":"PT5M"}</script>"#;
+        let records = extract_video_records(&page, html, 123);
+        assert_eq!(records.len(), 2);
+        assert!(
+            records
+                .iter()
+                .any(|r| r.video_url.ends_with("/lesson.mp4") && r.duration == "PT5M")
+        );
+        assert!(records.iter().all(|r| r.page_url == page.as_str()));
+    }
+}

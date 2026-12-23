@@ -208,8 +208,15 @@ impl Store {
         if dated == 0 {
             db.execute_batch("ALTER TABLE urls ADD COLUMN published INTEGER")?;
         }
-        let news_col:i64=db.query_row("SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name='news'",[],|r|r.get(0))?;
-        if news_col==0{db.execute_batch("ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0")?;db.execute_batch("UPDATE urls SET news=1 WHERE published IS NOT NULL AND (lower(url) LIKE '%/news/%' OR lower(url) LIKE '%/akhbar/%' OR lower(url) LIKE '%/khabar/%' OR lower(url) LIKE '%/press/%' OR lower(url) LIKE '%/politics/%' OR lower(url) LIKE '%/sports/%' OR lower(url) LIKE '%/economy/%' OR lower(url) LIKE '%/society/%' OR lower(url) LIKE '%/world/%' OR lower(url) LIKE '%/technology/%' OR title LIKE '%خبر%' OR title LIKE '%اخبار%' OR title LIKE '%گزارش%')")?;}
+        let news_col: i64 = db.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name='news'",
+            [],
+            |r| r.get(0),
+        )?;
+        if news_col == 0 {
+            db.execute_batch("ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0")?;
+            db.execute_batch("UPDATE urls SET news=1 WHERE published IS NOT NULL AND (lower(url) LIKE '%/news/%' OR lower(url) LIKE '%/akhbar/%' OR lower(url) LIKE '%/khabar/%' OR lower(url) LIKE '%/press/%' OR lower(url) LIKE '%/politics/%' OR lower(url) LIKE '%/sports/%' OR lower(url) LIKE '%/economy/%' OR lower(url) LIKE '%/society/%' OR lower(url) LIKE '%/world/%' OR lower(url) LIKE '%/technology/%' OR title LIKE '%خبر%' OR title LIKE '%اخبار%' OR title LIKE '%گزارش%')")?;
+        }
         let outbound: i64 = db.query_row(
             "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'outbound_links'",
             [],
@@ -891,9 +898,28 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    pub fn mark_news(&self,url:&str,is_news:bool)->Result<()> {if is_news{self.db.execute("UPDATE urls SET news=1 WHERE url=?1",[url])?;}Ok(())}
-    pub fn is_news_url(&self,url:&str)->Result<bool>{let mut q=self.db.prepare_cached("SELECT news FROM urls WHERE url=?1")?;Ok(q.query_row([url],|r|r.get::<_,i64>(0)).optional()?.unwrap_or(0)!=0)}
-    pub fn news_published(&self,url:&str)->Result<Option<i64>>{let mut q=self.db.prepare_cached("SELECT published FROM urls WHERE url=?1 AND news=1")?;Ok(q.query_row([url],|r|r.get(0)).optional()?.flatten())}
+    pub fn mark_news(&self, url: &str, is_news: bool) -> Result<()> {
+        if is_news {
+            self.db
+                .execute("UPDATE urls SET news=1 WHERE url=?1", [url])?;
+        }
+        Ok(())
+    }
+    pub fn is_news_url(&self, url: &str) -> Result<bool> {
+        let mut q = self
+            .db
+            .prepare_cached("SELECT news FROM urls WHERE url=?1")?;
+        Ok(q.query_row([url], |r| r.get::<_, i64>(0))
+            .optional()?
+            .unwrap_or(0)
+            != 0)
+    }
+    pub fn news_published(&self, url: &str) -> Result<Option<i64>> {
+        let mut q = self
+            .db
+            .prepare_cached("SELECT published FROM urls WHERE url=?1 AND news=1")?;
+        Ok(q.query_row([url], |r| r.get(0)).optional()?.flatten())
+    }
 
     /// Saves a page. A copy of an already stored page is dropped.
     pub fn save_page(&self, doc: &Doc, status: u16) -> Result<()> {
