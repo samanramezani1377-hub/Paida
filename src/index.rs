@@ -67,10 +67,13 @@ fn schema() -> (Schema, Fields) {
     (b.build(), fields)
 }
 
-/// Bump the number when the schema changes: the index is then rebuilt from the
-/// stored text.
+/// Bump INDEX_SCHEMA_VERSION and INDEX_DIR together when the Tantivy schema
+/// changes. The rebuild checkpoint also includes NORMALIZER_VERSION.
+const INDEX_SCHEMA_VERSION: &str = "3";
 pub const INDEX_DIR: &str = "index3";
-const BUILT_MARK: &str = "index3.built";
+fn reindex_version() -> String {
+    format!("index-schema-{INDEX_SCHEMA_VERSION}-normalizer-{NORMALIZER_VERSION}")
+}
 const OLD_INDEX_DIRS: [&str; 2] = ["index", "index2"];
 
 /// At most this many results from one site on a page while others are waiting.
@@ -261,10 +264,13 @@ impl SearchIndex {
     /// older schema. An interrupted rebuild resumes from its stored checkpoint.
     pub fn open_current(dir: &Path, store: &Store) -> Result<Self> {
         let index = Self::open(dir)?;
-        let mark = dir.join(BUILT_MARK);
-        if !mark.exists() {
+        let mark = dir.join(format!("{INDEX_DIR}.built"));
+        let version = reindex_version();
+        let is_built = std::fs::read_to_string(&mark)
+            .is_ok_and(|stored| stored.trim() == version);
+        if !is_built {
             index.rebuild(store)?;
-            std::fs::write(mark, "")?;
+            std::fs::write(mark, version)?;
             for old in OLD_INDEX_DIRS {
                 let path = dir.join(old);
                 if path.exists() {
@@ -323,11 +329,12 @@ impl SearchIndex {
     /// keeps already completed batches clean and continues with the remaining
     /// rows. A new normalizer version starts a fresh pass.
     pub fn rebuild(&self, store: &Store) -> Result<usize> {
-        if !store.begin_reindex(NORMALIZER_VERSION)? {
+        let version = reindex_version();
+        if !store.begin_reindex(&version)? {
             return Ok(0);
         }
         let total = self.update(store)?;
-        if !store.finish_reindex(NORMALIZER_VERSION)? {
+        if !store.finish_reindex(&version)? {
             anyhow::bail!("reindex did not finish: dirty pages remain");
         }
         Ok(total)

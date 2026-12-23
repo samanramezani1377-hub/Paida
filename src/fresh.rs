@@ -61,12 +61,29 @@ fn gregorian_day(year: i64, month: i64, day: i64) -> i64 {
 }
 
 fn calendar_day(year: i64, month: i64, day: i64) -> Option<i64> {
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+    if !(1..=12).contains(&month) {
         return None;
     }
     match year {
-        1300..1500 => Some(jalali_day(year, month, day)),
-        1990..2100 => Some(gregorian_day(year, month, day)),
+        1300..1500 => {
+            // Jalali months 1-6 have 31 days; months 7-12 have at most 30.
+            if !(1..=if month <= 6 { 31 } else { 30 }).contains(&day) {
+                return None;
+            }
+            Some(jalali_day(year, month, day))
+        }
+        1990..2100 => {
+            let max_day = match month {
+                1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+                4 | 6 | 9 | 11 => 30,
+                2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+                2 => 28,
+                _ => return None,
+            };
+            (1..=max_day)
+                .contains(&day)
+                .then(|| gregorian_day(year, month, day))
+        }
         _ => None,
     }
 }
@@ -120,8 +137,8 @@ fn jalali_year(word: &str) -> Option<i64> {
 pub fn title_day(title: &str) -> Option<i64> {
     let words = split_digits(title);
     let written = words.windows(3).find_map(|w| {
-        let day = w[0].parse().ok().filter(|d| (1..=31).contains(d))?;
-        Some(jalali_day(jalali_year(&w[2])?, month_number(&w[1])?, day))
+        let day = w[0].parse().ok()?;
+        calendar_day(jalali_year(&w[2])?, month_number(&w[1])?, day)
     });
     let numeric = || {
         words
@@ -131,7 +148,7 @@ pub fn title_day(title: &str) -> Option<i64> {
     let month_only = || {
         words
             .windows(2)
-            .find_map(|w| Some(jalali_day(jalali_year(&w[1])?, month_number(&w[0])?, 15)))
+            .find_map(|w| calendar_day(jalali_year(&w[1])?, month_number(&w[0])?, 15))
     };
     written.or_else(numeric).or_else(month_only)
 }
@@ -201,11 +218,16 @@ fn title_day_without_year(title: &str, today: i64) -> Option<i64> {
 /// Score multiplier. Undated pages are left as they are, unless the title
 /// names a past year.
 pub fn factor(title: &str, published: Option<i64>, today: i64) -> f32 {
-    match title_day(title)
-        .or_else(|| title_day_without_year(title, today))
-        .or(published)
-        .map(|d| today - d)
-    {
+    let title_date = title_day(title);
+    // A future full date must not fall through to the yearless parser, which
+    // could otherwise reinterpret it as a date in the current year.
+    let date = match title_date {
+        Some(day) if day <= today.saturating_add(1) => Some(day),
+        Some(_) => None,
+        None => title_day_without_year(title, today),
+    }
+    .or_else(|| published.filter(|day| *day <= today.saturating_add(1)));
+    match date.map(|day| today - day) {
         None if title_year(title, today).is_some_and(|y| y < current_jalali_year(today)) => 0.8,
         None => 1.0,
         Some(age) if age <= 2 => 1.5,
@@ -254,6 +276,16 @@ mod tests {
         assert_eq!(factor("گوشی ۱۴۰۰ تومان", None, 20_800), 1.0);
         // A stated publication day wins over the year in the title.
         assert_eq!(factor("پژو مدل ۱۴۰۲", Some(20_800), 20_800), 1.5);
+    }
+
+    #[test]
+    fn impossible_and_future_dates_do_not_get_a_freshness_bonus() {
+        assert_eq!(title_day("۳۱ مهر ۱۴۰۵"), None);
+        assert_eq!(title_day("۳۱ آذر ۱۴۰۵"), None);
+        assert_eq!(factor("خبر ۲۳ آذر ۱۴۰۶", None, 20_800), 1.0);
+        assert_eq!(factor("خبر", Some(20_810), 20_800), 1.0);
+        // An invalid/future title date may still use a valid stored publication date.
+        assert_eq!(factor("خبر ۲۳ آذر ۱۴۰۶", Some(20_780), 20_800), 0.8);
     }
 
     #[test]
