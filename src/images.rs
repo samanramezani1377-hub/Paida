@@ -292,6 +292,120 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     out
 }
 
+fn extract_video_records(page_url: &Url, html: &str, seen: i64) -> Vec<VideoRecord> {
+    let doc = Html::parse_document(html);
+    let mut out = Vec::new();
+    let mut unique = std::collections::BTreeSet::new();
+    let page_title = doc.select(&selector("title")).next()
+        .map(|n| n.text().collect::<String>().trim().to_string()).unwrap_or_default();
+    let page_description = doc.select(&selector("meta[name='description'][content],meta[property='og:description'][content]"))
+        .next().and_then(|n| n.value().attr("content")).unwrap_or("").trim().to_string();
+    let mut add = |raw: &str, title: String, description: String, thumbnail: String, duration: String| {
+        if let Some(video_url) = safe_http_url(page_url, raw) {
+            let thumbnail_url = if thumbnail.is_empty() { String::new() }
+                else { safe_http_url(page_url, &thumbnail).unwrap_or_default() };
+            if unique.insert(video_url.clone()) {
+                out.push(VideoRecord {
+                    video_url, page_url: page_url.to_string(),
+                    title: title.chars().take(500).collect(),
+                    description: description.chars().take(2000).collect(),
+                    thumbnail_url, duration: duration.chars().take(64).collect(),
+                    last_seen: seen,
+                });
+            }
+        }
+    };
+    for node in doc.select(&selector("video[src], video source[src], iframe[src]")) {
+        let v = node.value();
+        let raw = v.attr("src").unwrap_or("");
+        if raw.is_empty() { continue; }
+        let title = v.attr("title").unwrap_or(&page_title).to_string();
+        add(raw, title, page_description.clone(), String::new(), String::new());
+    }
+    for node in doc.select(&selector("meta[property='og:video'][content],meta[property='og:video:url'][content],meta[name='twitter:player:stream'][content]")) {
+        if let Some(raw) = node.value().attr("content") {
+            add(raw, page_title.clone(), page_description.clone(), String::new(), String::new());
+        }
+    }
+    for script in doc.select(&selector("script[type='application/ld+json']")) {
+        let raw = script.text().collect::<String>();
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw) else { continue };
+        fn walk(value: &serde_json::Value, out: &mut Vec<(String,String,String,String,String)>) {
+            match value {
+                serde_json::Value::Array(items) => for item in items { walk(item,out); },
+                serde_json::Value::Object(map) => {
+                    let is_video = map.get("@type").is_some_and(|t| {
+                        t.as_str().is_some_and(|s| s.eq_ignore_ascii_case("VideoObject"))
+                        || t.as_array().is_some_and(|a| a.iter().any(|v| v.as_str().is_some_and(|s| s.eq_ignore_ascii_case("VideoObject"))))
+                    });
+                    if is_video {
+                        let string = |key: &str| map.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string();
+                        let thumb = map.get("thumbnailUrl").and_then(|v| v.as_str().or_else(|| v.as_array().and_then(|a| a.first()?.as_str()))).unwrap_or("").to_string();
+                        let video = if !string("contentUrl").is_empty() { string("contentUrl") } else { string("embedUrl") };
+                        if !video.is_empty() {
+                            out.push((video,string("name"),string("description"),thumb,string("duration")));
+                        }
+                    }
+                    if let Some(graph) = map.get("@graph") { walk(graph,out); }
+                },
+                _ => {}
+            }
+        }
+        let mut found = Vec::new(); walk(&value,&mut found);
+        for (url,title,description,thumb,duration) in found {
+            add(&url, if title.is_empty(){page_title.clone()}else{title},
+                if description.is_empty(){page_description.clone()}else{description},thumb,duration);
+        }
+    }
+    out
+}
+
+fn validate_video_record(record: &VideoRecord) -> Result<()> {
+    for raw in [&record.video_url, &record.page_url] {
+        let url = Url::parse(raw).context("invalid video URL in media bundle")?;
+        if !public_web_url(&url) || raw.len() > 4096 { bail!("unsafe video URL in media bundle"); }
+    }
+    if !record.thumbnail_url.is_empty() {
+        let url = Url::parse(&record.thumbnail_url).context("invalid video thumbnail URL")?;
+        if !public_web_url(&url) { bail!("unsafe video thumbnail URL"); }
+    }
+    if record.title.len() > 2000 || record.description.len() > 4000
+        || record.duration.len() > 64 || record.last_seen < 0 {
+        bail!("invalid video metadata record");
+    }
+    Ok(())
+}
+
+fn save_video_record(c: &Connection, record: &VideoRecord) -> Result<()> {
+    c.execute(
+        "INSERT INTO videos(video_url,page_url,title,description,thumbnail_url,duration,last_seen)
+         VALUES(?1,?2,?3,?4,?5,?6,?7)
+         ON CONFLICT(video_url,page_url) DO UPDATE SET title=excluded.title,
+         description=excluded.description,thumbnail_url=excluded.thumbnail_url,
+         duration=excluded.duration,last_seen=excluded.last_seen,index_dirty=1",
+        params![record.video_url,record.page_url,record.title,record.description,
+            record.thumbnail_url,record.duration,record.last_seen],
+    )?;
+    Ok(())
+}
+
+fn add_video_change(c: &Connection, producer: &str, record: &VideoRecord) -> Result<()> {
+    let old: Option<String> = c.query_row(
+        "SELECT title || char(0) || description || char(0) || thumbnail_url || char(0) || duration
+         FROM videos WHERE video_url=?1 AND page_url=?2",
+        params![record.video_url,record.page_url], |r| r.get(0)).optional()?;
+    let signature = format!("{}\\0{}\\0{}\\0{}",record.title,record.description,record.thumbnail_url,record.duration);
+    if old.as_deref() == Some(signature.as_str()) {
+        c.execute("UPDATE videos SET last_seen=?3,index_dirty=1 WHERE video_url=?1 AND page_url=?2",
+            params![record.video_url,record.page_url,record.last_seen])?;
+        return Ok(());
+    }
+    save_video_record(c,record)?;
+    c.execute("INSERT INTO video_changes(producer,record_json) VALUES(?1,?2)",
+        params![producer,serde_json::to_string(record)?])?;
+    Ok(())
+}
+
 fn save_record(c: &Connection, record: &ImageRecord) -> Result<()> {
     c.execute(
         "INSERT INTO images(image_url,page_url,alt,title,width,height,last_seen) VALUES(?1,?2,?3,?4,?5,?6,?7)
