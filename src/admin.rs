@@ -1851,15 +1851,15 @@ async fn stop_job(
         Ok(c) => c,
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
-    let job: Option<(String, String)> = c
+    let job: Option<(String, String, i64)> = c
         .query_row(
-            "SELECT kind,status FROM admin_jobs WHERE id=?1",
+            "SELECT kind,status,attempts FROM admin_jobs WHERE id=?1",
             [id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )
         .optional()
         .unwrap_or(None);
-    let Some((kind, status)) = job else {
+    let Some((kind, status, attempts)) = job else {
         return StatusCode::NOT_FOUND.into_response();
     };
     if kind == "update" && status == "running" {
@@ -1903,6 +1903,16 @@ async fn stop_job(
             .into_response();
     }
     if status == "running" {
+        let unit_id = match systemd_job_id(id, attempts) {
+            Ok(value) => value,
+            Err(_) => {
+                let _ = c.execute(
+                    "UPDATE admin_jobs SET status='running' WHERE id=?1 AND status='stopping'",
+                    [id],
+                );
+                return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+            }
+        };
         let tool =
             std::env::var("PAIDA_JOB_TOOL").unwrap_or_else(|_| "/usr/local/sbin/paida-job".into());
         let stop = tokio::task::spawn_blocking(move || {
@@ -1910,7 +1920,7 @@ async fn stop_job(
                 .arg("-n")
                 .arg(tool)
                 .arg("stop")
-                .arg(id.to_string())
+                .arg(unit_id.to_string())
                 .output()
         })
         .await;
@@ -2675,6 +2685,20 @@ async fn update_status(State(s): State<AdminState>, h: HeaderMap) -> Response {
     }
     Json(json!({"running":crate::VERSION,"status":read_update_status()})).into_response()
 }
+/// Derive a systemd helper ID from the database job ID and its attempt number.
+/// The helper accepts numeric IDs only; this keeps retries isolated even when
+/// an older installed helper still uses fixed unit names.
+fn systemd_job_id(job_id: i64, attempt: i64) -> Result<i64> {
+    if job_id <= 0 || !(1..=999).contains(&attempt) {
+        bail!("شناسه یا شماره تلاش Job برای ساخت systemd unit معتبر نیست");
+    }
+    job_id
+        .checked_mul(1000)
+        .and_then(|value| value.checked_add(attempt))
+        .filter(|value| *value <= 999_999_999_999)
+        .ok_or_else(|| anyhow::anyhow!("شناسه systemd از محدوده مجاز خارج شد"))
+}
+
 fn execute_job(s: &AdminState, j: &Claimed) -> Result<(bool, String, String)> {
     if j.kind == "update" {
         return start_update(j);
@@ -2765,7 +2789,7 @@ fn execute_job(s: &AdminState, j: &Claimed) -> Result<(bool, String, String)> {
             .arg("-n")
             .arg(tool)
             .arg("run")
-            .arg(j.id.to_string())
+            .arg(systemd_job_id(j.id, j.attempts)?.to_string())
             .arg(cpu.to_string())
             .arg(mem.to_string())
             .arg(command)
@@ -3657,6 +3681,17 @@ mod tests {
             .unwrap();
         assert_eq!(count, 1);
     }
+    #[test]
+    fn systemd_unit_ids_are_unique_per_job_attempt_and_bounded() {
+        assert_eq!(systemd_job_id(1, 1).unwrap(), 1001);
+        assert_eq!(systemd_job_id(1, 2).unwrap(), 1002);
+        assert_ne!(systemd_job_id(1, 1).unwrap(), systemd_job_id(2, 1).unwrap());
+        assert!(systemd_job_id(0, 1).is_err());
+        assert!(systemd_job_id(1, 0).is_err());
+        assert!(systemd_job_id(1, 1000).is_err());
+        assert!(systemd_job_id(1_000_000_000, 1).is_err());
+    }
+
     #[test]
     fn systemd_start_failures_are_classified_as_execution_errors() {
         assert_eq!(
