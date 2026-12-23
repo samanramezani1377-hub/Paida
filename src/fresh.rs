@@ -60,14 +60,55 @@ fn gregorian_day(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + of_era * 365 + of_era / 4 - of_era / 100 + of_year - 719_468
 }
 
+fn jalali_leap_year(year: i64) -> bool {
+    const BREAKS: [i64; 20] = [
+        -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192,
+        2262, 2324, 2394, 2456, 3178,
+    ];
+    let mut leap_j = -14;
+    let mut jp = BREAKS[0];
+    let mut jump = 0;
+    for jm in BREAKS.iter().skip(1) {
+        jump = *jm - jp;
+        if year < *jm {
+            break;
+        }
+        leap_j += jump.div_euclid(33) * 8 + jump.rem_euclid(33) / 4;
+        jp = *jm;
+    }
+    let n = year - jp;
+    leap_j += n.div_euclid(33) * 8 + (n.rem_euclid(33) + 3) / 4;
+    if jump.rem_euclid(33) == 4 && jump - n == 4 {
+        leap_j += 1;
+    }
+    let gy = year + 621;
+    let leap_g = gy.div_euclid(4) - ((gy.div_euclid(100) + 1) * 3).div_euclid(4) - 150;
+    let _march = 20 + leap_j - leap_g;
+    let mut n = n;
+    if jump - n < 6 {
+        n = n - jump + (jump + 4).div_euclid(33) * 33;
+    }
+    ((n + 1).rem_euclid(33) - 1).rem_euclid(4) == 0
+}
+
 fn calendar_day(year: i64, month: i64, day: i64) -> Option<i64> {
     if !(1..=12).contains(&month) {
         return None;
     }
     match year {
         1300..1500 => {
-            // Jalali months 1-6 have 31 days; months 7-12 have at most 30.
-            if !(1..=if month <= 6 { 31 } else { 30 }).contains(&day) {
+            // Jalali months 1-6 have 31 days, 7-11 have 30, and Esfand
+            // has 29 or 30 depending on the leap year.
+            let max_day = if month <= 6 {
+                31
+            } else if month <= 11 {
+                30
+            } else if jalali_leap_year(year) {
+                30
+            } else {
+                29
+            };
+            if !(1..=max_day).contains(&day) {
                 return None;
             }
             Some(jalali_day(year, month, day))
@@ -291,6 +332,8 @@ mod tests {
     fn impossible_and_future_dates_do_not_get_a_freshness_bonus() {
         assert_eq!(title_day("۳۱ مهر ۱۴۰۵"), None);
         assert_eq!(title_day("۳۱ آذر ۱۴۰۵"), None);
+        assert!(calendar_day(1403, 12, 30).is_some());
+        assert!(calendar_day(1404, 12, 30).is_none());
         assert_eq!(factor("خبر ۲۳ آذر ۱۴۰۶", None, 20_800), 1.0);
         assert_eq!(factor("خبر", Some(20_810), 20_800), 1.0);
         // An invalid/future title date may still use a valid stored publication date.

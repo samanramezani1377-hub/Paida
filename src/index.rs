@@ -266,8 +266,7 @@ impl SearchIndex {
         let index = Self::open(dir)?;
         let mark = dir.join(format!("{INDEX_DIR}.built"));
         let version = reindex_version();
-        let is_built = std::fs::read_to_string(&mark)
-            .is_ok_and(|stored| stored.trim() == version);
+        let is_built = std::fs::read_to_string(&mark).is_ok_and(|stored| stored.trim() == version);
         if !is_built {
             index.rebuild(store)?;
             std::fs::write(mark, version)?;
