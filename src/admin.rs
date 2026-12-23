@@ -1488,7 +1488,24 @@ async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
             |r| r.get(0),
         )
         .unwrap_or(0);
-    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"p50LatencyMs":p50_latency_ms,"p95LatencyMs":p95_latency_ms,"latencySampleCount":latency_sample_count,"knownUrls":heavy.0["known"],"storedPages":heavy.0["pages"],"compressedTextBytes":heavy.0["text"],"indexBytes":heavy.0["index"],"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"health":heavy.1})).into_response()
+    let latest_crawl: Option<Value> = c
+        .query_row(
+            "SELECT id,status,completed_at,result,error FROM admin_jobs
+             WHERE kind='crawl' ORDER BY id DESC LIMIT 1",
+            [],
+            |r| {
+                Ok(json!({
+                    "id": r.get::<_, i64>(0)?,
+                    "status": r.get::<_, String>(1)?,
+                    "completedAt": r.get::<_, Option<i64>>(2)?,
+                    "result": r.get::<_, Option<String>>(3)?,
+                    "error": r.get::<_, Option<String>>(4)?
+                }))
+            },
+        )
+        .optional()
+        .unwrap_or(None);
+    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"p50LatencyMs":p50_latency_ms,"p95LatencyMs":p95_latency_ms,"latencySampleCount":latency_sample_count,"knownUrls":heavy.0["known"],"storedPages":heavy.0["pages"],"compressedTextBytes":heavy.0["text"],"indexBytes":heavy.0["index"],"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"latestCrawl":latest_crawl,"health":heavy.1})).into_response()
 }
 async fn health(State(s): State<AdminState>, h: HeaderMap) -> Response {
     if let Err(e) = auth(&s, &h) {
