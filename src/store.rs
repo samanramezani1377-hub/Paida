@@ -1174,19 +1174,22 @@ impl Store {
              WHERE u.text_z IS NOT NULL AND u.url IN ({url_marks})"
         );
         let mut page_stmt = self.db.prepare(&page_sql)?;
-        let page_rows = page_stmt.query_map(rusqlite::params_from_iter(urls.iter()), |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, Option<i64>>(2)?,
-                r.get::<_, Option<f64>>(3)?,
-                r.get::<_, f64>(4)?,
-                r.get::<_, String>(5)?,
-                r.get::<_, Option<f64>>(6)?,
-                r.get::<_, Option<f64>>(7)?,
-                r.get::<_, bool>(8)?,
-            ))
-        })?;
+        let page_rows = page_stmt.query_map(
+            rusqlite::params_from_iter(urls.iter()),
+            |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, Option<i64>>(2)?,
+                    r.get::<_, Option<f64>>(3)?,
+                    r.get::<_, f64>(4)?,
+                    r.get::<_, String>(5)?,
+                    r.get::<_, Option<f64>>(6)?,
+                    r.get::<_, Option<f64>>(7)?,
+                    r.get::<_, bool>(8)?,
+                ))
+            },
+        )?;
         let pages = page_rows.collect::<rusqlite::Result<Vec<_>>>()?;
         drop(page_stmt);
 
@@ -1214,12 +1217,14 @@ impl Store {
         let mut inbound_stmt = self.db.prepare(&inbound_sql)?;
         let inbound_rows = inbound_stmt.query_map(
             rusqlite::params_from_iter(targets.iter()),
-            |r| Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, bool>(2)?,
-                r.get::<_, bool>(3)?,
-            )),
+            |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, bool>(2)?,
+                    r.get::<_, bool>(3)?,
+                ))
+            },
         )?;
         let mut inbound: HashMap<String, HashSet<String>> = HashMap::new();
         for row in inbound_rows {
@@ -2541,7 +2546,10 @@ mod tests {
         let legacy = store.ranking_info(url).unwrap().unwrap();
         assert_eq!(signal.title, legacy.0);
         assert_eq!(signal.published, legacy.1);
-        assert_eq!(signal.inbound_sites, store.inbound_sites("batch-rank.ir").unwrap());
+        assert_eq!(
+            signal.inbound_sites,
+            store.inbound_sites("batch-rank.ir").unwrap()
+        );
         assert!(
             (signal.rank_factor - store.rank_factor(url, "batch-rank.ir", false).unwrap()).abs()
                 < 1e-6
