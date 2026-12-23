@@ -30,7 +30,20 @@ CREATE TABLE IF NOT EXISTS images(
  image_url TEXT NOT NULL, page_url TEXT NOT NULL,
  alt TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '',
  width INTEGER, height INTEGER, last_seen INTEGER NOT NULL,
+ index_dirty INTEGER NOT NULL DEFAULT 1,
  PRIMARY KEY(image_url,page_url)
+);
+CREATE TABLE IF NOT EXISTS videos(
+ video_url TEXT NOT NULL, page_url TEXT NOT NULL,
+ title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
+ thumbnail_url TEXT NOT NULL DEFAULT '', duration TEXT NOT NULL DEFAULT '',
+ last_seen INTEGER NOT NULL, index_dirty INTEGER NOT NULL DEFAULT 1,
+ PRIMARY KEY(video_url,page_url)
+);
+CREATE INDEX IF NOT EXISTS videos_page ON videos(page_url);
+CREATE TABLE IF NOT EXISTS video_changes(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, producer TEXT NOT NULL,
+ record_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS images_url ON images(image_url);
 CREATE INDEX IF NOT EXISTS images_page ON images(page_url);
@@ -69,6 +82,8 @@ pub struct ImageManifest {
     pub format_version: u32,
     pub created_at: i64,
     pub records: usize,
+    #[serde(default)]
+    pub video_records: usize,
     pub checksum: String,
     pub crawl_state: String,
 }
@@ -77,6 +92,19 @@ pub struct ImageManifest {
 pub struct ImageBundle {
     pub manifest: ImageManifest,
     pub records: Vec<ImageRecord>,
+    #[serde(default)]
+    pub videos: Vec<VideoRecord>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct VideoRecord {
+    pub video_url: String,
+    pub page_url: String,
+    pub title: String,
+    pub description: String,
+    pub thumbnail_url: String,
+    pub duration: String,
+    pub last_seen: i64,
 }
 
 fn hex_sha256(bytes: &[u8]) -> String {
@@ -267,7 +295,7 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
 fn save_record(c: &Connection, record: &ImageRecord) -> Result<()> {
     c.execute(
         "INSERT INTO images(image_url,page_url,alt,title,width,height,last_seen) VALUES(?1,?2,?3,?4,?5,?6,?7)
-         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen",
+         ON CONFLICT(image_url,page_url) DO UPDATE SET alt=excluded.alt,title=excluded.title,width=excluded.width,height=excluded.height,last_seen=excluded.last_seen,index_dirty=1",
         params![record.image_url, record.page_url, record.alt, record.title, record.width, record.height, record.last_seen])?;
     Ok(())
 }
@@ -355,7 +383,21 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
         max_id = max_id.max(id as u64);
         records.push(serde_json::from_str::<ImageRecord>(&json)?);
     }
-    let bytes = serde_json::to_vec(&records)?;
+    let mut video_stmt = c.prepare(
+        "SELECT id,record_json FROM video_changes WHERE producer=?1 AND id>?2 ORDER BY id"
+    )?;
+    let video_cursor = meta(c, &format!("exported_video_change:{producer}"))?;
+    let video_rows = video_stmt.query_map(params![producer, i64::try_from(video_cursor)?], |r| {
+        Ok((r.get::<_,i64>(0)?, r.get::<_,String>(1)?))
+    })?;
+    let mut videos = Vec::new();
+    let mut max_video_id = video_cursor;
+    for row in video_rows {
+        let (id, json) = row?;
+        max_video_id = max_video_id.max(id as u64);
+        videos.push(serde_json::from_str::<VideoRecord>(&json)?);
+    }
+    let bytes = if videos.is_empty() { serde_json::to_vec(&records)? } else { serde_json::to_vec(&(&records, &videos))? };
     let checksum = hex_sha256(&bytes);
     let parent_db = c
         .query_row(
@@ -377,15 +419,16 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
         format_version: 1,
         created_at: now(),
         records: records.len(),
+        video_records: videos.len(),
         checksum,
         crawl_state: state.into(),
     };
-    Ok((ImageBundle { manifest, records }, max_id))
+    Ok((ImageBundle { manifest, records, videos }, max_id, max_video_id))
 }
 
 fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     let mut c = open(data)?;
-    let (b, max_id) = bundle(&c, producer, state)?;
+    let (b, max_id, max_video_id) = bundle(&c, producer, state)?;
     let dir = data.join("images").join("outgoing");
     std::fs::create_dir_all(&dir)?;
     let path = dir.join(format!("{}-{:06}.json", producer, b.manifest.version));
@@ -394,10 +437,15 @@ fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     std::fs::rename(&tmp, &path)?;
     let tx = c.transaction()?;
     set_meta(&tx, &format!("exported_change:{producer}"), max_id)?;
+    set_meta(&tx, &format!("exported_video_change:{producer}"), max_video_id)?;
     let max_id_db = i64::try_from(max_id).context("image change cursor exceeds SQLite range")?;
     tx.execute(
         "DELETE FROM changes WHERE producer=?1 AND id<=?2",
         params![producer, max_id_db],
+    )?;
+    tx.execute(
+        "DELETE FROM video_changes WHERE producer=?1 AND id<=?2",
+        params![producer, i64::try_from(max_video_id)?],
     )?;
     tx.execute(
         "INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
@@ -568,10 +616,14 @@ pub async fn crawl(
                     let html = crate::extract::decode(&body, charset.as_deref());
                     let seen = now();
                     let records = extract_records(&current, &html, seen);
+                    let video_records = extract_video_records(&current, &html, seen);
                     let doc = Html::parse_document(&html);
                     let c = open(data)?;
                     for record in &records {
                         add_change(&c, producer, record)?;
+                    }
+                    for record in &video_records {
+                        add_video_change(&c, producer, record)?;
                     }
                     if depth < 3 {
                         for a in doc.select(&selector("a[href]")) {
@@ -621,7 +673,8 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
     if b.manifest.dataset != "paida-images"
         || b.manifest.format_version != 1
         || b.manifest.records != b.records.len()
-        || b.records.len() > 1_000_000
+        || b.manifest.video_records != b.videos.len()
+        || b.records.len() + b.videos.len() > 1_000_000
         || b.manifest.producer.is_empty()
         || b.manifest.producer.len() > 32
         || !b
@@ -649,7 +702,7 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
             bail!("invalid image metadata record");
         }
     }
-    let checksum_bytes = serde_json::to_vec(&b.records)?;
+    let checksum_bytes = if b.videos.is_empty() { serde_json::to_vec(&b.records)? } else { serde_json::to_vec(&(&b.records, &b.videos))? };
     let checksum = hex_sha256(&checksum_bytes);
     if checksum != b.manifest.checksum {
         bail!("image bundle checksum mismatch");
@@ -688,12 +741,18 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
     }
     let version_db =
         i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
-    let records_db =
-        i64::try_from(b.records.len()).context("image record count exceeds SQLite range")?;
+    for record in &b.videos {
+        validate_video_record(record)?;
+    }
+    let records_db = i64::try_from(b.records.len() + b.videos.len())
+        .context("media record count exceeds SQLite range")?;
     let mut c = c;
     let tx = c.transaction()?;
     for record in &b.records {
         save_record(&tx, record)?;
+    }
+    for record in &b.videos {
+        save_video_record(&tx, record)?;
     }
     tx.execute(
         "INSERT INTO imports(producer,version,checksum,imported_at,records) VALUES(?1,?2,?3,?4,?5)",
