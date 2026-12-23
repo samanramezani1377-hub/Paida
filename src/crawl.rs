@@ -339,6 +339,14 @@ const FAILING_PAUSE_SECS: i64 = 30 * 60;
 const THROTTLED_PAUSE_SECS: i64 = 15 * 60;
 /// Sitemaps read at once; the rest of the slots go to pages.
 const SITEMAP_TASKS: usize = 24;
+/// Sitemap discovery is a bounded background lane, not the whole crawl job.
+const MIN_SITEMAP_HOSTS_PER_RUN: usize = 8;
+const MAX_SITEMAP_HOSTS_PER_RUN: usize = 64;
+fn sitemap_hosts_per_run(concurrency: usize) -> usize {
+    concurrency
+        .saturating_mul(4)
+        .clamp(MIN_SITEMAP_HOSTS_PER_RUN, MAX_SITEMAP_HOSTS_PER_RUN)
+}
 
 /// What one turn of a site brought back.
 struct HostRun {
@@ -669,16 +677,25 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         store.reject_host(host)?;
     }
     // Sites seeded before their names were known as spam. Their pages stay.
-    for host in store.hosts()? {
-        if spam::is_spam_host(&host) && !store.is_trusted(&host)? {
-            store.reject_host(&host)?;
+    let seed_hosts = store.hosts()?;
+    for host in &seed_hosts {
+        if spam::is_spam_host(host) && !store.is_trusted(host)? {
+            store.reject_host(host)?;
         }
     }
-    // Seed hosts whose sitemaps are still to be read.
+    // Sitemap discovery gets a small, rotating budget per run. Without this
+    // cap, thousands of due seed sitemaps can consume the whole job before a
+    // single page URL is attempted.
+    let sitemap_batch_limit = sitemap_hosts_per_run(opts.concurrency.max(1));
+    let sitemap_due_total = if opts.max_depth == 0 {
+        0
+    } else {
+        store.sitemap_due_count()?
+    };
     let mut pending: VecDeque<String> = if opts.max_depth == 0 {
         VecDeque::new()
     } else {
-        store.sitemap_due()?.into()
+        store.sitemap_due(sitemap_batch_limit)?.into()
     };
     let mut reading = 0;
     drop_stored_challenges(store)?;
@@ -702,8 +719,22 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
             }
         }
     }
+    let page_due_sites = sites.len() + new_sites.len();
     line.start(sites);
     new_line.start(new_sites);
+    eprintln!(
+        "crawl queue: seed_hosts={} page_due_sites={} sitemap_due_hosts={} sitemap_selected={} sitemap_limit={}",
+        seed_hosts.len(),
+        page_due_sites,
+        sitemap_due_total,
+        pending.len(),
+        sitemap_batch_limit
+    );
+    if page_due_sites == 0 && sitemap_due_total > 0 {
+        eprintln!("crawl queue reason: no page URL is currently due; this run will perform only a bounded sitemap-discovery batch.");
+    } else if page_due_sites == 0 && sitemap_due_total == 0 {
+        eprintln!("crawl queue reason: no page URL or sitemap host is currently due.");
+    }
     let mut weights: HashMap<String, (f64, u32)> = HashMap::new();
     let mut scheduled = scheduling.elapsed();
     store.take_queued();
@@ -1131,6 +1162,15 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
+
+    #[test]
+    fn sitemap_host_batch_is_bounded_and_scales_with_concurrency() {
+        assert_eq!(sitemap_hosts_per_run(1), 8);
+        assert_eq!(sitemap_hosts_per_run(4), 16);
+        assert_eq!(sitemap_hosts_per_run(8), 32);
+        assert_eq!(sitemap_hosts_per_run(24), 64);
+        assert_eq!(sitemap_hosts_per_run(0), 8);
+    }
 
     #[test]
     fn weighted_scheduler_interleaves_without_serializing_batches() {
