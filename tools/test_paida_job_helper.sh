@@ -25,7 +25,9 @@ cat >"$tmp/bin/systemd-run" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 for arg in "$@"; do
-  case "$arg" in --unit=*) printf '%s\n' "${arg#--unit=}" >>"$PAIDA_TEST_UNITS";; esac
+  case "$arg" in
+    --unit=*) printf '%s\n' "${arg#--unit=}" >>"$PAIDA_TEST_UNITS" ;;
+  esac
 done
 while [[ $# -gt 0 && "$1" != "--" ]]; do shift; done
 [[ "${1:-}" == "--" ]] || exit 3
@@ -75,30 +77,12 @@ bash "$repo/deploy/paida-job" run 7 50 512 check
 mapfile -t units <"$tmp/units"
 [[ ${#units[@]} -eq 2 ]]
 [[ "${units[0]}" != "${units[1]}" ]]
-[[ $(grep -c '^--END-JOB--for unit in "${units[@]}"; do
-  [[ "$unit" =~ ^paida-job-7-[0-9a-f]{32}$ ]]
-done
-
-bash "$repo/deploy/paida-job" stop 7
-mapfile -t stopped <"$tmp/stops-called"
-[[ ${#stopped[@]} -eq 2 ]]
-grep -Fxq "paida-job-7-legacytoken.service" "$tmp/stops-called"
-grep -Fxq "paida-job-7.service" "$tmp/stops-called"
-
-# A stop arriving before the launcher starts must prevent systemd-run entirely.
-if bash "$repo/deploy/paida-job" run 7 50 512 check; then
-  echo "cancelled job unexpectedly launched" >&2
-  exit 1
-fi
-[[ $(wc -l <"$tmp/units") -eq 2 ]]
-
-echo "PAIDA_JOB_HELPER_TEST=PASS unique_units=PASS actual_child_invocation=PASS stop_all_attempts=PASS cancel_before_start=PASS"
- "$tmp/job-args") -eq 2 ]]
-grep -Fxq "check" "$tmp/job-args"
-grep -Fxq "$tmp/data" "$tmp/job-args"
 for unit in "${units[@]}"; do
   [[ "$unit" =~ ^paida-job-7-[0-9a-f]{32}$ ]]
 done
+[[ $(grep -c '^--END-JOB--$' "$tmp/job-args") -eq 2 ]]
+grep -Fxq "check" "$tmp/job-args"
+grep -Fxq "$tmp/data" "$tmp/job-args"
 
 bash "$repo/deploy/paida-job" stop 7
 mapfile -t stopped <"$tmp/stops-called"
@@ -112,5 +96,6 @@ if bash "$repo/deploy/paida-job" run 7 50 512 check; then
   exit 1
 fi
 [[ $(wc -l <"$tmp/units") -eq 2 ]]
+[[ $(grep -c '^--END-JOB--$' "$tmp/job-args") -eq 2 ]]
 
-echo "PAIDA_JOB_HELPER_TEST=PASS unique_units=PASS stop_all_attempts=PASS cancel_before_start=PASS"
+echo "PAIDA_JOB_HELPER_TEST=PASS unique_units=PASS actual_child_invocation=PASS stop_all_attempts=PASS cancel_before_start=PASS"
