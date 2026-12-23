@@ -289,10 +289,10 @@ async function loadImageVersions(){
   if(!tb.children.length)tb.appendChild(el("tr",null)).appendChild(el("td","نسخه‌ای در مسیر incoming پیدا نشد","empty"));
 }
 async function importImageVersion(filename){
-  if(!confirm("این نسخه پس از بررسی Checksum و زنجیره نسخه وارد دیتای مستقل تصاویر شود؟"))return;
+  if(!confirm("این نسخه پس از بررسی Checksum و زنجیره نسخه وارد دیتای مستقل تصاویر و ویدیوها شود؟"))return;
   try{
     const d=await api("/images/import",{method:"POST",body:{filename}});
-    toast(d.status==="already_imported"?"این نسخه قبلاً وارد شده است":"نسخه تصاویر با موفقیت وارد شد");
+    toast(d.status==="already_imported"?"این نسخه قبلاً وارد شده است":"نسخه رسانه با موفقیت وارد شد");
     await loadImageVersions();
   }catch(e){toast(e.message);await loadImageVersions().catch(()=>{});}
 }
