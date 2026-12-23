@@ -1045,6 +1045,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         } else {
                             store.save_page(&doc, status)?;
                         }
+                        store.mark_news(url.as_str(), is_news)?;
                     }
                 }
                 Outcome::Redirect(next) => {
