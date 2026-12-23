@@ -832,7 +832,7 @@ pub fn incoming_versions(data: &Path) -> Result<Vec<LocalVersion>> {
             producer: b.manifest.producer,
             version: b.manifest.version,
             parent_version: b.manifest.parent_version,
-            records: b.manifest.records,
+            records: b.manifest.records + b.manifest.video_records,
             checksum: b.manifest.checksum,
             imported,
         });
@@ -913,3 +913,6 @@ mod tests {
         assert!(safe_http_url(&base, "data:image/png,abc").is_none());
     }
 }
+
+#[cfg(test)]
+mod video_tests { use super::*; #[test] fn extracts_native_and_schema_video_metadata_without_downloading_media(){let page=Url::parse("https://media.example.ir/watch/1").unwrap();let html=r#"<title>آموزش کتاب</title><meta name="description" content="توضیحات ویدیو"><video><source src="/media/lesson.mp4"></video><script type="application/ld+json">{"@type":"VideoObject","name":"آموزش کتاب","description":"شرح ویدیو","contentUrl":"https://cdn.example.ir/lesson.mp4","thumbnailUrl":"https://cdn.example.ir/thumb.jpg","duration":"PT5M"}</script>"#;let records=extract_video_records(&page,html,123);assert_eq!(records.len(),2);assert!(records.iter().any(|r|r.video_url.ends_with("/lesson.mp4")&&r.duration=="PT5M"));assert!(records.iter().all(|r|r.page_url==page.as_str()));}}

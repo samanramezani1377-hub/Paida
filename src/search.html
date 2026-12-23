@@ -1232,7 +1232,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   });
 
   const initialParams = new URLSearchParams(window.location.search);
-  resultKind = initialParams.get("type") === "images" ? "images" : "web";
+  resultKind = ["images","videos","news"].includes(initialParams.get("type")) ? initialParams.get("type") : "web";
   document.querySelectorAll("[data-kind]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.kind === resultKind)));
   const initialQuery = initialParams.get("q");
   if (initialQuery && initialQuery.trim()) {

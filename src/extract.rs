@@ -514,6 +514,15 @@ mod tests {
     }
 
     #[test]
+    fn identifies_schema_org_news_articles_but_not_generic_articles() {
+        let base=Url::parse("https://news.example.ir/story/1").unwrap();
+        let news=extract(&base,r#"<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"خبر امروز"}</script><title>خبر امروز</title><p>متن خبر</p>"#);
+        assert!(news.is_news);
+        let article=extract(&base,r#"<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"مقاله آموزشی"}</script><title>مقاله آموزشی</title><p>متن مقاله</p>"#);
+        assert!(!article.is_news);
+    }
+
+    #[test]
     fn detects_javascript_application_shell_without_claiming_to_render_it() {
         let base = Url::parse("https://a.ir/").unwrap();
         let shell = extract(
