@@ -113,6 +113,14 @@ fn open(data: &Path) -> Result<Connection> {
             [],
         )?;
     }
+    let has_index_dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('images') WHERE name='index_dirty')",
+        [],
+        |r| r.get(0),
+    )?;
+    if !has_index_dirty {
+        c.execute("ALTER TABLE images ADD COLUMN index_dirty INTEGER NOT NULL DEFAULT 1", [])?;
+    }
     c.execute_batch(
         "CREATE INDEX IF NOT EXISTS pages_due ON pages(state,retry_at,depth);
          UPDATE pages SET state=0,retry_at=0 WHERE state IN (2,3);",
@@ -277,7 +285,7 @@ fn add_change(c: &Connection, producer: &str, record: &ImageRecord) -> Result<()
     );
     if old.as_deref() == Some(signature.as_str()) {
         c.execute(
-            "UPDATE images SET last_seen=?3 WHERE image_url=?1 AND page_url=?2",
+            "UPDATE images SET last_seen=?3,index_dirty=1 WHERE image_url=?1 AND page_url=?2",
             params![record.image_url, record.page_url, record.last_seen],
         )?;
         return Ok(());
