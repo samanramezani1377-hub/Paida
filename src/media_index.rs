@@ -386,6 +386,12 @@ mod tests {
 
         assert_eq!(search_images(&data, "book", 0).unwrap().len(), 2);
         assert_eq!(search_videos(&data, "lessons", 0).unwrap().len(), 2);
+
+        // A missing Tantivy directory must be reconstructed from SQLite metadata.
+        fs::remove_dir_all(data.join("images/index-v1")).unwrap();
+        fs::remove_dir_all(data.join("images/video-index-v1")).unwrap();
+        assert_eq!(search_images(&data, "book", 0).unwrap().len(), 2);
+        assert_eq!(search_videos(&data, "lessons", 0).unwrap().len(), 2);
         fs::remove_dir_all(&data).unwrap();
     }
 }
