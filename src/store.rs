@@ -1865,6 +1865,7 @@ impl Store {
     /// A bounded, oldest-due-first batch of seed hosts for sitemap discovery.
     /// Hosts already processed or deferred are skipped; completed hosts naturally
     /// rotate out, so a large seed corpus cannot monopolize an entire crawl run.
+    /// The caller should request another batch on a later run, not drain this queue.
     pub fn sitemap_due(&self, limit: usize) -> Result<Vec<String>> {
         let mut q = self.db.prepare_cached(
             "SELECT h.host FROM hosts h
