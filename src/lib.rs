@@ -11,6 +11,7 @@ pub mod graph;
 pub mod images;
 pub mod index;
 pub mod lang;
+pub mod media_index;
 pub mod normalize;
 pub mod priority;
 pub mod simhash;

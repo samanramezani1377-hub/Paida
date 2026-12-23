@@ -718,28 +718,7 @@ pub struct ImageHit {
 }
 
 pub fn search(data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
-    if query.trim().is_empty() {
-        return Ok(Vec::new());
-    }
-    let c = open(data)?;
-    let like = format!("%{}%", query.trim());
-    let mut stmt = c.prepare(
-        "SELECT image_url,page_url,alt,title,width,height,last_seen FROM images
-         WHERE alt LIKE ?1 OR title LIKE ?1 OR page_url LIKE ?1
-         ORDER BY last_seen DESC,image_url LIMIT 10 OFFSET ?2",
-    )?;
-    let rows = stmt.query_map(params![like, page.saturating_mul(10) as i64], |r| {
-        Ok(ImageHit {
-            image_url: r.get(0)?,
-            page_url: r.get(1)?,
-            alt: r.get(2)?,
-            title: r.get(3)?,
-            width: r.get(4)?,
-            height: r.get(5)?,
-            last_seen: r.get(6)?,
-        })
-    })?;
-    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    crate::media_index::search_images(data, query, page)
 }
 
 #[derive(Serialize)]
