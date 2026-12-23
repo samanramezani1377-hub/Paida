@@ -1077,7 +1077,7 @@ fn free_bytes(path: &Path) -> Option<u64> {
 }
 fn memory() -> (Option<u64>, Option<u64>) {
     let Ok(text) = fs::read_to_string("/proc/meminfo") else {
-        return (None, None, 0);
+        return (None, None);
     };
     let (mut total, mut free) = (None, None);
     for line in text.lines() {
