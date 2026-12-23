@@ -731,7 +731,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
         sitemap_batch_limit
     );
     if page_due_sites == 0 && sitemap_due_total > 0 {
-        eprintln!("crawl queue reason: no page URL is currently due; this run will perform only a bounded sitemap-discovery batch.");
+        eprintln!(
+            "crawl queue reason: no page URL is currently due; this run will perform only a bounded sitemap-discovery batch."
+        );
     } else if page_due_sites == 0 && sitemap_due_total == 0 {
         eprintln!("crawl queue reason: no page URL or sitemap host is currently due.");
     }
@@ -1151,7 +1153,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
 mod tests {
     use super::{
         QueueKind, RuleCache, Url, crawl_host, extract, is_challenge, next_queue, read_sitemaps,
-        same_site, worth_seeding,
+        same_site, sitemap_hosts_per_run, worth_seeding,
     };
     use crate::fetch::Fetcher;
     use axum::Router;
