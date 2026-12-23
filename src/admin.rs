@@ -42,7 +42,8 @@ const DAILY_TTL: i64 = 730 * 24 * 60 * 60;
 const LOGIN_MAX_FAILS: u32 = 5;
 const LOGIN_WINDOW: i64 = 10 * 60;
 const HEALTH_CACHE_SECS: i64 = 60;
-const STORE_CACHE_SECS: i64 = 120;
+const STORE_CACHE_SECS: i64 = 300;
+static CPU_SAMPLE: Mutex<Option<(u64, u64)>> = Mutex::new(None);
 type FailMap = HashMap<String, (u32, i64)>;
 static LOGIN_FAILS: Mutex<Option<FailMap>> = Mutex::new(None);
 static HEALTH_CACHE: Mutex<Option<(i64, Value)>> = Mutex::new(None);
@@ -1012,6 +1013,45 @@ fn path_size(path: &Path) -> u64 {
         .map(|entry| path_size(&entry.path()))
         .sum()
 }
+fn disk_usage(path: &Path) -> Option<(u64, u64)> {
+    let out = Command::new("df")
+        .args(["-PB1", "--output=size,used"])
+        .arg(path)
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let row = String::from_utf8_lossy(&out.stdout).lines().last()?.to_string();
+    let mut fields = row.split_whitespace();
+    Some((fields.next()?.parse().ok()?, fields.next()?.parse().ok()?))
+}
+fn cpu_usage_percent() -> Option<f64> {
+    let text = fs::read_to_string("/proc/stat").ok()?;
+    let line = text.lines().find(|line| line.starts_with("cpu "))?;
+    let values: Vec<u64> = line.split_whitespace().skip(1)
+        .map(str::parse).collect::<std::result::Result<_, _>>().ok()?;
+    if values.len() < 4 {
+        return None;
+    }
+    let total: u64 = values.iter().sum();
+    let idle = values[3].saturating_add(values.get(4).copied().unwrap_or(0));
+    let mut previous = CPU_SAMPLE.lock().ok()?;
+    let old = previous.replace((total, idle))?;
+    let total_delta = total.saturating_sub(old.0);
+    if total_delta == 0 {
+        return None;
+    }
+    let idle_delta = idle.saturating_sub(old.1).min(total_delta);
+    Some(100.0 * (total_delta - idle_delta) as f64 / total_delta as f64)
+}
+fn process_memory_bytes() -> Option<u64> {
+    let text = fs::read_to_string("/proc/self/status").ok()?;
+    text.lines().find_map(|line| {
+        let value = line.strip_prefix("VmRSS:")?.split_whitespace().next()?.parse::<u64>().ok()?;
+        Some(value.saturating_mul(1024))
+    })
+}
 fn free_bytes(path: &Path) -> Option<u64> {
     let out = Command::new("df").args(["-Pk"]).arg(path).output().ok()?;
     if !out.status.success() {
@@ -1297,6 +1337,21 @@ fn health_report(s: &AdminState) -> Value {
             .unwrap_or_else(|| "Load average نامشخص است".into()),
     ));
     let bytes = free_bytes(&s.data);
+    let (disk_total, disk_used) = disk_usage(&s.data).map_or((None, None), |(total, used)| (Some(total), Some(used)));
+    let process_rss = process_memory_bytes();
+    let cpu_usage = cpu_usage_percent();
+    items.push(health_entry(
+        "process_memory",
+        "RAM پردازش Paida",
+        process_rss.map_or("unknown", |v| if v > 5 * 1024 * 1024 * 1024 { "warning" } else { "healthy" }),
+        process_rss.map_or("میزان RAM پردازش قابل خواندن نیست".into(), |v| format!("مصرف واقعی پردازش: {:.2} MB", v as f64 / 1_048_576.0)),
+    ));
+    items.push(health_entry(
+        "cpu_usage",
+        "مصرف CPU",
+        cpu_usage.map_or("unknown", |v| if v >= 90.0 { "warning" } else { "healthy" }),
+        cpu_usage.map_or("در حال نمونه‌برداری اولیه CPU".into(), |v| format!("مصرف کل CPU: {v:.1}%")),
+    ));
     let disk_status = bytes.map_or("unknown", |v| {
         if v < 5_000_000_000 {
             "critical"
@@ -1331,7 +1386,7 @@ fn health_report(s: &AdminState) -> Value {
     let admin_bytes = path_size(&s.db)
         + path_size(&PathBuf::from(format!("{}-wal", s.db.display())))
         + path_size(&PathBuf::from(format!("{}-shm", s.db.display())));
-    let disk = json!({"dataBytes":data_bytes,"indexBytes":path_size(&index),"adminBytes":admin_bytes,"snapshotsBytes":path_size(Path::new("/var/lib/paida/snapshots")),"logsBytes":path_size(Path::new("/var/log/paida")),"tempBytes":path_size(Path::new("/var/tmp/paida")),"freeBytes":bytes});
+    let disk = json!({"dataBytes":data_bytes,"indexBytes":path_size(&index),"adminBytes":admin_bytes,"snapshotsBytes":path_size(Path::new("/var/lib/paida/snapshots")),"logsBytes":path_size(Path::new("/var/log/paida")),"tempBytes":path_size(Path::new("/var/tmp/paida")),"freeBytes":bytes,"totalBytes":disk_total,"usedBytes":disk_used});
     if let Ok(c) = s.connect() {
         for item in &items {
             let key = format!("health:{}", item["key"].as_str().unwrap_or("unknown"));
@@ -1348,7 +1403,26 @@ fn health_report(s: &AdminState) -> Value {
             }
         }
     }
-    json!({"overall":overall,"checkedAt":now(),"components":items,"disk":disk,"memoryTotalBytes":total,"memoryAvailableBytes":available,"loadAverage":load,"cpuCount":cpus})
+    json!({"overall":overall,"checkedAt":now(),"components":items,"disk":disk,"memoryTotalBytes":total,"memoryAvailableBytes":available,"processMemoryBytes":process_rss,"diskTotalBytes":disk_total,"diskUsedBytes":disk_used,"cpuUsagePercent":cpu_usage,"loadAverage":load,"cpuCount":cpus})
+}
+fn recent_search_percentiles(c: &Connection, since: i64) -> (Option<i64>, Option<i64>) {
+    let mut values = Vec::new();
+    if let Ok(mut statement) = c.prepare(
+        "SELECT latency_ms FROM search_events WHERE occurred_at >= ?1 ORDER BY occurred_at DESC LIMIT 2000"
+    ) {
+        if let Ok(rows) = statement.query_map([since], |r| r.get::<_, i64>(0)) {
+            values = rows.filter_map(|row| row.ok()).collect();
+        }
+    }
+    if values.is_empty() {
+        return (None, None);
+    }
+    values.sort_unstable();
+    let at = |p: f64| -> i64 {
+        let index = ((values.len() as f64 * p).ceil() as usize).saturating_sub(1).min(values.len() - 1);
+        values[index]
+    };
+    (Some(at(0.50)), Some(at(0.95)))
 }
 async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
     let u = match auth(&s, &h) {
@@ -1361,6 +1435,7 @@ async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
     };
     let date = day_string(now());
     let(searches,zero,latency)=c.query_row("SELECT COALESCE(SUM(searches),0),COALESCE(SUM(zero_results),0),COALESCE(SUM(total_latency_ms),0) FROM search_daily WHERE day=?1",[&date],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?))).unwrap_or((0,0,0));
+    let (p50_latency_ms, p95_latency_ms) = recent_search_percentiles(&c, now().div_euclid(86_400) * 86_400);
     let heavy = {
         let s2 = s.clone();
         tokio::task::spawn_blocking(move || (store_numbers(&s2), cached_health(&s2)))
@@ -1382,7 +1457,7 @@ async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
             |r| r.get(0),
         )
         .unwrap_or(0);
-    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"knownUrls":heavy.0["known"],"storedPages":heavy.0["pages"],"compressedTextBytes":heavy.0["text"],"indexBytes":heavy.0["index"],"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"health":heavy.1})).into_response()
+    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"p50LatencyMs":p50_latency_ms,"p95LatencyMs":p95_latency_ms,"knownUrls":heavy.0["known"],"storedPages":heavy.0["pages"],"compressedTextBytes":heavy.0["text"],"indexBytes":heavy.0["index"],"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"health":heavy.1})).into_response()
 }
 async fn health(State(s): State<AdminState>, h: HeaderMap) -> Response {
     if let Err(e) = auth(&s, &h) {
@@ -1419,7 +1494,7 @@ fn store_numbers(s: &AdminState) -> Value {
         return v;
     }
     let (known, pages, text_bytes) = if s.data.join("paida.db").exists() {
-        match crate::store::Store::open(&s.data).and_then(|db| db.stats()) {
+        match crate::store::Store::open_search(&s.data).and_then(|db| db.stats()) {
             Ok(st) => (st.known_urls, st.pages, st.compressed_text_bytes),
             Err(_) => (0, 0, 0),
         }
@@ -2209,7 +2284,7 @@ async fn logs(State(s): State<AdminState>, h: HeaderMap, Query(q): Query<ListQue
     if u.role != "manager" && u.role != "support" {
         return StatusCode::FORBIDDEN.into_response();
     }
-    let n = q.limit.unwrap_or(100).clamp(1, 200).to_string();
+    let n = q.limit.unwrap_or(1000).clamp(1, 1000).to_string();
     let out = Command::new("journalctl")
         .args(["-u", "paida.service", "--no-pager", "-o", "json", "-n", &n])
         .output();
