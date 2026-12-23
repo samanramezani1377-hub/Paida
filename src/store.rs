@@ -1848,13 +1848,36 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Seed hosts whose sitemaps have not been read recently.
-    pub fn sitemap_due(&self) -> Result<Vec<String>> {
-        let mut q = self.db.prepare(
-            "SELECT host FROM hosts WHERE seed = 1 AND host NOT IN
-               (SELECT host FROM sitemap_runs WHERE next_fetch > ?1)",
+    /// Number of seed hosts whose sitemap retry/refresh time has arrived.
+    pub fn sitemap_due_count(&self) -> Result<usize> {
+        let count: i64 = self.db.query_row(
+            "SELECT COUNT(*) FROM hosts h
+             WHERE h.seed = 1 AND NOT EXISTS (
+               SELECT 1 FROM sitemap_runs s
+               WHERE s.host = h.host AND s.next_fetch > ?1
+             )",
+            [now()],
+            |r| r.get(0),
         )?;
-        let rows = q.query_map([now()], |r| r.get(0))?;
+        Ok(count.max(0) as usize)
+    }
+
+    /// A bounded, oldest-due-first batch of seed hosts for sitemap discovery.
+    /// Hosts already processed or deferred are skipped; completed hosts naturally
+    /// rotate out, so a large seed corpus cannot monopolize an entire crawl run.
+    pub fn sitemap_due(&self, limit: usize) -> Result<Vec<String>> {
+        let mut q = self.db.prepare_cached(
+            "SELECT h.host FROM hosts h
+             WHERE h.seed = 1 AND NOT EXISTS (
+               SELECT 1 FROM sitemap_runs s
+               WHERE s.host = h.host AND s.next_fetch > ?1
+             )
+             ORDER BY COALESCE((
+               SELECT s.next_fetch FROM sitemap_runs s WHERE s.host = h.host
+             ), 0), h.host
+             LIMIT ?2",
+        )?;
+        let rows = q.query_map(params![now(), limit.min(i64::MAX as usize) as i64], |r| r.get(0))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
@@ -1934,6 +1957,32 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sitemap_due_batch_is_bounded_and_rotates_completed_hosts() {
+        let dir = std::env::temp_dir().join(format!("paida-sitemap-batch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        for i in 0..20 {
+            let host = format!("s{i:02}.ir");
+            store.add_seed(&host, &format!("https://{host}/")).unwrap();
+        }
+
+        assert_eq!(store.sitemap_due_count().unwrap(), 20);
+        let first = store.sitemap_due(7).unwrap();
+        assert_eq!(first.len(), 7);
+        for host in &first {
+            store.sitemap_done(host).unwrap();
+        }
+        assert_eq!(store.sitemap_due_count().unwrap(), 13);
+
+        let second = store.sitemap_due(7).unwrap();
+        assert_eq!(second.len(), 7);
+        assert!(first.iter().all(|host| !second.contains(host)));
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn legacy_hosts_get_explicit_discovery_state_without_losing_rows() {
