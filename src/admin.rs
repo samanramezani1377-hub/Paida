@@ -1029,8 +1029,12 @@ fn disk_usage(path: &Path) -> Option<(u64, u64)> {
 fn cpu_usage_percent() -> Option<f64> {
     let text = fs::read_to_string("/proc/stat").ok()?;
     let line = text.lines().find(|line| line.starts_with("cpu "))?;
-    let values: Vec<u64> = line.split_whitespace().skip(1)
-        .map(str::parse).collect::<std::result::Result<_, _>>().ok()?;
+    let values: Vec<u64> = line
+        .split_whitespace()
+        .skip(1)
+        .map(str::parse)
+        .collect::<std::result::Result<_, _>>()
+        .ok()?;
     if values.len() < 4 {
         return None;
     }
@@ -1048,7 +1052,12 @@ fn cpu_usage_percent() -> Option<f64> {
 fn process_memory_bytes() -> Option<u64> {
     let text = fs::read_to_string("/proc/self/status").ok()?;
     text.lines().find_map(|line| {
-        let value = line.strip_prefix("VmRSS:")?.split_whitespace().next()?.parse::<u64>().ok()?;
+        let value = line
+            .strip_prefix("VmRSS:")?
+            .split_whitespace()
+            .next()?
+            .parse::<u64>()
+            .ok()?;
         Some(value.saturating_mul(1024))
     })
 }
