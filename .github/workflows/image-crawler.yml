@@ -40,28 +40,34 @@ jobs:
         run: cargo build --release --locked
 
       # Restore only the independent image-crawler state, never paida-data.
-      - name: Find latest image crawler state
+      - name: Find latest image crawler version
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-images-state&per_page=100" \
-            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not) | select(.name | startswith("paida-images-v"))] | sort_by(.created_at) | last | if . == null then empty else [.name, (.workflow_run.id|tostring)] | @tsv end')
+          name=""
+          id=""
+          if [[ -n "$latest" ]]; then
+            IFS=$'\t' read -r name id <<< "$latest"
+          fi
           if [[ -z "$id" ]]; then
             prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/image-crawler.yml/runs?per_page=100" \
               --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id" | head -1)
             if [[ -n "$prior" ]]; then
-              echo "::error::Image crawler state artifact is missing or expired. Restore the last paida-images-state database before continuing; refusing to restart version numbering."
+              echo "::error::Previous image crawler versions exist but their state artifact is missing or expired. Restore a valid version artifact; refusing to restart version numbering."
               exit 1
             fi
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
-      - name: Restore image crawler state
+      - name: Restore latest image crawler state
         if: ${{ steps.source.outputs.id != '' }}
         uses: actions/download-artifact@v8
         with:
-          name: paida-images-state
+          name: ${{ steps.source.outputs.name }}
           path: data/images
           run-id: ${{ steps.source.outputs.id }}
           github-token: ${{ github.token }}
@@ -96,23 +102,17 @@ jobs:
           printf -v label 'paida-images-v%06d' "$version"
           echo "file=$file" >> "$GITHUB_OUTPUT"
           echo "name=$label" >> "$GITHUB_OUTPUT"
+          find data/images/outgoing -maxdepth 1 -type f ! -name "$(basename "$file")" -delete
           echo "::notice::Produced $label"
 
-      - name: Upload immutable version bundle
+      # One artifact contains both the immutable delta and the matching resumable DB state.
+      - name: Upload version and crawler state atomically
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.version.outputs.name }}
-          path: ${{ steps.version.outputs.file }}
-          if-no-files-found: error
-          compression-level: 1
-          retention-days: 90
-
-      # This rolling state artifact is separate from the immutable version bundle.
-      - name: Upload latest crawler state
-        uses: actions/upload-artifact@v4
-        with:
-          name: paida-images-state
-          path: data/images/images.db
+          path: |
+            data/images/images.db
+            ${{ steps.version.outputs.file }}
           if-no-files-found: error
           compression-level: 1
           retention-days: 90

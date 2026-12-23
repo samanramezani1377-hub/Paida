@@ -38,13 +38,13 @@ Workflow مستقل: Actions → Image Crawler → Run workflow.
 - حداکثر تعداد صفحات
 - حداقل فاصلهٔ درخواست
 
-Workflow فقط دیتابیس مستقل تصویر را از Artifact چرخشی paida-images-state بازیابی می‌کند؛ هرگز paida-data را دریافت یا تغییر نمی‌دهد.
+Workflow فقط دیتابیس مستقل تصاویر را از آخرین Artifact نسخه‌ای paida-images-vNNNNNN بازیابی می‌کند؛ هرگز paida-data را دریافت یا تغییر نمی‌دهد.
 
-هر اجرای موفق دو Artifact می‌سازد:
-- paida-images-vNNNNNN: بستهٔ نسخه‌ای تغییرات
-- paida-images-state: وضعیت جاری Crawler برای ادامهٔ خزش بعدی
+هر اجرای موفق یک Artifact نسخه‌ای می‌سازد که به‌صورت اتمیک هر دو مورد را در خود دارد:
+- فایل Delta با نام github-NNNNNN.json
+- دیتابیس images.db برای ادامهٔ خزش بعدی
 
-شماره نسخه برای هر تولیدکننده مستقل است. بسته شامل parent_version، Checksum و تعداد رکوردهاست. Artifactهای GitHub طبق سیاست GitHub منقضی می‌شوند؛ برای نگهداری بلندمدت نسخه‌ها، بسته‌های لازم را روی VPS یا آرشیو مستقل نگه دارید. اگر وضعیت آخرین Crawler منقضی یا مفقود شود، Workflow اجرای بعدی را متوقف می‌کند و شماره نسخه را از نو شروع نمی‌کند؛ باید آخرین وضعیت معتبر بازیابی شود.
+شماره نسخه برای هر تولیدکننده مستقل است. بسته شامل parent_version، Checksum و تعداد رکوردهاست. Artifactهای GitHub طبق سیاست GitHub منقضی می‌شوند؛ برای نگهداری بلندمدت نسخه‌ها، Artifactهای لازم را روی VPS یا آرشیو مستقل نگه دارید. اگر آخرین Artifact نسخه‌ای منقضی یا مفقود شود، Workflow اجرای بعدی را متوقف می‌کند و شماره نسخه را از نو شروع نمی‌کند؛ باید آخرین Artifact معتبر شامل دیتابیس و Delta بازیابی شود.
 
 ## اجرای مستقل روی VPS
 
@@ -77,9 +77,9 @@ sudo -u paida /opt/paida/current/paida --data /var/lib/paida images-crawl \
 
 ۱. از صفحهٔ اجرای موفق Image Crawler، Artifact موردنظر با نام paida-images-vNNNNNN را دانلود کن.
 
-۲. فایل JSON داخل Artifact را به VPS منتقل کن. مثال:
+۲. فایل outgoing/github-000001.json را از داخل Artifact به VPS منتقل کن. دیتابیس images.db برای ادامهٔ خزش GitHub در Artifact باقی می‌ماند و برای Import روی VPS لازم نیست.
 
-scp github-000001.json USER@VPS:/tmp/
+scp outgoing/github-000001.json USER@VPS:/tmp/
 ssh USER@VPS
 sudo install -o paida -g paida -m 640 /tmp/github-000001.json \
   /var/lib/paida/images/incoming/github-000001.json
