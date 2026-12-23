@@ -62,8 +62,8 @@ fn gregorian_day(year: i64, month: i64, day: i64) -> i64 {
 
 fn jalali_leap_year(year: i64) -> bool {
     const BREAKS: [i64; 20] = [
-        -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192,
-        2262, 2324, 2394, 2456, 3178,
+        -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324,
+        2394, 2456, 3178,
     ];
     let mut leap_j = -14;
     let mut jp = BREAKS[0];
@@ -107,9 +107,7 @@ fn calendar_day(year: i64, month: i64, day: i64) -> Option<i64> {
             // has 29 or 30 depending on the leap year.
             let max_day = if month <= 6 {
                 31
-            } else if month <= 11 {
-                30
-            } else if jalali_leap_year(year) {
+            } else if month <= 11 || jalali_leap_year(year) {
                 30
             } else {
                 29
@@ -189,9 +187,7 @@ pub fn title_day(title: &str) -> Option<i64> {
     });
     // Do not reinterpret an impossible day/month/year as a month-only date.
     let has_written_date = words.windows(3).any(|w| {
-        w[0].parse::<i64>().is_ok()
-            && month_number(&w[1]).is_some()
-            && jalali_year(&w[2]).is_some()
+        w[0].parse::<i64>().is_ok() && month_number(&w[1]).is_some() && jalali_year(&w[2]).is_some()
     });
     if has_written_date {
         return written;
