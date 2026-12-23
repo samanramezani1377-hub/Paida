@@ -13,7 +13,7 @@ ROOT=${PAIDA_ROOT:-/opt/paida}
 DATA_DIR=${PAIDA_DATA_DIR:-/var/lib/paida/data}
 SERVICE=${PAIDA_SERVICE:-paida.service}
 RUN_USER=${PAIDA_USER:-paida}
-STOP_DIR=/run/paida-job-stops
+STOP_DIR=${PAIDA_JOB_STOP_DIR:-/run/paida-job-stops}
 
 die() { echo "error: $*" >&2; exit 1; }
 is_int() { [[ "$1" =~ ^[0-9]{1,9}$ ]]; }
@@ -47,7 +47,7 @@ case "${1:-}" in
     done
     # Hold the shared maintenance lock for the entire job. Snapshot/Rollback
     # takes the same lock before stopping paida.service.
-    exec 8>/run/paida-maintenance.lock
+    exec 8>"${PAIDA_MAINTENANCE_LOCK:-/run/paida-maintenance.lock}"
     flock -n 8 || die "data maintenance is active; retry this job later"
 
     marker="$STOP_DIR/$id"
