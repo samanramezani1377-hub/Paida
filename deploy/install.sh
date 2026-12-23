@@ -16,7 +16,7 @@ id paida >/dev/null 2>&1 || useradd --system --home-dir /var/lib/paida --shell /
 
 install -d -o root  -g root  -m 755 /opt/paida /opt/paida/releases
 install -d -o root  -g paida -m 750 /etc/paida
-install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/snapshots /var/log/paida
+install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/snapshots /var/lib/paida/images /var/log/paida
 [[ -d /var/lib/paida/data-live ]] || install -d -o paida -g paida -m 750 /var/lib/paida/data
 
 # The service reads search-current: it must be a link to real data before the first start.
@@ -40,7 +40,7 @@ install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
 ref=main
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida.service sudoers-paida paida.env.example; do
+for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida.service sudoers-paida paida.env.example paida-images-crawl.service; do
   curl -fsSL "$raw/$f" -o "$tmp/$f"
 done
 
@@ -60,9 +60,15 @@ exec "$tool" "$@"
 WRAPPER
 install -m 755 -o root -g root "$tmp/paida-sync" /usr/local/sbin/paida-sync
 install -m 644 -o root -g root "$tmp/paida.service" /etc/systemd/system/paida.service
+install -m 644 -o root -g root "$tmp/paida-images-crawl.service" /etc/systemd/system/paida-images-crawl.service
 visudo -cf "$tmp/sudoers-paida" >/dev/null
 install -m 440 -o root -g root "$tmp/sudoers-paida" /etc/sudoers.d/paida
 [[ -f /etc/paida/paida.env ]] || install -m 640 -o root -g paida "$tmp/paida.env.example" /etc/paida/paida.env
+if ! grep -q '^PAIDA_IMAGES_DATA_DIR=.' /etc/paida/paida.env; then
+  printf '\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\n' >> /etc/paida/paida.env
+  chown root:paida /etc/paida/paida.env
+  chmod 640 /etc/paida/paida.env
+fi
 systemctl daemon-reload
 
 PAIDA_NO_RESTART=1 /usr/local/sbin/paida-update apply "$WANT"

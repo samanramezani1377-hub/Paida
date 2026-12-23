@@ -131,6 +131,12 @@
           <div class="form-grid"><div><label>نسخه‌ی منتشرشده</label><select id="versionSelect"></select></div></div>
           <div class="form-actions"><button id="installVersion">نصب این نسخه</button><button class="secondary" id="reloadVersions">به‌روزرسانی فهرست</button><span class="sub" id="versionNote"></span></div>
           <div class="notice blue">نصب فقط وقتی انجام می‌شود که صف عملیات خالی باشد. فایل برنامه با SHA-256 بررسی می‌شود، سرویس چند ثانیه راه‌اندازی مجدد می‌شود و اگر بررسی سلامت شکست بخورد، نسخه‌ی قبلی خودکار برمی‌گردد. داده و دیتابیس دست‌نخورده می‌مانند.</div></div>
+        <div class="card" id="imageVersionsCard" style="margin-bottom:14px">
+          <h2 class="card-title">نسخه‌های مستقل داده تصاویر</h2>
+          <div class="notice blue">این مجموعه از دیتای اصلی Paida جداست. فایل‌های نسخه GitHub را پس از دریافت در مسیر data/images/incoming/ روی VPS قرار دهید؛ پنل Manifest و Checksum را بررسی می‌کند و نسخه‌ها را به‌ترتیب زنجیره وارد می‌کند. فایل تصویر اصلی ذخیره نمی‌شود.</div>
+          <div class="form-actions"><button class="secondary" id="refreshImageVersions">به‌روزرسانی نسخه‌ها</button></div>
+          <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>نسخه</th><th>نسخه والد</th><th>رکورد</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="imageVersionsTable"><tr><td colspan="5" class="empty">در حال دریافت…</td></tr></tbody></table></div>
+        </div>
         <div class="card"><h2 class="card-title">وضعیت قابلیت‌های داده</h2><div id="dataCapabilities" class="health-list"></div></div>
       </section>
       <div class="footer-note">Paida · پنل مدیریت خصوصی · هیچ IP یا شناسه دستگاهی در آمار جست‌وجو ذخیره نمی‌شود.</div>
@@ -267,7 +273,30 @@ async function installVersion(){
   const r=await api("/jobs",{method:"POST",body:{kind:"update",config:{version:tag}}});
   toast("نصب ثبت شد (عملیات #"+r.jobId+")");$("versionNote").textContent="در انتظار شروع نصب…";pollUpdate(r.jobId);
 }
-async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();await loadSnapshots();await loadVersions();break;}}
+
+async function loadImageVersions(){
+  const d=await api("/images/versions");
+  const tb=$("imageVersionsTable");tb.replaceChildren();
+  (d.items||[]).forEach(v=>{
+    const tr=el("tr");cell(tr,v.producer+"-"+String(v.version).padStart(6,"0"));
+    cell(tr,String(v.parent_version));cell(tr,number(v.records));
+    const status=el("td");status.appendChild(tag(v.imported?"success":"queued"));tr.appendChild(status);
+    const action=el("td",null,"row-actions");
+    if(v.imported)action.appendChild(el("span","قبلاً وارد شده است","muted"));
+    else action.appendChild(actionButton("بررسی و ورود",()=>importImageVersion(v.filename),"secondary"));
+    tr.appendChild(action);tb.appendChild(tr);
+  });
+  if(!tb.children.length)tb.appendChild(el("tr",null)).appendChild(el("td","نسخه‌ای در مسیر incoming پیدا نشد","empty"));
+}
+async function importImageVersion(filename){
+  if(!confirm("این نسخه پس از بررسی Checksum و زنجیره نسخه وارد دیتای مستقل تصاویر شود؟"))return;
+  try{
+    const d=await api("/images/import",{method:"POST",body:{filename}});
+    toast(d.status==="already_imported"?"این نسخه قبلاً وارد شده است":"نسخه تصاویر با موفقیت وارد شد");
+    await loadImageVersions();
+  }catch(e){toast(e.message);await loadImageVersions().catch(()=>{});}
+}
+async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();await loadSnapshots();await loadVersions();await loadImageVersions();break;}}
 async function copyText(value){
   const text=String(value==null?"":value);
   if(!text){toast("متنی برای کپی وجود ندارد");return false;}
@@ -312,6 +341,7 @@ $("saveResources").addEventListener("click",async()=>{try{await api("/settings/r
 $("installVersion").addEventListener("click",()=>installVersion().catch(e=>toast(e.message)));
  $("createSnapshot").addEventListener("click",()=>createSnapshot().catch(e=>toast(e.message)));
  $("refreshSnapshots").addEventListener("click",()=>loadSnapshots().catch(e=>toast(e.message)));
+$("refreshImageVersions").addEventListener("click",()=>loadImageVersions().catch(e=>toast(e.message)));
 $("reloadVersions").addEventListener("click",()=>loadVersions().catch(e=>toast(e.message)));
 getCsrf().then(()=>api("/me")).then(d=>showApp(d.user)).catch(()=>showLogin());
 setInterval(()=>{if(state.user&&state.page==="dashboard")loadDashboard().catch(()=>{});},30000);

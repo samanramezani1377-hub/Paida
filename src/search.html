@@ -406,6 +406,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 13px;
 }
 .results-list { display: grid; gap: 0; }
+.result-tabs { display:flex; gap:8px; margin:0 0 18px; border-bottom:1px solid var(--line); }
+.result-tab { border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); padding:9px 16px; cursor:pointer; font-size:13px; }
+.result-tab[aria-pressed="true"] { color:var(--accent-strong); border-bottom-color:var(--accent); font-weight:700; }
+.image-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; }
+.image-card { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.image-card a { color:inherit; text-decoration:none; }
+.image-card img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:var(--surface-soft); }
+.image-card p { margin:8px 10px 4px; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+.image-card small { display:block; margin:0 10px 10px; color:var(--muted); font-size:10px; direction:ltr; text-align:left; overflow-wrap:anywhere; }
 .result-item {
   padding: 19px 0 21px;
   border-bottom: 1px solid var(--line);
@@ -746,6 +755,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
       <h1 class="results-title">نتایج برای <span id="queryLabel" class="results-title-query"></span></h1>
     </div>
 
+    <nav class="result-tabs" aria-label="نوع نتایج">
+      <button class="result-tab" type="button" data-kind="web" aria-pressed="true">همه</button>
+      <button class="result-tab" type="button" data-kind="images" aria-pressed="false">تصاویر</button>
+    </nav>
     <p id="status" class="status-line" role="status" aria-live="polite" aria-atomic="true"></p>
     <section id="results" class="results-list" aria-label="نتایج جست‌وجو" aria-busy="false"></section>
 
@@ -805,6 +818,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   const retry = $("retry");
 
   let query = "";
+  let resultKind = "web";
   let currentPage = -1;
   let hasMore = false;
   let loading = false;
@@ -881,9 +895,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   function updateAddress(value, replace) {
     const nextUrl = value ? "/?q=" + encodeURIComponent(value) : "/";
     if (replace) {
-      history.replaceState({ query: value }, "", nextUrl);
+      const fullUrl = resultKind === "images" ? nextUrl + "&type=images" : nextUrl;
+      history.replaceState({ query: value }, "", fullUrl);
     } else {
-      history.pushState({ query: value }, "", nextUrl);
+      const fullUrl = resultKind === "images" ? nextUrl + "&type=images" : nextUrl;
+      history.pushState({ query: value }, "", fullUrl);
     }
   }
 
@@ -923,6 +939,25 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     } catch (_) {
       return null;
     }
+  }
+
+  function appendImageResult(hit) {
+    const imageUrl = safeHttpUrl(hit && hit.image_url);
+    const pageUrl = safeHttpUrl(hit && hit.page_url);
+    if (!imageUrl || !pageUrl) return;
+    const card = document.createElement("article");
+    card.className = "image-card";
+    const link = document.createElement("a");
+    link.href = pageUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+    const image = document.createElement("img");
+    image.src = imageUrl; image.alt = typeof hit.alt === "string" ? hit.alt : "";
+    image.loading = "lazy"; image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", () => { image.hidden = true; });
+    const caption = document.createElement("p");
+    caption.textContent = (hit.alt || hit.title || "تصویر بدون توضیح").toString();
+    const host = document.createElement("small");
+    try { host.textContent = new URL(pageUrl).hostname; } catch (_) {}
+    link.append(image, caption, host); card.append(link); results.append(card);
   }
 
   function appendResult(hit) {
@@ -1019,7 +1054,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     }
 
     try {
-      const endpoint = "/search?q=" + encodeURIComponent(requestedQuery) + "&page=" + targetPage;
+      const endpoint = (resultKind === "images" ? "/images" : "/search") + "?q=" + encodeURIComponent(requestedQuery) + "&page=" + targetPage;
       const response = await fetch(endpoint, {
         method: "GET",
         headers: { "Accept": "application/json" },
@@ -1031,8 +1066,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
       if (!Array.isArray(hits)) throw new Error("invalid search response");
       if (version !== requestVersion) return;
 
-      if (!append) results.replaceChildren();
-      for (const hit of hits) appendResult(hit);
+      if (!append) {
+        results.replaceChildren();
+        if (resultKind === "images") results.classList.add("image-grid");
+        else results.classList.remove("image-grid");
+      }
+      for (const hit of hits) {
+        if (resultKind === "images") appendImageResult(hit);
+        else appendResult(hit);
+      }
 
       currentPage = targetPage;
       hasMore = hits.length === 10 && targetPage < 50;
@@ -1099,6 +1141,20 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     requestPage(0, false);
   }
 
+  document.querySelectorAll("[data-kind]").forEach(button => {
+    button.addEventListener("click", () => {
+      const next = button.dataset.kind === "images" ? "images" : "web";
+      if (next === resultKind || !query) return;
+      resultKind = next;
+      updateAddress(query, true);
+      document.querySelectorAll("[data-kind]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.kind === next)));
+      if (activeController) activeController.abort();
+      requestVersion += 1; loading = false; currentPage = -1; hasMore = false; failedPage = null;
+      results.replaceChildren(); status.textContent = ""; emptyState.hidden = true; errorState.hidden = true;
+      endNote.hidden = true; more.hidden = true; requestPage(0, false);
+    });
+  });
+
   $("homeForm").addEventListener("submit", event => {
     event.preventDefault();
     beginSearch(homeQuery.value, true, homeQuery);
@@ -1137,7 +1193,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   });
 
   window.addEventListener("popstate", () => {
-    const value = new URLSearchParams(window.location.search).get("q") || "";
+    const params = new URLSearchParams(window.location.search);
+    const value = params.get("q") || "";
+    resultKind = params.get("type") === "images" ? "images" : "web";
+    document.querySelectorAll("[data-kind]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.kind === resultKind)));
     if (!value.trim()) {
       if (activeController) activeController.abort();
       requestVersion += 1;
@@ -1161,7 +1220,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     beginSearch(value, false);
   });
 
-  const initialQuery = new URLSearchParams(window.location.search).get("q");
+  const initialParams = new URLSearchParams(window.location.search);
+  resultKind = initialParams.get("type") === "images" ? "images" : "web";
+  document.querySelectorAll("[data-kind]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.kind === resultKind)));
+  const initialQuery = initialParams.get("q");
   if (initialQuery && initialQuery.trim()) {
     syncInputs(initialQuery);
     beginSearch(initialQuery, false);

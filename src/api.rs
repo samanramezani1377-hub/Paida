@@ -17,6 +17,14 @@ use crate::store::Store;
 struct App {
     index: SearchIndex,
     data: PathBuf,
+    images_data: PathBuf,
+}
+
+#[derive(Deserialize)]
+struct ImageParams {
+    q: String,
+    #[serde(default)]
+    page: usize,
 }
 
 #[derive(Deserialize)]
@@ -61,6 +69,20 @@ async fn search(
     }
 }
 
+async fn image_search(
+    State(app): State<Arc<App>>,
+    Query(p): Query<ImageParams>,
+) -> Result<Json<Vec<crate::images::ImageHit>>, StatusCode> {
+    if p.q.len() > 500 || p.page > 50 {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    let images_data = app.images_data.clone();
+    match tokio::task::spawn_blocking(move || crate::images::search(&images_data, &p.q, p.page)).await {
+        Ok(Ok(hits)) => Ok(Json(hits)),
+        _ => Err(StatusCode::INTERNAL_SERVER_ERROR),
+    }
+}
+
 /// Lightweight process/version health check used by deployment tooling.
 async fn health() -> Json<serde_json::Value> {
     Json(serde_json::json!({
@@ -74,7 +96,7 @@ async fn home() -> impl IntoResponse {
     (
         [(
             header::CONTENT_SECURITY_POLICY,
-            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; \
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src http: https:; \
              connect-src 'self'; form-action 'self'; base-uri 'none'",
         )],
         Html(include_str!("search.html")),
@@ -82,13 +104,18 @@ async fn home() -> impl IntoResponse {
 }
 
 pub fn router(data: PathBuf) -> anyhow::Result<Router> {
+    let images_data = std::env::var("PAIDA_IMAGES_DATA_DIR").ok()
+        .filter(|v| !v.trim().is_empty()).map(PathBuf::from)
+        .unwrap_or_else(|| data.join("images-store"));
     let app = Arc::new(App {
         index: SearchIndex::open_current(&data, &Store::open(&data)?)?,
         data,
+        images_data,
     });
     Ok(Router::new()
         .route("/", get(home))
         .route("/health", get(health))
         .route("/search", get(search))
+        .route("/images", get(image_search))
         .with_state(app))
 }

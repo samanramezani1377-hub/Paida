@@ -1,0 +1,111 @@
+name: Image Crawler
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Maximum crawl duration in minutes
+        type: number
+        default: 60
+        required: true
+      max_pages:
+        description: Maximum HTML pages to process
+        type: number
+        default: 10000
+        required: true
+      delay_ms:
+        description: Minimum pause between page requests in milliseconds
+        type: number
+        default: 1000
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: paida-images-github
+  cancel-in-progress: false
+
+jobs:
+  image-crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --locked
+
+      # Restore only the independent image-crawler state, never paida-data.
+      - name: Find latest image crawler state
+        id: source
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-images-state&per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Restore image crawler state
+        if: \${{ steps.source.outputs.id != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: paida-images-state
+          path: data/images
+          run-id: \${{ steps.source.outputs.id }}
+          github-token: \${{ github.token }}
+
+      - name: Run independent image crawler
+        env:
+          MINUTES: \${{ inputs.minutes }}
+          MAX_PAGES: \${{ inputs.max_pages }}
+          DELAY_MS: \${{ inputs.delay_ms }}
+        run: |
+          set -euo pipefail
+          minutes=\${MINUTES%.*}
+          pages=\${MAX_PAGES%.*}
+          delay=\${DELAY_MS%.*}
+          (( minutes > 300 )) && minutes=300
+          (( pages > 100000 )) && pages=100000
+          (( delay < 250 )) && delay=250
+          ./target/release/paida images-crawl \
+            --seed-file seeds/seeds.txt \
+            --producer github \
+            --minutes "$minutes" \
+            --max-pages "$pages" \
+            --concurrency 8 \
+            --delay-ms "$delay"
+
+      - name: Identify immutable version bundle
+        id: version
+        run: |
+          set -euo pipefail
+          file=$(find data/images/outgoing -maxdepth 1 -type f -name 'github-*.json' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+          test -n "$file"
+          version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["manifest"]["version"])' "$file")
+          printf -v label 'paida-images-v%06d' "$version"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "name=$label" >> "$GITHUB_OUTPUT"
+          echo "::notice::Produced $label"
+
+      - name: Upload immutable version bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: \${{ steps.version.outputs.name }}
+          path: \${{ steps.version.outputs.file }}
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 90
+
+      # This rolling state artifact is separate from the immutable version bundle.
+      - name: Upload latest crawler state
+        uses: actions/upload-artifact@v4
+        with:
+          name: paida-images-state
+          path: data/images/images.db
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 90

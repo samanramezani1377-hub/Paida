@@ -9,6 +9,7 @@ pub mod fetch;
 pub mod fresh;
 pub mod graph;
 pub mod index;
+pub mod images;
 pub mod lang;
 pub mod normalize;
 pub mod priority;

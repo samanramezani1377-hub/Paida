@@ -76,6 +76,25 @@ enum Cmd {
     /// Hosts found through links, as candidates for new seeds
     Discovered,
     Stats,
+    /// Crawl image metadata into the independent images dataset and export a versioned delta
+    ImagesCrawl {
+        #[arg(long, default_value = "seeds/seeds.txt")]
+        seed_file: PathBuf,
+        #[arg(long, default_value_t = 10000)]
+        max_pages: usize,
+        #[arg(long, default_value_t = 60)]
+        minutes: u64,
+        #[arg(long, default_value_t = 8)]
+        concurrency: usize,
+        #[arg(long, default_value_t = 1000)]
+        delay_ms: u64,
+        #[arg(long, default_value = "vps")]
+        producer: String,
+    },
+    /// Import a versioned image metadata bundle
+    ImagesImport { file: PathBuf },
+    /// List image metadata bundles staged for import
+    ImagesVersions,
     /// Load test with synthetic pages, in an empty data directory
     Synth {
         #[arg(long, default_value_t = 100_000)]
@@ -105,6 +124,24 @@ fn dir_size(path: &Path) -> std::io::Result<u64> {
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
+    // Image-only operations must not open, migrate, or otherwise touch paida.db.
+    match &cli.cmd {
+        Cmd::ImagesCrawl { seed_file, max_pages, minutes, concurrency, delay_ms, producer } => {
+            let path = paida::images::crawl(&cli.data, seed_file, *max_pages, *minutes,
+                *concurrency, *delay_ms, producer).await?;
+            println!("{}", path.display());
+            return Ok(());
+        }
+        Cmd::ImagesImport { file } => {
+            println!("{}", paida::images::import_bundle(&cli.data, file)?);
+            return Ok(());
+        }
+        Cmd::ImagesVersions => {
+            println!("{}", serde_json::to_string_pretty(&paida::images::incoming_versions(&cli.data)?)?);
+            return Ok(());
+        }
+        _ => {}
+    }
     let store = Store::open(&cli.data)?;
     match cli.cmd {
         Cmd::Seed { file } => {
@@ -193,6 +230,7 @@ async fn main() -> Result<()> {
                 println!("{host}");
             }
         }
+        Cmd::ImagesCrawl { .. } | Cmd::ImagesImport { .. } | Cmd::ImagesVersions => unreachable!("handled before opening paida.db"),
         Cmd::Stats => {
             SearchIndex::open_current(&cli.data, &store)?;
             let s = store.stats()?;

@@ -3087,6 +3087,10 @@ pub fn start_worker(data: PathBuf) -> tokio::task::JoinHandle<()> {
 }
 
 #[derive(Deserialize)]
+struct ImageImportRequest {
+    filename: String,
+}
+#[derive(Deserialize)]
 struct SnapshotCreate {
     #[serde(default)]
     label: Option<String>,
@@ -3516,6 +3520,64 @@ async fn job_logs(
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }
+
+fn images_data_root(s: &AdminState) -> PathBuf {
+    std::env::var("PAIDA_IMAGES_DATA_DIR").ok()
+        .filter(|v| !v.trim().is_empty()).map(PathBuf::from)
+        .unwrap_or_else(|| s.data.join("images-store"))
+}
+
+async fn image_versions(State(s): State<AdminState>, h: HeaderMap) -> Response {
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let data = images_data_root(&s);
+    match tokio::task::spawn_blocking(move || crate::images::incoming_versions(&data)).await {
+        Ok(Ok(items)) => Json(json!({"items":items})).into_response(),
+        _ => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
+}
+
+async fn import_image_version(
+    State(s): State<AdminState>,
+    h: HeaderMap,
+    Json(body): Json<ImageImportRequest>,
+) -> Response {
+    if !csrf_ok(&h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let data = images_data_root(&s);
+    let filename = body.filename;
+    let call_name = filename.clone();
+    let result = tokio::task::spawn_blocking(move || crate::images::import_incoming(&data, &call_name)).await;
+    match result {
+        Ok(Ok(status)) => {
+            if let Ok(c) = s.connect() {
+                let _ = audit(&c, Some(&u), &u.username, "images_import", "success",
+                    "images", Some(&filename), "ورود نسخه داده تصاویر",
+                    None, Some(&json!({"status":status})));
+            }
+            Json(json!({"ok":true,"status":status})).into_response()
+        }
+        Ok(Err(e)) => (
+            StatusCode::CONFLICT,
+            Json(json!({"error":format!("{e:#}")})),
+        ).into_response(),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
+}
+
 pub fn router(data: PathBuf) -> Result<Router> {
     let s = AdminState::new(data)?;
     Ok(Router::new()
@@ -3559,6 +3621,8 @@ pub fn router(data: PathBuf) -> Result<Router> {
             "/admin/api/data/snapshots/{name}/verify",
             post(verify_data_snapshot),
         )
+        .route("/admin/api/images/versions", get(image_versions))
+        .route("/admin/api/images/import", post(import_image_version))
         .route("/admin/api/data/rollback", post(rollback_data_snapshot))
         .route(
             "/admin/api/data/operations/{id}",
