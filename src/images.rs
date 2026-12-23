@@ -494,7 +494,6 @@ pub async fn crawl(
     seed_file: &Path,
     max_pages: usize,
     minutes: u64,
-    concurrency: usize,
     delay_ms: u64,
     producer: &str,
 ) -> Result<PathBuf> {
@@ -525,7 +524,7 @@ pub async fn crawl(
         }
     }
     drop(c);
-    let fetcher = Fetcher::new(false)?.limit_requests(concurrency.max(1));
+    let fetcher = Fetcher::new(false)?.limit_requests(1);
     let end = Instant::now() + Duration::from_secs(minutes.saturating_mul(60));
     let mut attempted = 0usize;
     let mut robots_cache = std::collections::HashMap::new();

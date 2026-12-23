@@ -84,8 +84,6 @@ enum Cmd {
         max_pages: usize,
         #[arg(long, default_value_t = 60)]
         minutes: u64,
-        #[arg(long, default_value_t = 8)]
-        concurrency: usize,
         #[arg(long, default_value_t = 1000)]
         delay_ms: u64,
         #[arg(long, default_value = "vps")]
@@ -132,7 +130,6 @@ async fn main() -> Result<()> {
             seed_file,
             max_pages,
             minutes,
-            concurrency,
             delay_ms,
             producer,
         } => {
@@ -141,7 +138,6 @@ async fn main() -> Result<()> {
                 seed_file,
                 *max_pages,
                 *minutes,
-                *concurrency,
                 *delay_ms,
                 producer,
             )

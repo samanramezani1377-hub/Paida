@@ -43,26 +43,34 @@ jobs:
       - name: Find latest image crawler state
         id: source
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-images-state&per_page=100" \
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          if [[ -z "$id" ]]; then
+            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/image-crawler.yml/runs?per_page=100" \
+              --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id" | head -1)
+            if [[ -n "$prior" ]]; then
+              echo "::error::Image crawler state artifact is missing or expired. Restore the last paida-images-state database before continuing; refusing to restart version numbering."
+              exit 1
+            fi
+          fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
       - name: Restore image crawler state
-        if: \${{ steps.source.outputs.id != '' }}
+        if: ${{ steps.source.outputs.id != '' }}
         uses: actions/download-artifact@v8
         with:
           name: paida-images-state
           path: data/images
-          run-id: \${{ steps.source.outputs.id }}
-          github-token: \${{ github.token }}
+          run-id: ${{ steps.source.outputs.id }}
+          github-token: ${{ github.token }}
 
       - name: Run independent image crawler
         env:
-          MINUTES: \${{ inputs.minutes }}
-          MAX_PAGES: \${{ inputs.max_pages }}
-          DELAY_MS: \${{ inputs.delay_ms }}
+          MINUTES: ${{ inputs.minutes }}
+          MAX_PAGES: ${{ inputs.max_pages }}
+          DELAY_MS: ${{ inputs.delay_ms }}
         run: |
           set -euo pipefail
           minutes=\${MINUTES%.*}
@@ -76,7 +84,6 @@ jobs:
             --producer github \
             --minutes "$minutes" \
             --max-pages "$pages" \
-            --concurrency 8 \
             --delay-ms "$delay"
 
       - name: Identify immutable version bundle
@@ -94,8 +101,8 @@ jobs:
       - name: Upload immutable version bundle
         uses: actions/upload-artifact@v4
         with:
-          name: \${{ steps.version.outputs.name }}
-          path: \${{ steps.version.outputs.file }}
+          name: ${{ steps.version.outputs.name }}
+          path: ${{ steps.version.outputs.file }}
           if-no-files-found: error
           compression-level: 1
           retention-days: 90

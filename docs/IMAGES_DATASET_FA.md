@@ -69,7 +69,7 @@ sudo systemctl status paida-images-crawl.service
 sudo -u paida /opt/paida/current/paida --data /var/lib/paida images-crawl \
   --seed-file /opt/paida/current/seeds/seeds.txt \
   --producer vps --minutes 120 --max-pages 50000 \
-  --concurrency 4 --delay-ms 1000
+  --delay-ms 1000
 
 اجرای فرمان دستی هم‌زمان با سرویس systemd توصیه نمی‌شود؛ هر دو یک دیتابیس مستقل را باز می‌کنند و بهتر است یک اجرای فعال داشته باشیم.
 
