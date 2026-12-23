@@ -445,6 +445,8 @@ impl SearchIndex {
         if terms.is_empty() || size == 0 {
             return Ok(Vec::new());
         }
+        let search_started = std::time::Instant::now();
+        let query_started = std::time::Instant::now();
         let searcher = self.reader.searcher();
         // Enough candidates to survive duplicate removal and the per-site limit.
         let wanted = page.saturating_add(1).saturating_mul(size);
@@ -483,7 +485,7 @@ impl SearchIndex {
                     .map(|(score, address)| (1, score, address)),
             );
         }
-        let search_started = std::time::Instant::now();
+        let query_ms = query_started.elapsed().as_millis();
         let candidate_started = std::time::Instant::now();
         let sensitive = fresh::is_time_sensitive(&terms);
         let today = now() / 86_400;
@@ -556,9 +558,10 @@ impl SearchIndex {
             });
         }
         eprintln!(
-            "search_profile candidates={} results={} candidate_ms={} ranking_ms={} total_ms={}",
+            "search_profile candidates={} results={} query_ms={} candidate_ms={} ranking_ms={} total_ms={}",
             seen.len(),
             hits.len(),
+            query_ms,
             candidate_ms,
             ranking_ms,
             search_started.elapsed().as_millis()
