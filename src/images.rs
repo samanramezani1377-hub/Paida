@@ -128,6 +128,7 @@ pub(crate) fn open(data: &Path) -> Result<Connection> {
     let dir = data.join("images");
     std::fs::create_dir_all(&dir)?;
     let c = Connection::open(dir.join("images.db"))?;
+    c.busy_timeout(Duration::from_secs(10))?;
     c.execute_batch(SCHEMA)?;
     let has_retry_at: bool = c.query_row(
         "SELECT EXISTS(SELECT 1 FROM pragma_table_info('pages') WHERE name='retry_at')",
