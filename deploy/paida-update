@@ -152,16 +152,27 @@ prune() {
 # the release. Releases published without them are still installable.
 ensure_ops() {
   local dir=$1 tag=$2 ops=paida-ops.tar.gz
-  [[ -x "$dir/ops/paida-sync" ]] && return 0
-  grep -q " $ops\$" "$dir/SHA256SUMS" 2>/dev/null || return 0
+  if [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]]; then
+    install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+    return 0
+  fi
+  grep -q " $ops\\$" "$dir/SHA256SUMS" 2>/dev/null || return 0
   curl_plain -o "$dir/$ops" "https://github.com/$REPO/releases/download/$tag/$ops" || return 1
-  ( cd "$dir" && grep " $ops\$" SHA256SUMS | sha256sum -c --status ) || return 1
+  ( cd "$dir" && grep " $ops\\$" SHA256SUMS | sha256sum -c --status ) || return 1
   rm -rf -- "$dir/ops.partial" "$dir/ops"
   mkdir -m 755 "$dir/ops.partial" || return 1
   tar -xzf "$dir/$ops" -C "$dir/ops.partial" --no-same-owner || return 1
   chmod 755 "$dir/ops.partial" "$dir/ops.partial/paida-sync" || return 1
+  if [[ -f "$dir/ops.partial/paida-job" ]]; then
+    chmod 755 "$dir/ops.partial/paida-job" || return 1
+  fi
   chmod 644 "$dir/ops.partial"/*.py || return 1
-  mv "$dir/ops.partial" "$dir/ops" && rm -f -- "$dir/$ops"
+  mv "$dir/ops.partial" "$dir/ops" || return 1
+  rm -f -- "$dir/$ops"
+  if [[ -x "$dir/ops/paida-job" ]]; then
+    install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+    log "installed the versioned paida-job launcher"
+  fi
 }
 
 do_apply() {
