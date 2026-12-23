@@ -385,8 +385,7 @@ fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     std::fs::rename(&tmp, &path)?;
     let tx = c.transaction()?;
     set_meta(&tx, &format!("exported_change:{producer}"), max_id)?;
-    let max_id_db =
-        i64::try_from(max_id).context("image change cursor exceeds SQLite range")?;
+    let max_id_db = i64::try_from(max_id).context("image change cursor exceeds SQLite range")?;
     tx.execute(
         "DELETE FROM changes WHERE producer=?1 AND id<=?2",
         params![producer, max_id_db],
