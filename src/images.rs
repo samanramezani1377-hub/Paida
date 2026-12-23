@@ -1,5 +1,6 @@
 //! Independent image metadata crawler and versioned delta exchange.
 //! Image binaries are never downloaded or stored; only source URLs and metadata are kept.
+// Temporary formatting pass marker.
 
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
@@ -76,6 +77,10 @@ pub struct ImageManifest {
 pub struct ImageBundle {
     pub manifest: ImageManifest,
     pub records: Vec<ImageRecord>,
+}
+
+fn hex_sha256(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn now() -> i64 {
@@ -165,7 +170,7 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     };
     for img in doc.select(&selector("img[src], img[data-src], img[data-original], img[srcset]")) {
         let v = img.value();
-        let alt = v.attr("alt").unwrap_or("").trim().chars().take(500).collect();
+        let alt: String = v.attr("alt").unwrap_or("").trim().chars().take(500).collect();
         let title = v.attr("title").unwrap_or("").trim().chars().take(500).collect();
         let width = dimension(v.attr("width"));
         let height = dimension(v.attr("height"));
@@ -245,11 +250,14 @@ fn bundle(c: &Connection, producer: &str, state: &str) -> Result<(ImageBundle, u
         records.push(serde_json::from_str::<ImageRecord>(&json)?);
     }
     let bytes = serde_json::to_vec(&records)?;
-    let checksum = format!("{:x}", Sha256::digest(&bytes));
-    let parent = c.query_row("SELECT last_version FROM producer_state WHERE producer=?1",
-        [producer], |r| r.get::<_, u64>(0)).optional()?.unwrap_or(0);
+    let checksum = hex_sha256(&bytes);
+    let parent_db = c.query_row("SELECT last_version FROM producer_state WHERE producer=?1",
+        [producer], |r| r.get::<_, i64>(0)).optional()?.unwrap_or(0);
+    let parent = u64::try_from(parent_db).context("invalid stored image producer version")?;
+    let version = parent.checked_add(1).context("image producer version overflow")?;
+    let version_db = i64::try_from(version).context("image producer version exceeds SQLite range")?;
     let manifest = ImageManifest {
-        dataset: "paida-images".into(), producer: producer.into(), version: parent + 1,
+        dataset: "paida-images".into(), producer: producer.into(), version,
         parent_version: parent, format_version: 1, created_at: now(),
         records: records.len(), checksum, crawl_state: state.into(),
     };
@@ -270,7 +278,7 @@ fn write_bundle(data: &Path, producer: &str, state: &str) -> Result<PathBuf> {
     tx.execute("DELETE FROM changes WHERE producer=?1 AND id<=?2", params![producer, max_id])?;
     tx.execute("INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
         ON CONFLICT(producer) DO UPDATE SET last_version=excluded.last_version",
-        params![producer, b.manifest.version])?;
+        params![producer, i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?])?;
     tx.commit()?;
     Ok(path)
 }
@@ -442,29 +450,33 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
             bail!("invalid image metadata record");
         }
     }
-    let checksum = format!("{:x}", Sha256::digest(serde_json::to_vec(&b.records)?));
+    let checksum_bytes = serde_json::to_vec(&b.records)?;
+    let checksum = hex_sha256(&checksum_bytes);
     if checksum != b.manifest.checksum { bail!("image bundle checksum mismatch"); }
     let c = open(data)?;
     let existing: Option<String> = c.query_row(
         "SELECT checksum FROM imports WHERE producer=?1 AND version=?2",
-        params![b.manifest.producer, b.manifest.version], |r| r.get(0)).optional()?;
+        params![b.manifest.producer, i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?], |r| r.get(0)).optional()?;
     if let Some(old) = existing {
         if old == b.manifest.checksum { return Ok("already_imported".into()); }
         bail!("version identity collision: same producer/version has a different checksum");
     }
-    let last = c.query_row("SELECT last_version FROM producer_state WHERE producer=?1",
-        [&b.manifest.producer], |r| r.get::<_, u64>(0)).optional()?.unwrap_or(0);
+    let last_db = c.query_row("SELECT last_version FROM producer_state WHERE producer=?1",
+        [&b.manifest.producer], |r| r.get::<_, i64>(0)).optional()?.unwrap_or(0);
+    let last = u64::try_from(last_db).context("invalid stored image producer version")?;
     if b.manifest.parent_version != last || b.manifest.version != last + 1 {
         bail!("version chain mismatch: expected parent {last} and next version {}", last + 1);
     }
+    let version_db = i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
+    let records_db = i64::try_from(b.records.len()).context("image record count exceeds SQLite range")?;
     let mut c = c;
     let tx = c.transaction()?;
     for record in &b.records { save_record(&tx, record)?; }
     tx.execute("INSERT INTO imports(producer,version,checksum,imported_at,records) VALUES(?1,?2,?3,?4,?5)",
-        params![b.manifest.producer, b.manifest.version, b.manifest.checksum, now(), b.records.len()])?;
+        params![b.manifest.producer, version_db, b.manifest.checksum, now(), records_db])?;
     tx.execute("INSERT INTO producer_state(producer,last_version) VALUES(?1,?2)
         ON CONFLICT(producer) DO UPDATE SET last_version=excluded.last_version",
-        params![b.manifest.producer, b.manifest.version])?;
+        params![b.manifest.producer, version_db])?;
     tx.commit()?;
     Ok("imported".into())
 }
@@ -520,7 +532,7 @@ pub fn incoming_versions(data: &Path) -> Result<Vec<LocalVersion>> {
         let Ok(bytes) = std::fs::read(&path) else { continue; };
         let Ok(b) = serde_json::from_slice::<ImageBundle>(&bytes) else { continue; };
         let imported: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM imports WHERE producer=?1 AND version=?2 AND checksum=?3)",
-            params![b.manifest.producer,b.manifest.version,b.manifest.checksum], |r| r.get(0)).unwrap_or(false);
+            params![b.manifest.producer,i64::try_from(b.manifest.version).unwrap_or(i64::MAX),b.manifest.checksum], |r| r.get(0)).unwrap_or(false);
         out.push(LocalVersion {
             filename: path.file_name().unwrap_or_default().to_string_lossy().to_string(),
             producer: b.manifest.producer, version: b.manifest.version,
