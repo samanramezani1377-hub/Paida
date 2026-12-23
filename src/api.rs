@@ -28,6 +28,13 @@ struct ImageParams {
 }
 
 #[derive(Deserialize)]
+struct VideoParams {
+    q: String,
+    #[serde(default)]
+    page: usize,
+}
+
+#[derive(Deserialize)]
 struct Params {
     q: String,
     #[serde(default)]
@@ -85,6 +92,50 @@ async fn image_search(
     }
 }
 
+async fn video_search(
+    State(app): State<Arc<App>>,
+    Query(p): Query<VideoParams>,
+) -> Result<Json<Vec<crate::images::VideoHit>>, StatusCode> {
+    if p.q.len() > 500 || p.page > 50 {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    let media_data = app.images_data.clone();
+    match tokio::task::spawn_blocking(move || crate::images::search_videos(&media_data, &p.q, p.page)).await {
+        Ok(Ok(hits)) => Ok(Json(hits)),
+        _ => Err(StatusCode::INTERNAL_SERVER_ERROR),
+    }
+}
+
+async fn news_search(
+    State(app): State<Arc<App>>,
+    Query(p): Query<Params>,
+) -> Result<Json<Vec<Hit>>, StatusCode> {
+    if p.q.len() > 500 || p.page > 50 {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    let result = tokio::task::spawn_blocking(move || {
+        let store = Store::open_search(&app.data)?;
+        // The news filter is derived from the existing corpus; no second crawl
+        // or duplicate page-text store is created.
+        let candidates = app.index.search(&store, &p.q, 0, 500)?;
+        let mut news = Vec::new();
+        for hit in candidates {
+            if store.is_news_url(&hit.url)? {
+                news.push(hit);
+            }
+        }
+        let start = p.page.saturating_mul(10);
+        Ok::<_, anyhow::Error>(news.into_iter().skip(start).take(10).collect::<Vec<_>>())
+    }).await;
+    match result {
+        Ok(Ok(hits)) => Ok(Json(hits)),
+        other => {
+            eprintln!("news search failed: {:?}", other.map(|r| r.map(|_| ())));
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+
 /// Lightweight process/version health check used by deployment tooling.
 async fn health() -> Json<serde_json::Value> {
     Json(serde_json::json!({
@@ -121,5 +172,7 @@ pub fn router(data: PathBuf) -> anyhow::Result<Router> {
         .route("/health", get(health))
         .route("/search", get(search))
         .route("/images", get(image_search))
+        .route("/videos", get(video_search))
+        .route("/news", get(news_search))
         .with_state(app))
 }

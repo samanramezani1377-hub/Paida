@@ -43,7 +43,6 @@ pub struct Page {
     pub anchors: Vec<(Url, String)>,
     /// Publication or last change date, in days since the Unix epoch.
     pub published: Option<i64>,
-    pub is_news: bool,
     pub js_rendered: bool,
     /// Other hosts the page loads scripts, styles, images or frames from.
     pub external_assets: BTreeSet<String>,
@@ -342,24 +341,6 @@ pub fn extract(base: &Url, html: &str) -> Page {
     }
     page.text = main_text(&doc);
     page.published = published_day(&doc);
-    page.is_news = doc.select(&selector("script[type='application/ld+json']")).any(|script| {
-        let raw = script.text().collect::<String>();
-        let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw) else { return false; };
-        fn has_news_type(value: &serde_json::Value) -> bool {
-            match value {
-                serde_json::Value::Array(items) => items.iter().any(has_news_type),
-                serde_json::Value::Object(map) => {
-                    let found = map.get("@type").is_some_and(|t| {
-                        t.as_str().is_some_and(|s| matches!(s, "NewsArticle" | "ReportageNewsArticle" | "AnalysisNewsArticle" | "LiveBlogPosting"))
-                        || t.as_array().is_some_and(|a| a.iter().any(|v| v.as_str().is_some_and(|s| matches!(s, "NewsArticle" | "ReportageNewsArticle" | "AnalysisNewsArticle" | "LiveBlogPosting"))))
-                    });
-                    found || map.get("@graph").is_some_and(has_news_type)
-                },
-                _ => false,
-            }
-        }
-        has_news_type(&value)
-    });
     let script_count = doc
         .select(&selector("script[src], script[type='module']"))
         .count();
