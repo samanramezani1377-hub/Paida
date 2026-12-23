@@ -1077,7 +1077,7 @@ fn free_bytes(path: &Path) -> Option<u64> {
 }
 fn memory() -> (Option<u64>, Option<u64>) {
     let Ok(text) = fs::read_to_string("/proc/meminfo") else {
-        return (None, None);
+        return (None, None, 0);
     };
     let (mut total, mut free) = (None, None);
     for line in text.lines() {
@@ -1432,7 +1432,7 @@ fn health_report(s: &AdminState) -> Value {
     }
     json!({"overall":overall,"checkedAt":now(),"components":items,"disk":disk,"memoryTotalBytes":total,"memoryAvailableBytes":available,"processMemoryBytes":process_rss,"diskTotalBytes":disk_total,"diskUsedBytes":disk_used,"cpuUsagePercent":cpu_usage,"loadAverage":load,"cpuCount":cpus})
 }
-fn recent_search_percentiles(c: &Connection, since: i64) -> (Option<i64>, Option<i64>) {
+fn recent_search_percentiles(c: &Connection, since: i64) -> (Option<i64>, Option<i64>, usize) {
     let mut values = Vec::new();
     if let Ok(mut statement) = c.prepare(
         "SELECT latency_ms FROM search_events WHERE occurred_at >= ?1 ORDER BY occurred_at DESC LIMIT 2000"
@@ -1451,7 +1451,7 @@ fn recent_search_percentiles(c: &Connection, since: i64) -> (Option<i64>, Option
             .min(values.len() - 1);
         values[index]
     };
-    (Some(at(0.50)), Some(at(0.95)))
+    (Some(at(0.50)), Some(at(0.95)), values.len())
 }
 async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
     let u = match auth(&s, &h) {
@@ -1464,7 +1464,8 @@ async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
     };
     let date = day_string(now());
     let(searches,zero,latency)=c.query_row("SELECT COALESCE(SUM(searches),0),COALESCE(SUM(zero_results),0),COALESCE(SUM(total_latency_ms),0) FROM search_daily WHERE day=?1",[&date],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?))).unwrap_or((0,0,0));
-    let (p50_latency_ms, p95_latency_ms) = recent_search_percentiles(&c, now().div_euclid(86_400) * 86_400);
+    let (p50_latency_ms, p95_latency_ms, latency_sample_count) =
+        recent_search_percentiles(&c, now().div_euclid(86_400) * 86_400);
     let heavy = {
         let s2 = s.clone();
         tokio::task::spawn_blocking(move || (store_numbers(&s2), cached_health(&s2)))
@@ -1486,7 +1487,7 @@ async fn dashboard(State(s): State<AdminState>, h: HeaderMap) -> Response {
             |r| r.get(0),
         )
         .unwrap_or(0);
-    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"p50LatencyMs":p50_latency_ms,"p95LatencyMs":p95_latency_ms,"knownUrls":heavy.0["known"],"storedPages":heavy.0["pages"],"compressedTextBytes":heavy.0["text"],"indexBytes":heavy.0["index"],"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"health":heavy.1})).into_response()
+    Json(json!({"role":u.role,"stats":{"today":date,"searchesToday":searches,"zeroResultsToday":zero,"averageLatencyMs":if searches>0{latency as f64/searches as f64}else{0.0},"p50LatencyMs":p50_latency_ms,"p95LatencyMs":p95_latency_ms,"latencySampleCount":latency_sample_count,"knownUrls":heavy.0["known"],"storedPages":heavy.0["pages"],"compressedTextBytes":heavy.0["text"],"indexBytes":heavy.0["index"],"pendingJobs":pending,"failedJobs":failed,"openAlerts":alerts},"health":heavy.1})).into_response()
 }
 async fn health(State(s): State<AdminState>, h: HeaderMap) -> Response {
     if let Err(e) = auth(&s, &h) {
