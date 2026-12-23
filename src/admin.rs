@@ -1022,7 +1022,10 @@ fn disk_usage(path: &Path) -> Option<(u64, u64)> {
     if !out.status.success() {
         return None;
     }
-    let row = String::from_utf8_lossy(&out.stdout).lines().last()?.to_string();
+    let row = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .last()?
+        .to_string();
     let mut fields = row.split_whitespace();
     Some((fields.next()?.parse().ok()?, fields.next()?.parse().ok()?))
 }
@@ -1346,8 +1349,8 @@ fn health_report(s: &AdminState) -> Value {
             .unwrap_or_else(|| "Load average نامشخص است".into()),
     ));
     let bytes = free_bytes(&s.data);
-    let (disk_total, disk_used) = disk_usage(&s.data)
-        .map_or((None, None), |(total, used)| (Some(total), Some(used)));
+    let (disk_total, disk_used) =
+        disk_usage(&s.data).map_or((None, None), |(total, used)| (Some(total), Some(used)));
     let process_rss = process_memory_bytes();
     let cpu_usage = cpu_usage_percent();
     items.push(health_entry(
@@ -1368,13 +1371,7 @@ fn health_report(s: &AdminState) -> Value {
     items.push(health_entry(
         "cpu_usage",
         "مصرف CPU",
-        cpu_usage.map_or("unknown", |v| {
-            if v >= 90.0 {
-                "warning"
-            } else {
-                "healthy"
-            }
-        }),
+        cpu_usage.map_or("unknown", |v| if v >= 90.0 { "warning" } else { "healthy" }),
         cpu_usage.map_or("در حال نمونه‌برداری اولیه CPU".into(), |v| {
             format!("مصرف کل CPU: {v:.1}%")
         }),
@@ -1434,12 +1431,15 @@ fn health_report(s: &AdminState) -> Value {
 }
 fn recent_search_percentiles(c: &Connection, since: i64) -> (Option<i64>, Option<i64>, usize) {
     let mut values = Vec::new();
-    if let Ok(mut statement) = c.prepare(
-        "SELECT latency_ms FROM search_events WHERE occurred_at >= ?1 ORDER BY occurred_at DESC LIMIT 2000"
-    ) {
-        if let Ok(rows) = statement.query_map([since], |r| r.get::<_, i64>(0)) {
-            values = rows.filter_map(|row| row.ok()).collect();
-        }
+    let samples = c.prepare(
+        "SELECT latency_ms FROM search_events WHERE occurred_at >= ?1 ORDER BY occurred_at DESC LIMIT 2000",
+    ).and_then(|mut statement| {
+        statement
+            .query_map([since], |r| r.get::<_, i64>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()
+    });
+    if let Ok(rows) = samples {
+        values = rows;
     }
     if values.is_empty() {
         return (None, None, 0);
