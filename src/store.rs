@@ -214,8 +214,21 @@ impl Store {
             |r| r.get(0),
         )?;
         if news_col == 0 {
-            db.execute_batch("ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0")?;
-            db.execute_batch("UPDATE urls SET news=1 WHERE published IS NOT NULL AND (lower(url) LIKE '%/news/%' OR lower(url) LIKE '%/akhbar/%' OR lower(url) LIKE '%/khabar/%' OR lower(url) LIKE '%/press/%' OR lower(url) LIKE '%/politics/%' OR lower(url) LIKE '%/sports/%' OR lower(url) LIKE '%/economy/%' OR lower(url) LIKE '%/society/%' OR lower(url) LIKE '%/world/%' OR lower(url) LIKE '%/technology/%' OR title LIKE '%خبر%' OR title LIKE '%اخبار%' OR title LIKE '%گزارش%')")?;
+            // Keep the schema change and one-time corpus backfill atomic. If the
+            // process stops mid-migration, SQLite rolls both operations back.
+            db.execute_batch(
+                "BEGIN IMMEDIATE;
+                 ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0;
+                 UPDATE urls SET news=1 WHERE published IS NOT NULL AND (
+                   lower(url) LIKE '%/news/%' OR lower(url) LIKE '%/akhbar/%'
+                   OR lower(url) LIKE '%/khabar/%' OR lower(url) LIKE '%/press/%'
+                   OR lower(url) LIKE '%/politics/%' OR lower(url) LIKE '%/sports/%'
+                   OR lower(url) LIKE '%/economy/%' OR lower(url) LIKE '%/society/%'
+                   OR lower(url) LIKE '%/world/%' OR lower(url) LIKE '%/technology/%'
+                   OR title LIKE '%خبر%' OR title LIKE '%اخبار%' OR title LIKE '%گزارش%'
+                 );
+                 COMMIT;",
+            )?;
         }
         let outbound: i64 = db.query_row(
             "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'outbound_links'",
