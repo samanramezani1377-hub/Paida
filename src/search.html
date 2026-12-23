@@ -414,7 +414,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .image-card a { color:inherit; text-decoration:none; }
 .image-card img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:var(--surface-soft); }
 .image-card p { margin:8px 10px 4px; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
-.image-card small { display:block; margin:0 10px 10px; color:var(--muted); font-size:10px; direction:ltr; text-align:left; overflow-wrap:anywhere; }
+ .image-card small { display:block; margin:0 10px 10px; color:var(--muted); font-size:10px; direction:ltr; text-align:left; overflow-wrap:anywhere; }
+.video-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--surface-soft)}.video-thumb img{display:block;width:100%;height:100%;object-fit:cover}.video-play{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:28px;text-shadow:0 1px 5px #000}.video-card .video-description{margin-top:2px;color:var(--muted)}
 .result-item {
   padding: 19px 0 21px;
   border-bottom: 1px solid var(--line);
@@ -758,6 +759,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     <nav class="result-tabs" aria-label="نوع نتایج">
       <button class="result-tab" type="button" data-kind="web" aria-pressed="true">همه</button>
       <button class="result-tab" type="button" data-kind="images" aria-pressed="false">تصاویر</button>
+      <button class="result-tab" type="button" data-kind="videos" aria-pressed="false">ویدیوها</button>
+      <button class="result-tab" type="button" data-kind="news" aria-pressed="false">اخبار</button>
     </nav>
     <p id="status" class="status-line" role="status" aria-live="polite" aria-atomic="true"></p>
     <section id="results" class="results-list" aria-label="نتایج جست‌وجو" aria-busy="false"></section>
@@ -895,7 +898,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   function updateAddress(value, replace) {
     const nextUrl = value ? "/?q=" + encodeURIComponent(value) : "/";
     if (replace) {
-      const fullUrl = resultKind === "images" ? nextUrl + "&type=images" : nextUrl;
+      const fullUrl = resultKind !== "web" ? nextUrl + "&type=" + encodeURIComponent(resultKind) : nextUrl;
       history.replaceState({ query: value }, "", fullUrl);
     } else {
       const fullUrl = resultKind === "images" ? nextUrl + "&type=images" : nextUrl;
@@ -958,6 +961,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     const host = document.createElement("small");
     try { host.textContent = new URL(pageUrl).hostname; } catch (_) {}
     link.append(image, caption, host); card.append(link); results.append(card);
+  }
+
+  function appendVideoResult(hit) {
+    const video=safeHttpUrl(hit&&hit.video_url),page=safeHttpUrl(hit&&hit.page_url),thumb=safeHttpUrl(hit&&hit.thumbnail_url);if(!video||!page)return;
+    const card=document.createElement("article");card.className="image-card video-card";const link=document.createElement("a");link.href=page;link.target="_blank";link.rel="noopener noreferrer";const frame=document.createElement("div");frame.className="video-thumb";
+    if(thumb){const image=document.createElement("img");image.src=thumb;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{image.hidden=true;});frame.append(image);}const play=document.createElement("span");play.className="video-play";play.textContent="▶";frame.append(play);
+    const title=document.createElement("p");title.textContent=(hit.title||"ویدیوی بدون عنوان").toString();const desc=document.createElement("p");desc.className="video-description";desc.textContent=(hit.description||"").toString();const meta=document.createElement("small");let host="";try{host=new URL(page).hostname;}catch(_){}meta.textContent=[host,hit.duration||""].filter(Boolean).join(" · ");link.append(frame,title,desc,meta);card.append(link);results.append(card);
   }
 
   function appendResult(hit) {
@@ -1054,7 +1064,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     }
 
     try {
-      const endpoint = (resultKind === "images" ? "/images" : "/search") + "?q=" + encodeURIComponent(requestedQuery) + "&page=" + targetPage;
+      const endpoint = ({images:"/images",videos:"/videos",news:"/news"}[resultKind]||"/search") + "?q=" + encodeURIComponent(requestedQuery) + "&page=" + targetPage;
       const response = await fetch(endpoint, {
         method: "GET",
         headers: { "Accept": "application/json" },
@@ -1068,11 +1078,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
       if (!append) {
         results.replaceChildren();
-        if (resultKind === "images") results.classList.add("image-grid");
+        if (resultKind === "images" || resultKind === "videos") results.classList.add("image-grid");
         else results.classList.remove("image-grid");
       }
       for (const hit of hits) {
         if (resultKind === "images") appendImageResult(hit);
+        else if (resultKind === "videos") appendVideoResult(hit);
         else appendResult(hit);
       }
 
@@ -1143,7 +1154,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
   document.querySelectorAll("[data-kind]").forEach(button => {
     button.addEventListener("click", () => {
-      const next = button.dataset.kind === "images" ? "images" : "web";
+      const next = ["web","images","videos","news"].includes(button.dataset.kind) ? button.dataset.kind : "web";
       if (next === resultKind || !query) return;
       resultKind = next;
       updateAddress(query, true);
@@ -1195,7 +1206,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   window.addEventListener("popstate", () => {
     const params = new URLSearchParams(window.location.search);
     const value = params.get("q") || "";
-    resultKind = params.get("type") === "images" ? "images" : "web";
+    resultKind = ["images","videos","news"].includes(params.get("type")) ? params.get("type") : "web";
     document.querySelectorAll("[data-kind]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.kind === resultKind)));
     if (!value.trim()) {
       if (activeController) activeController.abort();

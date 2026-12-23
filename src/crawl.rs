@@ -1011,6 +1011,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         stored_elsewhere = store.title(c.as_str())?.is_some();
                     }
                     let preferred = page.canonical.as_ref() == Some(&url);
+                    let is_news = page.is_news;
                     if page.noindex {
                         store.remove(url.as_str(), status, "noindex")?;
                     } else if page.js_rendered {
@@ -1045,6 +1046,7 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
                         } else {
                             store.save_page(&doc, status)?;
                         }
+                        store.mark_news(url.as_str(), is_news)?;
                     }
                 }
                 Outcome::Redirect(next) => {
