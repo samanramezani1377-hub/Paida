@@ -320,6 +320,7 @@ fn next_page(c: &Connection) -> Result<Option<(String, u32)>> {
     Ok(row)
 }
 
+/// Revisit successful pages weekly and retry failed pages after one hour.
 fn finish_page(c: &Connection, url: &str, success: bool) -> Result<()> {
     let seen = now();
     let retry_at = seen + if success { 7 * 24 * 3600 } else { 3600 };
