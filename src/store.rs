@@ -217,9 +217,7 @@ impl Store {
             // Adding a constant-default column is a metadata-only schema change.
             // Never scan the corpus here: startup must remain bounded regardless
             // of how many URLs are already stored.
-            db.execute_batch(
-                "ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0;",
-            )?;
+            db.execute_batch("ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0;")?;
         }
         // Snapshot the legacy corpus once. The resumable worker walks rowid in
         // small transactions; URLs added after this snapshot are classified by
@@ -434,10 +432,7 @@ impl Store {
             |r| r.get(0),
         )?;
         let Some(last_rowid) = last_rowid else {
-            tx.execute(
-                "UPDATE news_backfill SET complete = 1 WHERE id = 1",
-                [],
-            )?;
+            tx.execute("UPDATE news_backfill SET complete = 1 WHERE id = 1", [])?;
             tx.commit()?;
             return Ok(true);
         };
@@ -2034,25 +2029,38 @@ mod tests {
             ("https://shop.ir/product/one", "کالای اول", Some(20_000_i64)),
             ("https://daily.ir/world/two", "گزارش دوم", Some(20_001_i64)),
         ] {
-            store.enqueue(url, url.split('/').nth(2).unwrap(), 1).unwrap();
-            store.db.execute(
-                "UPDATE urls SET title = ?2, published = ?3 WHERE url = ?1",
-                params![url, title, published],
-            ).unwrap();
+            store
+                .enqueue(url, url.split('/').nth(2).unwrap(), 1)
+                .unwrap();
+            store
+                .db
+                .execute(
+                    "UPDATE urls SET title = ?2, published = ?3 WHERE url = ?1",
+                    params![url, title, published],
+                )
+                .unwrap();
         }
-        store.db.execute(
-            "UPDATE news_backfill SET cursor_rowid = 0,
+        store
+            .db
+            .execute(
+                "UPDATE news_backfill SET cursor_rowid = 0,
                max_rowid = (SELECT MAX(rowid) FROM urls), complete = 0 WHERE id = 1",
-            [],
-        ).unwrap();
+                [],
+            )
+            .unwrap();
         drop(store);
 
         // A one-row batch advances only part of the snapshot.
         assert!(!Store::backfill_news_batch(&dir, 1).unwrap());
         let store = Store::open(&dir).unwrap();
-        let done: i64 = store.db.query_row(
-            "SELECT cursor_rowid FROM news_backfill WHERE id = 1", [], |r| r.get(0)
-        ).unwrap();
+        let done: i64 = store
+            .db
+            .query_row(
+                "SELECT cursor_rowid FROM news_backfill WHERE id = 1",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
         assert!(done > 0);
 
         // Reopening does not reset the checkpoint; subsequent batches finish it.
@@ -2063,12 +2071,22 @@ mod tests {
 
         let store = Store::open(&dir).unwrap();
         let rows: Vec<(String, i64)> = {
-            let mut q = store.db.prepare("SELECT url, news FROM urls ORDER BY url").unwrap();
-            q.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap()
-                .collect::<rusqlite::Result<_>>().unwrap()
+            let mut q = store
+                .db
+                .prepare("SELECT url, news FROM urls ORDER BY url")
+                .unwrap();
+            q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+                .unwrap()
+                .collect::<rusqlite::Result<_>>()
+                .unwrap()
         };
         assert_eq!(rows.iter().filter(|(_, news)| *news == 1).count(), 2);
-        assert_eq!(rows.iter().filter(|(url, news)| url.contains("shop.ir") && *news == 0).count(), 1);
+        assert_eq!(
+            rows.iter()
+                .filter(|(url, news)| url.contains("shop.ir") && *news == 0)
+                .count(),
+            1
+        );
         assert!(Store::backfill_news_batch(&dir, 1).unwrap());
 
         drop(store);
