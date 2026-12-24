@@ -6,7 +6,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::Result;
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use sha2::{Digest, Sha256};
 
 use crate::graph;
@@ -214,22 +214,28 @@ impl Store {
             |r| r.get(0),
         )?;
         if news_col == 0 {
-            // Keep the schema change and one-time corpus backfill atomic. If the
-            // process stops mid-migration, SQLite rolls both operations back.
+            // Adding a constant-default column is a metadata-only schema change.
+            // Never scan the corpus here: startup must remain bounded regardless
+            // of how many URLs are already stored.
             db.execute_batch(
-                "BEGIN IMMEDIATE;
-                 ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0;
-                 UPDATE urls SET news=1 WHERE published IS NOT NULL AND (
-                   lower(url) LIKE '%/news/%' OR lower(url) LIKE '%/akhbar/%'
-                   OR lower(url) LIKE '%/khabar/%' OR lower(url) LIKE '%/press/%'
-                   OR lower(url) LIKE '%/politics/%' OR lower(url) LIKE '%/sports/%'
-                   OR lower(url) LIKE '%/economy/%' OR lower(url) LIKE '%/society/%'
-                   OR lower(url) LIKE '%/world/%' OR lower(url) LIKE '%/technology/%'
-                   OR title LIKE '%خبر%' OR title LIKE '%اخبار%' OR title LIKE '%گزارش%'
-                 );
-                 COMMIT;",
+                "ALTER TABLE urls ADD COLUMN news INTEGER NOT NULL DEFAULT 0;",
             )?;
         }
+        // Snapshot the legacy corpus once. The resumable worker walks rowid in
+        // small transactions; URLs added after this snapshot are classified by
+        // the normal crawler path (mark_news), not by this one-time backfill.
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS news_backfill(
+               id INTEGER PRIMARY KEY CHECK(id = 1),
+               cursor_rowid INTEGER NOT NULL DEFAULT 0,
+               max_rowid INTEGER NOT NULL DEFAULT 0,
+               complete INTEGER NOT NULL DEFAULT 0
+             );
+             INSERT OR IGNORE INTO news_backfill(id, cursor_rowid, max_rowid, complete)
+             SELECT 1, 0, COALESCE(MAX(rowid), 0),
+                    CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END
+             FROM urls;",
+        )?;
         let outbound: i64 = db.query_row(
             "SELECT COUNT(*) FROM pragma_table_info('urls') WHERE name = 'outbound_links'",
             [],
@@ -401,6 +407,62 @@ impl Store {
             db,
             queued: RefCell::default(),
         })
+    }
+
+    /// Process one bounded, restart-safe batch of the legacy news classification.
+    /// Returns true once the snapshot has been fully processed.
+    pub fn backfill_news_batch(dir: &Path, limit: usize) -> Result<bool> {
+        let mut db = Connection::open(dir.join("paida.db"))?;
+        db.busy_timeout(std::time::Duration::from_secs(2))?;
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let (cursor, max_rowid, complete): (i64, i64, i64) = tx.query_row(
+            "SELECT cursor_rowid, max_rowid, complete FROM news_backfill WHERE id = 1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        if complete != 0 {
+            return Ok(true);
+        }
+
+        let last_rowid: Option<i64> = tx.query_row(
+            "SELECT MAX(rowid) FROM (
+                 SELECT rowid FROM urls
+                  WHERE rowid > ?1 AND rowid <= ?2
+                  ORDER BY rowid LIMIT ?3
+             )",
+            params![cursor, max_rowid, limit.clamp(1, 10_000) as i64],
+            |r| r.get(0),
+        )?;
+        let Some(last_rowid) = last_rowid else {
+            tx.execute(
+                "UPDATE news_backfill SET complete = 1 WHERE id = 1",
+                [],
+            )?;
+            tx.commit()?;
+            return Ok(true);
+        };
+
+        // One set-based update per bounded rowid window. The transaction is
+        // short; both the classification and checkpoint commit together.
+        tx.execute(
+            "UPDATE urls SET news = 1
+              WHERE rowid > ?1 AND rowid <= ?2
+                AND published IS NOT NULL AND (
+                  lower(url) LIKE '%/news/%' OR lower(url) LIKE '%/akhbar/%'
+                  OR lower(url) LIKE '%/khabar/%' OR lower(url) LIKE '%/press/%'
+                  OR lower(url) LIKE '%/politics/%' OR lower(url) LIKE '%/sports/%'
+                  OR lower(url) LIKE '%/economy/%' OR lower(url) LIKE '%/society/%'
+                  OR lower(url) LIKE '%/world/%' OR lower(url) LIKE '%/technology/%'
+                  OR title LIKE '%خبر%' OR title LIKE '%اخبار%' OR title LIKE '%گزارش%'
+                )",
+            params![cursor, last_rowid],
+        )?;
+        tx.execute(
+            "UPDATE news_backfill SET cursor_rowid = ?1 WHERE id = 1",
+            [last_rowid],
+        )?;
+        tx.commit()?;
+        Ok(false)
     }
 
     /// Opens the initialized crawl database for search-only reads.
@@ -1960,6 +2022,58 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn news_backfill_is_bounded_and_resumes_after_reopen() {
+        let dir = std::env::temp_dir().join(format!("paida-news-backfill-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+
+        for (url, title, published) in [
+            ("https://news.ir/news/one", "خبر اول", Some(20_000_i64)),
+            ("https://shop.ir/product/one", "کالای اول", Some(20_000_i64)),
+            ("https://daily.ir/world/two", "گزارش دوم", Some(20_001_i64)),
+        ] {
+            store.enqueue(url, url.split('/').nth(2).unwrap(), 1).unwrap();
+            store.db.execute(
+                "UPDATE urls SET title = ?2, published = ?3 WHERE url = ?1",
+                params![url, title, published],
+            ).unwrap();
+        }
+        store.db.execute(
+            "UPDATE news_backfill SET cursor_rowid = 0,
+               max_rowid = (SELECT MAX(rowid) FROM urls), complete = 0 WHERE id = 1",
+            [],
+        ).unwrap();
+        drop(store);
+
+        // A one-row batch advances only part of the snapshot.
+        assert!(!Store::backfill_news_batch(&dir, 1).unwrap());
+        let store = Store::open(&dir).unwrap();
+        let done: i64 = store.db.query_row(
+            "SELECT cursor_rowid FROM news_backfill WHERE id = 1", [], |r| r.get(0)
+        ).unwrap();
+        assert!(done > 0);
+
+        // Reopening does not reset the checkpoint; subsequent batches finish it.
+        drop(store);
+        assert!(!Store::backfill_news_batch(&dir, 1).unwrap());
+        assert!(!Store::backfill_news_batch(&dir, 1).unwrap());
+        assert!(Store::backfill_news_batch(&dir, 1).unwrap());
+
+        let store = Store::open(&dir).unwrap();
+        let rows: Vec<(String, i64)> = {
+            let mut q = store.db.prepare("SELECT url, news FROM urls ORDER BY url").unwrap();
+            q.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap()
+                .collect::<rusqlite::Result<_>>().unwrap()
+        };
+        assert_eq!(rows.iter().filter(|(_, news)| *news == 1).count(), 2);
+        assert_eq!(rows.iter().filter(|(url, news)| url.contains("shop.ir") && *news == 0).count(), 1);
+        assert!(Store::backfill_news_batch(&dir, 1).unwrap());
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn sitemap_due_batch_is_bounded_and_rotates_completed_hosts() {
