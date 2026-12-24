@@ -293,12 +293,12 @@ prune() {
 ensure_ops() {
   local dir=$1 tag=$2 ops=paida-ops.tar.gz
   local archive="$dir/.$ops.$" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
-  if grep -q " $ops\\$" "$dir/SHA256SUMS" 2>/dev/null; then
+  if grep -Fq " $ops" "$dir/SHA256SUMS"; then
     rm -rf -- "$partial" "$backup"
     curl_plain -o "$archive" "https://github.com/$REPO/releases/download/$tag/$ops" || {
       rm -f -- "$archive"; return 1;
     }
-    ( cd "$dir" && grep " $ops\\$" SHA256SUMS | sha256sum -c --status ) || {
+    ( cd "$dir" && grep -F " $ops" SHA256SUMS | sha256sum -c --status ) || {
       rm -f -- "$archive"; return 1;
     }
     mkdir -m 755 "$partial" || { rm -f -- "$archive"; return 1; }
