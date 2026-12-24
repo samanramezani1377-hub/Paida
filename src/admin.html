@@ -330,8 +330,9 @@ async function loadGitHubImageVersions(){
     cell(tr,bytes(a.size_in_bytes));
     const staged=localByVersion.get(Number(a.version));
     const status=el("td");
-    status.appendChild(tag(staged?(staged.imported?"وارد شده":"دریافت شده؛ آماده ورود"):"آماده دریافت",staged&&staged.imported?"success":"queued"));
-    tr.appendChild(status);
+    const statusTag=tag(staged?(staged.imported?"success":"queued"):"info");
+    statusTag.textContent=staged?(staged.imported?"وارد شده":"دریافت شده؛ آماده ورود"):"آماده دریافت";
+    status.appendChild(statusTag);tr.appendChild(status);
     const action=el("td",null,"row-actions");
     if(staged)action.appendChild(el("span",staged.imported?"قبلاً وارد شده":"روی VPS موجود است","muted"));
     else action.appendChild(actionButton("دریافت",()=>downloadGitHubImageArtifact(Number(a.id)),"secondary"));
