@@ -299,7 +299,12 @@ ensure_ops() {
   fi
   install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
   if [[ -x "$dir/ops/paida-update" ]]; then
-    install -m 755 -o root -g root "$dir/ops/paida-update" /usr/local/sbin/paida-update || return 1
+    local updater_tmp=/usr/local/sbin/.paida-update.$
+    install -m 755 -o root -g root "$dir/ops/paida-update" "$updater_tmp" || return 1
+    mv -f "$updater_tmp" /usr/local/sbin/paida-update || {
+      rm -f "$updater_tmp"
+      return 1
+    }
     log "installed the versioned paida-update helper"
   fi
 }
