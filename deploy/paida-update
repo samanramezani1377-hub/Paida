@@ -22,6 +22,1889 @@ ASSET=paida-linux-x86_64
 TOKEN_FILE=${PAIDA_GITHUB_TOKEN_FILE:-/etc/paida/github-token}
 
 die() { echo "error: $*" >&2; exit 1; }
+
+# Prefer the dedicated Paida credential file. On servers already authenticated
+# with GitHub CLI as root, reuse that credential without copying or exposing it.
+github_token() {
+  local token
+  if [[ -r "$TOKEN_FILE" ]]; then
+    token=$(<"$TOKEN_FILE")
+    token=${token//
+log() {
+  local line
+  line="$(date -u +%FT%TZ) $*"
+  echo "$line"
+  mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null && echo "$line" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+valid_tag() { [[ "$1" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]; }
+
+# Release files of a public repository need no token. The token (optional) is only
+# sent to the GitHub API, to avoid the low rate limit of anonymous requests.
+curl_plain() {
+  curl --fail --silent --show-error --location --max-time "${CURL_MAX_TIME:-300}" "$@"
+}
+curl_api() {
+  local args=() token
+  if token=$(github_token); then
+    args+=(-H "Authorization: Bearer $token")
+  fi
+  curl_plain "${args[@]}" "$@"
+}
+
+releases_json() {
+  curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/releases?per_page=30"
+}
+
+cmd_list() {
+  releases_json | python3 -c '
+import json, sys
+for r in json.load(sys.stdin):
+    if r.get("draft") or r.get("prerelease"):
+        continue
+    if any(a.get("name") == "'"$ASSET"'" for a in r.get("assets", [])):
+        print(r["tag_name"] + "\t" + (r.get("published_at") or ""))
+'
+}
+
+
+cmd_images_list() {
+  github_token >/dev/null || die "احراز هویت GitHub در دسترس نیست؛ فایل $TOKEN_FILE را تنظیم کنید یا با کاربر root دستور gh auth login را اجرا کنید"
+  local dir page count status
+  dir=$(mktemp -d)
+  for page in $(seq 1 10); do
+    if ! curl_api -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/$REPO/actions/artifacts?per_page=100&page=$page" > "$dir/$page.json"; then
+      rm -rf "$dir"
+      die "دریافت فهرست Artifactهای GitHub ناموفق بود؛ دسترسی همان توکن موجود را بررسی کنید"
+    fi
+    count=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$dir/$page.json")
+    if (( count < 100 )); then break; fi
+  done
+  if python3 - "$dir" <<'PY'
+import glob, json, os, re, sys
+items = {}
+for path in glob.glob(os.path.join(sys.argv[1], "*.json")):
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f).get("artifacts", [])
+    for a in rows:
+        m = re.fullmatch(r"paida-images-v([0-9]{6})", a.get("name", ""))
+        if not m or a.get("expired"):
+            continue
+        run = a.get("workflow_run") or {}
+        item = {
+            "id": a["id"], "name": a["name"], "version": int(m.group(1)),
+            "size_in_bytes": a.get("size_in_bytes", 0),
+            "created_at": a.get("created_at"),
+            "run_id": run.get("id"), "head_sha": run.get("head_sha")
+        }
+        old = items.get(item["version"])
+        if old is None or item["created_at"] > old["created_at"]:
+            items[item["version"]] = item
+print(json.dumps({"items": sorted(items.values(), key=lambda x: x["version"])}, ensure_ascii=False))
+PY
+  then status=0; else status=$?; fi
+  rm -rf "$dir"
+  return "$status"
+}
+
+cmd_images_download() {
+  [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+  local id=${1:-} meta name zip_file incoming filename token
+  token=$(github_token) || die "احراز هویت GitHub در دسترس نیست؛ فایل $TOKEN_FILE را تنظیم کنید یا با کاربر root دستور gh auth login را اجرا کنید"
+  [[ "$id" =~ ^[0-9]{1,20}$ ]] || die "شناسه Artifact نامعتبر است"
+  meta=$(curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id") || die "خواندن اطلاعات Artifact ناموفق بود"
+  name=$(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("name","") if not d.get("expired", True) else "")' <<<"$meta")
+  [[ "$name" =~ ^paida-images-v([0-9]{6})$ ]] || die "Artifact پیدا نشد، منقضی شده یا از نوع نسخه رسانه نیست"
+  zip_file=$(mktemp --suffix=.zip /var/tmp/paida-images-artifact.XXXXXX)
+  incoming=${PAIDA_IMAGES_DATA_DIR:-/var/lib/paida}/images/incoming
+  install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 "$incoming"
+  local headers_file location
+  headers_file=$(mktemp /var/tmp/paida-images-headers.XXXXXX)
+  local auth_args=(-H "Authorization: Bearer $token")
+  if ! curl --fail --silent --show-error --max-time 60 -D "$headers_file" \
+    -o "$zip_file" "${auth_args[@]}" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"; then
+    rm -f "$zip_file" "$headers_file"
+    die "دریافت Artifact از GitHub ناموفق بود"
+  fi
+  location=$(awk 'tolower($1) == "location:" { sub(/\r$/, "", $2); value=$2 } END { print value }' "$headers_file")
+  rm -f "$headers_file"
+  if [[ -n "$location" ]] && ! curl_plain -o "$zip_file" "$location"; then
+    rm -f "$zip_file"
+    die "دریافت فایل Artifact از نشانی موقت GitHub ناموفق بود"
+  fi
+  if ! filename=$(python3 - "$zip_file" "$incoming" "$name" <<'PY'
+import hashlib, json, os, re, shutil, stat, sys, tempfile, zipfile
+archive, incoming, artifact = sys.argv[1:4]
+version = int(re.fullmatch(r"paida-images-v([0-9]{6})", artifact).group(1))
+with zipfile.ZipFile(archive) as z:
+    candidates = []
+    for info in z.infolist():
+        base = info.filename.rsplit("/", 1)[-1]
+        if "/outgoing/" in "/" + info.filename and re.fullmatch(r"github-[0-9]{6}\.json", base):
+            mode = (info.external_attr >> 16) & 0o170000
+            if stat.S_ISLNK(mode) or info.file_size > 256 * 1024 * 1024:
+                raise SystemExit("فایل Bundle نامعتبر یا بزرگ‌تر از سقف مجاز است")
+            candidates.append(info)
+    if len(candidates) != 1:
+        raise SystemExit("Artifact باید دقیقاً یک Bundle نسخه‌ای در outgoing داشته باشد")
+    info = candidates[0]
+    payload = z.read(info)
+bundle = json.loads(payload)
+manifest = bundle.get("manifest", {})
+if manifest.get("dataset") != "paida-images" or manifest.get("producer") != "github" or int(manifest.get("version", -1)) != version:
+    raise SystemExit("Manifest با نام و نسخه Artifact هم‌خوانی ندارد")
+filename = info.filename.rsplit("/", 1)[-1]
+os.makedirs(incoming, mode=0o750, exist_ok=True)
+target = os.path.join(incoming, filename)
+digest = hashlib.sha256(payload).hexdigest()
+if os.path.exists(target):
+    with open(target, "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest() != digest:
+            raise SystemExit("فایلی با همین نام و محتوای متفاوت از قبل وجود دارد؛ چیزی بازنویسی نشد")
+    print(filename)
+    raise SystemExit(0)
+fd, temporary = tempfile.mkstemp(prefix=".github-", suffix=".part", dir=incoming)
+try:
+    with os.fdopen(fd, "wb") as f:
+        f.write(payload)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(temporary, 0o640)
+    os.replace(temporary, target)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+print(filename)
+PY
+  ); then
+    rm -f "$zip_file"
+    die "Artifact دریافت شد اما Bundle آن معتبر نبود؛ نسخه‌ای وارد مسیر ورودی نشد"
+  fi
+  rm -f "$zip_file"
+  chown "$RUN_USER:$RUN_USER" "$incoming/$filename"
+  chmod 640 "$incoming/$filename"
+  printf '{"ok":true,"filename":"%s","artifact":"%s"}\n' "$filename" "$name"
+}
+
+latest_tag() { cmd_list | sed -n '1{s/\t.*//;p}'; }
+
+current_tag() {
+  if [[ -L "$ROOT/current" ]]; then basename "$(readlink "$ROOT/current")"; fi
+}
+previous_tag() {
+  if [[ -L "$ROOT/previous" ]]; then basename "$(readlink "$ROOT/previous")"; fi
+}
+
+# Keep the media downloader and admin importer on one shared data root.
+# Older installations may predate this setting; append it without overwriting
+# any operator-supplied non-empty value.
+ensure_images_data_env() {
+  [[ -f "$ENV_FILE" ]] || return 0
+  if ! grep -Eq '^PAIDA_IMAGES_DATA_DIR=[^[:space:]]+' "$ENV_FILE"; then
+    local tmp
+    tmp=$(mktemp "$(dirname "$ENV_FILE")/.paida.env.XXXXXX") || return 1
+    cat "$ENV_FILE" > "$tmp" || { rm -f "$tmp"; return 1; }
+    printf '\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\n' >> "$tmp"
+    chmod --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    chown --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    mv -f "$tmp" "$ENV_FILE" || { rm -f "$tmp"; return 1; }
+    log "configured PAIDA_IMAGES_DATA_DIR=/var/lib/paida"
+  fi
+}
+
+write_status() {
+  # write_status <state> <from> <to> <message>
+  mkdir -p "$STATE_DIR"
+  local tmp
+  tmp=$(mktemp "$STATE_DIR/.status.XXXXXX")
+  python3 - "$tmp" "${JOB_ID:-0}" "$1" "$2" "$3" "$4" "${STARTED_AT:-$(date +%s)}" <<'PY'
+import json, sys, time
+path, job, state, old, new, message, started = sys.argv[1:8]
+done = state in ("succeeded", "failed", "rolled_back")
+with open(path, "w") as f:
+    json.dump({
+        "job": int(job), "state": state, "from": old, "to": new,
+        "message": message, "started_at": int(started),
+        "finished_at": int(time.time()) if done else None,
+    }, f)
+PY
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$STATUS_FILE"
+}
+
+cmd_status() {
+  echo "current:  $(current_tag || true)"
+  echo "previous: $(previous_tag || true)"
+  [[ -f "$STATUS_FILE" ]] && { echo -n "last update: "; cat "$STATUS_FILE"; echo; }
+  return 0
+}
+
+busy_jobs() {
+  [[ -f "$ADMIN_DB" ]] || { echo 0; return; }
+  python3 - "$ADMIN_DB" <<'PY' 2>/dev/null || echo 0
+import sqlite3, sys
+c = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True, timeout=5)
+print(c.execute("SELECT COUNT(*) FROM admin_jobs WHERE status='running' AND kind<>'update'").fetchone()[0])
+PY
+}
+
+# True when the running service process was started from release directory $1.
+# /health alone cannot tell: the old version would keep answering if the restart failed.
+serving_release() {
+  local pid exe
+  pid=$(systemctl show -p MainPID --value "$SERVICE" 2>/dev/null || echo 0)
+  [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 0 ]] || return 1
+  exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || return 1
+  [[ "$exe" == "$(realpath "$1")/paida" ]]
+}
+verify_running() {
+  # a machine without the systemd unit (the human-test runner) has nothing to verify
+  systemctl cat "$SERVICE" >/dev/null 2>&1 || return 0
+  serving_release "$1"
+}
+wait_healthy() {
+  local dir=${1:-} i
+  for i in $(seq 1 45); do
+    if curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1 \
+      && { [[ -z "$dir" ]] || verify_running "$dir"; }; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+switch_to() {
+  # atomic: new symlink next to the old one, then rename over it
+  ln -sfn "$1" "$ROOT/.current.new"
+  mv -T "$ROOT/.current.new" "$ROOT/current"
+}
+
+prune() {
+  local keep_cur keep_prev dir count=0
+  keep_cur=$(current_tag || true); keep_prev=$(previous_tag || true)
+  while IFS= read -r dir; do
+    local tag; tag=$(basename "$dir")
+    [[ "$tag" == "$keep_cur" || "$tag" == "$keep_prev" ]] && continue
+    count=$((count + 1))
+    if (( count > KEEP )); then rm -rf -- "$dir"; log "removed old release $tag"; fi
+  done < <(ls -1dt "$ROOT"/releases/v* 2>/dev/null || true)
+}
+
+# Operational helpers travel with each release. Always refresh them from the
+# selected release, even when old helper files are already executable. Otherwise
+# an installation can keep a stale paida-update forever and miss new commands.
+ensure_ops() {
+  local dir=$1 tag=$2 ops=paida-ops.tar.gz
+  local archive="$dir/.$ops.$" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
+  if grep -Fq " $ops" "$dir/SHA256SUMS"; then
+    rm -rf -- "$partial" "$backup"
+    curl_plain -o "$archive" "https://github.com/$REPO/releases/download/$tag/$ops" || {
+      rm -f -- "$archive"; return 1;
+    }
+    ( cd "$dir" && grep -F " $ops" SHA256SUMS | sha256sum -c --status ) || {
+      rm -f -- "$archive"; return 1;
+    }
+    mkdir -m 755 "$partial" || { rm -f -- "$archive"; return 1; }
+    tar -xzf "$archive" -C "$partial" --no-same-owner || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    if [[ ! -x "$partial/paida-sync" || ! -x "$partial/paida-job" || ! -f "$partial/paida-update" ]]; then
+      rm -rf -- "$partial"; rm -f -- "$archive"
+      log "release $tag has an incomplete operational bundle"
+      return 1
+    fi
+    chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    for helper in paida_delta_runtime.py paida_delta_core.py; do
+      [[ -f "$partial/$helper" ]] || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+      chmod 644 "$partial/$helper" || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+    done
+    # Swap the directory only after the downloaded archive has passed checksum
+    # and content validation. Keep a rollback copy until the new directory lands.
+    if [[ -d "$dir/ops" ]]; then mv "$dir/ops" "$backup" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }; fi
+    if ! mv "$partial" "$dir/ops"; then
+      [[ -d "$backup" ]] && mv "$backup" "$dir/ops"
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1
+    fi
+    rm -rf -- "$backup"
+    rm -f -- "$archive"
+    log "refreshed operational helpers from release $tag"
+  else
+    # Legacy releases did not ship the updater. Keep the bootstrap helper
+    # installed by deploy/install.sh rather than replacing it with nothing.
+    [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
+  fi
+  install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+  if [[ -x "$dir/ops/paida-update" ]]; then
+    local updater_tmp
+    updater_tmp=$(mktemp /usr/local/sbin/.paida-update.XXXXXX) || return 1
+    install -m 755 -o root -g root "$dir/ops/paida-update" "$updater_tmp" || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    mv -f "$updater_tmp" /usr/local/sbin/paida-update || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    log "installed the versioned paida-update helper"
+  fi
+}
+
+do_apply() {
+  local want=$1 force=${2:-no}
+  STARTED_AT=$(date +%s)
+  local from tag
+  from=$(current_tag || true)   # empty on the very first install
+  if [[ "$want" == latest ]]; then tag=$(latest_tag) || tag=""; else tag=$want; fi
+  if ! valid_tag "${tag:-}"; then
+    write_status failed "$from" "${tag:-$want}" "نسخه‌ی معتبری برای «$want» پیدا نشد (Release منتشر نشده یا GitHub در دسترس نیست)"
+    die "no valid release found for '$want'"
+  fi
+  write_status running "$from" "$tag" "نصب شروع شد"
+
+  fail() { log "FAILED: $*"; write_status failed "$from" "$tag" "$*"; exit 1; }
+
+  if [[ "$tag" == "$from" ]]; then
+    ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+    ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+    log "$tag is already the running version"
+    write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
+    return 0
+  fi
+
+  local busy; busy=$(busy_jobs)
+  if [[ "$busy" != 0 && "$force" != force ]]; then
+    fail "یک Job در حال اجراست؛ پس از پایان آن دوباره تلاش کنید"
+  fi
+
+  local dir=$ROOT/releases/$tag
+  if [[ ! -x "$dir/paida" ]]; then
+    log "downloading $tag"
+    rm -rf -- "$dir.partial"; mkdir -p "$dir.partial"
+    local base=https://github.com/$REPO/releases/download/$tag
+    curl_plain -o "$dir.partial/$ASSET" "$base/$ASSET" || fail "دانلود برنامه ناموفق بود"
+    curl_plain -o "$dir.partial/SHA256SUMS" "$base/SHA256SUMS" || fail "دانلود SHA256SUMS ناموفق بود"
+    ( cd "$dir.partial" && grep " $ASSET\$" SHA256SUMS | sha256sum -c --status ) \
+      || { rm -rf -- "$dir.partial"; fail "جمع کنترلی SHA-256 برنامه درست نیست"; }
+    mv "$dir.partial/$ASSET" "$dir.partial/paida"
+    chmod 755 "$dir.partial/paida"
+    # run the check as the service user, never as root
+    local reported
+    reported=$(runuser -u "$RUN_USER" -- "$dir.partial/paida" --version 2>&1 || true)
+    if ! grep -q "$tag" <<<"$reported"; then
+      rm -rf -- "$dir.partial"; fail "نسخه‌ی داخل فایل با $tag نمی‌خواند یا اجرا نمی‌شود"
+    fi
+    rm -rf -- "$dir"; mv "$dir.partial" "$dir"
+  fi
+
+  ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+  ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+
+  log "switching $from -> $tag"
+  if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi
+  mkdir -p "$ROOT"
+  switch_to "$dir"
+  if [[ -n "$from" ]]; then mv -T "$ROOT/.previous.new" "$ROOT/previous"; fi
+  if [[ "${PAIDA_NO_RESTART:-}" == 1 ]]; then
+    log "installed $tag without starting the service"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد؛ سرویس هنوز راه‌اندازی نشده"
+    return 0
+  fi
+  write_status running "$from" "$tag" "راه‌اندازی مجدد سرویس"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$dir"; then
+    log "update to $tag succeeded"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود"
+    prune
+    return 0
+  fi
+
+  if [[ -z "$from" ]]; then
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و نسخه‌ی قبلی برای بازگشت وجود ندارد"
+    exit 1
+  fi
+  log "health check failed, going back to $from"
+  switch_to "$ROOT/releases/$from"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$ROOT/releases/$from"; then
+    write_status rolled_back "$from" "$tag" "بررسی سلامت $tag شکست خورد؛ نسخه‌ی $from برگشت و سالم است"
+  else
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و بعد از بازگشت به $from هم سرویس پاسخ نداد؛ نیاز به بررسی دستی"
+  fi
+  exit 1
+}
+
+cmd_rollback() {
+  local prev cur
+  prev=$(previous_tag || true); cur=$(current_tag || true)
+  [[ -n "$prev" && -d "$ROOT/releases/$prev" ]] || die "no previous release"
+  do_apply "$prev" "${1:-no}"
+}
+
+main() {
+  local sub=${1:-}
+  [[ -n "$sub" ]] || die "usage: paida-update list | images-list | images-download <artifact-id> | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
+  shift || true
+  case "$sub" in
+    list) cmd_list ;;
+    images-list)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_list ;;
+    images-download)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_download "${1:-}" ;;
+    status) cmd_status ;;
+    rollback)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      exec 9>/run/paida-update.lock; flock -n 9 || die "another update is running"
+      cmd_rollback "${1:-no}" ;;
+    apply)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-latest} force=no
+      [[ "${2:-}" == "--force" ]] && force=force
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version: $want"
+      exec 9>/run/paida-update.lock
+      if ! flock -n 9; then
+        # a panel job waits for this file, so it must not stay silent
+        [[ -n "${JOB_ID:-}" ]] && write_status failed "$(current_tag || true)" "$want" "نصب دیگری در جریان است"
+        die "another update is running"
+      fi
+      do_apply "$want" "$force" ;;
+    apply-from-panel)
+      # Called by the panel through sudo: fixed shape, no flags, runs detached
+      # because the update restarts the service that called it.
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-} job=${2:-}
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version"
+      [[ "$job" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
+      mkdir -p "$STATE_DIR"
+      local unit=paida-update-$job-$(date +%s)
+      systemd-run --quiet --collect --no-block --unit="$unit" \
+        --setenv=PAIDA_ENV_FILE="$ENV_FILE" --setenv=JOB_ID="$job" \
+        "$0" apply "$want"
+      echo "update started in unit $unit" ;;
+    *) die "unknown command: $sub" ;;
+  esac
+}
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi
+\\r'/}
+    token=${token//
+log() {
+  local line
+  line="$(date -u +%FT%TZ) $*"
+  echo "$line"
+  mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null && echo "$line" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+valid_tag() { [[ "$1" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]; }
+
+# Release files of a public repository need no token. The token (optional) is only
+# sent to the GitHub API, to avoid the low rate limit of anonymous requests.
+curl_plain() {
+  curl --fail --silent --show-error --location --max-time "${CURL_MAX_TIME:-300}" "$@"
+}
+curl_api() {
+  local args=()
+  if [[ -r "$TOKEN_FILE" ]]; then
+    args+=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
+  fi
+  curl_plain "${args[@]}" "$@"
+}
+
+releases_json() {
+  curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/releases?per_page=30"
+}
+
+cmd_list() {
+  releases_json | python3 -c '
+import json, sys
+for r in json.load(sys.stdin):
+    if r.get("draft") or r.get("prerelease"):
+        continue
+    if any(a.get("name") == "'"$ASSET"'" for a in r.get("assets", [])):
+        print(r["tag_name"] + "\t" + (r.get("published_at") or ""))
+'
+}
+
+
+cmd_images_list() {
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local dir page count status
+  dir=$(mktemp -d)
+  for page in $(seq 1 10); do
+    if ! curl_api -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/$REPO/actions/artifacts?per_page=100&page=$page" > "$dir/$page.json"; then
+      rm -rf "$dir"
+      die "دریافت فهرست Artifactهای GitHub ناموفق بود؛ دسترسی همان توکن موجود را بررسی کنید"
+    fi
+    count=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$dir/$page.json")
+    if (( count < 100 )); then break; fi
+  done
+  if python3 - "$dir" <<'PY'
+import glob, json, os, re, sys
+items = {}
+for path in glob.glob(os.path.join(sys.argv[1], "*.json")):
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f).get("artifacts", [])
+    for a in rows:
+        m = re.fullmatch(r"paida-images-v([0-9]{6})", a.get("name", ""))
+        if not m or a.get("expired"):
+            continue
+        run = a.get("workflow_run") or {}
+        item = {
+            "id": a["id"], "name": a["name"], "version": int(m.group(1)),
+            "size_in_bytes": a.get("size_in_bytes", 0),
+            "created_at": a.get("created_at"),
+            "run_id": run.get("id"), "head_sha": run.get("head_sha")
+        }
+        old = items.get(item["version"])
+        if old is None or item["created_at"] > old["created_at"]:
+            items[item["version"]] = item
+print(json.dumps({"items": sorted(items.values(), key=lambda x: x["version"])}, ensure_ascii=False))
+PY
+  then status=0; else status=$?; fi
+  rm -rf "$dir"
+  return "$status"
+}
+
+cmd_images_download() {
+  [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local id=${1:-} meta name zip_file incoming filename
+  [[ "$id" =~ ^[0-9]{1,20}$ ]] || die "شناسه Artifact نامعتبر است"
+  meta=$(curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id") || die "خواندن اطلاعات Artifact ناموفق بود"
+  name=$(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("name","") if not d.get("expired", True) else "")' <<<"$meta")
+  [[ "$name" =~ ^paida-images-v([0-9]{6})$ ]] || die "Artifact پیدا نشد، منقضی شده یا از نوع نسخه رسانه نیست"
+  zip_file=$(mktemp --suffix=.zip /var/tmp/paida-images-artifact.XXXXXX)
+  incoming=${PAIDA_IMAGES_DATA_DIR:-/var/lib/paida}/images/incoming
+  install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 "$incoming"
+  local headers_file location
+  headers_file=$(mktemp /var/tmp/paida-images-headers.XXXXXX)
+  local auth_args=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
+  if ! curl --fail --silent --show-error --max-time 60 -D "$headers_file" \
+    -o "$zip_file" "${auth_args[@]}" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"; then
+    rm -f "$zip_file" "$headers_file"
+    die "دریافت Artifact از GitHub ناموفق بود"
+  fi
+  location=$(awk 'tolower($1) == "location:" { sub(/\r$/, "", $2); value=$2 } END { print value }' "$headers_file")
+  rm -f "$headers_file"
+  if [[ -n "$location" ]] && ! curl_plain -o "$zip_file" "$location"; then
+    rm -f "$zip_file"
+    die "دریافت فایل Artifact از نشانی موقت GitHub ناموفق بود"
+  fi
+  if ! filename=$(python3 - "$zip_file" "$incoming" "$name" <<'PY'
+import hashlib, json, os, re, shutil, stat, sys, tempfile, zipfile
+archive, incoming, artifact = sys.argv[1:4]
+version = int(re.fullmatch(r"paida-images-v([0-9]{6})", artifact).group(1))
+with zipfile.ZipFile(archive) as z:
+    candidates = []
+    for info in z.infolist():
+        base = info.filename.rsplit("/", 1)[-1]
+        if "/outgoing/" in "/" + info.filename and re.fullmatch(r"github-[0-9]{6}\.json", base):
+            mode = (info.external_attr >> 16) & 0o170000
+            if stat.S_ISLNK(mode) or info.file_size > 256 * 1024 * 1024:
+                raise SystemExit("فایل Bundle نامعتبر یا بزرگ‌تر از سقف مجاز است")
+            candidates.append(info)
+    if len(candidates) != 1:
+        raise SystemExit("Artifact باید دقیقاً یک Bundle نسخه‌ای در outgoing داشته باشد")
+    info = candidates[0]
+    payload = z.read(info)
+bundle = json.loads(payload)
+manifest = bundle.get("manifest", {})
+if manifest.get("dataset") != "paida-images" or manifest.get("producer") != "github" or int(manifest.get("version", -1)) != version:
+    raise SystemExit("Manifest با نام و نسخه Artifact هم‌خوانی ندارد")
+filename = info.filename.rsplit("/", 1)[-1]
+os.makedirs(incoming, mode=0o750, exist_ok=True)
+target = os.path.join(incoming, filename)
+digest = hashlib.sha256(payload).hexdigest()
+if os.path.exists(target):
+    with open(target, "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest() != digest:
+            raise SystemExit("فایلی با همین نام و محتوای متفاوت از قبل وجود دارد؛ چیزی بازنویسی نشد")
+    print(filename)
+    raise SystemExit(0)
+fd, temporary = tempfile.mkstemp(prefix=".github-", suffix=".part", dir=incoming)
+try:
+    with os.fdopen(fd, "wb") as f:
+        f.write(payload)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(temporary, 0o640)
+    os.replace(temporary, target)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+print(filename)
+PY
+  ); then
+    rm -f "$zip_file"
+    die "Artifact دریافت شد اما Bundle آن معتبر نبود؛ نسخه‌ای وارد مسیر ورودی نشد"
+  fi
+  rm -f "$zip_file"
+  chown "$RUN_USER:$RUN_USER" "$incoming/$filename"
+  chmod 640 "$incoming/$filename"
+  printf '{"ok":true,"filename":"%s","artifact":"%s"}\n' "$filename" "$name"
+}
+
+latest_tag() { cmd_list | sed -n '1{s/\t.*//;p}'; }
+
+current_tag() {
+  if [[ -L "$ROOT/current" ]]; then basename "$(readlink "$ROOT/current")"; fi
+}
+previous_tag() {
+  if [[ -L "$ROOT/previous" ]]; then basename "$(readlink "$ROOT/previous")"; fi
+}
+
+# Keep the media downloader and admin importer on one shared data root.
+# Older installations may predate this setting; append it without overwriting
+# any operator-supplied non-empty value.
+ensure_images_data_env() {
+  [[ -f "$ENV_FILE" ]] || return 0
+  if ! grep -Eq '^PAIDA_IMAGES_DATA_DIR=[^[:space:]]+' "$ENV_FILE"; then
+    local tmp
+    tmp=$(mktemp "$(dirname "$ENV_FILE")/.paida.env.XXXXXX") || return 1
+    cat "$ENV_FILE" > "$tmp" || { rm -f "$tmp"; return 1; }
+    printf '\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\n' >> "$tmp"
+    chmod --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    chown --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    mv -f "$tmp" "$ENV_FILE" || { rm -f "$tmp"; return 1; }
+    log "configured PAIDA_IMAGES_DATA_DIR=/var/lib/paida"
+  fi
+}
+
+write_status() {
+  # write_status <state> <from> <to> <message>
+  mkdir -p "$STATE_DIR"
+  local tmp
+  tmp=$(mktemp "$STATE_DIR/.status.XXXXXX")
+  python3 - "$tmp" "${JOB_ID:-0}" "$1" "$2" "$3" "$4" "${STARTED_AT:-$(date +%s)}" <<'PY'
+import json, sys, time
+path, job, state, old, new, message, started = sys.argv[1:8]
+done = state in ("succeeded", "failed", "rolled_back")
+with open(path, "w") as f:
+    json.dump({
+        "job": int(job), "state": state, "from": old, "to": new,
+        "message": message, "started_at": int(started),
+        "finished_at": int(time.time()) if done else None,
+    }, f)
+PY
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$STATUS_FILE"
+}
+
+cmd_status() {
+  echo "current:  $(current_tag || true)"
+  echo "previous: $(previous_tag || true)"
+  [[ -f "$STATUS_FILE" ]] && { echo -n "last update: "; cat "$STATUS_FILE"; echo; }
+  return 0
+}
+
+busy_jobs() {
+  [[ -f "$ADMIN_DB" ]] || { echo 0; return; }
+  python3 - "$ADMIN_DB" <<'PY' 2>/dev/null || echo 0
+import sqlite3, sys
+c = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True, timeout=5)
+print(c.execute("SELECT COUNT(*) FROM admin_jobs WHERE status='running' AND kind<>'update'").fetchone()[0])
+PY
+}
+
+# True when the running service process was started from release directory $1.
+# /health alone cannot tell: the old version would keep answering if the restart failed.
+serving_release() {
+  local pid exe
+  pid=$(systemctl show -p MainPID --value "$SERVICE" 2>/dev/null || echo 0)
+  [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 0 ]] || return 1
+  exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || return 1
+  [[ "$exe" == "$(realpath "$1")/paida" ]]
+}
+verify_running() {
+  # a machine without the systemd unit (the human-test runner) has nothing to verify
+  systemctl cat "$SERVICE" >/dev/null 2>&1 || return 0
+  serving_release "$1"
+}
+wait_healthy() {
+  local dir=${1:-} i
+  for i in $(seq 1 45); do
+    if curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1 \
+      && { [[ -z "$dir" ]] || verify_running "$dir"; }; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+switch_to() {
+  # atomic: new symlink next to the old one, then rename over it
+  ln -sfn "$1" "$ROOT/.current.new"
+  mv -T "$ROOT/.current.new" "$ROOT/current"
+}
+
+prune() {
+  local keep_cur keep_prev dir count=0
+  keep_cur=$(current_tag || true); keep_prev=$(previous_tag || true)
+  while IFS= read -r dir; do
+    local tag; tag=$(basename "$dir")
+    [[ "$tag" == "$keep_cur" || "$tag" == "$keep_prev" ]] && continue
+    count=$((count + 1))
+    if (( count > KEEP )); then rm -rf -- "$dir"; log "removed old release $tag"; fi
+  done < <(ls -1dt "$ROOT"/releases/v* 2>/dev/null || true)
+}
+
+# Operational helpers travel with each release. Always refresh them from the
+# selected release, even when old helper files are already executable. Otherwise
+# an installation can keep a stale paida-update forever and miss new commands.
+ensure_ops() {
+  local dir=$1 tag=$2 ops=paida-ops.tar.gz
+  local archive="$dir/.$ops.$" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
+  if grep -Fq " $ops" "$dir/SHA256SUMS"; then
+    rm -rf -- "$partial" "$backup"
+    curl_plain -o "$archive" "https://github.com/$REPO/releases/download/$tag/$ops" || {
+      rm -f -- "$archive"; return 1;
+    }
+    ( cd "$dir" && grep -F " $ops" SHA256SUMS | sha256sum -c --status ) || {
+      rm -f -- "$archive"; return 1;
+    }
+    mkdir -m 755 "$partial" || { rm -f -- "$archive"; return 1; }
+    tar -xzf "$archive" -C "$partial" --no-same-owner || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    if [[ ! -x "$partial/paida-sync" || ! -x "$partial/paida-job" || ! -f "$partial/paida-update" ]]; then
+      rm -rf -- "$partial"; rm -f -- "$archive"
+      log "release $tag has an incomplete operational bundle"
+      return 1
+    fi
+    chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    for helper in paida_delta_runtime.py paida_delta_core.py; do
+      [[ -f "$partial/$helper" ]] || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+      chmod 644 "$partial/$helper" || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+    done
+    # Swap the directory only after the downloaded archive has passed checksum
+    # and content validation. Keep a rollback copy until the new directory lands.
+    if [[ -d "$dir/ops" ]]; then mv "$dir/ops" "$backup" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }; fi
+    if ! mv "$partial" "$dir/ops"; then
+      [[ -d "$backup" ]] && mv "$backup" "$dir/ops"
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1
+    fi
+    rm -rf -- "$backup"
+    rm -f -- "$archive"
+    log "refreshed operational helpers from release $tag"
+  else
+    # Legacy releases did not ship the updater. Keep the bootstrap helper
+    # installed by deploy/install.sh rather than replacing it with nothing.
+    [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
+  fi
+  install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+  if [[ -x "$dir/ops/paida-update" ]]; then
+    local updater_tmp
+    updater_tmp=$(mktemp /usr/local/sbin/.paida-update.XXXXXX) || return 1
+    install -m 755 -o root -g root "$dir/ops/paida-update" "$updater_tmp" || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    mv -f "$updater_tmp" /usr/local/sbin/paida-update || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    log "installed the versioned paida-update helper"
+  fi
+}
+
+do_apply() {
+  local want=$1 force=${2:-no}
+  STARTED_AT=$(date +%s)
+  local from tag
+  from=$(current_tag || true)   # empty on the very first install
+  if [[ "$want" == latest ]]; then tag=$(latest_tag) || tag=""; else tag=$want; fi
+  if ! valid_tag "${tag:-}"; then
+    write_status failed "$from" "${tag:-$want}" "نسخه‌ی معتبری برای «$want» پیدا نشد (Release منتشر نشده یا GitHub در دسترس نیست)"
+    die "no valid release found for '$want'"
+  fi
+  write_status running "$from" "$tag" "نصب شروع شد"
+
+  fail() { log "FAILED: $*"; write_status failed "$from" "$tag" "$*"; exit 1; }
+
+  if [[ "$tag" == "$from" ]]; then
+    ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+    ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+    log "$tag is already the running version"
+    write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
+    return 0
+  fi
+
+  local busy; busy=$(busy_jobs)
+  if [[ "$busy" != 0 && "$force" != force ]]; then
+    fail "یک Job در حال اجراست؛ پس از پایان آن دوباره تلاش کنید"
+  fi
+
+  local dir=$ROOT/releases/$tag
+  if [[ ! -x "$dir/paida" ]]; then
+    log "downloading $tag"
+    rm -rf -- "$dir.partial"; mkdir -p "$dir.partial"
+    local base=https://github.com/$REPO/releases/download/$tag
+    curl_plain -o "$dir.partial/$ASSET" "$base/$ASSET" || fail "دانلود برنامه ناموفق بود"
+    curl_plain -o "$dir.partial/SHA256SUMS" "$base/SHA256SUMS" || fail "دانلود SHA256SUMS ناموفق بود"
+    ( cd "$dir.partial" && grep " $ASSET\$" SHA256SUMS | sha256sum -c --status ) \
+      || { rm -rf -- "$dir.partial"; fail "جمع کنترلی SHA-256 برنامه درست نیست"; }
+    mv "$dir.partial/$ASSET" "$dir.partial/paida"
+    chmod 755 "$dir.partial/paida"
+    # run the check as the service user, never as root
+    local reported
+    reported=$(runuser -u "$RUN_USER" -- "$dir.partial/paida" --version 2>&1 || true)
+    if ! grep -q "$tag" <<<"$reported"; then
+      rm -rf -- "$dir.partial"; fail "نسخه‌ی داخل فایل با $tag نمی‌خواند یا اجرا نمی‌شود"
+    fi
+    rm -rf -- "$dir"; mv "$dir.partial" "$dir"
+  fi
+
+  ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+  ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+
+  log "switching $from -> $tag"
+  if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi
+  mkdir -p "$ROOT"
+  switch_to "$dir"
+  if [[ -n "$from" ]]; then mv -T "$ROOT/.previous.new" "$ROOT/previous"; fi
+  if [[ "${PAIDA_NO_RESTART:-}" == 1 ]]; then
+    log "installed $tag without starting the service"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد؛ سرویس هنوز راه‌اندازی نشده"
+    return 0
+  fi
+  write_status running "$from" "$tag" "راه‌اندازی مجدد سرویس"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$dir"; then
+    log "update to $tag succeeded"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود"
+    prune
+    return 0
+  fi
+
+  if [[ -z "$from" ]]; then
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و نسخه‌ی قبلی برای بازگشت وجود ندارد"
+    exit 1
+  fi
+  log "health check failed, going back to $from"
+  switch_to "$ROOT/releases/$from"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$ROOT/releases/$from"; then
+    write_status rolled_back "$from" "$tag" "بررسی سلامت $tag شکست خورد؛ نسخه‌ی $from برگشت و سالم است"
+  else
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و بعد از بازگشت به $from هم سرویس پاسخ نداد؛ نیاز به بررسی دستی"
+  fi
+  exit 1
+}
+
+cmd_rollback() {
+  local prev cur
+  prev=$(previous_tag || true); cur=$(current_tag || true)
+  [[ -n "$prev" && -d "$ROOT/releases/$prev" ]] || die "no previous release"
+  do_apply "$prev" "${1:-no}"
+}
+
+main() {
+  local sub=${1:-}
+  [[ -n "$sub" ]] || die "usage: paida-update list | images-list | images-download <artifact-id> | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
+  shift || true
+  case "$sub" in
+    list) cmd_list ;;
+    images-list)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_list ;;
+    images-download)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_download "${1:-}" ;;
+    status) cmd_status ;;
+    rollback)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      exec 9>/run/paida-update.lock; flock -n 9 || die "another update is running"
+      cmd_rollback "${1:-no}" ;;
+    apply)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-latest} force=no
+      [[ "${2:-}" == "--force" ]] && force=force
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version: $want"
+      exec 9>/run/paida-update.lock
+      if ! flock -n 9; then
+        # a panel job waits for this file, so it must not stay silent
+        [[ -n "${JOB_ID:-}" ]] && write_status failed "$(current_tag || true)" "$want" "نصب دیگری در جریان است"
+        die "another update is running"
+      fi
+      do_apply "$want" "$force" ;;
+    apply-from-panel)
+      # Called by the panel through sudo: fixed shape, no flags, runs detached
+      # because the update restarts the service that called it.
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-} job=${2:-}
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version"
+      [[ "$job" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
+      mkdir -p "$STATE_DIR"
+      local unit=paida-update-$job-$(date +%s)
+      systemd-run --quiet --collect --no-block --unit="$unit" \
+        --setenv=PAIDA_ENV_FILE="$ENV_FILE" --setenv=JOB_ID="$job" \
+        "$0" apply "$want"
+      echo "update started in unit $unit" ;;
+    *) die "unknown command: $sub" ;;
+  esac
+}
+main "$@"
+\\n'/}
+    if [[ -n "$token" ]]; then
+      printf '%s' "$token"
+      return 0
+    fi
+  fi
+  if command -v gh >/dev/null 2>&1; then
+    token=$(gh auth token --hostname github.com 2>/dev/null) || token=
+    token=${token//
+log() {
+  local line
+  line="$(date -u +%FT%TZ) $*"
+  echo "$line"
+  mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null && echo "$line" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+valid_tag() { [[ "$1" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]; }
+
+# Release files of a public repository need no token. The token (optional) is only
+# sent to the GitHub API, to avoid the low rate limit of anonymous requests.
+curl_plain() {
+  curl --fail --silent --show-error --location --max-time "${CURL_MAX_TIME:-300}" "$@"
+}
+curl_api() {
+  local args=()
+  if [[ -r "$TOKEN_FILE" ]]; then
+    args+=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
+  fi
+  curl_plain "${args[@]}" "$@"
+}
+
+releases_json() {
+  curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/releases?per_page=30"
+}
+
+cmd_list() {
+  releases_json | python3 -c '
+import json, sys
+for r in json.load(sys.stdin):
+    if r.get("draft") or r.get("prerelease"):
+        continue
+    if any(a.get("name") == "'"$ASSET"'" for a in r.get("assets", [])):
+        print(r["tag_name"] + "\t" + (r.get("published_at") or ""))
+'
+}
+
+
+cmd_images_list() {
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local dir page count status
+  dir=$(mktemp -d)
+  for page in $(seq 1 10); do
+    if ! curl_api -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/$REPO/actions/artifacts?per_page=100&page=$page" > "$dir/$page.json"; then
+      rm -rf "$dir"
+      die "دریافت فهرست Artifactهای GitHub ناموفق بود؛ دسترسی همان توکن موجود را بررسی کنید"
+    fi
+    count=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$dir/$page.json")
+    if (( count < 100 )); then break; fi
+  done
+  if python3 - "$dir" <<'PY'
+import glob, json, os, re, sys
+items = {}
+for path in glob.glob(os.path.join(sys.argv[1], "*.json")):
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f).get("artifacts", [])
+    for a in rows:
+        m = re.fullmatch(r"paida-images-v([0-9]{6})", a.get("name", ""))
+        if not m or a.get("expired"):
+            continue
+        run = a.get("workflow_run") or {}
+        item = {
+            "id": a["id"], "name": a["name"], "version": int(m.group(1)),
+            "size_in_bytes": a.get("size_in_bytes", 0),
+            "created_at": a.get("created_at"),
+            "run_id": run.get("id"), "head_sha": run.get("head_sha")
+        }
+        old = items.get(item["version"])
+        if old is None or item["created_at"] > old["created_at"]:
+            items[item["version"]] = item
+print(json.dumps({"items": sorted(items.values(), key=lambda x: x["version"])}, ensure_ascii=False))
+PY
+  then status=0; else status=$?; fi
+  rm -rf "$dir"
+  return "$status"
+}
+
+cmd_images_download() {
+  [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local id=${1:-} meta name zip_file incoming filename
+  [[ "$id" =~ ^[0-9]{1,20}$ ]] || die "شناسه Artifact نامعتبر است"
+  meta=$(curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id") || die "خواندن اطلاعات Artifact ناموفق بود"
+  name=$(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("name","") if not d.get("expired", True) else "")' <<<"$meta")
+  [[ "$name" =~ ^paida-images-v([0-9]{6})$ ]] || die "Artifact پیدا نشد، منقضی شده یا از نوع نسخه رسانه نیست"
+  zip_file=$(mktemp --suffix=.zip /var/tmp/paida-images-artifact.XXXXXX)
+  incoming=${PAIDA_IMAGES_DATA_DIR:-/var/lib/paida}/images/incoming
+  install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 "$incoming"
+  local headers_file location
+  headers_file=$(mktemp /var/tmp/paida-images-headers.XXXXXX)
+  local auth_args=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
+  if ! curl --fail --silent --show-error --max-time 60 -D "$headers_file" \
+    -o "$zip_file" "${auth_args[@]}" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"; then
+    rm -f "$zip_file" "$headers_file"
+    die "دریافت Artifact از GitHub ناموفق بود"
+  fi
+  location=$(awk 'tolower($1) == "location:" { sub(/\r$/, "", $2); value=$2 } END { print value }' "$headers_file")
+  rm -f "$headers_file"
+  if [[ -n "$location" ]] && ! curl_plain -o "$zip_file" "$location"; then
+    rm -f "$zip_file"
+    die "دریافت فایل Artifact از نشانی موقت GitHub ناموفق بود"
+  fi
+  if ! filename=$(python3 - "$zip_file" "$incoming" "$name" <<'PY'
+import hashlib, json, os, re, shutil, stat, sys, tempfile, zipfile
+archive, incoming, artifact = sys.argv[1:4]
+version = int(re.fullmatch(r"paida-images-v([0-9]{6})", artifact).group(1))
+with zipfile.ZipFile(archive) as z:
+    candidates = []
+    for info in z.infolist():
+        base = info.filename.rsplit("/", 1)[-1]
+        if "/outgoing/" in "/" + info.filename and re.fullmatch(r"github-[0-9]{6}\.json", base):
+            mode = (info.external_attr >> 16) & 0o170000
+            if stat.S_ISLNK(mode) or info.file_size > 256 * 1024 * 1024:
+                raise SystemExit("فایل Bundle نامعتبر یا بزرگ‌تر از سقف مجاز است")
+            candidates.append(info)
+    if len(candidates) != 1:
+        raise SystemExit("Artifact باید دقیقاً یک Bundle نسخه‌ای در outgoing داشته باشد")
+    info = candidates[0]
+    payload = z.read(info)
+bundle = json.loads(payload)
+manifest = bundle.get("manifest", {})
+if manifest.get("dataset") != "paida-images" or manifest.get("producer") != "github" or int(manifest.get("version", -1)) != version:
+    raise SystemExit("Manifest با نام و نسخه Artifact هم‌خوانی ندارد")
+filename = info.filename.rsplit("/", 1)[-1]
+os.makedirs(incoming, mode=0o750, exist_ok=True)
+target = os.path.join(incoming, filename)
+digest = hashlib.sha256(payload).hexdigest()
+if os.path.exists(target):
+    with open(target, "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest() != digest:
+            raise SystemExit("فایلی با همین نام و محتوای متفاوت از قبل وجود دارد؛ چیزی بازنویسی نشد")
+    print(filename)
+    raise SystemExit(0)
+fd, temporary = tempfile.mkstemp(prefix=".github-", suffix=".part", dir=incoming)
+try:
+    with os.fdopen(fd, "wb") as f:
+        f.write(payload)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(temporary, 0o640)
+    os.replace(temporary, target)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+print(filename)
+PY
+  ); then
+    rm -f "$zip_file"
+    die "Artifact دریافت شد اما Bundle آن معتبر نبود؛ نسخه‌ای وارد مسیر ورودی نشد"
+  fi
+  rm -f "$zip_file"
+  chown "$RUN_USER:$RUN_USER" "$incoming/$filename"
+  chmod 640 "$incoming/$filename"
+  printf '{"ok":true,"filename":"%s","artifact":"%s"}\n' "$filename" "$name"
+}
+
+latest_tag() { cmd_list | sed -n '1{s/\t.*//;p}'; }
+
+current_tag() {
+  if [[ -L "$ROOT/current" ]]; then basename "$(readlink "$ROOT/current")"; fi
+}
+previous_tag() {
+  if [[ -L "$ROOT/previous" ]]; then basename "$(readlink "$ROOT/previous")"; fi
+}
+
+# Keep the media downloader and admin importer on one shared data root.
+# Older installations may predate this setting; append it without overwriting
+# any operator-supplied non-empty value.
+ensure_images_data_env() {
+  [[ -f "$ENV_FILE" ]] || return 0
+  if ! grep -Eq '^PAIDA_IMAGES_DATA_DIR=[^[:space:]]+' "$ENV_FILE"; then
+    local tmp
+    tmp=$(mktemp "$(dirname "$ENV_FILE")/.paida.env.XXXXXX") || return 1
+    cat "$ENV_FILE" > "$tmp" || { rm -f "$tmp"; return 1; }
+    printf '\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\n' >> "$tmp"
+    chmod --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    chown --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    mv -f "$tmp" "$ENV_FILE" || { rm -f "$tmp"; return 1; }
+    log "configured PAIDA_IMAGES_DATA_DIR=/var/lib/paida"
+  fi
+}
+
+write_status() {
+  # write_status <state> <from> <to> <message>
+  mkdir -p "$STATE_DIR"
+  local tmp
+  tmp=$(mktemp "$STATE_DIR/.status.XXXXXX")
+  python3 - "$tmp" "${JOB_ID:-0}" "$1" "$2" "$3" "$4" "${STARTED_AT:-$(date +%s)}" <<'PY'
+import json, sys, time
+path, job, state, old, new, message, started = sys.argv[1:8]
+done = state in ("succeeded", "failed", "rolled_back")
+with open(path, "w") as f:
+    json.dump({
+        "job": int(job), "state": state, "from": old, "to": new,
+        "message": message, "started_at": int(started),
+        "finished_at": int(time.time()) if done else None,
+    }, f)
+PY
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$STATUS_FILE"
+}
+
+cmd_status() {
+  echo "current:  $(current_tag || true)"
+  echo "previous: $(previous_tag || true)"
+  [[ -f "$STATUS_FILE" ]] && { echo -n "last update: "; cat "$STATUS_FILE"; echo; }
+  return 0
+}
+
+busy_jobs() {
+  [[ -f "$ADMIN_DB" ]] || { echo 0; return; }
+  python3 - "$ADMIN_DB" <<'PY' 2>/dev/null || echo 0
+import sqlite3, sys
+c = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True, timeout=5)
+print(c.execute("SELECT COUNT(*) FROM admin_jobs WHERE status='running' AND kind<>'update'").fetchone()[0])
+PY
+}
+
+# True when the running service process was started from release directory $1.
+# /health alone cannot tell: the old version would keep answering if the restart failed.
+serving_release() {
+  local pid exe
+  pid=$(systemctl show -p MainPID --value "$SERVICE" 2>/dev/null || echo 0)
+  [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 0 ]] || return 1
+  exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || return 1
+  [[ "$exe" == "$(realpath "$1")/paida" ]]
+}
+verify_running() {
+  # a machine without the systemd unit (the human-test runner) has nothing to verify
+  systemctl cat "$SERVICE" >/dev/null 2>&1 || return 0
+  serving_release "$1"
+}
+wait_healthy() {
+  local dir=${1:-} i
+  for i in $(seq 1 45); do
+    if curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1 \
+      && { [[ -z "$dir" ]] || verify_running "$dir"; }; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+switch_to() {
+  # atomic: new symlink next to the old one, then rename over it
+  ln -sfn "$1" "$ROOT/.current.new"
+  mv -T "$ROOT/.current.new" "$ROOT/current"
+}
+
+prune() {
+  local keep_cur keep_prev dir count=0
+  keep_cur=$(current_tag || true); keep_prev=$(previous_tag || true)
+  while IFS= read -r dir; do
+    local tag; tag=$(basename "$dir")
+    [[ "$tag" == "$keep_cur" || "$tag" == "$keep_prev" ]] && continue
+    count=$((count + 1))
+    if (( count > KEEP )); then rm -rf -- "$dir"; log "removed old release $tag"; fi
+  done < <(ls -1dt "$ROOT"/releases/v* 2>/dev/null || true)
+}
+
+# Operational helpers travel with each release. Always refresh them from the
+# selected release, even when old helper files are already executable. Otherwise
+# an installation can keep a stale paida-update forever and miss new commands.
+ensure_ops() {
+  local dir=$1 tag=$2 ops=paida-ops.tar.gz
+  local archive="$dir/.$ops.$" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
+  if grep -Fq " $ops" "$dir/SHA256SUMS"; then
+    rm -rf -- "$partial" "$backup"
+    curl_plain -o "$archive" "https://github.com/$REPO/releases/download/$tag/$ops" || {
+      rm -f -- "$archive"; return 1;
+    }
+    ( cd "$dir" && grep -F " $ops" SHA256SUMS | sha256sum -c --status ) || {
+      rm -f -- "$archive"; return 1;
+    }
+    mkdir -m 755 "$partial" || { rm -f -- "$archive"; return 1; }
+    tar -xzf "$archive" -C "$partial" --no-same-owner || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    if [[ ! -x "$partial/paida-sync" || ! -x "$partial/paida-job" || ! -f "$partial/paida-update" ]]; then
+      rm -rf -- "$partial"; rm -f -- "$archive"
+      log "release $tag has an incomplete operational bundle"
+      return 1
+    fi
+    chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    for helper in paida_delta_runtime.py paida_delta_core.py; do
+      [[ -f "$partial/$helper" ]] || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+      chmod 644 "$partial/$helper" || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+    done
+    # Swap the directory only after the downloaded archive has passed checksum
+    # and content validation. Keep a rollback copy until the new directory lands.
+    if [[ -d "$dir/ops" ]]; then mv "$dir/ops" "$backup" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }; fi
+    if ! mv "$partial" "$dir/ops"; then
+      [[ -d "$backup" ]] && mv "$backup" "$dir/ops"
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1
+    fi
+    rm -rf -- "$backup"
+    rm -f -- "$archive"
+    log "refreshed operational helpers from release $tag"
+  else
+    # Legacy releases did not ship the updater. Keep the bootstrap helper
+    # installed by deploy/install.sh rather than replacing it with nothing.
+    [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
+  fi
+  install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+  if [[ -x "$dir/ops/paida-update" ]]; then
+    local updater_tmp
+    updater_tmp=$(mktemp /usr/local/sbin/.paida-update.XXXXXX) || return 1
+    install -m 755 -o root -g root "$dir/ops/paida-update" "$updater_tmp" || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    mv -f "$updater_tmp" /usr/local/sbin/paida-update || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    log "installed the versioned paida-update helper"
+  fi
+}
+
+do_apply() {
+  local want=$1 force=${2:-no}
+  STARTED_AT=$(date +%s)
+  local from tag
+  from=$(current_tag || true)   # empty on the very first install
+  if [[ "$want" == latest ]]; then tag=$(latest_tag) || tag=""; else tag=$want; fi
+  if ! valid_tag "${tag:-}"; then
+    write_status failed "$from" "${tag:-$want}" "نسخه‌ی معتبری برای «$want» پیدا نشد (Release منتشر نشده یا GitHub در دسترس نیست)"
+    die "no valid release found for '$want'"
+  fi
+  write_status running "$from" "$tag" "نصب شروع شد"
+
+  fail() { log "FAILED: $*"; write_status failed "$from" "$tag" "$*"; exit 1; }
+
+  if [[ "$tag" == "$from" ]]; then
+    ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+    ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+    log "$tag is already the running version"
+    write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
+    return 0
+  fi
+
+  local busy; busy=$(busy_jobs)
+  if [[ "$busy" != 0 && "$force" != force ]]; then
+    fail "یک Job در حال اجراست؛ پس از پایان آن دوباره تلاش کنید"
+  fi
+
+  local dir=$ROOT/releases/$tag
+  if [[ ! -x "$dir/paida" ]]; then
+    log "downloading $tag"
+    rm -rf -- "$dir.partial"; mkdir -p "$dir.partial"
+    local base=https://github.com/$REPO/releases/download/$tag
+    curl_plain -o "$dir.partial/$ASSET" "$base/$ASSET" || fail "دانلود برنامه ناموفق بود"
+    curl_plain -o "$dir.partial/SHA256SUMS" "$base/SHA256SUMS" || fail "دانلود SHA256SUMS ناموفق بود"
+    ( cd "$dir.partial" && grep " $ASSET\$" SHA256SUMS | sha256sum -c --status ) \
+      || { rm -rf -- "$dir.partial"; fail "جمع کنترلی SHA-256 برنامه درست نیست"; }
+    mv "$dir.partial/$ASSET" "$dir.partial/paida"
+    chmod 755 "$dir.partial/paida"
+    # run the check as the service user, never as root
+    local reported
+    reported=$(runuser -u "$RUN_USER" -- "$dir.partial/paida" --version 2>&1 || true)
+    if ! grep -q "$tag" <<<"$reported"; then
+      rm -rf -- "$dir.partial"; fail "نسخه‌ی داخل فایل با $tag نمی‌خواند یا اجرا نمی‌شود"
+    fi
+    rm -rf -- "$dir"; mv "$dir.partial" "$dir"
+  fi
+
+  ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+  ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+
+  log "switching $from -> $tag"
+  if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi
+  mkdir -p "$ROOT"
+  switch_to "$dir"
+  if [[ -n "$from" ]]; then mv -T "$ROOT/.previous.new" "$ROOT/previous"; fi
+  if [[ "${PAIDA_NO_RESTART:-}" == 1 ]]; then
+    log "installed $tag without starting the service"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد؛ سرویس هنوز راه‌اندازی نشده"
+    return 0
+  fi
+  write_status running "$from" "$tag" "راه‌اندازی مجدد سرویس"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$dir"; then
+    log "update to $tag succeeded"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود"
+    prune
+    return 0
+  fi
+
+  if [[ -z "$from" ]]; then
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و نسخه‌ی قبلی برای بازگشت وجود ندارد"
+    exit 1
+  fi
+  log "health check failed, going back to $from"
+  switch_to "$ROOT/releases/$from"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$ROOT/releases/$from"; then
+    write_status rolled_back "$from" "$tag" "بررسی سلامت $tag شکست خورد؛ نسخه‌ی $from برگشت و سالم است"
+  else
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و بعد از بازگشت به $from هم سرویس پاسخ نداد؛ نیاز به بررسی دستی"
+  fi
+  exit 1
+}
+
+cmd_rollback() {
+  local prev cur
+  prev=$(previous_tag || true); cur=$(current_tag || true)
+  [[ -n "$prev" && -d "$ROOT/releases/$prev" ]] || die "no previous release"
+  do_apply "$prev" "${1:-no}"
+}
+
+main() {
+  local sub=${1:-}
+  [[ -n "$sub" ]] || die "usage: paida-update list | images-list | images-download <artifact-id> | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
+  shift || true
+  case "$sub" in
+    list) cmd_list ;;
+    images-list)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_list ;;
+    images-download)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_download "${1:-}" ;;
+    status) cmd_status ;;
+    rollback)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      exec 9>/run/paida-update.lock; flock -n 9 || die "another update is running"
+      cmd_rollback "${1:-no}" ;;
+    apply)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-latest} force=no
+      [[ "${2:-}" == "--force" ]] && force=force
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version: $want"
+      exec 9>/run/paida-update.lock
+      if ! flock -n 9; then
+        # a panel job waits for this file, so it must not stay silent
+        [[ -n "${JOB_ID:-}" ]] && write_status failed "$(current_tag || true)" "$want" "نصب دیگری در جریان است"
+        die "another update is running"
+      fi
+      do_apply "$want" "$force" ;;
+    apply-from-panel)
+      # Called by the panel through sudo: fixed shape, no flags, runs detached
+      # because the update restarts the service that called it.
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-} job=${2:-}
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version"
+      [[ "$job" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
+      mkdir -p "$STATE_DIR"
+      local unit=paida-update-$job-$(date +%s)
+      systemd-run --quiet --collect --no-block --unit="$unit" \
+        --setenv=PAIDA_ENV_FILE="$ENV_FILE" --setenv=JOB_ID="$job" \
+        "$0" apply "$want"
+      echo "update started in unit $unit" ;;
+    *) die "unknown command: $sub" ;;
+  esac
+}
+main "$@"
+\\r'/}
+    token=${token//
+log() {
+  local line
+  line="$(date -u +%FT%TZ) $*"
+  echo "$line"
+  mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null && echo "$line" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+valid_tag() { [[ "$1" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]; }
+
+# Release files of a public repository need no token. The token (optional) is only
+# sent to the GitHub API, to avoid the low rate limit of anonymous requests.
+curl_plain() {
+  curl --fail --silent --show-error --location --max-time "${CURL_MAX_TIME:-300}" "$@"
+}
+curl_api() {
+  local args=()
+  if [[ -r "$TOKEN_FILE" ]]; then
+    args+=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
+  fi
+  curl_plain "${args[@]}" "$@"
+}
+
+releases_json() {
+  curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/releases?per_page=30"
+}
+
+cmd_list() {
+  releases_json | python3 -c '
+import json, sys
+for r in json.load(sys.stdin):
+    if r.get("draft") or r.get("prerelease"):
+        continue
+    if any(a.get("name") == "'"$ASSET"'" for a in r.get("assets", [])):
+        print(r["tag_name"] + "\t" + (r.get("published_at") or ""))
+'
+}
+
+
+cmd_images_list() {
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local dir page count status
+  dir=$(mktemp -d)
+  for page in $(seq 1 10); do
+    if ! curl_api -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/$REPO/actions/artifacts?per_page=100&page=$page" > "$dir/$page.json"; then
+      rm -rf "$dir"
+      die "دریافت فهرست Artifactهای GitHub ناموفق بود؛ دسترسی همان توکن موجود را بررسی کنید"
+    fi
+    count=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$dir/$page.json")
+    if (( count < 100 )); then break; fi
+  done
+  if python3 - "$dir" <<'PY'
+import glob, json, os, re, sys
+items = {}
+for path in glob.glob(os.path.join(sys.argv[1], "*.json")):
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f).get("artifacts", [])
+    for a in rows:
+        m = re.fullmatch(r"paida-images-v([0-9]{6})", a.get("name", ""))
+        if not m or a.get("expired"):
+            continue
+        run = a.get("workflow_run") or {}
+        item = {
+            "id": a["id"], "name": a["name"], "version": int(m.group(1)),
+            "size_in_bytes": a.get("size_in_bytes", 0),
+            "created_at": a.get("created_at"),
+            "run_id": run.get("id"), "head_sha": run.get("head_sha")
+        }
+        old = items.get(item["version"])
+        if old is None or item["created_at"] > old["created_at"]:
+            items[item["version"]] = item
+print(json.dumps({"items": sorted(items.values(), key=lambda x: x["version"])}, ensure_ascii=False))
+PY
+  then status=0; else status=$?; fi
+  rm -rf "$dir"
+  return "$status"
+}
+
+cmd_images_download() {
+  [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local id=${1:-} meta name zip_file incoming filename
+  [[ "$id" =~ ^[0-9]{1,20}$ ]] || die "شناسه Artifact نامعتبر است"
+  meta=$(curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id") || die "خواندن اطلاعات Artifact ناموفق بود"
+  name=$(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("name","") if not d.get("expired", True) else "")' <<<"$meta")
+  [[ "$name" =~ ^paida-images-v([0-9]{6})$ ]] || die "Artifact پیدا نشد، منقضی شده یا از نوع نسخه رسانه نیست"
+  zip_file=$(mktemp --suffix=.zip /var/tmp/paida-images-artifact.XXXXXX)
+  incoming=${PAIDA_IMAGES_DATA_DIR:-/var/lib/paida}/images/incoming
+  install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 "$incoming"
+  local headers_file location
+  headers_file=$(mktemp /var/tmp/paida-images-headers.XXXXXX)
+  local auth_args=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
+  if ! curl --fail --silent --show-error --max-time 60 -D "$headers_file" \
+    -o "$zip_file" "${auth_args[@]}" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"; then
+    rm -f "$zip_file" "$headers_file"
+    die "دریافت Artifact از GitHub ناموفق بود"
+  fi
+  location=$(awk 'tolower($1) == "location:" { sub(/\r$/, "", $2); value=$2 } END { print value }' "$headers_file")
+  rm -f "$headers_file"
+  if [[ -n "$location" ]] && ! curl_plain -o "$zip_file" "$location"; then
+    rm -f "$zip_file"
+    die "دریافت فایل Artifact از نشانی موقت GitHub ناموفق بود"
+  fi
+  if ! filename=$(python3 - "$zip_file" "$incoming" "$name" <<'PY'
+import hashlib, json, os, re, shutil, stat, sys, tempfile, zipfile
+archive, incoming, artifact = sys.argv[1:4]
+version = int(re.fullmatch(r"paida-images-v([0-9]{6})", artifact).group(1))
+with zipfile.ZipFile(archive) as z:
+    candidates = []
+    for info in z.infolist():
+        base = info.filename.rsplit("/", 1)[-1]
+        if "/outgoing/" in "/" + info.filename and re.fullmatch(r"github-[0-9]{6}\.json", base):
+            mode = (info.external_attr >> 16) & 0o170000
+            if stat.S_ISLNK(mode) or info.file_size > 256 * 1024 * 1024:
+                raise SystemExit("فایل Bundle نامعتبر یا بزرگ‌تر از سقف مجاز است")
+            candidates.append(info)
+    if len(candidates) != 1:
+        raise SystemExit("Artifact باید دقیقاً یک Bundle نسخه‌ای در outgoing داشته باشد")
+    info = candidates[0]
+    payload = z.read(info)
+bundle = json.loads(payload)
+manifest = bundle.get("manifest", {})
+if manifest.get("dataset") != "paida-images" or manifest.get("producer") != "github" or int(manifest.get("version", -1)) != version:
+    raise SystemExit("Manifest با نام و نسخه Artifact هم‌خوانی ندارد")
+filename = info.filename.rsplit("/", 1)[-1]
+os.makedirs(incoming, mode=0o750, exist_ok=True)
+target = os.path.join(incoming, filename)
+digest = hashlib.sha256(payload).hexdigest()
+if os.path.exists(target):
+    with open(target, "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest() != digest:
+            raise SystemExit("فایلی با همین نام و محتوای متفاوت از قبل وجود دارد؛ چیزی بازنویسی نشد")
+    print(filename)
+    raise SystemExit(0)
+fd, temporary = tempfile.mkstemp(prefix=".github-", suffix=".part", dir=incoming)
+try:
+    with os.fdopen(fd, "wb") as f:
+        f.write(payload)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(temporary, 0o640)
+    os.replace(temporary, target)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+print(filename)
+PY
+  ); then
+    rm -f "$zip_file"
+    die "Artifact دریافت شد اما Bundle آن معتبر نبود؛ نسخه‌ای وارد مسیر ورودی نشد"
+  fi
+  rm -f "$zip_file"
+  chown "$RUN_USER:$RUN_USER" "$incoming/$filename"
+  chmod 640 "$incoming/$filename"
+  printf '{"ok":true,"filename":"%s","artifact":"%s"}\n' "$filename" "$name"
+}
+
+latest_tag() { cmd_list | sed -n '1{s/\t.*//;p}'; }
+
+current_tag() {
+  if [[ -L "$ROOT/current" ]]; then basename "$(readlink "$ROOT/current")"; fi
+}
+previous_tag() {
+  if [[ -L "$ROOT/previous" ]]; then basename "$(readlink "$ROOT/previous")"; fi
+}
+
+# Keep the media downloader and admin importer on one shared data root.
+# Older installations may predate this setting; append it without overwriting
+# any operator-supplied non-empty value.
+ensure_images_data_env() {
+  [[ -f "$ENV_FILE" ]] || return 0
+  if ! grep -Eq '^PAIDA_IMAGES_DATA_DIR=[^[:space:]]+' "$ENV_FILE"; then
+    local tmp
+    tmp=$(mktemp "$(dirname "$ENV_FILE")/.paida.env.XXXXXX") || return 1
+    cat "$ENV_FILE" > "$tmp" || { rm -f "$tmp"; return 1; }
+    printf '\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\n' >> "$tmp"
+    chmod --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    chown --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    mv -f "$tmp" "$ENV_FILE" || { rm -f "$tmp"; return 1; }
+    log "configured PAIDA_IMAGES_DATA_DIR=/var/lib/paida"
+  fi
+}
+
+write_status() {
+  # write_status <state> <from> <to> <message>
+  mkdir -p "$STATE_DIR"
+  local tmp
+  tmp=$(mktemp "$STATE_DIR/.status.XXXXXX")
+  python3 - "$tmp" "${JOB_ID:-0}" "$1" "$2" "$3" "$4" "${STARTED_AT:-$(date +%s)}" <<'PY'
+import json, sys, time
+path, job, state, old, new, message, started = sys.argv[1:8]
+done = state in ("succeeded", "failed", "rolled_back")
+with open(path, "w") as f:
+    json.dump({
+        "job": int(job), "state": state, "from": old, "to": new,
+        "message": message, "started_at": int(started),
+        "finished_at": int(time.time()) if done else None,
+    }, f)
+PY
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$STATUS_FILE"
+}
+
+cmd_status() {
+  echo "current:  $(current_tag || true)"
+  echo "previous: $(previous_tag || true)"
+  [[ -f "$STATUS_FILE" ]] && { echo -n "last update: "; cat "$STATUS_FILE"; echo; }
+  return 0
+}
+
+busy_jobs() {
+  [[ -f "$ADMIN_DB" ]] || { echo 0; return; }
+  python3 - "$ADMIN_DB" <<'PY' 2>/dev/null || echo 0
+import sqlite3, sys
+c = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True, timeout=5)
+print(c.execute("SELECT COUNT(*) FROM admin_jobs WHERE status='running' AND kind<>'update'").fetchone()[0])
+PY
+}
+
+# True when the running service process was started from release directory $1.
+# /health alone cannot tell: the old version would keep answering if the restart failed.
+serving_release() {
+  local pid exe
+  pid=$(systemctl show -p MainPID --value "$SERVICE" 2>/dev/null || echo 0)
+  [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 0 ]] || return 1
+  exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || return 1
+  [[ "$exe" == "$(realpath "$1")/paida" ]]
+}
+verify_running() {
+  # a machine without the systemd unit (the human-test runner) has nothing to verify
+  systemctl cat "$SERVICE" >/dev/null 2>&1 || return 0
+  serving_release "$1"
+}
+wait_healthy() {
+  local dir=${1:-} i
+  for i in $(seq 1 45); do
+    if curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1 \
+      && { [[ -z "$dir" ]] || verify_running "$dir"; }; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+switch_to() {
+  # atomic: new symlink next to the old one, then rename over it
+  ln -sfn "$1" "$ROOT/.current.new"
+  mv -T "$ROOT/.current.new" "$ROOT/current"
+}
+
+prune() {
+  local keep_cur keep_prev dir count=0
+  keep_cur=$(current_tag || true); keep_prev=$(previous_tag || true)
+  while IFS= read -r dir; do
+    local tag; tag=$(basename "$dir")
+    [[ "$tag" == "$keep_cur" || "$tag" == "$keep_prev" ]] && continue
+    count=$((count + 1))
+    if (( count > KEEP )); then rm -rf -- "$dir"; log "removed old release $tag"; fi
+  done < <(ls -1dt "$ROOT"/releases/v* 2>/dev/null || true)
+}
+
+# Operational helpers travel with each release. Always refresh them from the
+# selected release, even when old helper files are already executable. Otherwise
+# an installation can keep a stale paida-update forever and miss new commands.
+ensure_ops() {
+  local dir=$1 tag=$2 ops=paida-ops.tar.gz
+  local archive="$dir/.$ops.$" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
+  if grep -Fq " $ops" "$dir/SHA256SUMS"; then
+    rm -rf -- "$partial" "$backup"
+    curl_plain -o "$archive" "https://github.com/$REPO/releases/download/$tag/$ops" || {
+      rm -f -- "$archive"; return 1;
+    }
+    ( cd "$dir" && grep -F " $ops" SHA256SUMS | sha256sum -c --status ) || {
+      rm -f -- "$archive"; return 1;
+    }
+    mkdir -m 755 "$partial" || { rm -f -- "$archive"; return 1; }
+    tar -xzf "$archive" -C "$partial" --no-same-owner || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    if [[ ! -x "$partial/paida-sync" || ! -x "$partial/paida-job" || ! -f "$partial/paida-update" ]]; then
+      rm -rf -- "$partial"; rm -f -- "$archive"
+      log "release $tag has an incomplete operational bundle"
+      return 1
+    fi
+    chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    for helper in paida_delta_runtime.py paida_delta_core.py; do
+      [[ -f "$partial/$helper" ]] || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+      chmod 644 "$partial/$helper" || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+    done
+    # Swap the directory only after the downloaded archive has passed checksum
+    # and content validation. Keep a rollback copy until the new directory lands.
+    if [[ -d "$dir/ops" ]]; then mv "$dir/ops" "$backup" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }; fi
+    if ! mv "$partial" "$dir/ops"; then
+      [[ -d "$backup" ]] && mv "$backup" "$dir/ops"
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1
+    fi
+    rm -rf -- "$backup"
+    rm -f -- "$archive"
+    log "refreshed operational helpers from release $tag"
+  else
+    # Legacy releases did not ship the updater. Keep the bootstrap helper
+    # installed by deploy/install.sh rather than replacing it with nothing.
+    [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
+  fi
+  install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+  if [[ -x "$dir/ops/paida-update" ]]; then
+    local updater_tmp
+    updater_tmp=$(mktemp /usr/local/sbin/.paida-update.XXXXXX) || return 1
+    install -m 755 -o root -g root "$dir/ops/paida-update" "$updater_tmp" || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    mv -f "$updater_tmp" /usr/local/sbin/paida-update || {
+      rm -f "$updater_tmp"; return 1;
+    }
+    log "installed the versioned paida-update helper"
+  fi
+}
+
+do_apply() {
+  local want=$1 force=${2:-no}
+  STARTED_AT=$(date +%s)
+  local from tag
+  from=$(current_tag || true)   # empty on the very first install
+  if [[ "$want" == latest ]]; then tag=$(latest_tag) || tag=""; else tag=$want; fi
+  if ! valid_tag "${tag:-}"; then
+    write_status failed "$from" "${tag:-$want}" "نسخه‌ی معتبری برای «$want» پیدا نشد (Release منتشر نشده یا GitHub در دسترس نیست)"
+    die "no valid release found for '$want'"
+  fi
+  write_status running "$from" "$tag" "نصب شروع شد"
+
+  fail() { log "FAILED: $*"; write_status failed "$from" "$tag" "$*"; exit 1; }
+
+  if [[ "$tag" == "$from" ]]; then
+    ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+    ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+    log "$tag is already the running version"
+    write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
+    return 0
+  fi
+
+  local busy; busy=$(busy_jobs)
+  if [[ "$busy" != 0 && "$force" != force ]]; then
+    fail "یک Job در حال اجراست؛ پس از پایان آن دوباره تلاش کنید"
+  fi
+
+  local dir=$ROOT/releases/$tag
+  if [[ ! -x "$dir/paida" ]]; then
+    log "downloading $tag"
+    rm -rf -- "$dir.partial"; mkdir -p "$dir.partial"
+    local base=https://github.com/$REPO/releases/download/$tag
+    curl_plain -o "$dir.partial/$ASSET" "$base/$ASSET" || fail "دانلود برنامه ناموفق بود"
+    curl_plain -o "$dir.partial/SHA256SUMS" "$base/SHA256SUMS" || fail "دانلود SHA256SUMS ناموفق بود"
+    ( cd "$dir.partial" && grep " $ASSET\$" SHA256SUMS | sha256sum -c --status ) \
+      || { rm -rf -- "$dir.partial"; fail "جمع کنترلی SHA-256 برنامه درست نیست"; }
+    mv "$dir.partial/$ASSET" "$dir.partial/paida"
+    chmod 755 "$dir.partial/paida"
+    # run the check as the service user, never as root
+    local reported
+    reported=$(runuser -u "$RUN_USER" -- "$dir.partial/paida" --version 2>&1 || true)
+    if ! grep -q "$tag" <<<"$reported"; then
+      rm -rf -- "$dir.partial"; fail "نسخه‌ی داخل فایل با $tag نمی‌خواند یا اجرا نمی‌شود"
+    fi
+    rm -rf -- "$dir"; mv "$dir.partial" "$dir"
+  fi
+
+  ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+  ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+
+  log "switching $from -> $tag"
+  if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi
+  mkdir -p "$ROOT"
+  switch_to "$dir"
+  if [[ -n "$from" ]]; then mv -T "$ROOT/.previous.new" "$ROOT/previous"; fi
+  if [[ "${PAIDA_NO_RESTART:-}" == 1 ]]; then
+    log "installed $tag without starting the service"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد؛ سرویس هنوز راه‌اندازی نشده"
+    return 0
+  fi
+  write_status running "$from" "$tag" "راه‌اندازی مجدد سرویس"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$dir"; then
+    log "update to $tag succeeded"
+    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود"
+    prune
+    return 0
+  fi
+
+  if [[ -z "$from" ]]; then
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و نسخه‌ی قبلی برای بازگشت وجود ندارد"
+    exit 1
+  fi
+  log "health check failed, going back to $from"
+  switch_to "$ROOT/releases/$from"
+  systemctl restart "$SERVICE" || true
+  if wait_healthy "$ROOT/releases/$from"; then
+    write_status rolled_back "$from" "$tag" "بررسی سلامت $tag شکست خورد؛ نسخه‌ی $from برگشت و سالم است"
+  else
+    write_status failed "$from" "$tag" "بررسی سلامت $tag شکست خورد و بعد از بازگشت به $from هم سرویس پاسخ نداد؛ نیاز به بررسی دستی"
+  fi
+  exit 1
+}
+
+cmd_rollback() {
+  local prev cur
+  prev=$(previous_tag || true); cur=$(current_tag || true)
+  [[ -n "$prev" && -d "$ROOT/releases/$prev" ]] || die "no previous release"
+  do_apply "$prev" "${1:-no}"
+}
+
+main() {
+  local sub=${1:-}
+  [[ -n "$sub" ]] || die "usage: paida-update list | images-list | images-download <artifact-id> | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
+  shift || true
+  case "$sub" in
+    list) cmd_list ;;
+    images-list)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_list ;;
+    images-download)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_download "${1:-}" ;;
+    status) cmd_status ;;
+    rollback)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      exec 9>/run/paida-update.lock; flock -n 9 || die "another update is running"
+      cmd_rollback "${1:-no}" ;;
+    apply)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-latest} force=no
+      [[ "${2:-}" == "--force" ]] && force=force
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version: $want"
+      exec 9>/run/paida-update.lock
+      if ! flock -n 9; then
+        # a panel job waits for this file, so it must not stay silent
+        [[ -n "${JOB_ID:-}" ]] && write_status failed "$(current_tag || true)" "$want" "نصب دیگری در جریان است"
+        die "another update is running"
+      fi
+      do_apply "$want" "$force" ;;
+    apply-from-panel)
+      # Called by the panel through sudo: fixed shape, no flags, runs detached
+      # because the update restarts the service that called it.
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      local want=${1:-} job=${2:-}
+      [[ "$want" == latest ]] || valid_tag "$want" || die "bad version"
+      [[ "$job" =~ ^[0-9]{1,12}$ ]] || die "bad job id"
+      mkdir -p "$STATE_DIR"
+      local unit=paida-update-$job-$(date +%s)
+      systemd-run --quiet --collect --no-block --unit="$unit" \
+        --setenv=PAIDA_ENV_FILE="$ENV_FILE" --setenv=JOB_ID="$job" \
+        "$0" apply "$want"
+      echo "update started in unit $unit" ;;
+    *) die "unknown command: $sub" ;;
+  esac
+}
+main "$@"
+\\n'/}
+    if [[ -n "$token" ]]; then
+      printf '%s' "$token"
+      return 0
+    fi
+  fi
+  return 1
+}
 log() {
   local line
   line="$(date -u +%FT%TZ) $*"
