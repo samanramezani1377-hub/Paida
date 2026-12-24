@@ -211,6 +211,31 @@ previous_tag() {
   if [[ -L "$ROOT/previous" ]]; then basename "$(readlink "$ROOT/previous")"; fi
 }
 
+# Keep the panel's least-privilege sudo rules in sync with the installed release.
+# The file is validated before the atomic replacement; no broader sudo access is added.
+ensure_panel_sudoers() {
+  local source=${1:-$ROOT/current/ops/sudoers-paida} tmp
+  [[ -f "$source" ]] || return 0
+  command -v visudo >/dev/null 2>&1 || return 1
+  tmp=$(mktemp /etc/sudoers.d/.paida.XXXXXX) || return 1
+  if ! install -o root -g root -m 440 "$source" "$tmp"; then
+    rm -f "$tmp"
+    return 1
+  fi
+  if ! visudo -cf "$tmp" >/dev/null 2>&1; then
+    rm -f "$tmp"
+    log "refused invalid sudoers file from $source"
+    return 1
+  fi
+  if cmp -s "$tmp" /etc/sudoers.d/paida 2>/dev/null; then
+    rm -f "$tmp"
+  else
+    mv -f "$tmp" /etc/sudoers.d/paida || { rm -f "$tmp"; return 1; }
+    log "updated panel sudoers rules from $source"
+  fi
+  visudo -c >/dev/null 2>&1
+}
+
 # Keep the media downloader and admin importer on one shared data root.
 # Older installations may predate this setting; append it without overwriting
 # any operator-supplied non-empty value.
@@ -394,6 +419,7 @@ do_apply() {
 
   if [[ "$tag" == "$from" ]]; then
     ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+    ensure_panel_sudoers "$ROOT/releases/$tag/ops/sudoers-paida" || fail "اعتبارسنجی یا نصب مجوزهای پنل ناموفق بود"
     ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
     ensure_images_data_dir || fail "آماده‌سازی مسیر داده‌های تصاویر ناموفق بود"
     log "$tag is already the running version"
@@ -427,6 +453,7 @@ do_apply() {
   fi
 
   ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+  ensure_panel_sudoers "$dir/ops/sudoers-paida" || fail "اعتبارسنجی یا نصب مجوزهای پنل ناموفق بود"
   ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
   ensure_images_data_dir || fail "آماده‌سازی مسیر داده‌های تصاویر ناموفق بود"
 
@@ -475,6 +502,9 @@ main() {
   local sub=${1:-}
   [[ -n "$sub" ]] || die "usage: paida-update list | images-list | images-download <artifact-id> | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
   shift || true
+  # Also repairs installations upgraded by an older updater: after the new
+  # operational bundle lands, the next root invocation safely installs its rules.
+  ensure_panel_sudoers "$ROOT/current/ops/sudoers-paida" || die "اعتبارسنجی یا نصب مجوزهای پنل ناموفق بود"
   case "$sub" in
     list) cmd_list ;;
     images-list)
