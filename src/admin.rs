@@ -3547,13 +3547,7 @@ fn images_data_root(s: &AdminState) -> PathBuf {
         .ok()
         .filter(|v| !v.trim().is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            if s.data.file_name().is_some_and(|name| name == "search-current") {
-                s.data.parent().unwrap_or(&s.data).to_path_buf()
-            } else {
-                s.data.join("images-store")
-            }
-        })
+        .unwrap_or_else(|| crate::images::default_data_root(&s.data))
 }
 
 async fn image_versions(State(s): State<AdminState>, h: HeaderMap) -> Response {
