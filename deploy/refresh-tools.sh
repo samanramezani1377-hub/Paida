@@ -58,9 +58,10 @@ out = []
 for line in lines:
     if line.startswith(key + "="):
         if not found:
-            out.append(key + "=/var/lib/paida")
+            value = line.split("=", 1)[1].strip()
+            out.append(line if value else key + "=/var/lib/paida")
             found = True
-        # Drop duplicate definitions; this setting has one canonical value.
+        # Keep the first explicit non-empty custom path; drop duplicate keys.
     else:
         out.append(line)
 if not found:
