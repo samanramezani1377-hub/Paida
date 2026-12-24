@@ -357,7 +357,7 @@ async function importImageVersion(filename){
     await loadImageVersions();
   }catch(e){toast(e.message);await loadImageVersions().catch(()=>{});}
 }
-async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();await loadSnapshots();await loadVersions();await loadImageVersions();break;}}
+async function load(page){switch(page){case"dashboard":await loadDashboard();break;case"jobs":await loadJobs();break;case"search":await loadSearch();break;case"health":await loadHealth();break;case"alerts":await loadAlerts();break;case"logs":await loadLogs();break;case"errors":await loadErrors();break;case"audit":await loadAudit();break;case"access":await loadAccess();break;case"settings":await loadSettings();break;case"data":await loadCapabilities();await loadSnapshots();await loadVersions();await loadImageVersions();await loadGitHubImageVersions();break;}}
 async function copyText(value){
   const text=String(value==null?"":value);
   if(!text){toast("متنی برای کپی وجود ندارد");return false;}
