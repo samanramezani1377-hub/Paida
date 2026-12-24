@@ -378,7 +378,7 @@ cmd_rollback() {
 
 main() {
   local sub=${1:-}
-  [[ -n "$sub" ]] || die "usage: paida-update list | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
+  [[ -n "$sub" ]] || die "usage: paida-update list | images-list | images-download <artifact-id> | status | apply <vX.Y.Z|latest> [--force] | rollback [--force]"
   shift || true
   case "$sub" in
     list) cmd_list ;;
