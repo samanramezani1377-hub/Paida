@@ -312,7 +312,8 @@ prune() {
 # an installation can keep a stale paida-update forever and miss new commands.
 ensure_ops() {
   local dir=$1 tag=$2 ops=paida-ops.tar.gz
-  local archive="$dir/.$ops.$" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
+  # Keep the archive at the exact basename recorded in SHA256SUMS; use PID-suffixed staging paths.
+  local archive="$dir/$ops" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
   if grep -Fq " $ops" "$dir/SHA256SUMS"; then
     rm -rf -- "$partial" "$backup"
     curl_plain -o "$archive" "https://github.com/$REPO/releases/download/$tag/$ops" || {
