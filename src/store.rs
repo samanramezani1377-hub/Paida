@@ -229,9 +229,11 @@ impl Store {
                max_rowid INTEGER NOT NULL DEFAULT 0,
                complete INTEGER NOT NULL DEFAULT 0
              );
+             -- MAX(rowid) uses the rowid B-tree's right edge. Do not add
+             -- COUNT(*) here: that scans the entire legacy corpus at startup.
+             -- An empty corpus is marked complete by the first worker batch.
              INSERT OR IGNORE INTO news_backfill(id, cursor_rowid, max_rowid, complete)
-             SELECT 1, 0, COALESCE(MAX(rowid), 0),
-                    CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END
+             SELECT 1, 0, COALESCE(MAX(rowid), 0), 0
              FROM urls;",
         )?;
         let outbound: i64 = db.query_row(
@@ -2017,6 +2019,40 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn news_backfill_snapshot_is_initialized_from_rowid_without_counting_corpus() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-news-backfill-snapshot-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        for i in 0..3 {
+            let url = format!("https://legacy.ir/page/{i}");
+            store.enqueue(&url, "legacy.ir", 1).unwrap();
+        }
+        let expected_max: i64 = store
+            .db
+            .query_row("SELECT MAX(rowid) FROM urls", [], |r| r.get(0))
+            .unwrap();
+        store.db.execute("DELETE FROM news_backfill", []).unwrap();
+        drop(store);
+
+        let store = Store::open(&dir).unwrap();
+        let snapshot: (i64, i64, i64) = store
+            .db
+            .query_row(
+                "SELECT cursor_rowid, max_rowid, complete FROM news_backfill WHERE id = 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(snapshot, (0, expected_max, 0));
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn news_backfill_is_bounded_and_resumes_after_reopen() {
