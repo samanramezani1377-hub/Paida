@@ -280,7 +280,9 @@ impl SearchIndex {
             .is_some_and(|stored| stored.trim() == version);
         let is_compatible_legacy = version == LEGACY_EMPTY_MARKER_VERSION
             && has_legacy_index
-            && marker.as_deref().is_some_and(|stored| stored.trim().is_empty());
+            && marker
+                .as_deref()
+                .is_some_and(|stored| stored.trim().is_empty());
 
         if is_compatible_legacy {
             // Adopt the already-built index without marking every stored page
@@ -608,7 +610,6 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("paida-index-marker-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
-        store.add_seed("marker.ir", "https://marker.ir/").unwrap();
         let first = Doc {
             url: "https://marker.ir/first".into(),
             title: "صفحهٔ از قبل ایندکس‌شده".into(),
@@ -619,6 +620,9 @@ mod tests {
             ext_links: None,
             text_chars: 40,
         };
+        store
+            .add_seed("marker.ir", &first.url)
+            .unwrap();
         store.save_page(&first, 200).unwrap();
 
         // Build the existing index as v0.1.3 did, then leave its empty marker.
@@ -640,6 +644,9 @@ mod tests {
             ext_links: None,
             text_chars: 55,
         };
+        store
+            .add_seed("marker.ir", &second.url)
+            .unwrap();
         store.save_page(&second, 200).unwrap();
 
         let index = SearchIndex::open_current(&dir, &store).unwrap();
