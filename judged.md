@@ -28,7 +28,7 @@ freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 0, old 2, undated 4, no_result 0
 freshness news: current 10, old 2, undated 6, no_result 0
 same queries now: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.973
-before: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.972
+before: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.973
 lost: none
 gained: none
 ```
