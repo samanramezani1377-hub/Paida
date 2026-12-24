@@ -115,14 +115,14 @@ cmd_images_download() {
   install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 "$incoming"
   local headers_file location
   headers_file=$(mktemp /var/tmp/paida-images-headers.XXXXXX)
-  local auth_args=(-H "Authorization: Bearer $(tr -d '\\r\\n' < "$TOKEN_FILE")")
+  local auth_args=(-H "Authorization: Bearer $(tr -d '\r\n' < "$TOKEN_FILE")")
   if ! curl --fail --silent --show-error --max-time 60 -D "$headers_file" \
     -o "$zip_file" "${auth_args[@]}" -H "Accept: application/vnd.github+json" \
     "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"; then
     rm -f "$zip_file" "$headers_file"
     die "دریافت Artifact از GitHub ناموفق بود"
   fi
-  location=$(awk 'tolower($1) == "location:" { sub(/\\r$/, "", $2); value=$2 } END { print value }' "$headers_file")
+  location=$(awk 'tolower($1) == "location:" { sub(/\r$/, "", $2); value=$2 } END { print value }' "$headers_file")
   rm -f "$headers_file"
   if [[ -n "$location" ]] && ! curl_plain -o "$zip_file" "$location"; then
     rm -f "$zip_file"
