@@ -119,7 +119,9 @@ fn start_news_backfill(data: PathBuf) {
     tokio::spawn(async move {
         loop {
             let path = data.clone();
-            match tokio::task::spawn_blocking(move || Store::backfill_news_batch(&path, 1_000)).await {
+            match tokio::task::spawn_blocking(move || Store::backfill_news_batch(&path, 1_000))
+                .await
+            {
                 Ok(Ok(true)) => {
                     println!("legacy news classification is complete");
                     break;
