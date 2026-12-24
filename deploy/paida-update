@@ -191,6 +191,23 @@ previous_tag() {
   if [[ -L "$ROOT/previous" ]]; then basename "$(readlink "$ROOT/previous")"; fi
 }
 
+# Keep the media downloader and admin importer on one shared data root.
+# Older installations may predate this setting; append it without overwriting
+# any operator-supplied non-empty value.
+ensure_images_data_env() {
+  [[ -f "$ENV_FILE" ]] || return 0
+  if ! grep -Eq '^PAIDA_IMAGES_DATA_DIR=[^[:space:]]+' "$ENV_FILE"; then
+    local tmp
+    tmp=$(mktemp "$(dirname "$ENV_FILE")/.paida.env.XXXXXX") || return 1
+    cat "$ENV_FILE" > "$tmp" || { rm -f "$tmp"; return 1; }
+    printf '\\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\\n' >> "$tmp"
+    chmod --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    chown --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
+    mv -f "$tmp" "$ENV_FILE" || { rm -f "$tmp"; return 1; }
+    log "configured PAIDA_IMAGES_DATA_DIR=/var/lib/paida"
+  fi
+}
+
 write_status() {
   # write_status <state> <from> <to> <message>
   mkdir -p "$STATE_DIR"
@@ -270,40 +287,62 @@ prune() {
   done < <(ls -1dt "$ROOT"/releases/v* 2>/dev/null || true)
 }
 
-# Operational helpers travel with each release. In particular paida-update must
-# be refreshed independently of the application binary: older installations
-# otherwise keep a helper that does not understand images-list/images-download.
+# Operational helpers travel with each release. Always refresh them from the
+# selected release, even when old helper files are already executable. Otherwise
+# an installation can keep a stale paida-update forever and miss new commands.
 ensure_ops() {
   local dir=$1 tag=$2 ops=paida-ops.tar.gz
-  if [[ ! -x "$dir/ops/paida-sync" || ! -x "$dir/ops/paida-job" || ! -x "$dir/ops/paida-update" ]]; then
-    if grep -q " $ops\\$" "$dir/SHA256SUMS" 2>/dev/null; then
-      curl_plain -o "$dir/$ops" "https://github.com/$REPO/releases/download/$tag/$ops" || return 1
-      ( cd "$dir" && grep " $ops\\$" SHA256SUMS | sha256sum -c --status ) || return 1
-      rm -rf -- "$dir/ops.partial"
-      mkdir -m 755 "$dir/ops.partial" || return 1
-      tar -xzf "$dir/$ops" -C "$dir/ops.partial" --no-same-owner || return 1
-      [[ -x "$dir/ops.partial/paida-sync" && -x "$dir/ops.partial/paida-job" ]] || return 1
-      chmod 755 "$dir/ops.partial" "$dir/ops.partial/paida-sync" "$dir/ops.partial/paida-job" || return 1
-      if [[ -f "$dir/ops.partial/paida-update" ]]; then
-        chmod 755 "$dir/ops.partial/paida-update" || return 1
-      fi
-      chmod 644 "$dir/ops.partial"/*.py || return 1
-      rm -rf -- "$dir/ops"
-      mv "$dir/ops.partial" "$dir/ops" || return 1
-      rm -f -- "$dir/$ops"
-    else
-      # Legacy releases did not ship the updater. Keep the bootstrap helper
-      # installed by deploy/install.sh rather than replacing it with nothing.
-      [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
+  local archive="$dir/.$ops.$" partial="$dir/ops.partial.$" backup="$dir/ops.previous.$"
+  if grep -q " $ops\\$" "$dir/SHA256SUMS" 2>/dev/null; then
+    rm -rf -- "$partial" "$backup"
+    curl_plain -o "$archive" "https://github.com/$REPO/releases/download/$tag/$ops" || {
+      rm -f -- "$archive"; return 1;
+    }
+    ( cd "$dir" && grep " $ops\\$" SHA256SUMS | sha256sum -c --status ) || {
+      rm -f -- "$archive"; return 1;
+    }
+    mkdir -m 755 "$partial" || { rm -f -- "$archive"; return 1; }
+    tar -xzf "$archive" -C "$partial" --no-same-owner || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    if [[ ! -x "$partial/paida-sync" || ! -x "$partial/paida-job" || ! -f "$partial/paida-update" ]]; then
+      rm -rf -- "$partial"; rm -f -- "$archive"
+      log "release $tag has an incomplete operational bundle"
+      return 1
     fi
+    chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }
+    for helper in paida_delta_runtime.py paida_delta_core.py; do
+      [[ -f "$partial/$helper" ]] || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+      chmod 644 "$partial/$helper" || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
+    done
+    # Swap the directory only after the downloaded archive has passed checksum
+    # and content validation. Keep a rollback copy until the new directory lands.
+    if [[ -d "$dir/ops" ]]; then mv "$dir/ops" "$backup" || {
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+    }; fi
+    if ! mv "$partial" "$dir/ops"; then
+      [[ -d "$backup" ]] && mv "$backup" "$dir/ops"
+      rm -rf -- "$partial"; rm -f -- "$archive"; return 1
+    fi
+    rm -rf -- "$backup"
+    rm -f -- "$archive"
+    log "refreshed operational helpers from release $tag"
+  else
+    # Legacy releases did not ship the updater. Keep the bootstrap helper
+    # installed by deploy/install.sh rather than replacing it with nothing.
+    [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
   fi
   install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
   if [[ -x "$dir/ops/paida-update" ]]; then
-    local updater_tmp=/usr/local/sbin/.paida-update.$
-    install -m 755 -o root -g root "$dir/ops/paida-update" "$updater_tmp" || return 1
+    local updater_tmp
+    updater_tmp=$(mktemp /usr/local/sbin/.paida-update.XXXXXX) || return 1
+    install -m 755 -o root -g root "$dir/ops/paida-update" "$updater_tmp" || {
+      rm -f "$updater_tmp"; return 1;
+    }
     mv -f "$updater_tmp" /usr/local/sbin/paida-update || {
-      rm -f "$updater_tmp"
-      return 1
+      rm -f "$updater_tmp"; return 1;
     }
     log "installed the versioned paida-update helper"
   fi
@@ -356,6 +395,7 @@ do_apply() {
   fi
 
   ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+  ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
 
   log "switching $from -> $tag"
   if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi
