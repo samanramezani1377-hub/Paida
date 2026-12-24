@@ -3589,8 +3589,16 @@ async fn image_github_artifacts(State(s): State<AdminState>, h: HeaderMap) -> Re
         Ok(value) => {
             if let Ok(c) = s.connect() {
                 let _ = audit(
-                    &c, Some(&u), &u.username, "images_github_list", "success",
-                    "images", None, "دریافت فهرست نسخه‌های رسانه از GitHub", None, None,
+                    &c,
+                    Some(&u),
+                    &u.username,
+                    "images_github_list",
+                    "success",
+                    "images",
+                    None,
+                    "دریافت فهرست نسخه‌های رسانه از GitHub",
+                    None,
+                    None,
                 );
             }
             Json(value).into_response()
@@ -3622,7 +3630,10 @@ async fn download_github_image_artifact(
         return StatusCode::BAD_REQUEST.into_response();
     }
     let id = body.artifact_id.to_string();
-    let result = tokio::task::spawn_blocking(move || run_update_tool(&["images-download", &id])).await;
+    let command_id = id.clone();
+    let result =
+        tokio::task::spawn_blocking(move || run_update_tool(&["images-download", &command_id]))
+            .await;
     let (ok, output) = match result {
         Ok(Ok(value)) => value,
         _ => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
@@ -3638,8 +3649,16 @@ async fn download_github_image_artifact(
         Ok(value) => {
             if let Ok(c) = s.connect() {
                 let _ = audit(
-                    &c, Some(&u), &u.username, "images_github_download", "success",
-                    "images", Some(&id), "دریافت دستی نسخه رسانه از GitHub", None, Some(&value),
+                    &c,
+                    Some(&u),
+                    &u.username,
+                    "images_github_download",
+                    "success",
+                    "images",
+                    Some(&id),
+                    "دریافت دستی نسخه رسانه از GitHub",
+                    None,
+                    Some(&value),
                 );
             }
             Json(value).into_response()
@@ -3744,8 +3763,14 @@ pub fn router(data: PathBuf) -> Result<Router> {
             post(verify_data_snapshot),
         )
         .route("/admin/api/images/versions", get(image_versions))
-        .route("/admin/api/images/github-artifacts", get(image_github_artifacts))
-        .route("/admin/api/images/github-download", post(download_github_image_artifact))
+        .route(
+            "/admin/api/images/github-artifacts",
+            get(image_github_artifacts),
+        )
+        .route(
+            "/admin/api/images/github-download",
+            post(download_github_image_artifact),
+        )
         .route("/admin/api/images/import", post(import_image_version))
         .route("/admin/api/data/rollback", post(rollback_data_snapshot))
         .route(
