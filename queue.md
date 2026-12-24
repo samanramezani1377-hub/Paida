@@ -1,5 +1,102 @@
 # Largest queues
 
+## pinterest.com
+unread 109321, stored 0, known 110339, with ?query 110307
+
+stored:
+queued:
+- https://pinterest.com/pin/create/link/?url=https://www.sheknows.com/living/articles/1235097870/old-navy-x-disney-valenti
+- https://pinterest.com/pin/create/button/?url=https://is-history.ir/کارگاه-آموزشی-آشنایی-با-مشاغل-رشته-تار/&media=https:/
+- https://pinterest.com/pin/create/button/?url=https://online-pharmacy-inc.com/photos-of-the-new-year-eve-congratulations-
+- https://pinterest.com/pin/create/button/?url=https://is-history.ir/category/kerman-branch/&media=https://is-history.ir/w
+- https://pinterest.com/pin/create/button/?url=https://is-history.ir/نشست-علمی-کرمان-در-عصر-صفوی-3/&media=https://is-histo
+- https://pinterest.com/pin/create/button/?url=https://foroshgahamiran.ir/product/fitting-pneumatic-tee-4-t-shape/&media=h
+
+## dl.iust.ac.ir
+unread 90119, stored 2501, known 92632, with ?query 525
+
+stored:
+- عنوان ثبت مدارك «بله» يا «خير» راهنمايي براي تصميم گيري بهتر «نقابها» جريان شناسي نفوذ در  | https://dl.iust.ac.ir/inventory/26_index_title_107.htm
+- ليست پديدآور سمينارها 95686069 95686069 | https://dl.iust.ac.ir/inventory/14_index_author_99_g0001.htm
+- Title List كتابهاي لاتين معماري با خا˜ معماري با خا˜ | https://dl.iust.ac.ir/inventory/2_index_title_78_g0001.htm
+- عنوان پايان نامه هاي كارشناسي لادن شاخ چراغي ليليا دانغيان | https://dl.iust.ac.ir/inventory/12_index_title_28.htm
+- ليست عنوان پايان نامه هاي ارشد ودكتري ذبيح قليچي ذبيح قليچي | https://dl.iust.ac.ir/inventory/6_index_title_12_g0001.htm
+- پديدآور كتابهاي فارسي ق، اميرعلي قيومي اصفهاني، جواد | https://dl.iust.ac.ir/inventory/1_index_author_25.htm
+queued:
+- https://dl.iust.ac.ir/dl/search/default.aspx?Term=7844&Field=0&DTC=14
+- https://dl.iust.ac.ir/dl/search/default.aspx?Term=13950&Field=0&DTC=14
+- https://dl.iust.ac.ir/dl/search/default.aspx?Term=13958&Field=0&DTC=14
+- https://dl.iust.ac.ir/dl/search/default.aspx?Term=5414&Field=0&DTC=14
+- https://dl.iust.ac.ir/dl/search/default.aspx?Term=14317&Field=0&DTC=14
+- https://dl.iust.ac.ir/dl/search/default.aspx?Term=17724&Field=0&DTC=14
+
+## www.komakkar.com
+unread 69515, stored 1933, known 71454, with ?query 17
+
+stored:
+- اجرا و نصب سقف شیروانی با کمترین قیمت | https://www.komakkar.com/gable-roof
+- نصب و تعمیر راهبند پارکینگ در اهواز - قیمت روز | https://www.komakkar.com/parking-barrier/ahvaz
+- نصب و تعمیر گرماتاب با کمترین قیمت - هزینه نصب و تعمیر گرماتاب | https://www.komakkar.com/install-repair-warmth
+- بازسازی آپارتمان در کیش - هزینه بازسازی خانه کیش | https://www.komakkar.com/renovation-of-apartment/kish
+- بازسازی آپارتمان در ازگل - هزینه بازسازی خانه ازگل | https://www.komakkar.com/renovation-of-apartment/ozgol
+- اجاره وسایل سرمایشی و گرمایشی با بالاترین کیفیت و قیمت | https://www.komakkar.com/rental-cooling-equipment
+queued:
+- https://www.komakkar.com/valve-installation/bandar-anzali
+- https://www.komakkar.com/hair-extension-at-home/bandar-anzali
+- https://www.komakkar.com/sofa-upholstery/bandar-anzali
+- https://www.komakkar.com/parking-jack-repair/bandar-anzali
+- https://www.komakkar.com/hair-balayage/bandar-anzali
+- https://www.komakkar.com/sewing-machine-repair/bandar-anzali
+
+## www.reddit.com
+unread 65539, stored 0, known 66517, with ?query 65760
+
+stored:
+queued:
+- https://www.reddit.com/submit?url=https://digiza.ir/مشخصات-ویژگی-ها-و-قیمت-خرید-باتری-لپ-تا-12/&title=مشخصات+–+ویژگی+ها+
+- https://www.reddit.com/submit?url=https://digiza.ir/مشخصات-ویژگی-ها-و-قیمت-خرید-باتری-لپ-تا-30/&title=مشخصات+–+ویژگی+ها+
+- https://www.reddit.com/submit?url=https://digiza.ir/مشخصات-ویژگی-ها-و-قیمت-خرید-باتری-لپ-تا-18/&title=مشخصات+–+ویژگی+ها+
+- https://www.reddit.com/submit?url=https://digiza.ir/مشخصات-ویژگی-ها-و-قیمت-خرید-باتری-لپ-تا-24/&title=مشخصات+–+ویژگی+ها+
+- https://www.reddit.com/submit?url=https://digiza.ir/مشخصات-ویژگی-ها-و-قیمت-خرید-باتری-لپ-تا-8/&title=مشخصات+–+ویژگی+ها+و
+- https://www.reddit.com/submit?url=https://digiza.ir/مشخصات-ویژگی-ها-و-قیمت-خرید-باتری-لپ-تا-19/&title=مشخصات+–+ویژگی+ها+
+
+## web.skype.com
+unread 59683, stored 0, known 60377, with ?query 60376
+
+stored:
+queued:
+- https://web.skype.com/share?url=https://dekamedia.ir/a5lt&text=4+طرح+نوآور+هلدینگ+دکا+منتخب+جشنواره+نوآوری+ایران+شد.
+- https://web.skype.com/share?url=https://brandsazi.ir/?p=19796&text=کاهش+ریسک+سرمایه‌گذاری+در+تهران+قیمت+مسکن+را+حدود+۱۰+
+- https://web.skype.com/share?url=https://cloud.ir/weblog/asiatech/تصاویر-رویداد-irnog7/&text=تصاویر+رویداد+IRNOG7
+- https://web.skype.com/share?url=https://8sobh.ir/گل-نخست-استقلال-به-شمسآذر/&text=گل+نخست+استقلال+به+شمس‌آذر
+- https://web.skype.com/share?url=https://brandsazi.ir/?p=1350&text=ثبت+نام+آکادمی+رستوبان+برای+اهدای+نشان+افتخار+سال+۱۴۰۱
+- https://web.skype.com/share?url=https://brandsazi.ir/?p=2003&text=حضور+برند+رایتل+در+نمایشگاه+الکامپ+۱۴۰۲
+
+## www.mendeley.com
+unread 59573, stored 0, known 59643, with ?query 59580
+
+stored:
+queued:
+- https://www.mendeley.com/profiles/complementary-medicine--cmja/
+- https://www.mendeley.com/profiles/mohammad-shams-esfand-abadi/
+- https://www.mendeley.com/guides/apa-citation-guide/
+- https://www.mendeley.com/profiles/--iranian-journal-of-p-ijpcp/
+- https://www.mendeley.com/profiles/professor-jafar-nouri/
+- https://www.mendeley.com/guides
+
+## www.blogger.com
+unread 57771, stored 1, known 58696, with ?query 58688
+
+stored:
+- Blogger: User Profile: JetBet Kade مجله شرط بندی جت بت کده | https://www.blogger.com/profile/04803360281479312097
+queued:
+- https://www.blogger.com/blog-this.g?u=https://press.ut.ac.ir/book_3118.html&n=جواهرالآثار+(دوره+شش+جلدی)+375
+- https://www.blogger.com/blog-this.g?u=https://press.ut.ac.ir/book_2581.html&n=کلیات+شمس+(جزو+اول)+430
+- https://www.blogger.com/blog-this.g?u=https://press.ut.ac.ir/book_2562.html&n=کلیات+شمس+(جزو+دوم)+462
+- https://www.blogger.com/blog-this.g?u=https://press.ut.ac.ir/book_3243.html&n=علم+کلام+(جلد+اول+و+دوم)+577
+- https://www.blogger.com/blog-this.g?u=https://press.ut.ac.ir/book_2447.html&n=ژنتیک+کمی+(به+زبان+ساده+)2767
+- https://www.blogger.com/blog-this.g?u=https://press.ut.ac.ir/book_1425.html&n=دانشنامه+فقه+سیاسی+(دوجلدی)3130
+
 ## search.bertina.ir
 unread 52632, stored 305, known 52944, with ?query 625
 
@@ -19,33 +116,33 @@ queued:
 - https://search.bertina.ir/places/قوچان/محلات/فرهنگیان 3
 
 ## khabarpu.com
-unread 49892, stored 2184, known 52090, with ?query 48698
+unread 48751, stored 3270, known 52098, with ?query 48699
 
 stored:
+- فروش ویژه اقساطی خودروهای داخلی ، تحویل آنی | https://khabarpu.com/rp/1624092199.htm
 - ورود به سایت سامانه ایران من کرونا omid.gov.ir+راهنما سامانه امید شهروندی | https://khabarpu.com/s/www.omid.gov.ir.htm
 - آخرین اخبار بازار ارز, قیمت دلار آزاد و دولتی و نرخ ارزهای دیگر | https://khabarpu.com/p/prices/currency-rates.htm
+- صدور کارت ملی از بدو تولد|عصرایران | https://khabarpu.com/b.htm?u=صدور-کارت-ملی-از-بدو-تولد_YXNyaXJhbi5jb20vZmEvbmV3cy8xMDkzNjk1Lw==_2LnYtdix2KfbjNix2KfZhg==
 - در قسمت هشتم سریال قطب شمال چه گذشت؟ | https://khabarpu.com/rp/1719188886-what-happened-eighth-episode-north-pole-series.htm
-- گذری بر تاریخچه ارز دیجیتال اتریوم از پیدایش تا آینده | https://khabarpu.com/rp/1666077704.htm
-- ورود به سایت ثبت نام واکسن در خانه vaccine.sbmu.ac.ir+راهنما | https://khabarpu.com/s/vaccine.sbmu.ac.ir.htm
-- معرفی ضد ضربه ترین گوشی جهان تا عجیب ترین گوشی 2022 | https://khabarpu.com/rp/1654489652.htm
+- تغییر در محاسبه قبض گاز زمستانی / مشترکان پرمصرف چقدر می‌پرد|روزگار اقتصاد | https://khabarpu.com/b.htm?u=تغییر-در-محاسبه-قبض-گاز-زمستانی-/-مشترکان-پرمصرف-چقدر-می‌پردازند؟_cm91emVnYXJlZWdodGVzYWQuY
 queued:
-- https://khabarpu.com/pu/site-pu/uni/www.gozine2.ir-گزینه-دو.htm
 - https://khabarpu.com/s/salamat.gov.ir-سامانه-سلامت-کرونا.htm
 - https://khabarpu.com/p/uni/iau/sanjesh.iau.ac.ir-سایت-سنجش-پذیرش-دانشگاه-آزاد.php
-- https://khabarpu.com/tag/uni/sanjesh-news-اخبار-کنکور.htm
 - https://khabarpu.com/tags/entertainment/tv/channel-3.html
 - https://khabarpu.com/pu/site-pu/medu/www.tifco.co.htm
+- https://khabarpu.com/p/medu/saja.medu.ir.htm
+- https://khabarpu.com/p/uni/cfu.ac.ir.htm
 
 ## ketabrah.com
-unread 47272, stored 2297, known 49573, with ?query 3247
+unread 46348, stored 3625, known 50075, with ?query 3281
 
 stored:
+- کتاب فرهنگ واژگان فارسی - انگلیسی مدیریت خدمات بهداشتی و درمانی، آمار و اقتصاد سلامت | محم | https://ketabrah.com/book/89680-کتاب-فرهنگ-واژگان-فارسی-انگلیسی-مدیریت-خدمات-بهداشتی-و-درمانی-آمار-و-اقتصاد-سلامت
 - کتاب خیره به خورشید نگریستن اثر اروین یالوم از نشر قطره | کتابراه | https://ketabrah.com/book/109116-کتاب-خیره-به-خورشید-نگریستن
 - بهترین کتاب‌ها برای بی‌انگیزگی و غلبه بر اهمال کاری | https://ketabrah.com/shelf/best-motivation-books
+- کتاب‌های برنت منزوار | https://ketabrah.com/author/65575-برنت-منزوار
 - کتاب اورتورهای سینمایی اثر آنت اینسدرف با ترجمه مازیار اسلامی از نشر گیلگمش | کتابراه | https://ketabrah.com/book/106039-کتاب-اورتورهای-سینمایی
 - کتاب سوزان استبینگ اثر فردریک یانسن لورت از نشر جمهوری | کتابراه | https://ketabrah.com/book/108866-کتاب-سوزان-استبینگ
-- کتاب مغز اجتماعی اثر بن راین از نشر بامداد سیام | کتابراه | https://ketabrah.com/book/108705-کتاب-مغز-اجتماعی
-- کتاب کلاغ جوراب رنگی اثر دیدم دمیرل از نشر کتاب چ | کتابراه | https://ketabrah.com/book/111041-کتاب-کلاغ-جوراب-رنگی
 queued:
 - https://ketabrah.com/users/signin?ret=https://ketabrah.com/page/help
 - https://ketabrah.com/users/signin?ret=https://ketabrah.com/audiobook/111510-کتاب-صوتی-پرونده-اتاق-622
@@ -54,8 +151,152 @@ queued:
 - https://ketabrah.com/book-tag/کتاب-سال-NPR
 - https://ketabrah.com/book/35979-کتاب-فرهنگ-لغت-کاربردی-مدیریت-بحران-500
 
+## eghtesadjournal.com
+unread 42629, stored 1653, known 44289, with ?query 0
+
+stored:
+- خودرویی که جور پژو را کشید / نقشه ایران خودرو می گیرد؟ - اقتصاد ژورنال | https://eghtesadjournal.com/car-market/145062/
+- تصفیه‌خانه فاضلاب آبیک توسط وزیر نیرو افتتاح شد - اقتصاد ژورنال | https://eghtesadjournal.com/economic-news-of-the-provinces/262971/
+- موجودی کیف پول بنیانگذار صرافی بایننس لو رفت!/ ماجرا چیست؟+ جدول - اقتصاد ژورنال | https://eghtesadjournal.com/digital-currency/262504/
+- خبر مهم ترامپ درباره پرونده قتل جان کندی - اقتصاد ژورنال | https://eghtesadjournal.com/political-cultural-social/207296/
+- تشخیص فاسد بودن شیر بدون باز کردن پاکت - اقتصاد ژورنال | https://eghtesadjournal.com/technology/144710/
+- ماجرای سخنرانی روز جمعه رهبر انقلاب چیست؟ - اقتصاد ژورنال | https://eghtesadjournal.com/political-cultural-social/263157/
+queued:
+- https://eghtesadjournal.com/author/mehran-saray/
+- https://eghtesadjournal.com/work-employment-cooperation/10012/
+- https://eghtesadjournal.com/commerce-and-customs/10016/
+- https://eghtesadjournal.com/livelihood-of-people-and-retirees/10047/
+- https://eghtesadjournal.com/industry-mining-trade/10079/
+- https://eghtesadjournal.com/gold-and-currency/10096/
+
+## shahraranews.ir
+unread 41114, stored 2163, known 43533, with ?query 44
+
+stored:
+- اختتامیه سی‌و‌دومین جشنواره تئاتر استان خراسان رضوی | شهرآرانیوز | https://shahraranews.ir/fa/news/260623/اختتامیه-سی‌و‌دومین-جشنواره-تئاتر-استان-خراسان-رضوی
+- لیگ برتر والیبال | دیدار تیم نیان الکترونیک مشهد و پاس گرگان | شهرآرانیوز | https://shahraranews.ir/fa/news/260665/لیگ-برتر-والیبال-|-دیدار-تیم-نیان-الکترونیک-مشهد-و-پاس-گرگان
+- پاسخ پازل امروز میجر (دوشنبه ۲ مهر ۱۴۰۳) | شهرآرانیوز | https://shahraranews.ir/fa/news/260102/پاسخ-پازل-امروز-میجر-دوشنبه-۲-مهر-۱۴۰۳
+- لیگ برتر فوتسال | دیدار تیم های فرش آرا مشهد و پالایشگاه نفت بندرعباس | شهرآرانیوز | https://shahraranews.ir/fa/news/261067/لیگ-برتر-فوتسال-|-دیدار-تیم-های-فرش-آرا-مشهد-و-پالایشگاه-نفت-بندرعباس
+- لیگ برتر فوتسال/مسابقه فرش آرا مشهد و شهرداری ساوه | شهرآرانیوز | https://shahraranews.ir/fa/news/260995/لیگ-برتر-فوتسالمسابقه-فرش-آرا-مشهد-و-شهرداری-ساوه
+- لیگ برتر فوتبال | مسابقه پدیده مشهد و هوادار تهران | شهرآرانیوز | https://shahraranews.ir/fa/news/267528/لیگ-برتر-فوتبال-|-مسابقه-پدیده-مشهد-و-هوادار-تهران
+queued:
+- https://shahraranews.ir/fa/news/466941/مسی-رکوردشکنی-کرد-سومین-جایزه-متوالی-بهترین-بازیکن-mls
+- https://shahraranews.ir/fa/news/259601/بازدید-رئیس-شورای-اسلامی-مشهد-از-مرکز-ارتباطات-مردمی-137
+- https://shahraranews.ir/fa/news/260608/تماشای-اولین-بازی-ایران-در-جام-جهانی2022
+- https://shahraranews.ir/fa/news/260685/کنکور-سراسر1402
+- https://shahraranews.ir/fa/news/466781/برنامه-های-فرهنگی-عبادی-و-مذهبی-حرم-مطهر-رضوی-سه-شنبه-24-آذر1405
+- https://shahraranews.ir/fa/news/145099/ویدئو|-زندگی-دکمه-بازگشت-ندارد-
+
+## www.shahrekhabar.com
+unread 40543, stored 2485, known 43053, with ?query 5306
+
+stored:
+- پیاده‌روی اربعین - جدیدترین و آخرین اخبار پیاده‌روی اربعین | شهر خبر | https://www.shahrekhabar.com/tag/پیاده‌روی-اربعین
+- کیروش - جدیدترین و آخرین اخبار کیروش | شهر خبر | https://www.shahrekhabar.com/tag/کیروش
+- ایستگاه مترو - جدیدترین و آخرین اخبار ایستگاه مترو | شهر خبر | https://www.shahrekhabar.com/tag/ایستگاه-مترو
+- نمایشگاه کتاب - جدیدترین و آخرین اخبار نمایشگاه کتاب | شهر خبر | https://www.shahrekhabar.com/tag/نمایشگاه-کتاب
+- سرمای تازه در راه پایتخت/ آلودگی هوای تهران تا چهارشنبه ادامه دارد/ این مناطق برفی می شود | https://www.shahrekhabar.com/news/179721006019814
+- پهپاد ایرانی - جدیدترین و آخرین اخبار پهپاد ایرانی | شهر خبر | https://www.shahrekhabar.com/tag/پهپاد-ایرانی
+queued:
+- https://www.shahrekhabar.com/tag/مسابقه-استقلال-و-شمس-آذر
+- https://www.shahrekhabar.com/tag/رامین-کاشف‌آذر
+- https://www.shahrekhabar.com/tag/سال-۱۴۰۵
+- https://www.shahrekhabar.com/tag/قانون-بودجه-۱۴۰۵
+- https://www.shahrekhabar.com/tag/کنکور-۱۴۰۵
+- https://www.shahrekhabar.com/tag/پژو-۲۰۶
+
+## www.noormags.ir
+unread 35197, stored 1064, known 36584, with ?query 12558
+
+stored:
+- اطلاعات حکمت و معرفت خرداد 1390، سال ششم - شماره 3 | https://www.noormags.ir/view/fa/magazine/number/46526
+- امید شکری | https://www.noormags.ir/view/fa/creator/147668/امید_شکری
+- مدیریت دولتی | https://www.noormags.ir/view/fa/magazine/608/مدیریت-دولتی
+- بررسی وضعیت شاخص های مدیریت انرژی در ایران و جهان | https://www.noormags.ir/view/fa/articlepage/648465/بررسی-وضعیت-شاخص-های-مدیریت-انرژی-در-ایران-و-جهان
+- خشایار کاشانی جو | https://www.noormags.ir/view/fa/creator/83995/خشایار_کاشانی_جو
+- مطالعات تاریخی زمستان 1388 - شماره 27 | https://www.noormags.ir/view/fa/magazine/number/46950
+queued:
+- https://www.noormags.ir/view/fa/articlepage/1015361/the impact of modern technology on demand for money in iran
+- https://www.noormags.ir/view/fa/account/oauthlogin?returnurl=/view/fa/articlepage/69862/%d9%85%d8%a8%d9%86%d8%a7%db%8c-%
+- https://www.noormags.ir/view/fa/account/register?returnurl=/view/fa/articlepage/69862/%d9%85%d8%a8%d9%86%d8%a7%db%8c-%d8
+- https://www.noormags.ir/view/ar/account/oauthlogin?returnurl=/view/ar/articlepage/69862/%d9%85%d8%a8%d9%86%d8%a7%db%8c-%
+- https://www.noormags.ir/view/ar/account/register?returnurl=/view/ar/articlepage/69862/%d9%85%d8%a8%d9%86%d8%a7%db%8c-%d8
+- https://www.noormags.ir/view/en/account/oauthlogin?returnurl=/view/en/articlepage/69862/%d9%85%d8%a8%d9%86%d8%a7%db%8c-%
+
+## eitaa.com
+unread 34656, stored 1750, known 36808, with ?query 33032
+
+stored:
+- ایتا - خبرگزاری خانه ملت | https://eitaa.com/icana
+- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://www.tasvirezendegi.com/طرز-تهیه-شیرینی-گل-مینا-شیرینی-عید/&text=اینو+دوست+داشتم،
+- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://iqna.ir/fa/news/4348334/ایران-محور-تمدنی-زمینه‌سازی-ظهور-در-جهان-امروز-است
+- ایتا - پوشاک کیقبادی | https://eitaa.com/keyghobadii/2613
+- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://topnaz.com/دانلود-آهنگ-های-شاد-و-رقصیدنی/&text=دانلود+آهنگ+های+شاد+برای+جشن
+- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://emam.com/posts/view/101/%D9%86%D8%A7%D9%85%D9%87-%D8%A8%D9%87-%D8%A2%D9%82%D8%A7
+queued:
+- https://eitaa.com/edusemnanuni/?q=#ICPC
+- https://eitaa.com/share/url?url=https://kopolart.ir/c/1000
+- https://eitaa.com/share/url?url=https://kopolart.ir/c/1001
+- https://eitaa.com/share/url?url=https://kopolart.ir/c/1002
+- https://eitaa.com/share/url?url=https://kopolart.ir/c/1003
+- https://eitaa.com/share/url?url=https://kopolart.ir/c/1004
+
+## www.irannaz.com
+unread 29653, stored 2484, known 32201, with ?query 0
+
+stored:
+- خواص آب هویج | https://www.irannaz.com/news_detail_980.html
+- ایرانی ها باهوشتر از آمریكایی ها …؟! | https://www.irannaz.com/news_detail_2855.html
+- استیک با آوکادو | https://www.irannaz.com/news_detail_1695.html
+- اگر شخصی غش کرد | https://www.irannaz.com/news_detail_916.html
+- آشنایی با 25 واژه در دنیای اینترنت | https://www.irannaz.com/news_detail_8934.html
+- حقیقت هایی بسیار جالب که باید درباره آدم ها بدانید | https://www.irannaz.com/very-interesting-fact-which-must-address.html
+queued:
+- https://www.irannaz.com/funny-pictures-and-comic-series-1.html
+- https://www.irannaz.com/facebook-photos-romantic-and-beautiful-girls-1.html
+- https://www.irannaz.com/photo-posted-by-iranian-flirt-congregation-1.html
+- https://www.irannaz.com/for-example-1.html
+- https://www.irannaz.com/so-i-hate-writing-satirical-picture-1.html
+- https://www.irannaz.com/funny-jokes-online-and-viber-1.html
+
+## lib.ui.ac.ir
+unread 28051, stored 2412, known 30503, with ?query 4
+
+stored:
+- Cardiogenic shock diagnosis and treatment - کتابخانه دانشگاه اصفهان | https://lib.ui.ac.ir/inventory/14/3951.htm
+- Causation, physics, and the constitution of reality - کتابخانه دانشگاه اصفهان | https://lib.ui.ac.ir/inventory/14/1146.htm
+- عنوان طرح هاي پژوهشي چسبندگي ابرشاره در حالت تركيب از Y10 و Y30 چند شرط تركيباتي انگل روي  | https://lib.ui.ac.ir/inventory/11_index_title_08.htm
+- Fractal geometry mathematical foundations and applications - کتابخانه دانشگاه اصفهان | https://lib.ui.ac.ir/inventory/14/2865.htm
+- Guide to electric power generation - کتابخانه دانشگاه اصفهان | https://lib.ui.ac.ir/inventory/14/602.htm
+- Electric machinery fundamentals - کتابخانه دانشگاه اصفهان | https://lib.ui.ac.ir/inventory/14/3668.htm
+queued:
+- https://lib.ui.ac.ir/inventory/11/10.htm
+- https://lib.ui.ac.ir/inventory/11/11.htm
+- https://lib.ui.ac.ir/inventory/11/12.htm
+- https://lib.ui.ac.ir/inventory/11/13.htm
+- https://lib.ui.ac.ir/inventory/11/14.htm
+- https://lib.ui.ac.ir/inventory/11/15.htm
+
+## taaghche.com
+unread 26134, stored 1863, known 28597, with ?query 1903
+
+stored:
+- بیوگرافی و کتاب های برایان مگی | https://taaghche.com/author/برایان-مگی
+- بیوگرافی و کتاب های کال نیوپورت | https://taaghche.com/author/کال-نیوپورت
+- خرید و دانلود کتاب‌های صوتی موسیقی + نمونه رایگان | https://taaghche.com/category/کتاب-موسیقی-صوتی
+- بیوگرافی و کتاب های جان آرنو لوسن | https://taaghche.com/author/جان-آرنو-لوسن
+- بیوگرافی و کتاب های ویلیام بریستو | https://taaghche.com/author/ویلیام-بریستو
+- معرفی و دانلود کتاب صوتی آسیا در برابر غرب + خلاصه رایگان | https://taaghche.com/audiobook/202213/آسیا-در-برابر-غرب
+queued:
+- https://taaghche.com/book/298744/جیره-نویسی-و-تغذیه-گاوهای-شیری-سیستم-ARC
+- https://taaghche.com/book/245163/ژنتیک،-از-کلاسیک-تا-ژنومیک-فصل-۹،-جهش-و-ترمیم-DNA
+- https://taaghche.com/book/20771/آموزش-گام-به-گام-GPS
+- https://taaghche.com/book/234281/شاه-کلید-بانک-جامع-سوالات-آزمون-EPT
+- https://taaghche.com/book/225844/نگارش-علمی-با-نگاهی-کوتاه-به-نسخه-هفتم-شیوه-نامه-APA
+- https://taaghche.com/audiobook/42619/کریک،-واتسون-و-DNA
+
 ## www.xchief.com
-unread 25859, stored 2047, known 27945, with ?query 960
+unread 25721, stored 2047, known 28586, with ?query 964
 
 stored:
 - حسابات PAMM في الفوركس: كيف تعمل وما هي مزاياها | https://www.xchief.com/ar/analytics/economic-articles/how-forex-pamm-accounts-work/
@@ -72,44 +313,26 @@ queued:
 - https://www.xchief.com/es/analytics/analytical-reviews/we-open-the-2018th
 - https://www.xchief.com/fa/analytics/analytical-reviews/we-open-the-2018th
 
-## taaghche.com
-unread 25818, stored 614, known 26458, with ?query 1893
+## www.parsnaz.com
+unread 25658, stored 2527, known 28186, with ?query 1
 
 stored:
-- خرید و دانلود کتاب‌های صوتی موسیقی + نمونه رایگان | https://taaghche.com/category/کتاب-موسیقی-صوتی
-- دانلود و خرید کتاب های نشر اسم (با تخفیف) | https://taaghche.com/publisher/نشر-اسم
-- خرید و دانلود بهترین کتاب‌های سلامت و بهداشت + نمونه رایگان | https://taaghche.com/category/کتاب-سلامت
-- خرید و دانلود کتاب‌های صوتی ترسناک + نمونه رایگان | https://taaghche.com/category/کتاب-ترسناک-صوتی
-- خرید و دانلود کتاب‌های جغرافیای جهان + نمونه رایگان | https://taaghche.com/category/کتاب-جهان
-- بیوگرافی و کتاب های اروین د. یالوم | https://taaghche.com/author/اروین-د-یالوم
+- درمان خروپف | https://www.parsnaz.com/tag/درمان-خروپف
+- عجیب ترین زمین فوتبال + عکس | https://www.parsnaz.com/news_detail_628.html
+- علی اوجی | https://www.parsnaz.com/tag/علی-اوجی
+- آرایش و رفع عیب های صورت | https://www.parsnaz.com/news_detail_670.html
+- امیر کاظمی | https://www.parsnaz.com/tag/امیر-کاظمی
+- روح الله زم | https://www.parsnaz.com/tag/روح-الله-زم
 queued:
-- https://taaghche.com/book/298744/جیره-نویسی-و-تغذیه-گاوهای-شیری-سیستم-ARC
-- https://taaghche.com/book/245163/ژنتیک،-از-کلاسیک-تا-ژنومیک-فصل-۹،-جهش-و-ترمیم-DNA
-- https://taaghche.com/book/20771/آموزش-گام-به-گام-GPS
-- https://taaghche.com/book/234281/شاه-کلید-بانک-جامع-سوالات-آزمون-EPT
-- https://taaghche.com/book/225844/نگارش-علمی-با-نگاهی-کوتاه-به-نسخه-هفتم-شیوه-نامه-APA
-- https://taaghche.com/audiobook/42619/کریک،-واتسون-و-DNA
-
-## www.darooyab.ir
-unread 23033, stored 2052, known 25089, with ?query 33
-
-stored:
-- هیدروکورتامات | Hydrocortamate | | دارویاب | https://www.darooyab.ir/G-2112/Hydrocortamate
-- متفورمین + پیوگلیتازون | Metformin+Pioglitazone | قرص متفورمین / پیوگلیتازون ۵۰۰ / ۱۵ میلی | https://www.darooyab.ir/G-4689/Metformin-Pioglitazone
-- آرانیدیپین | Aranidipine | | دارویاب | https://www.darooyab.ir/G-1531/Aranidipine
-- دابرافنیب چیست، برای چیست، عوارض و نحوه مصرف | دارویاب | https://www.darooyab.ir/G-5482/Dabrafenib
-- دارویاب در مسیر پیشرفت | شرکت دانش بنیان اکسیر دانش آسیا | دارویاب | https://www.darooyab.ir/About
-- تولواپتان | Tolvaptan | | دارویاب | https://www.darooyab.ir/G-4897/Tolvaptan
-queued:
-- https://www.darooyab.ir/B-8775755424394180/ORIXETIDE-2-mg-1-5-ml-Prefilled-Pen-(0-5mg)
-- https://www.darooyab.ir/B-3721421725307897/WEGOVY-2-mg-1-5-ml-Prefilled-Pen-(0-5mg)
-- https://www.darooyab.ir/B-1017170695530779/OZEMPIC-2-mg-3-ml-Prefilled-Pen-(0-5mg)
-- https://www.darooyab.ir/B-6259170734501906/VELORITA-2-mg-3-ml-Prefilled-Pen-(0-5mg)
-- https://www.darooyab.ir/B-1228171611/ALLERGOCROM-Spray-20-mg-ml,Nasal(15-ml)
-- https://www.darooyab.ir/B-1228046148/INTRATECT-Injection-50-mg-ml,50-ml(2-5-g)
+- https://www.parsnaz.com/tag/ولادت-حضرت-محمد-ص
+- https://www.parsnaz.com/معروف-ترین-نوحه-های-محرم-1.html
+- https://www.parsnaz.com/unseen-and-rare-photographs-from-china-in-year-1.html
+- https://www.parsnaz.com/کافه-دیالوگ-بهتری-دیالوگ-های-فیلم-1.html
+- https://www.parsnaz.com/biography-of-the-actors-of-the-capital-series-1.html
+- https://www.parsnaz.com/عکسهای-پروفایل-عید-غدیر-1.html
 
 ## www.tableau.com
-unread 22664, stored 1757, known 24444, with ?query 200
+unread 22682, stored 1757, known 24444, with ?query 200
 
 stored:
 - French Red Cross Manages Resources More Effectively with Tableau | https://www.tableau.com/blog/french-red-cross-provides-aid-more-effectively-tableau-24707
@@ -126,44 +349,116 @@ queued:
 - https://www.tableau.com/fr-ca/blog/best-tableau-web-july-2014-073114
 - https://www.tableau.com/fr-fr/blog/best-tableau-web-july-2014-073114
 
-## doctor-yab.ir
-unread 19631, stored 784, known 20430, with ?query 1217
+## www.darooyab.ir
+unread 22046, stored 3040, known 25091, with ?query 33
 
 stored:
-- نوبت دکتر پاپ اسمیر | بهترین متخصصان پاپ اسمیر - دکتریاب | https://doctor-yab.ir/Services/S-1091/
-- نوبت دکتر نوار مغز (EEG) | بهترین متخصصان نوار مغز (EEG) - دکتریاب | https://doctor-yab.ir/Services/S-1004/
-- نوبت دکتر هایفوتراپی | بهترین متخصصان هایفوتراپی - دکتریاب | https://doctor-yab.ir/Services/S-869/
-- نوبت دکتر تعویض مفصل لگن و ران | بهترین متخصصان تعویض مفصل لگن و ران - دکتریاب | https://doctor-yab.ir/Services/S-950/
-- نوبت از دکتر سوسن فرمند راد، فوق تخصص گوارش و کبد بالغین تهران | https://doctor-yab.ir/Search/23471/دکتر-سوسن-فرمند-راد/
-- بهترین مراکز گفتاردرمانی کودکان و بزرگسالان تهران - دکتریاب | https://doctor-yab.ir/Search/City-7/Takhasos-18/
+- هیدروکورتامات | Hydrocortamate | | دارویاب | https://www.darooyab.ir/G-2112/Hydrocortamate
+- متفورمین + پیوگلیتازون | Metformin+Pioglitazone | قرص متفورمین / پیوگلیتازون ۵۰۰ / ۱۵ میلی | https://www.darooyab.ir/G-4689/Metformin-Pioglitazone
+- آرانیدیپین | Aranidipine | | دارویاب | https://www.darooyab.ir/G-1531/Aranidipine
+- دابرافنیب چیست، برای چیست، عوارض و نحوه مصرف | دارویاب | https://www.darooyab.ir/G-5482/Dabrafenib
+- Bronchodilators and Anti- asthma Drugs | گشاد کننده های برونش و داروهای ضد آسم | دارویاب | https://www.darooyab.ir/DrugGroups/19
+- دارویاب در مسیر پیشرفت | شرکت دانش بنیان اکسیر دانش آسیا | دارویاب | https://www.darooyab.ir/About
 queued:
-- https://doctor-yab.ir/Search/24549/دکتر-سید-محمد-معینی-طباء/
-- https://doctor-yab.ir/Search/50273/دکتر-فائزه-فاضل-نیا/
-- https://doctor-yab.ir/Search/50238/دکتر-احمد-رهنما/
-- https://doctor-yab.ir/Search/50211/دکتر-نازنین-امامی-آل-آقا/
-- https://doctor-yab.ir/Search/50208/دکتر-الهام-پیمان-نیا/
-- https://doctor-yab.ir/Search/23134/دکتر-محمد-حسن-آزما/
+- https://www.darooyab.ir/B-8775755424394180/ORIXETIDE-2-mg-1-5-ml-Prefilled-Pen-(0-5mg)
+- https://www.darooyab.ir/B-3721421725307897/WEGOVY-2-mg-1-5-ml-Prefilled-Pen-(0-5mg)
+- https://www.darooyab.ir/B-1017170695530779/OZEMPIC-2-mg-3-ml-Prefilled-Pen-(0-5mg)
+- https://www.darooyab.ir/B-6259170734501906/VELORITA-2-mg-3-ml-Prefilled-Pen-(0-5mg)
+- https://www.darooyab.ir/B-1228171611/ALLERGOCROM-Spray-20-mg-ml,Nasal(15-ml)
+- https://www.darooyab.ir/B-1228046148/INTRATECT-Injection-50-mg-ml,50-ml(2-5-g)
 
-## eitaa.com
-unread 19213, stored 835, known 20067, with ?query 18027
+## peyghampasgham.ir
+unread 20924, stored 1102, known 22030, with ?query 1104
 
 stored:
-- ایتا - خبرگزاری خانه ملت | https://eitaa.com/icana
-- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://iqna.ir/fa/news/4348334/ایران-محور-تمدنی-زمینه‌سازی-ظهور-در-جهان-امروز-است
-- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://iqna.ir/fa/news/4324096/جوانان-خراسان‌جنوبی-پیشتاز-حضور-در-آیین-معنوی-اعتکاف
-- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://iqna.ir/fa/news/4317957/اجرای-۸۷۰۰-برنامه-در-هفته-بسیج-در-خراسان‌شمالی
-- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://iqna.ir/fa/news/4153108/۴۲۰-خانواده-روستایی-خانه‌دار-شدند
-- ایتا - اشتراک گذاری لینک در ایتا | https://eitaa.com/share/url?url=https://iqna.ir/fa/news/4340478/انتخاب-آیت‌الله-سید-مجتبی-خامنه‌ای-انقلاب-را-پرفروغ‌تر-ک
+- هشدار سازمان بازرسی به شرکت فرودگاه‌ها و ناوبری هوایی درباره پروژه‌های بازسازی - پیغام پسغ | https://peyghampasgham.ir/transportation-economics/194432/
+- از واقع‌نگاری تا شهود؛ چالش بازنمایی کربلا در هنر معاصر - پیغام پسغام | https://peyghampasgham.ir/culture-and-art/196185/
+- هزینه ثبت اختراعات خارجی با اعتبار مالیاتی تامین می‌شود - پیغام پسغام | https://peyghampasgham.ir/schools-and-universities/195979/
+- وان‌پلاس در گوشی توربو ۷ به‌جای اسنپدراگون از تراشه مدیاتک استفاده می‌کند - پیغام پسغام | https://peyghampasgham.ir/technology/199464/
+- پیرصالحی: تبلیغ مستقیم دارو همچنان ممنوع است - پیغام پسغام | https://peyghampasgham.ir/medicine-health-beauty/198192/
+- صف طولانی اعلام بار از طریق برخط شدن فرآیندها پایان یافته است - پیغام پسغام | https://peyghampasgham.ir/political-cultural-social/195889/
 queued:
-- https://eitaa.com/share/url?url=https://www.ict.gov.ir/u/2AM5
-- https://eitaa.com/share/url?url=https://www.ict.gov.ir/u/2NAb
-- https://eitaa.com/share/url?url=https://www.ict.gov.ir/u/2NAh
-- https://eitaa.com/share/url?url=https://www.ict.gov.ir/u/2NBD
-- https://eitaa.com/share/url?url=https://www.ict.gov.ir/u/2NCZ
-- https://eitaa.com/share/url?url=https://www.ict.gov.ir/u/2NGF
+- https://peyghampasgham.ir/medicine-health-beauty/200061/?random-post=1
+- https://peyghampasgham.ir/family-and-lifestyle/200053/?random-post=1
+- https://peyghampasgham.ir/family-and-lifestyle/200049/?random-post=1
+- https://peyghampasgham.ir/family-and-lifestyle/200046/?random-post=1
+- https://peyghampasgham.ir/family-and-lifestyle/200043/?random-post=1
+- https://peyghampasgham.ir/startups/200041/?random-post=1
+
+## netbarg.com
+unread 20367, stored 1717, known 22291, with ?query 0
+
+stored:
+- مشاهده تخفیف های رستوران چینی در نت برگ | https://netbarg.com/trend/رستوران-چینی/
+- مشاهده تخفیف های ماسک زغال در نت برگ | https://netbarg.com/trend/ماسک-زغال/
+- مشاهده تخفیف های استخر خوب شرق تهران در نت برگ | https://netbarg.com/trend/استخر-خوب-شرق-تهران/
+- مشاهده تخفیف های محصولات شیائومی در نت برگ | https://netbarg.com/trend/محصولات-شیائومی/
+- خدمات میکروپیگمنتیشن در سالن زیبایی بهار با 30% تخفیف در اصفهان | نت برگ | https://netbarg.com/isfahan/d/c:beauty/196417/خدمات-میکروپیگمنتیشن-در-سالن-زیبایی-بهار/
+- مشاهده تخفیف های سافاری کلبه وحشت در نت برگ | https://netbarg.com/trend/سافاری-کلبه-وحشت/
+queued:
+- https://netbarg.com/mashhad/d/c:restaurant/128833/کافه-رستوران-ژوانو-با-منو-صبحانه-از-ملل-مختلف-10/
+- https://netbarg.com/tehran/d/c:product/141714/انواع-بالش-الياف-23/
+- https://netbarg.com/isfahan/d/c:health/118096/لیزرایلایت-در-مطب-دکتر-سهیلا-مشرف-31/
+- https://netbarg.com/tehran/d/c:entertainment/145505/سانس-آزاد-همراه-با-بدنسازی-بانوان-استخر-صدف-41/
+- https://netbarg.com/tehran/d/c:restaurant/175748/منو-صبحانه-و-عصرانه-در-کافه-رستوران-صدف-47/
+- https://netbarg.com/isfahan/d/c:entertainment/152414/استخر-فرهنگیان-هاتف-54/
+
+## esam.ir
+unread 20246, stored 863, known 21134, with ?query 2899
+
+stored:
+- قیمت و خرید کنتاکتور و رله | https://esam.ir/search/کنتاکتور-و-رله?cc=180905
+- خرید پاور کنسول بازی - تنوع محصولات انواع کالا دست دوم و نو | https://esam.ir/search/پاور-کنسول-بازی?cc=221480
+- خرید آینه و شمعدان - تنوع محصولات انواع کالا دست دوم و نو | https://esam.ir/search/آینه-و-شمعدان?cc=131215
+- مشخصات، قیمت و خرید انواع بازی کنسول دستی قدیمی | https://esam.ir/search/بازی-کنسول-دستی?cc=90115
+- خرید آچار شمع - تنوع محصولات انواع کالا دست دوم و نو | https://esam.ir/search/آچار-شمع?cc=221236
+- خرید پالس اکسیمتر انگشتی ریشتر ، بیورر و چویسمد | https://esam.ir/search/پالس-اکسیمتر?cc=170942
+queued:
+- https://esam.ir/item/40029501/پک-کامل-بلبرینگ-ژامبون-206-یک-طرف-SNR
+- https://esam.ir/item/40087031/کنتور-برق-AEG
+- https://esam.ir/item/40087219/کنتور-برق-AEG
+- https://esam.ir/item/41114580/پیستوله-رنگ-کاسه-زیر-آئوریتا-مدل-W-77S-نازل-1-8
+- https://esam.ir/item/40531767/پشم-زن-گوسفند-برقی-دیمردار-کربل-مدل-103
+- https://esam.ir/item/39417395/اسپند-دود-کن-برقی-مدل-110
+
+## rojashop.com
+unread 19690, stored 2044, known 21929, with ?query 7567
+
+stored:
+- آموزش انواع سایه چشم + برای مبتدی‌ها | روژا شاپ | https://rojashop.com/blog/post/آموزش-سایه-چشم-مبتدی
+- کاپ قاعدگی چیست؟ + مزایا و معایب و طرز استفاده | روژا شاپ | https://rojashop.com/blog/post/راهنمای-انتخاب-سایز-کاپ-قاعدگی
+- خرید پنکک مینرال کاپرا | بهترین قیمت + ارسال رایگان | روژا شاپ | https://rojashop.com/shop/cosmetic/پنکیک-مینرال-5
+- فرق خط چشم مویی و ماژیکی + کدام بهتر است؟ | روژا شاپ | https://rojashop.com/blog/post/تفاوت-خط-چشم-مویی-و-ماژیکی
+- خرید عطر مردانه با رایحه ماندگار و بهترین قیمت | روژا شاپ | https://rojashop.com/shop/fragrances/eudoclon-sub-eudoclon-for-men
+- خرید محصولات آقایان با قیمت عالی + مشاوره رایگان | روژا شاپ | https://rojashop.com/shop/behdashti/men
+queued:
+- https://rojashop.com/auth?_back=https://rojashop.com/jobs
+- https://rojashop.com/shop/behdashti/بادي-اسپلش-زنانه-اف-713
+- https://rojashop.com/shop/behdashti/کرم-دور-چشم-اکتیو-رتینول-0-2
+- https://rojashop.com/shop/behdashti/کرم-ضد-چروک-صورت-اکتیو-رتینول-0-5
+- https://rojashop.com/shop/treatment-nutritional-and-supplement/قرص-ایویژل-100
+- https://rojashop.com/shop/fragrances/ادو-پرفیوم-مردانه-رافائل-101
+
+## khedmatazma.com
+unread 18880, stored 1225, known 20117, with ?query 12616
+
+stored:
+- نصب و ساخت درب و پنجره دوجداره در اندیشه | خدمت از ما | https://khedmatazma.com/order/double-glazed-window-and-door-installation/andisheh
+- سوالات متداول | https://khedmatazma.com/pages/faqs
+- دکوراسیون منزل در ساری | از ۲ میلیون تومان | خدمت از ما | https://khedmatazma.com/order/home-decoration/sari
+- حمل نخاله ساختمانی در فردیس | از ۱ میلیون تومان | خدمت از ما | https://khedmatazma.com/order/construction-waste-disposal/fardis
+- کناف در ارومیه | از ۸۵۰ هزار تومان | خدمت از ما | https://khedmatazma.com/order/knauf/urmia
+- دیوار کشی در اندیشه | از ۱۵۰ هزار تومان | خدمت از ما | https://khedmatazma.com/order/walling/andisheh
+queued:
+- https://khedmatazma.com/pro/2707736-محمدرضا-عباسپور?r=1790&s=1074
+- https://khedmatazma.com/pro/2214732-میلاد-سعید-فر?r=1790&s=1074
+- https://khedmatazma.com/pro/2691859-عرفان-نوبخت?r=1790&s=1074
+- https://khedmatazma.com/pro/935184-علی-زمانی?r=1790&s=1074
+- https://khedmatazma.com/pro/2560390-مسعود-باقرنیا?r=1790&s=1074
+- https://khedmatazma.com/pro/2168451-موسی-گلی?r=1790&s=1074
 
 ## parsismode.com
-unread 18880, stored 1077, known 19990, with ?query 17525
+unread 18863, stored 1278, known 20200, with ?query 17525
 
 stored:
 - قیمت و خرید کت و شلوار مزونی کرپ مرکا کد 227784 | https://parsismode.com/product/code227784/
@@ -173,15 +468,105 @@ stored:
 - قیمت و خرید سوتین سایز بزرگ نایکی کد 20872025 | https://parsismode.com/product/سوتین-سایز-بزرگ-نایکی-کد-20872025/
 - قیمت و خرید شورت کبریتی وارداتی موکا کد 208707063 | https://parsismode.com/product/شورت-کبریتی-وارداتی-عروسکی-کد-208707063-2/
 queued:
+- https://parsismode.com/product-category/کالکشن-شب-یلدا/
 - https://parsismode.com/product-category/مانتو/مانتو-دو-جیب/
-- https://parsismode.com/product-category/مانتو/مانتو-پانچ-بافت/
-- https://parsismode.com/product-category/تونیک/تونیک-بافت/
 - https://parsismode.com/product-category/مانتو/مانتو-و-شلوار-ست/
 - https://parsismode.com/product-category/بافت-زنانه/بلوز-بافت/
 - https://parsismode.com/product-category/مانتو/مانتو-دیپلمات/
+- https://parsismode.com/product-category/کیف-زنانه/کیف-استرج/
+
+## doctor-yab.ir
+unread 18860, stored 2659, known 21570, with ?query 1218
+
+stored:
+- نوبت دکتر شکستگی زانو در قزوین | بهترین پزشکان شکستگی زانو قزوین - دکتریاب | https://doctor-yab.ir/Services/City-27/S-761/
+- نوبت دکتر زوج درمانی در ارومیه | بهترین پزشکان زوج درمانی ارومیه - دکتریاب | https://doctor-yab.ir/Services/City-1053/S-12/
+- نوبت دکتر پاپ اسمیر | بهترین متخصصان پاپ اسمیر - دکتریاب | https://doctor-yab.ir/Services/S-1091/
+- نوبت دکتر شیوه های تربیت فرزند در مریوان | بهترین پزشکان شیوه های تربیت فرزند مریوان - دکت | https://doctor-yab.ir/Services/City-1166/S-19/
+- بهترین دکتر رادیولوژی و سونوگرافی در احمد آباد مشهد - دکتریاب | https://doctor-yab.ir/q/مشهد/احمد-آباد/رادیولوژی-و-سونوگرافی/
+- نوبت دکتر سکس تراپیست در اندرزگو تهران | بهترین پزشکان سکس تراپیست اندرزگو تهران - دکتریاب | https://doctor-yab.ir/Services/City-7/S-462/Area-36/
+queued:
+- https://doctor-yab.ir/Search/24549/دکتر-سید-محمد-معینی-طباء/
+- https://doctor-yab.ir/Search/29806/دکتر-علی-پاک-نیا/
+- https://doctor-yab.ir/Search/28588/دکتر-درمانگاه-پوست-و-مو-به-سیما/
+- https://doctor-yab.ir/Search/27021/منصوره-شرفی-ابقا/
+- https://doctor-yab.ir/Search/29908/دکتر-سروش-آل-حبیب-کیا/
+- https://doctor-yab.ir/Search/29350/دکتر-زینب-یکتا/
+
+## lormedia.ir
+unread 18792, stored 1163, known 20539, with ?query 0
+
+stored:
+- دانلود آهنگ بهنام بانی به نام فقط برو - لرمدیا | https://lormedia.ir/دانلود-آهنگ-بهنام-بانی-به-نام-فقط-برو/
+- علی عزیزپور - لرمدیا | https://lormedia.ir/category/آهنگ-های-لری/علی-عزیزپور/
+- آهنگ فارسی - لرمدیا | https://lormedia.ir/category/دانلود-آهنگ-فارسی/
+- دانلود آهنگ حشمت رجب زاده به نام ساز بارو - لرمدیا | https://lormedia.ir/دانلود-آهنگ-حشمت-رجب-زاده-ساز-بارو/
+- دانلود آهنگ داریوش نظری به نام مستانه - لرمدیا | https://lormedia.ir/دانلود-آهنگ-داریوش-نظری-به-نام-مستانه/
+- بایگانی‌های دانلود نوحه تن بی سر حاج علیرضا قهرمانی - لرمدیا | https://lormedia.ir/tag/دانلود-نوحه-تن-بی-سر-حاج-علیرضا-قهرمانی/
+queued:
+- https://lormedia.ir/tag/دانلود-ترانه-فرزاد-فرجی-به-نام-دلی-سه‌/
+- http://lormedia.ir/wp-content/uploads/2019/08/ساروون-حبیب-نیکنام.mp3
+- http://lormedia.ir/wp-content/uploads/2019/10/جان-عمو-حبیب-نیکنام.mp3
+- https://lormedia.ir/wp-content/uploads/2020/12/سرگشته-ی-اسرار-توام-جواد-مقدم.mp3
+- https://lormedia.ir/wp-content/uploads/2020/12/پر-و-بالم-بسته-است-جواد-مقدم.mp3
+- http://lormedia.ir/wp-content/uploads/2019/12/دیدگاه-حصین.mp3
+
+## virasty.com
+unread 18656, stored 1362, known 20786, with ?query 742
+
+stored:
+- 💢جوری که تنگه هرمز تو همه چی اثر گذاشته... ویدئوی وایرال شده ک… | https://virasty.com/Ekafshdar/1786058546892090493
+- وضعیت دیشب وقتی ایران گفت کی شکر خورد به من حمله کرد (کار هر س… | https://virasty.com/ribortem/1778233971523553112
+- حضور و سخنرانی در همایش ملی«روابط عمومی در بزنگاه بحران»در گرگا… | https://virasty.com/Kharamid/1794247583648012192
+- مینویسم: توافق بخوانید : پشمک صدای رهبر شهید انقلاب در گوشم :… | https://virasty.com/Hesamkhezri/1781289556764321460
+- جای بسته‌های پستی شما در باکسیت امن‌است با توجه به شرایط فعلی… | https://virasty.com/m_sarkheil/1750409873340963293
+- گمرک خانه (@Customs_ir) | Virasty | https://virasty.com/Customs_ir
+queued:
+- https://virasty.com/hashtag/محرم1405
+- https://virasty.com/hashtag/ژئوماتیک1404
+- https://virasty.com/hashtag/خروج_از_npt
+- https://virasty.com/hashtag/شهید_
+- https://virasty.com/r_mohamadi_ir/1796833189630122095/ایران-برای-قرآن-
+- https://virasty.com/hashtag/لبیک_یا_حسین_
+
+## afarinak.com
+unread 18184, stored 1205, known 19396, with ?query 1168
+
+stored:
+- جزیره لاروا The Larva Island Movie | انیمیشن و کارتون | آفرینک | https://afarinak.com/animation/the-larva-island-movie/
+- مسافرخانه اوکو Okko's Inn | انیمیشن و کارتون | آفرینک | https://afarinak.com/animation/okkos-inn/
+- کاتاک : نهنگ سفید شجاع | انیمیشن و کارتون | آفرینک | https://afarinak.com/animation/katak-the-brave-beluga/
+- توت فرنگی کوچولو : توت فرنگی در شهر بزرگ | سریال | آفرینک | https://afarinak.com/series/strawberry-shortcake-berry-in-the-big-city/
+- لیلو و استیچ 2 : مشکل استیچ | انیمیشن و کارتون | آفرینک | https://afarinak.com/animation/lilo-stitch-2-stitch-has-a-glitch/
+- راز آمیلا | انیمیشن و کارتون | آفرینک | https://afarinak.com/animation/olentzero-eta-amilaren-sekretua/
+queued:
+- https://afarinak.com/animation/بالا-up/
+- https://afarinak.com/movie/فیلم-دوما/
+- https://afarinak.com/animation/انیمیشن-ترول-ها/
+- https://afarinak.com/animation/انیمیشن-زامبزیا/
+- https://afarinak.com/animation/پسر-و-دنیا/
+- https://afarinak.com/animation/انیمیشن-دور-دنیا-با-تیمون-و-پومبا/
+
+## abasmanesh.com
+unread 17422, stored 1043, known 18573, with ?query 14767
+
+stored:
+- «اعتماد به ربّ»، پیام ابراهیم از قربانی کردن فرزندش | استاد عباس‌منش | https://abasmanesh.com/fa/trust-in-lord/
+- دوره هم‌جهت با جریان خداوند | جلسه 6 | https://abasmanesh.com/fa/aligned-with-flow-of-god-course-06/
+- نقش هدف و انگیزه در «سلامتی جسم» | استاد عباس‌منش | https://abasmanesh.com/fa/the-role-of-vivid-goals-on-the-health-of-body/
+- میزبان آزمایشی prod_ir_exercise_submission_on | https://abasmanesh.com/fa/ham1242-threshold-prod-ir-exercise-submission-on/
+- هدفگذاری و تأثیر آن در زندگی | استاد عباس‌منش | https://abasmanesh.com/fa/goal-setting-and-its-effect-in-life/
+- پاسخ به سوالات تان درباره سریال زندگی در بهشت | قسمت 4 | https://abasmanesh.com/fa/answers-to-the-questions-of-living-in-the-paradise-series-4/
+queued:
+- https://abasmanesh.com/fa/aghlekol-question/خشم،-کینه-یا-حسادت-چطوری-نابود-میشن؟/
+- https://abasmanesh.com/fa/aghlekol-question/فرق-بین-ثروتمند-با-پولدار-چیست؟/
+- https://abasmanesh.com/fa/aghlekol-question/چرا-شرایطی-رو-که-نخواستیم-جذب-کردیم؟/
+- https://abasmanesh.com/fa/aghlekol-question/آیا-برای-موفقیت-تخصص-کافی-است؟/
+- https://abasmanesh.com/fa/aghlekol-question/آیا-افراد-خاصی-پر-روزی-آفریده-شده-اند؟/
+- https://abasmanesh.com/fa/aghlekol-question/چطور-لیست-اهداف-را-تهیه-کنیم؟/
 
 ## cointelegraph.com
-unread 17232, stored 2104, known 19340, with ?query 65
+unread 17234, stored 2104, known 19340, with ?query 65
 
 stored:
 - Latest news on Digital Dollar | Cointelegraph | https://cointelegraph.com/tags/digital-dollar
@@ -198,512 +583,104 @@ queued:
 - https://cointelegraph.com/news/bitcoin-miner-core-scientific-shifts-to-ai-with-15gw-d
 - https://cointelegraph.com/news/ether-hits-11-month-high-as-post-shapella-withdrawals-pass-1m-eth
 
-## www.cnbc.com
-unread 14678, stored 1984, known 16702, with ?query 62
+## asreeghtesad.com
+unread 17143, stored 1407, known 18553, with ?query 0
 
 stored:
-- Psychologist: Many people ignore 5 ‘early red flags’ in romance scams | https://www.cnbc.com/make-it/2026/11/13/psychologist-many-people-ignore-5-early-red-flags-in-romance-scams.html
-- How Covid Defined 2020 | https://www.cnbc.com/how-covid-defined-2020/
-- Earnings Playbook: Insights on Trading During Earnings Season | https://www.cnbc.com/pro/earnings-playbook/
-- Berkshire ekes out some new highs, but October rally stalls | https://www.cnbc.com/2026/10/31/berkshire-ekes-out-some-new-highs-but-october-rally-stalls.html
-- Leadership | https://www.cnbc.com/make-it/leadership/
-- Wednesday biggest Wall Street calls like Nvidia | https://www.cnbc.com/2026/11/11/wednesday-biggest-wall-street-calls-like-nvidia.html
+- ماجرای سهام عدالت ۲ میلیون تومانی چیست؟ + عکس | امروز سرمایه | امروز سرمایه | https://asreeghtesad.com/bank-insurance-budget/7716/
+- رئیس اتحادیه کسب‌وکارهای مجازی: نیمی از کسب‌وکارهای کوچک در دوران جنگ‌ تراکنش نداشته‌اند | | https://asreeghtesad.com/startups/161122/
+- شاه ماهی لیگ برتر از دست استقلال لیز خورد | امروز سرمایه | امروز سرمایه | https://asreeghtesad.com/sports/33841/
+- قیمت نفت منفجر شد | امروز سرمایه | امروز سرمایه | https://asreeghtesad.com/electricity-water-energy/138461/
+- نحوه درخواست بازبینی حذف کالابرگ اعلام شد | امروز سرمایه | امروز سرمایه | https://asreeghtesad.com/work-employment-cooperation/167452/
+- تحول در تعاون؛ پایان بلاتکلیفی تعاونی‌های منحل‌شده | امروز سرمایه | امروز سرمایه | https://asreeghtesad.com/work-employment-cooperation/167159/
 queued:
-- https://www.cnbc.com/investingclub/subscribe?__source=investingclub|globalnav|join&tpcc=investingclub|globalnav|join
-- https://www.cnbc.com/search/?query=Sky+Sports
-- https://www.cnbc.com/2026/11/04/data-center-ballot-measures-2026-midterm.html?qsearchterm=data+center
-- https://www.cnbc.com/2026/10/29/amazon-amzn-q3-earnings-report-2026.html?qsearchterm=annie+palmer
-- https://www.cnbc.com/leonie-kidd-profile---cnbc/
-- https://www.cnbc.com/martin-heinrich--cnbc/
+- https://asreeghtesad.com/political-cultural-social/10012/
+- https://asreeghtesad.com/digital-currency/10017/
+- https://asreeghtesad.com/agriculture-and-food-industry/10019/
+- https://asreeghtesad.com/livelihood-of-people-and-retirees/10027/
+- https://asreeghtesad.com/livelihood-of-people-and-retirees/10033/
+- https://asreeghtesad.com/livelihood-of-people-and-retirees/10035/
+
+## www.gooyait.com
+unread 17064, stored 2358, known 19690, with ?query 905
+
+stored:
+- تمامی بلیط های Microsoft Build 2012 فروخته شد | https://www.gooyait.com/1391/05/19/microsoft-build-2012-tickets-sells-out.html
+- Generals 2,Dead Space 3 و دیگر عناوین EA در E3 2012 | https://www.gooyait.com/1391/01/20/generals-2dead-space-3-و-دیگر-عناوین-ea-در-e3-2012.html
+- سرگرمی روزجمعه : جاسوس | https://www.gooyait.com/1391/06/17/friday-fun-spy.html
+- معرفی ۷۸ ابزار برای نوشتن و نمایش کد های html ویژه طراحان ( قسمت هفتم) | https://www.gooyait.com/1392/04/28/tools-desighner-70.html
+- معرفی ۱۰ قابلیت مخفی در ویندوز ۸ | https://www.gooyait.com/1390/04/14/10-hidden-features-in-windows-8.html
+- جایگزینی مناسب برای نرم افزار محبوب فايل سكورر! | https://www.gooyait.com/1389/09/05/suitable-replacement-for-the-popular-software-file-securer.html
+queued:
+- https://www.gooyait.com/tag/كنسول-360
+- https://www.gooyait.com/tag/نرم-افزاری-برای-کنترل-cpu
+- https://www.gooyait.com/tag/سیستم-عامل-ios
+- https://www.gooyait.com/tag/نمایشگاه-موبایل-mcw
+- https://www.gooyait.com/tag/آموزش-کامل-php
+- https://www.gooyait.com/tag/پرتکول-ssl
+
+## bimepoosh.com
+unread 16958, stored 1251, known 18213, with ?query 0
+
+stored:
+- کاهش ۸۰درصدی ارزش کلوچه‌های صادراتی ایران در سال۲۰۲۴| صادرکنندگان برتر کدام کشورها هستند؟  | https://bimepoosh.com/agriculture-and-food-industry/90312/
+- رئیس مرکز رسانه مجلس: اتاق فکر مذاکره همان اتاق فکر میدان است | بیمه پوش | بیمه پوش | https://bimepoosh.com/political-cultural-social/139595/
+- پیرصالحی: مشکل تامین فاکتور ۱۳ بیماران هموفیلی حل شد | بیمه پوش | بیمه پوش | https://bimepoosh.com/medicine-health-beauty/158380/
+- پروازهای ارومیه ــ استانبول برقرار است | بیمه پوش | بیمه پوش | https://bimepoosh.com/transportation-economics/159633/
+- پزشکیان: سیاست قطعی ایران توسعه مناسبات با کشورهای دوست و همسایه است | بیمه پوش | بیمه پوش | https://bimepoosh.com/political-cultural-social/109627/
+- مقابله با مهاجرت روستایی با ابزار تسهیلات خرد | بیمه پوش | بیمه پوش | https://bimepoosh.com/work-employment-cooperation/158072/
+queued:
+- https://bimepoosh.com/political-cultural-social/10006/
+- https://bimepoosh.com/political-cultural-social/10010/
+- https://bimepoosh.com/political-cultural-social/10013/
+- https://bimepoosh.com/political-cultural-social/10018/
+- https://bimepoosh.com/political-cultural-social/10022/
+- https://bimepoosh.com/technology/10033/
+
+## www.refworks.com
+unread 16568, stored 0, known 17273, with ?query 17272
+
+stored:
+queued:
+- https://www.refworks.com/express/ExpressImport.asp?url=https://amf.ui.ac.ir/article_27400.html
+- https://www.refworks.com/express/ExpressImport.asp?url=https://sppl.ui.ac.ir/article_27200.html
+- https://www.refworks.com/express/ExpressImport.asp?url=https://ssoss.ui.ac.ir/article_28000.html
+- https://www.refworks.com/express/ExpressImport.asp?url=https://jas.ui.ac.ir/article_27600.html
+- https://www.refworks.com/express/ExpressImport.asp?url=https://sppl.ui.ac.ir/article_25300.html
+- https://www.refworks.com/express/ExpressImport.asp?url=https://jpt.isca.ac.ir/article_69400.html
+
+## vdown.ir
+unread 16112, stored 647, known 17276, with ?query 5
+
+stored:
+- FileZilla Pro 3.52.0.4 - دانلود نرم افزار فایل زیلا (مدیریت اف تی پی) | https://vdown.ir/32-FileZilla.html
+- راهنمای کسب درآمد و سود با خرید ماینر » وی دانلود - دانلود رایگان نرم افزار | https://vdown.ir/932-راهنمای-کسب-درآمد-و-سود-با-خرید-ماینر.html
+- دانلود My Talking Angela 4.5.5.657 - بازی صحبت با آنجلا اندروید با پول بی نهایت | https://vdown.ir/514-My-Talking-Angela-Apk.html
+- Samsung Photo Editor 2.6.27.67 - دانلود نرم افزار ویرایش عکس برای اندروید | https://vdown.ir/207-Samsung-Photo-Editor-Apk.html
+- MAGIX Movie Edit Pro 2020 Premium 19.0.2.49 - دانلود نرم افزار مجیکس مووی ادیت (تدوین فیلم | https://vdown.ir/406-MAGIX-Movie-Edit-Pro.html
+- مدیریت ایمیل | https://vdown.ir/soft/internet/mail-clients/
+queued:
+- https://vdown.ir/tags/Adobe+XD+CC+2020+v28.4.12+-+دانلود+نرم+افزار+ادوبی+ایکس+دی+(ساخت+رابط+کاربری+سایت+و+موبایل)/
+- https://vdown.ir/tags/Clash+of+Clans+سال+99/
+- https://vdown.ir/tags/کلش+اف+کلنز+نسخه+مود+شده+سال+99/
+- https://vdown.ir/tags/دانلود+Wondershare+Filmora+9.4.1.4+-+نرم+افزار+فیلمورا+(ویرایشگر+ویدیو)/
+- https://vdown.ir/tags/دانلود+اف+ال+استودیو+13/
+- https://vdown.ir/tags/دانلود+کرک+اف+ال+استودیو+20/
 
 ## www.ketabnak.com
-unread 14546, stored 746, known 15376, with ?query 2404
+unread 16083, stored 916, known 17253, with ?query 2444
 
 stored:
 - دانلود کتاب مهر تابان اثر سیدمحمدحسین حسینی طهرانی | https://www.ketabnak.com/book/19754/مهر-تابان
 - دانلود کتابهای دیوید فاستر والاس | https://www.ketabnak.com/persons/73356/دیوید+فاستر+والاس
+- دانلود کتابهای سید حسن تقی‌زاده | https://www.ketabnak.com/persons/10444/سید+حسن+تقی‌زاده
 - دانلود کتاب‌های ترسناک | https://www.ketabnak.com/cat/1049/ترسناک
 - دانلود کتاب‌های فانتزی | https://www.ketabnak.com/cat/1055/فانتزی
 - دانلود کتاب‌های اجتماعی | https://www.ketabnak.com/cat/1050/اجتماعی
-- دانلود کتاب سیر اندیشه بشر اثر محسن هشترودی | https://www.ketabnak.com/book/19243/سیر-اندیشه-بشر
 queued:
 - https://www.ketabnak.com/profiles/amin 1357
 - https://www.ketabnak.com/profiles/sahar khanom 1366
 - https://www.ketabnak.com/profiles/mehran 2012
 - https://www.ketabnak.com/tags/The Da Vinci Code
+- https://www.ketabnak.com/profiles/Mohammad Geek
 - https://www.ketabnak.com/profiles/Memento Mori
-- https://www.ketabnak.com/profiles/F SYSN
-
-## janebi.com
-unread 13169, stored 663, known 13879, with ?query 796
-
-stored:
-- لوازم جانبی موبایل؛ بهترین قیمت خرید و ضمانت اصالت کالا | https://janebi.com/mobile-accessories
-- راهنمای خرید و مقالات تخصصی لوازم جانبی خودرو | https://janebi.com/blog/car
-- خرید رولر (چرخ شکم) در مدل های متنوع با بهترین قیمت خرید | https://janebi.com/travel-equipment/sports-equipment/fitness-bodybuilding/roller
-- فر کننده و حالت‌ دهنده مو شیگلم اصل مدل Pro سایز 32 میلی متر | https://janebi.com/product/sheglam-one-touch-airflow-styler
-- محصولات برند بریستون | https://janebi.com/brands/briston
-- محصولات برند هوهو | https://janebi.com/brands/huohou
-queued:
-- https://janebi.com/product/-sandisk-ultra-flair-cz73-usb-3-0-16gb
-- https://janebi.com/product/sandisk-ultra-dual-drive-m3-0-16gb
-- https://janebi.com/product/xiaomi-toothbrush-0-17mm
-- https://janebi.com/product/sandisk-ultra-flair-cz73-usb-3-0-32gb
-- https://janebi.com/product/sandisk-ultra-dual-drive-m3-0-32gb
-- https://janebi.com/product/sandisk-ultra-dual-drive-m3-0-64gb
-
-## pinterest.com
-unread 12768, stored 0, known 12939, with ?query 12913
-
-stored:
-queued:
-- https://pinterest.com/pin/create/link/?url=https://www.sheknows.com/living/articles/1235097870/old-navy-x-disney-valenti
-- https://pinterest.com/pin/create/button/?url=https://online-pharmacy-inc.com/photos-of-the-new-year-eve-congratulations-
-- https://pinterest.com/pin/create/bookmarklet/?url=https://knowyourmeme.com/memes/villain-trend-youre-a-villain-but&media
-- https://pinterest.com/pin/create/bookmarklet/?url=https://knowyourmeme.com/memes/villain-trend-youre-a-villain-but&media
-- https://pinterest.com/pin/create/bookmarklet/?url=https://knowyourmeme.com/memes/chicago-bears-yuri-era&media=https://i.
-- https://pinterest.com/pin/create/bookmarklet/?url=https://knowyourmeme.com/memes/chicago-bears-yuri-era&media=https://i.
-
-## asrkhabar.com
-unread 12604, stored 2060, known 14665, with ?query 0
-
-stored:
-- چاک شومر: هگست باید محاکمه شود - عصر خبر | https://asrkhabar.com/fa/news/812598/چاک-شومر-هگست-باید-محاکمه-شود/
-- ژنرال صهیونیست: جنگ با ایران به معنای سقوط اسرائیل در فاجعه است - عصر خبر | https://asrkhabar.com/fa/news/810104/ژنرال-صهیونیست-جنگ-با-ایران-به-معنای-سق/
-- شهباز شریف فردا به ایران سفر می‌کند - عصر خبر | https://asrkhabar.com/fa/news/816438/شهباز-شریف-فردا-به-ایران-سفر-میکند/
-- نجات مسافر از زیر چرخ‌های قطار + فیلم - عصر خبر | https://asrkhabar.com/fa/news/816364/نجات-مسافر-از-زیر-چرخهای-قطار-فیلم/
-- ادعای نماینده مجلس خطاب به وزیر ورزش: معاون شما تهدید کرده است که اگر سؤال و استیضاح را پس | https://asrkhabar.com/fa/news/816122/ادعای-نماینده-مجلس-خطاب-به-وزیر-ورزش-مع/
-- سخنگوی دولت: رضا امیرخانی هر بار جهانی تازه پیش روی خواننده می‌گذاشت - عصر خبر | https://asrkhabar.com/fa/news/815010/سخنگوی-دولت-رضا-امیرخانی-هر-بار-جهانی-ت/
-queued:
-- https://asrkhabar.com/fa/tag/جنگندههای-اف-16/
-- https://asrkhabar.com/wp-content/uploads/2026/11/بمب-کثیف.mp4
-- https://asrkhabar.com/fa/news/54776/گزارش-یک-منبع-غربی-از-فرمول-15/
-- https://asrkhabar.com/fa/news/107434/افزایش-10-درصدی-حقوق-کارکنان-در-سال-96/
-- https://asrkhabar.com/fa/news/132022/رشد-14-درصدی-تولید-ایران-خودرو-در-سال-96/
-- https://asrkhabar.com/fa/news/168609/توليد-600-هزار-دستگاه-خودرو-در-سال-99/
-
-## liliome.com
-unread 12222, stored 659, known 13230, with ?query 2399
-
-stored:
-- عطر ادکلن هیستوریز د پارفومز امبر 114 | Histoires de Parfums Ambre 114 | قیمت و خرید | https://liliome.com/shop/histoires-de-parfums-ambre-114/
-- ادکلن ماین پورهوم(ماین سبز آبی) | Marc Joseph Mine pour homme | قیمت و خرید | https://liliome.com/shop/marc-joseph-mine-pour-homme/
-- رایحه میوه‌ها، سبزیجات و دانه‌های آجیلی یا نت میوه ای - FRUITS NOTES | فروشگاه عطر ادکلن ل | https://liliome.com/رایحه-میوه‌ها-یا-نت-میوه-ای-fruits-notes/fpp-banner/
-- عطر ادکلن بنتلی ابسولوت | Bentley Absolute | قیمت و خرید | https://liliome.com/shop/عطر-ادکلن-بنتلی-ابسولوت-bentley-absolute/
-- رایحه شیرینی‌ها و خوراکی‌های لذیذ - SWEETS AND GOURMAND SMELLS | فروشگاه عطر ادکلن لیلیوم | https://liliome.com/رایحه-شیرینی‌ها-خوراکی‌های-لذیذ-sweets-and-go/ice-cream/
-- عطر ادکلن ۲۱۲ سک سی زنانه | Carolina Herrera 212 s--y | قیمت و خرید | https://liliome.com/shop/عطر-۲۱۲-سک-سی-زنانه-ch-212-s-y/
-queued:
-- https://liliome.com/wp-login.php?redirect_to=https://liliome.com/%d8%b9%d8%b7%d8%b1%d8%a8%d8%a7%d8%b2%d8%a7%d8%b1%d8%b9%
-- https://liliome.com/wp-login.php?redirect_to=https://liliome.com/%d8%b1%d8%a7%db%8c%d8%ad%d9%87-%db%8c%d8%a7-%d9%86%d8%a
-- https://liliome.com/wp-login.php?redirect_to=https://liliome.com/%d8%b1%d8%a7%d8%a8%d8%b7%d9%87-%d9%85%db%8c%d8%a7%d9%86
-- https://liliome.com/wp-login.php?redirect_to=https://liliome.com/%d9%85%d8%ad%d9%84-%d9%85%d8%b5%d8%b1%d9%81-%d8%b9%d8%b
-- https://liliome.com/wp-login.php?redirect_to=https://liliome.com/%d8%b1%d8%a7%db%8c%d8%ad%d9%87-%db%8c%d8%a7-%d9%86%d8%a
-- https://liliome.com/wp-login.php?redirect_to=https://liliome.com/%d8%a2%d8%af%db%8c%d8%af%d8%a7%d8%b3-adidas/cbz95-adida
-
-## ninishop.ir
-unread 11856, stored 820, known 12758, with ?query 7085
-
-stored:
-- سویشرت کلاه دار بچه گانه طرح سیبری | نی نی شاپ | https://ninishop.ir/product/سویشرت-کلاه-دار-بچه-گانه-طرح-سیبری/
-- 0 تا 1 سالگی | نی نی شاپ | https://ninishop.ir/product-category/0-تا-1-سالگی/
-- خانه سازی با گل رس و ابزار حرفه ای | نی نی شاپ | https://ninishop.ir/product/خانه-سازی-با-گل-رس-و-ابزار-حرفه-ای/
-- لوسیون بدن انواع پوست لیاشو(330 میل) | نی نی شاپ | https://ninishop.ir/product/لوسیون-بدن-انواع-پوست-لیاشو330-میل/
-- دستگاه بخور رطوبت ساز مه سرد مدل کول میست (4 لیتر) | نی نی شاپ | https://ninishop.ir/product/دستگاه-بخور-رطوبت-ساز-مه-سرد-مدل-کول-میس/
-- کتونی بچه گانه طرح آدیداس پا شیک | نی نی شاپ | https://ninishop.ir/product/کتونی-بچه-گانه-طرح-آدیداس-پا-شیک/
-queued:
-- https://ninishop.ir/product/استیک-ضد-آفتاب-spf50-مناسب-پوست-خشک-سان-سیف-20/
-- https://ninishop.ir/product/قرص-زینک-هیستیدین-ویتامین-c-یوروویتال-60/
-- https://ninishop.ir/product/قرص-جویدنی-فوکوس-پلاس-کیدز-یوروویتال-60/
-- https://ninishop.ir/product/لوسیون-بدن-مرطوب-کننده-250-میل-بی-بی-کوکول-ba/
-- https://ninishop.ir/product/ست-سویشرت-شلوار-دخترانه-مدل-bb/
-- https://ninishop.ir/product/کوله-پشتی-لوازم-مادر-و-کودک-مشکی-مدل-my/
-
-## www.webmd.com
-unread 11833, stored 2131, known 14000, with ?query 226
-
-stored:
-- What Is a Conservatorship? | https://www.webmd.com/a-to-z-guides/what-is-a-conservatorship
-- Cheap and Healthy Sources of Protein | https://www.webmd.com/diet/ss/slideshow-cheap-healthy-protein
-- What Is a Comminuted Fracture? | https://www.webmd.com/a-to-z-guides/comminuted-fracture-overview
-- Making Provider Choices in Managed Care | https://www.webmd.com/a-to-z-guides/features/making-provider-choices-in-managed-care
-- Drug Interaction Checker – Find Unsafe Combinations | WebMD | https://www.webmd.com/interaction-checker/default.htm
-- Why Are My Ears Ringing? It Could Be Tinnitus | https://www.webmd.com/a-to-z-guides/tinnitus-overview
-queued:
-- https://www.webmd.com/search/search_results/default.aspx?query=feet&page=2
-- https://www.webmd.com/search?query=Breast+Cancer
-- https://www.webmd.com/search?query=Pancreatic+Cancer
-- https://www.webmd.com/search?query=Back+Injury
-- https://www.webmd.com/search?query=Knee+Injury
-- https://www.webmd.com/search?query=Groin+Injury
-
-## anzalweb.ir
-unread 11586, stored 593, known 12196, with ?query 2348
-
-stored:
-- نحوه درست تمیز کردن نمایشگر های LCD و LED - انزل وب | https://anzalweb.ir/نحوه-درست-تمیز-کردن-نمایشگر-های-lcd-و-led/
-- آموزش ریکاوری عکس ها از روی مموری کارت SD خراب شده - انزل وب | https://anzalweb.ir/ریکاوری-عکس-ها-از-روی-مموری-کارت-sd-خراب/
-- مصاحبه با آقای Jonney Shih مدیر عامل شرکت Asus - انزل وب | https://anzalweb.ir/مصاحبه-با-آقاي-jonney-shih-مدير-عامل-شرکت-asus/
-- 5 راه حل کاربردی برای رفع خطای Missing Operating System ویندوز - انزل وب | https://anzalweb.ir/رفع-خطای-missing-operating-system/
-- هتلی نامرئی در قلب جنگل - انزل وب | https://anzalweb.ir/هتلی-نامرئی-در-قلب-جنگل/
-- 5 روش برای نوشتن متن و یادداشت های مخفیانه و سری - انزل وب | https://anzalweb.ir/نوشتن-متن-یادداشت-های-مخفیانه-سری/
-queued:
-- https://anzalweb.ir/tag/آزتک‌/
-- https://anzalweb.ir/tag/بازي‌/
-- https://anzalweb.ir/tag/برنامه-نويس-بازي‌/
-- https://anzalweb.ir/tag/تلوزیون-hd/
-- https://anzalweb.ir/آموزش-مشکل-دیر-پرینت-گرفتن-hp/
-- https://anzalweb.ir/tag/مدت-زمان-روشن-بودن-pc/
-
-## boshehr.iqna.ir
-unread 11302, stored 539, known 11941, with ?query 6
-
-stored:
-- محفل «تدبر در قرآن» در روستای گورک دژگاه برگزار شد + عکس | https://boshehr.iqna.ir/fa/news/4134480/محفل-تدبر-در-قرآن-در-روستای-گورک-دژگاه-برگزار-شد-عکس
-- تأثیرات ارکان ایمانی در رشد اخلاقی انسان‌ها | https://boshehr.iqna.ir/fa/news/4182698/تأثیرات-ارکان-ایمانی-در-رشد-اخلاقی-انسان‌ها
-- آیین اختتامیه طرح آموزشی «معلم متدبر در قرآن» در بوشهر + عکس | https://boshehr.iqna.ir/fa/news/4154928/آیین-اختتامیه-طرح-آموزشی-معلم-متدبر-در-قرآن-در-بوشهر-عکس
-- محفل تدبر در قرآن به میزبانی نداجا بوشهر برگزار شد + عکس | https://boshehr.iqna.ir/fa/news/4210995/محفل-تدبر-در-قرآن-به-میزبانی-نداجا-بوشهر-برگزار-شد-عکس
-- بوشهری‌ها حائز سه رتبه کشوری مسابقات قرآنی وزارت نفت شدند | https://boshehr.iqna.ir/fa/news/4153546/بوشهری‌ها-حائز-سه-رتبه-کشوری-مسابقات-قرآنی-وزارت-نفت-شدند
-- دیدار آیت‌الله صفایی‌بوشهری با خانواده شهید آرمان علی‌وردی + عکس | https://boshehr.iqna.ir/fa/news/4155298/دیدار-آیت‌الله-صفایی‌بوشهری-با-خانواده-شهید-آرمان-علی‌وردی-عکس
-queued:
-- https://boshehr.iqna.ir/fa/news/4389959/فیلم-بدون-تعارف-با-شکارچیان-جنگنده-های-f15-و-f35
-- https://boshehr.iqna.ir/fa/news/3798636/صفر-زندگی-
-- https://boshehr.iqna.ir/fa/news/4202592/هم-افزایی-دستگاه‌های-اجرایی-برای-برگزاری-انتخابات-در-خراسان-جنوبی- 
-- https://boshehr.iqna.ir/fa/news/4235111/هدف-قرارگرفتن-مقرهای-نظامی-اسرائیل-در-حملات-پهپادی-و-موشکی-حزب‌الله- 
-- https://boshehr.iqna.ir/fa/tags/196976/1/حضرت-معصومه-س
-- https://boshehr.iqna.ir/fa/tags/147893/1/حضرت-معصومه-س
-
-## screenrant.com
-unread 11278, stored 1932, known 13214, with ?query 11
-
-stored:
-- The Odyssey Rockets Up Box Office Chart After Sweeping The Golden Globe Nominations | https://screenrant.com/the-odyssey-box-office-rerelease-domestic-result/
-- Why All American Ended After Season 8 | https://screenrant.com/all-american-season-8-last-one-reason/
-- Robert Eggers & Aaron Taylor-Johnson's Werwulf First Reactions Are Officially In | https://screenrant.com/werwulf-movie-first-reactions-aaron-taylor-johnson/
-- Sue Storm’s Ruthless Avengers: Doomsday Transformation Teased By Vanessa Kirby | https://screenrant.com/avengers-doomsday-sue-storm-malice-transformation-vanessa-kirby/
-- 25 Most Iconic Manga Panels Of All Time | https://screenrant.com/most-iconic-manga-panels-ever-ranked/
-- Henry Cavill's Voltron Movie Is 2027's Replacement For Prime Video's 140-Minute Space Oper | https://screenrant.com/voltron-movie-prime-video-masters-of-the-universe-replacement/
-queued:
-- https://screenrant.com/5-must-watch-christmas-tv-shows-you-can-binge-in-1-day/
-- https://screenrant.com/db/tv-show/12-12-12/
-- https://screenrant.com/best-fantasy-books-1980s/
-- https://screenrant.com/far-side-comics-gary-larson-editor-defense-1980s/
-- https://screenrant.com/best-action-comedies-1980s/
-- https://screenrant.com/avengers-doomsday-hailee-steinfeld-kate-bishop-return-hawkeye-season-2-fix/
-
-## www.iranketab.ir
-unread 10462, stored 712, known 11207, with ?query 674
-
-stored:
-- جایزه ی دیلیس | ایران کتاب | https://www.iranketab.ir/tag/249-dilys-awards
-- کتاب چگونه از تنهایی لذت ببریم اثر سارا میتلند | ایران کتاب | https://www.iranketab.ir/book/2731-how-to-be-alone
-- جایزه ی برام استوکر | ایران کتاب | https://www.iranketab.ir/tag/67-bram-stoker-awards
-- زنان و فمنیسم | ایران کتاب | https://www.iranketab.ir/tag/286-women-and-feminism
-- جایزه ی حلقه منتقدین کتاب آمریکا | ایران کتاب | https://www.iranketab.ir/tag/44-american-book-critics-circle
-- ورود یا ثبت نام | ایران کتاب | https://www.iranketab.ir/auth?r=/
-queued:
-- https://www.iranketab.ir/auth?r=/auth
-- https://www.iranketab.ir/auth?r=/blog
-- https://www.iranketab.ir/auth?r=/cart
-- https://www.iranketab.ir/auth?r=/user
-- https://www.iranketab.ir/book/209211-a-critical-reading-of-james-joyce’s
-- https://www.iranketab.ir/book/12992-moje-nebezpečné-výlety
-
-## www.gooyait.com
-unread 10341, stored 656, known 11001, with ?query 20
-
-stored:
-- معرفی ۱۰ قابلیت مخفی در ویندوز ۸ | https://www.gooyait.com/1390/04/14/10-hidden-features-in-windows-8.html
-- جایگزینی مناسب برای نرم افزار محبوب فايل سكورر! | https://www.gooyait.com/1389/09/05/suitable-replacement-for-the-popular-software-file-securer.html
-- معماری در ساخت خانه حلقه‌دار | https://www.gooyait.com/1389/08/25/loopy-home.html
-- جایگزینِ مناسبی برای توئیتر ؛ یک میکروبلاگِ ملی، بومی ... | https://www.gooyait.com/1389/09/02/social-network-microblog-donbaler.html
-- راهنمای مدیریت کاربران و گروه ها در ابونتو | https://www.gooyait.com/1390/01/23/managing-users-and-groups-guide-in-ubuntu.html
-- یک لوگوی جالب چوبی در فتوشاپ ایجاد کنید | https://www.gooyait.com/1390/01/22/create-a-funny-wooden-type-treatment-in-photoshop.html
-queued:
-- https://www.gooyait.com/tag/كنسول-360
-- https://www.gooyait.com/tag/نرم-افزاری-برای-کنترل-cpu
-- https://www.gooyait.com/tag/نمایشگاه-موبایل-mcw
-- https://www.gooyait.com/tag/آموزش-کامل-php
-- https://www.gooyait.com/tag/پرتکول-ssl
-- https://www.gooyait.com/tag/عرضه-نسل-دوم-کنسول-wii
-
-## www.zoomit.ir
-unread 10240, stored 600, known 10843, with ?query 1103
-
-stored:
-- ریلمی - زومیت | https://www.zoomit.ir/realme/
-- بهترین DNS برای بازی؛ رفع تحریم و کاهش پینگ در ایران - زومیت | https://www.zoomit.ir/howto/423352-best-dns-gaming/
-- کافه بازار / Cafe Bazaar - زومیت | https://www.zoomit.ir/cafe-bazaar/
-- رضایت‌بخش‌ترین خودروهای جهان مشخص شدند - زومیت | https://www.zoomit.ir/car/472966-cars-highest-owner-satisfaction-survey/
-- اچ‌پی باریک‌ترین تبلت ویندوزی تجاری خود را با نمایشگر اولد معرفی کرد - زومیت | https://www.zoomit.ir/tablet/472899-hp-elitepad-g2i-elitebook-x-g3i-launch/
-- بررسی گلکسی S26 FE؛ محافظه‌کاری بیش‌ازحد در بازاری پررقیب - زومیت | https://www.zoomit.ir/mobile-review/472435-samsung-galaxy-s26-fe-review/
-queued:
-- https://www.zoomit.ir/product/q-and-q-g22a-002vy/
-- https://www.zoomit.ir/laptop/470449-laptop-price-guide-1405-08-13/
-- https://www.zoomit.ir/laptop/470910-laptop-prices-1405-08-20/
-- https://www.zoomit.ir/laptop/471293-laptop-price-update-1405-08-26/
-- https://www.zoomit.ir/laptop/471727-laptop-price-1405-09-03/
-- https://www.zoomit.ir/wearables/472143-smartwatch-price-1405-09-09/
-
-## delicious.com
-unread 9822, stored 2019, known 11855, with ?query 10832
-
-stored:
-- Crispy Chorizo Hash with Fried Egg & Smoked Paprika Oil | https://delicious.com/recipe.php?id=3048
-- Crispy Oyster & Herb Croquettes with Mignonette Espuma & Crispy Sage | https://delicious.com/recipe.php?id=1955
-- Pan-Seared Barramundi with Tamarind-Charred Okra & Lime Rice | https://delicious.com/recipe.php?id=6182
-- Ginger-Turmeric Latte with Burnt Honey Foam — Delicious.com | https://delicious.com/recipe.php?id=4129
-- Crispy Branzino Skin Cigars with Roasted Red Pepper Mousse & Black Olive Oil | https://delicious.com/recipe.php?id=6405
-- Passion Fruit Soufflé with Valrhona Chocolate Anglaise & Crispy Sesame Tuile | https://delicious.com/recipe.php?id=6323
-queued:
-- https://delicious.com/register.php?next=recipe.php?id=1011
-- https://delicious.com/login.php?next=recipe.php?id=1011
-- https://delicious.com/register.php?next=recipe.php?id=1012
-- https://delicious.com/login.php?next=recipe.php?id=1012
-- https://delicious.com/register.php?next=recipe.php?id=1013
-- https://delicious.com/login.php?next=recipe.php?id=1013
-
-## www.reddit.com
-unread 9171, stored 0, known 9282, with ?query 8676
-
-stored:
-queued:
-- https://www.reddit.com/submit?url=https://deadline.com/2026/12/itv-majesty-michael-sheen-henry-viii-jenna-coleman-cbs-12
-- https://www.reddit.com/submit?url=https://stylecaster.com/entertainment/celebrity-news/1234975062/kendall-jenner-jacob-e
-- https://www.reddit.com/submit?url=https://stylecaster.com/entertainment/tv-movies/1234975056/brittany-snow-malin-akerman
-- https://www.reddit.com/submit?url=https://stylecaster.com/entertainment/celebrity-news/1234975215/why-pink-carey-hart-di
-- https://www.reddit.com/submit?url=https://www.theflowspace.com/mental-health/brain/hearing-loss-alzheimers-risk-3081094/
-- https://www.reddit.com/submit?url=https://deadline.com/2026/11/brittany-snow-malin-akerman-hunting-wives-season-2-cliffh
-
-## www.dictionary.com
-unread 9153, stored 40, known 9193, with ?query 6
-
-stored:
-- Browse | Words Starting With "R" | Dictionary.com | https://www.dictionary.com/list/r
-- Word Puzzle | Dictionary.com | https://www.dictionary.com/games/word-puzzle
-- Browse | Words Starting With "I" | Dictionary.com | https://www.dictionary.com/list/i
-- Browse | Words Starting With "K" | Dictionary.com | https://www.dictionary.com/list/k
-- Browse | Words Starting With "U" | Dictionary.com | https://www.dictionary.com/list/u
-- Browse | Words Starting With "D" | Dictionary.com | https://www.dictionary.com/list/d
-queued:
-- https://www.dictionary.com/articles/news-from-july-26-august-1-2025
-- https://www.dictionary.com/articles/news-from-april-25-may-1-2026
-- https://www.dictionary.com/articles/news-from-april-26-may-2-2025
-- https://www.dictionary.com/articles/news-from-september-26-october-2-2026
-- https://www.dictionary.com/articles/news-from-september-27-october-3-2025
-- https://www.dictionary.com/articles/news-from-june-27-july-3-2026
-
-## www.medicalnewstoday.com
-unread 8914, stored 630, known 9557, with ?query 42
-
-stored:
-- FDA approves Foundayo, an oral GLP-1 alternative to Wegovy and Ozempic | https://www.medicalnewstoday.com/articles/fda-approves-oral-glp-1-pill-foundayo-for-weight-loss
-- Meloxicam for cats: Uses, dosage, and safety | https://www.medicalnewstoday.com/articles/meloxicam-for-cats
-- Types of aphasia: Definitions and when to see a doctor | https://www.medicalnewstoday.com/articles/types-of-aphasia
-- Women's health: Mental health, sexual health, menopause, heart health, and more. | https://www.medicalnewstoday.com/womens-health
-- 10 ways pregnancy affects the body and when to seek help | https://www.medicalnewstoday.com/articles/body-changes-during-pregnancy
-- Yeztugo: Dosage, side effects, uses, interactions, cost, and more | https://www.medicalnewstoday.com/articles/yeztugo
-queued:
-- https://www.medicalnewstoday.com/articles/stage-1-copd
-- https://www.medicalnewstoday.com/articles/stage-2-copd
-- https://www.medicalnewstoday.com/articles/how-much-does-medicare-part-a-cost
-- https://www.medicalnewstoday.com/articles/hypertension-gut-bacteria-and-sleep-apnea-is-there-a-link
-- https://www.medicalnewstoday.com/articles/statins-and-dementia-is-there-a-link
-- https://www.medicalnewstoday.com/articles/anxiety-and-inflammation-is-there-a-link
-
-## www.mobile.ir
-unread 8731, stored 307, known 9052, with ?query 2252
-
-stored:
-- mobile.ir - مرجع موبایل ایران | https://www.mobile.ir/pages/Special-Simcards-Guide.aspx
-- سیم کارت های فروشی کاربران | 1158888 0900 | mobile.ir - مرجع موبایل ایران | https://www.mobile.ir/simcard/details.aspx?id=477945
-- گوشی های فروشی کاربران - خرید گوشی موبایل | Apple iPhone 16 Pro Max | mobile.ir - مرجع موب | https://www.mobile.ir/usedphones/info.aspx?id=320796
-- Xiaomi Poco X7 Pro - مشخصات گوشی موبایل شیائومی پوکو ایکس 7 پرو | mobile.ir - مرجع موبایل  | https://www.mobile.ir/phones/specifications-40672-xiaomi-poco-x7-pro.aspx?source=homespecial
-- اخبار و خواندنی های موبایل | معرفی تبلت OnePlus Pad Go 2r با صفحه‌نمایش 12.6 اینچی، باتری  | https://www.mobile.ir/news/view-6592-introducing-oneplus-pad-go-2r.aspx
-- Amazon - مشخصات گوشی های موبایل آمازون | mobile.ir - مرجع موبایل ایران | https://www.mobile.ir/brands/112-amazon.aspx
-queued:
-- https://www.mobile.ir/brands/7-apple.aspx?sort=date&dir=desc&withprice=False&page=2
-- https://www.mobile.ir/brands/13-blackberry.aspx?sort=date&dir=desc&withprice=False&page=2
-- https://www.mobile.ir/brands/119-oneplus.aspx?sort=date&dir=desc&withprice=False&page=2
-- https://www.mobile.ir/brands/116-zte.aspx?sort=date&dir=desc&withprice=False&page=2
-- https://www.mobile.ir/brands/108-glx.aspx?sort=date&dir=desc&withprice=False&page=2
-- https://www.mobile.ir/brands/122-meizu.aspx?sort=date&dir=desc&withprice=False&page=2
-
-## www.medicinenet.com
-unread 8648, stored 2077, known 10733, with ?query 41
-
-stored:
-- L-tryptophan: Supplement Uses, Warnings, Side Effects, Dosage | https://www.medicinenet.com/l_tryptophan/article.htm
-- Isatuximab: Multiple Myeloma Uses, Side Effects, Dosage | https://www.medicinenet.com/isatuximab/article.htm
-- Trimipramine: Depression Uses, Side Effects & Dosage | https://www.medicinenet.com/trimipramine/article.htm
-- Urea: Skin Care Uses, Warnings, Side Effects, Dosage | https://www.medicinenet.com/urea/article.htm
-- Human Factor X: Blood Disorder Uses, Side Effects, Dosage | https://www.medicinenet.com/human_factor_x/article.htm
-- Vyvanse (lisdexamfetamine) for ADHD: Side Effects & Dosage | https://www.medicinenet.com/lisdexamfetamine/article.htm
-queued:
-- https://www.medicinenet.com/enzalutamide/www.webmd.com/prostate-cancer/erleada-prostate-cancer
-- https://www.medicinenet.com/lu177_vipivotide_tetraxetan/www.webmd.com/prostate-cancer/erleada-prostate-cancer
-- https://www.medicinenet.com/amoxicillin_vs_levaquin/drug-vs.htm
-- https://www.medicinenet.com/tramadol_vs_codeine/drug-vs.htm
-- https://www.medicinenet.com/diseases_and_conditions/alpha_0-9.htm
-- https://www.medicinenet.com/medications/alpha_0-9.htm
-
-## www.darmankade.com
-unread 8612, stored 586, known 9221, with ?query 342
-
-stored:
-- بهترین دکتر متخصص متخصص مغز و اعصاب(نورولوژی) در زاهدان | رزرو نوبت | https://www.darmankade.com/b/Zahedan/neurologist/
-- مشاوره آنلاین و تلفنی با دکتر متخصص چشم پزشک (متنی، تصویری) | https://www.darmankade.com/c/ophthalmology/
-- لیست بهترین دکتر فوق تخصص شبکیه در تبریز | https://www.darmankade.com/b/Tabriz/retina-specialists/
-- دکتر نسرین عطائی کچویی، متخصص روانپزشک (اعصاب و روان) | https://www.darmankade.com/doctor/462307/
-- لیست بهترین دکتر اقدامات مداخله ای قلب و عروق در اصفهان | https://www.darmankade.com/b/Esfahan/interventional-cardiology/
-- بهترین دکتر متخصص فوق تخصص روماتولوژی کودکان در ساری | رزرو نوبت | https://www.darmankade.com/b/Sari/pediatric-rheumatology/
-queued:
-- https://www.darmankade.com/blog/عوارض-عمل-دیسک-کمر/
-- https://www.darmankade.com/blog/ویروس-هانتا/
-- https://www.darmankade.com/b/Ahvaz/Optometry (Ph.D.)
-- https://www.darmankade.com/b/Tabriz/Optometry (Ph.D.)
-- https://www.darmankade.com/b/Tehran/Optometry (Ph.D.)
-- https://www.darmankade.com/b/Shiraz/Optometry (Ph.D.)
-
-## ecoiran.com
-unread 8559, stored 645, known 9245, with ?query 424
-
-stored:
-- روزنامه 15مهر1398 | https://ecoiran.com/بخش-روزنامه-28/280-روزنامه-مهر
-- پزشکیان به ترامپ و بسنت: کلید برق اتاق من روی دیوار است، نه میز خزانه‌داری آمریکا! | https://ecoiran.com/بخش-سیاست-107/160187-پزشکیان-به-ترامپ-بسنت-کلید-برق-اتاق-من-روی-دیوار-است-نه-میز-خزانه-داری-آمریکا
-- تعارض اهداف و عملکرد اقتصاد ایران | https://ecoiran.com/بخش-سیاست-گذاری-23/105-تعارض-اهداف-عملکرد-اقتصاد-ایران
-- اختلاف نظر رئیس‌جمهور و وزیر رفاه بر سر افزایش حقوق کارگران | https://ecoiran.com/بخش-سیاست-107/160311-اختلاف-نظر-رئیس-جمهور-وزیر-رفاه-بر-سر-افزایش-حقوق-کارگران
-- قیمت طلا و سکه پنجشنبه 19 آذر/ افزایش قیمت‌ها | https://ecoiran.com/بخش-اخبار-طلا-ارز-80/160120-قیمت-طلا-سکه-پنجشنبه-آذر-افزایش-قیمت-ها
-- احتمال افزایش قیمت محصولات اپل با اغاز جنگ تجاری چین و آمریکا | https://ecoiran.com/بخش-چرتکه-15/29-احتمال-افزایش-قیمت-محصولات-اپل-با-اغاز-جنگ-تجاری-چین-آمریکا
-queued:
-- https://ecoiran.com/بخش-بازل-155
-- https://ecoiran.com/صفحه-بازار-ارز-های-دیجیتال-246
-- https://ecoiran.com/بخش-اخبار-مهم-گوگل-250
-- https://ecoiran.com/صفحه-بازار-سهام-248
-- https://ecoiran.com/بخش-منهای-اقتصاد-176/151681-بارگذاری-بیشتر-به-نام-tod
-- https://ecoiran.com/بخش-صنعت-معدن-122
-
-## academy.olympic.ir
-unread 8415, stored 1965, known 10732, with ?query 12
-
-stored:
-- دعوت شدگان به تیم ملی پاراتکواندو آقایان تست دادند | آکادمی المپیک | https://academy.olympic.ir/fa/news/4214/دعوت-شدگان-به-تیم-ملی-پاراتکواندو-آقایان-تست-دادند
-- سجاد انوشیروانی: از مسئولان خواستیم تا در آکادمی ملی المپیک جای ثابت داشته باشیم | آکادمی  | https://academy.olympic.ir/fa/news/4441/سجاد-انوشیروانی-از-مسئولان-خواستیم-تا-در-آکادمی-ملی-المپیک-جای-ثابت-داشته-باشیم
-- 2nd Congress of the National Olympic and Paralympic Academy | Olympic Academy | https://academy.olympic.ir/en/news/3776/2nd-Congress-of-the-National-Olympic-and-Paralympic-Academy
-- mentaltechniques | https://academy.olympic.ir/fa/padcast/mentaltechniques
-- نشست دستورالعمل های جهانی حفاظت از محیط زیست با حضور مسئولین چهار فدراسیون برگزار شد | آکا | https://academy.olympic.ir/fa/news/4971/نشست-دستورالعمل-های-جهانی-حفاظت-از-محیط-زیست-با-حضور-مسئولین-چهار-فدراسیون-برگزا
-- تمرینات تیم فوتبال استقلال | آکادمی المپیک | https://academy.olympic.ir/fa/album/180/تمرینات-تیم-فوتبال-استقلال
-queued:
-- https://academy.olympic.ir/MediaServer/17CwkwXn3wev08RCVvtyB1/4034_0_2011_11_500_334_0_jpg_0_0/عراق.jpg
-- https://academy.olympic.ir/MediaServer/Pz9bdzyOWqGXfo8bKpYYfB/4033_0_2011_11_500_311_0_jpg_0_0/کلاس-استراتژیک-کشور-عراق.
-- https://academy.olympic.ir/MediaServer/Oli65driLY9JkF7QkQGhb1/4036_0_2011_11_500_379_0_jpg_0_0/عراق.jpg
-- https://academy.olympic.ir/MediaServer/B7wntJfkeMpmyT6XJIT9m3/4037_0_2011_11_500_334_0_jpg_0_0/عراق.jpg
-- https://academy.olympic.ir/MediaServer/nGiPBCZvQzhgWyThC3AKDB/4038_0_2011_11_500_308_0_jpg_0_0/عراق.jpg
-- https://academy.olympic.ir/MediaServer/flXDQcCXZXizgzRb5kruFA/4039_0_2011_11_500_271_0_jpg_0_0/عراق.jpg
-
-## www.modiseh.com
-unread 8030, stored 610, known 8710, with ?query 3283
-
-stored:
-- خرید و قیمت انواع بهداشت و سلامت عمومی اورجینال از فروشگاه اینترنتی مدیسه | https://www.modiseh.com/category-public-medical-health/original/
-- خرید و قیمت انواع شامپو مو سوپر کی از فروشگاه اینترنتی مدیسه | https://www.modiseh.com/category-hair-hygiene/super-kay/
-- خرید و قیمت انواع رژگونه سیگنیچر از فروشگاه اینترنتی مدیسه | https://www.modiseh.com/category-blush/signature/
-- خرید و قیمت انواع کرم پودر ایفسن Efsane از مدیسه | https://www.modiseh.com/category-foundation/efsane/
-- خرید و قیمت انواع پنکک آرایشی دیویو از فروشگاه اینترنتی مدیسه | https://www.modiseh.com/category-powder/divio/
-- golden rose | مدیسه | https://www.modiseh.com/brand/golden-rose/
-queued:
-- https://www.modiseh.com/brand/لوکه/
-- https://www.modiseh.com/blog/تفاوت-برنج-هاشمی-و-طارم-چیست؟/
-- https://www.modiseh.com/blog/ساعت-آنالوگ-بهتر-است-یا-دیجیتال؟/
-- https://www.modiseh.com/blog/سامسونگ-یا-شیائومی؛-کدام-گوشی-برای-شما/
-- https://www.modiseh.com/blog/ست-رنگ-لباس-ها/
-- https://www.modiseh.com/blog/شومیز-مناسب-افراد-قد-کوتاه-و-قد-بلند؛-را/
-
-## www.mehrnews.com
-unread 7943, stored 714, known 8675, with ?query 684
-
-stored:
-- معرفی هیئت انتخاب جشنواره «ریلیمو»؛ بررسی بیش از ۲۸۰۰ اپیزود در ۱۰ روز - خبرگزاری مهر | اخ | https://www.mehrnews.com/news/7040265/معرفی-هیئت-انتخاب-جشنواره-ریلیمو-بررسی-بیش-از-۲۸۰۰-اپیزود
-- هواشناسی اردبیل - خبرگزاری مهر | اخبار ایران و جهان | Mehr News Agency | https://www.mehrnews.com/tag/هواشناسی+اردبیل
-- رشد درآمد اوپن ای آی به بن بست خورد - خبرگزاری مهر | اخبار ایران و جهان | Mehr News Agency | https://www.mehrnews.com/news/7040727/رشد-درآمد-اوپن-ای-آی-به-بن-بست-خورد
-- استقامت و آمادگی همه‌جانبه ایرانیان رمز ناکامی دشمنان است - خبرگزاری مهر | اخبار ایران و ج | https://www.mehrnews.com/news/7040602/استقامت-و-آمادگی-همه-جانبه-ایرانیان-رمز-ناکامی-دشمنان-است
-- ورود سامانه بارشی از غرب کشور؛ هشدار نارنجی برای ۵ استان - خبرگزاری مهر | اخبار ایران و جه | https://www.mehrnews.com/news/7040652/ورود-سامانه-بارشی-از-غرب-کشور-هشدار-نارنجی-برای-۵-استان
-- جامعه - خبرگزاری مهر | اخبار ایران و جهان | Mehr News Agency | https://www.mehrnews.com/service/Society
-queued:
-- https://www.mehrnews.com/news/6918222/ایجاد-دسترسی-آزاد-به-بازارهای-مالی-بین-المللی-از-طریق-RWA
-- https://www.mehrnews.com/news/7041186/ایران-آروین-توانمند-در-اجرای-پروژه-های-EPC
-- https://www.mehrnews.com/news/7025691/نگرانی-اصلی-والدین-مواجهه-زودهنگام-فرزندان-با-محتوای-جنسی-GTA
-- https://www.mehrnews.com/news/7034453/غروب-F16
-- https://www.mehrnews.com/tag/مرکز+رسیدگی+به+امور+مساجد+
-- https://www.mehrnews.com/tag/معاونت+فرهنگی+وزارت+ارشاد+
-
-## www.technolife.com
-unread 7913, stored 272, known 8207, with ?query 586
-
-stored:
-- روش‌ها و هزینه‌های ارسال - خرید گوشی موبایل های سامسونگ، شیائومی هواوی (لیست قیمت) فروشگاه | https://www.technolife.com/staticpage/page-9/روش‌ها و هزینه‌های ارسال
-- قیمت مانیتور گیمینگ ام اس آی مدل MAG401QR سایز 40 اینچ مشخصات | https://www.technolife.com/product-30717/مانیتور-گیمینگ-ام-اس-آی-مدل-mag401qr-سایز-40-اینچ
-- هندزفری بلوتوثی - قیمت و خرید انواع هندزفری بی سیم اصل | https://www.technolife.com/category/audio-devices/earphones
-- خرید اقساطی تکنولایف بدون پیش پرداخت و ضامن با اقساط 18 ماهه | https://www.technolife.com/landings/installment-payment
-- بهترین لپ تاپ تا 10 میلیون 1402 - تکنولایف | https://www.technolife.com/blog/بهترین-لپ-تاپ-تا-10-میلیون-تومان/
-- وبلاگ فروشگاه اینترنتی تکنولایف - | https://www.technolife.com/blog/
-queued:
-- https://www.technolife.com/category/art-culture/books/print-books?{}=
-- https://www.technolife.com/category/art-culture/books/print-books/general-books?{}=
-- https://www.technolife.com/category/art-culture/books/print-books/children-teens-book?{}=
-- https://www.technolife.com/category/art-culture/books/print-books/educational/school-books?{}=
-- https://www.technolife.com/category/art-culture/books/print-books/foreign-language-book?{}=
-- https://www.technolife.com/category/art-culture/books/calendar/yearbook?{}=
-
-## www.cspf.ir
-unread 7828, stored 538, known 8578, with ?query 13
-
-stored:
-- | CSPF | https://www.cspf.ir/en/album/182
-- آلبوم - نمایش جزییات آلبوم | صندوق بازنشستگی کشوری | https://www.cspf.ir/fa/album/40/بازنشستگان-اهل-قلم
-- | CSPF | https://www.cspf.ir/en/album/325
-- آلبوم - نمایش جزییات آلبوم | صندوق بازنشستگی کشوری | https://www.cspf.ir/fa/album/275/نشست-مدیرعامل-صندوق-بازنشستگی-با-روسای-کانون-های-بازنشستگان-استان-خراسان-رضوی
-- نشریه ثمر | صندوق بازنشستگی کشوری | https://www.cspf.ir/fa/publishers/samar
-- | CSPF | https://www.cspf.ir/en/album/491
-queued:
-- https://www.cspf.ir/fa/news/2938/تقویم-انتشار-آمار-و-اطلاعات-رسمی-صندوق-بازنشستگی-کشوری-سال1404
-- https://www.cspf.ir/fa/news/5413/تقویم-انتشار-آمار-و-اطلاعات-رسمی-صندوق-بازنشستگی-کشوری-سال1405
-- https://www.cspf.ir/en/news/4287/Study-Midlife-Diet-Rich-in-Plants-Tied-to-Healthier-Happier-Ageing
-- https://www.cspf.ir/en/news/1349/Japan-s-No-2-Pension-Fund-Aims-to-Double-Alternative-Assets
-- https://www.cspf.ir/MediaServer/6jlRX9EwipezJQUcEd15x6/74_0_2024_5_600_0_0_jpg_0_0/74.jpg
-- https://www.cspf.ir/MediaServer/rkBTG8Ae9UvB7zHwVyz5TC/76_0_2024_5_600_0_0_jpg_0_0/76.jpg
-
-## tabnak.ir
-unread 7815, stored 634, known 8487, with ?query 596
-
-stored:
-- کنایه سخنگوی سپاه به خسارات تجهیزات نظامی آمریکا + عکس | تابناک | https://tabnak.ir/fa/news/4207934/کنایه-سخنگوی-سپاه-به-خسارات-تجهیزات-نظامی-آمریکا-عکس
-- ترافیک سنگین در ۷ محور پرتردد کشور | تابناک | https://tabnak.ir/fa/news/4207683/ترافیک-سنگین-در-۷-محور-پرتردد-کشور
-- واکنش زهران ممدانی به پایان دولت نتانیاهو | تابناک | https://tabnak.ir/fa/news/4207776/واکنش-زهران-ممدانی-به-پایان-دولت-نتانیاهو
-- سایت خبری انصاف نیوز؛ معرفی و آخرین اخبار | تابناک | https://tabnak.ir/fa/tags/legacy-tag-339530/
-- سرلشکر عبداللهی: برتری تسلیحاتی برتری در میدان نیست | تابناک | https://tabnak.ir/fa/news/4207860/سرلشکر-عبداللهی-برتری-تسلیحاتی-برتری-در-میدان-نیست
-- دلار رهاشده و دولتی که برنامه‌ای ندارد! | تابناک | https://tabnak.ir/fa/news/4206951/دلار-رهاشده-و-دولتی-که-برنامهای-ندارد
-queued:
-- https://tabnak.ir/fa/news/1392306/راهکارهای-بلد-برای-مسیریابی-در-زمان-اختلال-gps
-- https://tabnak.ir/fa/news/1391631/راهکارهای-بلد-برای-مسیریابی-در-زمان-اختلال-gps
-- https://tabnak.ir/fa/news/4204816/حمایت-۳-میلیارد-و-۱۸۵-میلیون-ریالی-بهزیستی-سمنان-از-بیماران-pku
-- https://tabnak.ir/fa/news/1189442/متلک-مجری-شبکه-سه-به-نداشتن-نور-و-چمن-و-var
-- https://tabnak.ir/fa/news/4203725/توئیت-مدیرعامل-تلگرام-درباره-سری-جدید-بازی-gta
-- https://tabnak.ir/fa/news/755603/سفرشیخ-آل-ثانی-با-جت-اختصاصی-به-کیشایران-میزبان-تماشاگران-جام-جهانی2022
-
-## www.zdnet.com
-unread 7737, stored 2195, known 9937, with ?query 34
-
-stored:
-- David Long David - ZDNET | https://www.zdnet.com/meet-the-team/david-long-david/
-- Daniel J. Weitzner - ZDNET | https://www.zdnet.com/meet-the-team/daniel-j-weitzner/
-- Tim Gideon - ZDNET | https://www.zdnet.com/meet-the-team/tim-gideon/
-- JPBall - ZDNET | https://www.zdnet.com/meet-the-team/jpball/
-- gordoncy - ZDNET | https://www.zdnet.com/meet-the-team/gordoncy/
-- Ben Grubb - ZDNET | https://www.zdnet.com/meet-the-team/ben-grubb/
-queued:
-- https://www.zdnet.com/article/broadcom-to-buy-silicon-spice-for-1-24b/
-- https://www.zdnet.com/article/is-microsoft-really-going-to-cut-off-security-updates-for-my-unsupported-windows-11-pc/
-- https://www.zdnet.com/product/seagate-freeagent-go-160gb/
-- https://www.zdnet.com/product/macromedia-contribute-2-0-2/
-- https://www.zdnet.com/product/ulead-dvd-workshop-2-0-2/
-- https://www.zdnet.com/home-and-office/apple-airtags-vs-rival-bluetooth-trackers-including-2-one/
