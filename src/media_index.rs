@@ -348,6 +348,66 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn image_and_video_pagination_returns_the_next_page() {
+        let data = std::env::temp_dir().join(format!(
+            "paida-media-pagination-{}-{}",
+            std::process::id(),
+            crate::store::now()
+        ));
+        let _ = fs::remove_dir_all(&data);
+        crate::images::ensure_initialized(&data).unwrap();
+        let db = Connection::open(data.join("images/images.db")).unwrap();
+
+        for n in 0..12 {
+            db.execute(
+                "INSERT INTO images(image_url,page_url,alt,title,last_seen)
+                 VALUES(?1,?2,'pagination image','pagination image',?3)",
+                params![
+                    format!("https://cdn.example.ir/pagination-{n}.jpg"),
+                    format!("https://example.ir/pagination/{n}"),
+                    100 + n
+                ],
+            )
+            .unwrap();
+            db.execute(
+                "INSERT INTO videos(video_url,page_url,title,description,last_seen)
+                 VALUES(?1,?2,'pagination video','pagination video',?3)",
+                params![
+                    format!("https://cdn.example.ir/pagination-{n}.mp4"),
+                    format!("https://example.ir/video/{n}"),
+                    100 + n
+                ],
+            )
+            .unwrap();
+        }
+        drop(db);
+
+        let images_first = search_images(&data, "pagination", 0).unwrap();
+        let images_second = search_images(&data, "pagination", 1).unwrap();
+        assert_eq!(images_first.len(), 10);
+        assert_eq!(images_second.len(), 2);
+        let image_urls: std::collections::BTreeSet<_> = images_first
+            .iter()
+            .chain(images_second.iter())
+            .map(|hit| hit.image_url.as_str())
+            .collect();
+        assert_eq!(image_urls.len(), 12);
+
+        let videos_first = search_videos(&data, "pagination", 0).unwrap();
+        let videos_second = search_videos(&data, "pagination", 1).unwrap();
+        assert_eq!(videos_first.len(), 10);
+        assert_eq!(videos_second.len(), 2);
+        let video_urls: std::collections::BTreeSet<_> = videos_first
+            .iter()
+            .chain(videos_second.iter())
+            .map(|hit| hit.video_url.as_str())
+            .collect();
+        assert_eq!(video_urls.len(), 12);
+
+        fs::remove_dir_all(&data).unwrap();
+    }
+
+    #[test]
     fn image_and_video_indexes_apply_new_and_changed_records_incrementally() {
         let data = std::env::temp_dir().join(format!(
             "paida-media-index-{}-{}",
