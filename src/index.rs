@@ -74,7 +74,7 @@ pub const INDEX_DIR: &str = "index3";
 // v0.1.3 wrote an empty marker after completing this exact index generation.
 // Keep this explicit: a future schema/normalizer bump must not adopt old markers.
 const LEGACY_EMPTY_MARKER_VERSION: &str = "index-schema-3-normalizer-2";
-pub fn reindex_version() -> String {
+fn reindex_version() -> String {
     format!("index-schema-{INDEX_SCHEMA_VERSION}-normalizer-{NORMALIZER_VERSION}")
 }
 const OLD_INDEX_DIRS: [&str; 2] = ["index", "index2"];
