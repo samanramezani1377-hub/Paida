@@ -48,7 +48,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
   install -m 640 -o root -g paida "$TMP/paida.env.example" "$ENV_FILE"
 else
   python3 - "$ENV_FILE" <<'PY'
-import os, sys, tempfile
+import grp, os, sys, tempfile
 path = sys.argv[1]
 with open(path, encoding="utf-8") as f:
     lines = f.read().splitlines()
@@ -70,7 +70,7 @@ try:
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
     os.chmod(tmp, 0o640)
-    os.chown(tmp, 0, os.getgrnam("paida").gr_gid)
+    os.chown(tmp, 0, grp.getgrnam("paida").gr_gid)
     os.replace(tmp, path)
 finally:
     if os.path.exists(tmp):
