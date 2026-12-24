@@ -115,6 +115,29 @@ enum Cmd {
     },
 }
 
+fn start_news_backfill(data: PathBuf) {
+    tokio::spawn(async move {
+        loop {
+            let path = data.clone();
+            match tokio::task::spawn_blocking(move || Store::backfill_news_batch(&path, 1_000)).await {
+                Ok(Ok(true)) => {
+                    println!("legacy news classification is complete");
+                    break;
+                }
+                Ok(Ok(false)) => tokio::time::sleep(Duration::from_millis(100)).await,
+                Ok(Err(error)) => {
+                    eprintln!("legacy news classification paused; it will retry: {error:#}");
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                }
+                Err(error) => {
+                    eprintln!("legacy news worker failed; it will retry: {error}");
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                }
+            }
+        }
+    });
+}
+
 fn dir_size(path: &Path) -> std::io::Result<u64> {
     std::fs::read_dir(path)?
         .map(|e| Ok(e?.metadata()?.len()))
@@ -302,6 +325,9 @@ async fn main() -> Result<()> {
             let admin_router = paida::admin::router(cli.data.clone())?;
             let _admin_worker = paida::admin::start_worker(cli.data.clone());
             let mut router = api::router(cli.data.clone())?;
+            // Historical news classification is maintenance work, not a
+            // prerequisite for binding either listener or passing /health.
+            start_news_backfill(cli.data.clone());
             if let Some(admin_addr) = paida::admin::admin_addr()? {
                 // The panel gets its own listener (the WireGuard address); the public
                 // listener then does not serve /admin at all.
