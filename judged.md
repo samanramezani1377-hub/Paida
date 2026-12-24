@@ -727,7 +727,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 اظهارنامه مالیاتی چیست؟ راهنمای تهیه و ارسال اظهارنامه مالیاتی 1404 | https://www.sepidarsystem.com/blog/income-tax-return/
   0.83 ثبت اظهارنامه مالیاتی فوری - ثبت نام اظهارنامه مالیاتی | https://www.komakkar.com/tax-returns
   0.99 اظهارنامه مالیاتی چیست؟ + قوانین و ضوابط اظهارنامه مالیاتی | https://chargoon.com/blog/what-is-a-tax-return/
-  0.99 اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالیاتی | تهیه اظهارنامه مالی | https://www.bineshsabt.com/%d8%a7%d8%b8%d9%87%d8%a7%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%85%d8%a7%d9%84%db%8c%d8%
+  0.99 اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالیاتی | تهیه اظهارنامه مالی | https://www.bineshsabt.com/%D8%A7%D8%B8%D9%87%D8%A7%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%85%D8%A7%D9%84%DB%8C%D8%
   1.00 اظهارنامه مالیاتی | تهیه اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالی | https://www.paytakhtsabt.com/%D8%A7%D8%B8%D9%87%D8%A7%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%85%D8%A7%D9%84%DB%8C%D
 رهگیری مرسوله پستی
   1.00 رهگیری مرسوله پستی - پیشخوانک | https://pishkhanak.com/services/postal-tracking-inquiry
@@ -949,8 +949,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.90 جدیدترین آگهی‌های استخدام منشی | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%85%D9%86%D8%B4%DB%8C
   0.98 استخدام منشی حقوقی و دفتر وکالت | سراسر کشور | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%85%D9%86%D8%B4%DB%8C-%D8%AD%D
   0.96 استخدام منشی اداری، منشی اجرایی در تهران و سایر شهرها (آذر 1405) | https://www.irantalent.com/jobs/secretary
-  0.99 استخدام منشی در تهران به صورت تمام وقت | https://karboom.io/jobs/rojmyn/%D9%85%D9%86%D8%B4%DB%8C
   0.99 استخدام منشی در تهران - ۲۲ آذر ۱۴۰۵ | https://www.sheypoor.com/v/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%85%D9%86%D8%B4%DB%8C-470165199.html
+  0.99 استخدام منشی در تهران به صورت تمام وقت | https://karboom.io/jobs/rojmyn/%D9%85%D9%86%D8%B4%DB%8C
 کار پاره وقت دانشجویی
   0.96 استخدام دانشجو | پاره وقت، دورکار، تمام وقت و حضوری | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%AF%D8%A7%D9%86%D8%B4%D8%AC%D9
   0.98 ۸ شغل پاره وقت برای دانشجویان با درآمد بالا (آپدیت ۱۴۰۳) | ژاکت آکادمی | https://academy.zhaket.com/part-time-jobs-for-students/
@@ -1896,9 +1896,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 تعویض پلاک
   1.00 تعویض پلاک | https://shayanews.com/fa/tags/399/1/%D8%AA%D8%B9%D9%88%DB%8C%D8%B6-%D9%BE%D9%84%D8%A7%DA%A9
   0.70 ساعت کاری تعویض پلاک؛ تعویض پلاک تا چه ساعتی باز است؟ | https://khabarpu.com/rp/1724756487-working-hours-license-plate-replacement.htm
-  0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
   0.74 هزینه تعویض پلاک | https://hamyab24.ir/blog/license-plate-replacement-fee/
   0.90 مدارک تعویض پلاک | https://hamyab24.ir/blog/change-of-license-plate-and-engine/
+  0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
 بیمه شخص ثالث
   0.98 مشاهده آخرین جدول قیمت بیمه شخص ثالث 1405 | https://www.iranjib.ir/showgroup/62/%D8%AD%D9%82-%D8%A8%DB%8C%D9%85%D9%87-%D8%B4%D8%AE%D8%B5-%D8%AB%D8%A7%D9%8
   0.85 خرید بیمه شخص ثالث رانا+ استعلام قیمت | https://bimeh.com/thirdparty/runna
