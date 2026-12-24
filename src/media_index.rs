@@ -356,12 +356,12 @@ mod tests {
         let db = Connection::open(&db_path).unwrap();
         db.execute(
             "INSERT INTO images(image_url,page_url,alt,title,last_seen)
-             VALUES('https://cdn.example.ir/book.jpg','https://example.ir/book','book cover','Book',100)",
+             VALUES('https://cdn.example.ir/book.jpg','https://example.ir/book?chapter=1&lang=fa','book cover','Book',100)",
             [],
         ).unwrap();
         db.execute(
             "INSERT INTO videos(video_url,page_url,title,description,last_seen)
-             VALUES('https://cdn.example.ir/lesson.mp4','https://example.ir/lesson','video lessons','book tutorial',100)",
+             VALUES('https://cdn.example.ir/lesson.mp4','https://example.ir/lesson?course=rust','video lessons','book tutorial',100)",
             [],
         ).unwrap();
         drop(db);
@@ -370,6 +370,8 @@ mod tests {
         let first_videos = search_videos(&data, "lessons", 0).unwrap();
         assert_eq!(first_images.len(), 1);
         assert_eq!(first_videos.len(), 1);
+        assert_eq!(first_images[0].page_url, "https://example.ir/book?chapter=1&lang=fa");
+        assert_eq!(first_videos[0].page_url, "https://example.ir/lesson?course=rust");
 
         let db = Connection::open(&db_path).unwrap();
         db.execute(

@@ -947,7 +947,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   function appendImageResult(hit) {
     const imageUrl = safeHttpUrl(hit && hit.image_url);
     const pageUrl = safeHttpUrl(hit && hit.page_url);
-    if (!imageUrl || !pageUrl) return;
+    if (!imageUrl || !pageUrl) return false;
     const card = document.createElement("article");
     card.className = "image-card";
     const link = document.createElement("a");
@@ -961,13 +961,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     const host = document.createElement("small");
     try { host.textContent = new URL(pageUrl).hostname; } catch (_) {}
     link.append(image, caption, host); card.append(link); results.append(card);
+    return true;
   }
 
   function appendVideoResult(hit) {
-    const video=safeHttpUrl(hit&&hit.video_url),page=safeHttpUrl(hit&&hit.page_url),thumb=safeHttpUrl(hit&&hit.thumbnail_url);if(!video||!page)return;
+    const video=safeHttpUrl(hit&&hit.video_url),page=safeHttpUrl(hit&&hit.page_url),thumb=safeHttpUrl(hit&&hit.thumbnail_url);if(!video||!page)return false;
     const card=document.createElement("article");card.className="image-card video-card";const link=document.createElement("a");link.href=page;link.target="_blank";link.rel="noopener noreferrer";const frame=document.createElement("div");frame.className="video-thumb";
     if(thumb){const image=document.createElement("img");image.src=thumb;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{image.hidden=true;});frame.append(image);}const play=document.createElement("span");play.className="video-play";play.textContent="▶";frame.append(play);
-    const title=document.createElement("p");title.textContent=(hit.title||"ویدیوی بدون عنوان").toString();const desc=document.createElement("p");desc.className="video-description";desc.textContent=(hit.description||"").toString();const meta=document.createElement("small");let host="";try{host=new URL(page).hostname;}catch(_){}meta.textContent=[host,hit.duration||""].filter(Boolean).join(" · ");link.append(frame,title,desc,meta);card.append(link);results.append(card);
+    const title=document.createElement("p");title.textContent=(hit.title||"ویدیوی بدون عنوان").toString();const desc=document.createElement("p");desc.className="video-description";desc.textContent=(hit.description||"").toString();const meta=document.createElement("small");let host="";try{host=new URL(page).hostname;}catch(_){}meta.textContent=[host,hit.duration||""].filter(Boolean).join(" · ");link.append(frame,title,desc,meta);card.append(link);results.append(card);return true;
   }
 
   function appendResult(hit) {
@@ -1081,14 +1082,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
         if (resultKind === "images" || resultKind === "videos") results.classList.add("image-grid");
         else results.classList.remove("image-grid");
       }
+      let renderedCount = 0;
       for (const hit of hits) {
-        if (resultKind === "images") appendImageResult(hit);
-        else if (resultKind === "videos") appendVideoResult(hit);
-        else appendResult(hit);
+        if (resultKind === "images") renderedCount += appendImageResult(hit) ? 1 : 0;
+        else if (resultKind === "videos") renderedCount += appendVideoResult(hit) ? 1 : 0;
+        else { appendResult(hit); renderedCount += 1; }
       }
 
       currentPage = targetPage;
-      hasMore = hits.length === 10 && targetPage < 50;
+      // Do not advertise another page when every API record was rejected by URL validation.
+      hasMore = hits.length === 10 && targetPage < 50 && renderedCount > 0;
       status.textContent = "";
       emptyState.hidden = !(targetPage === 0 && hits.length === 0);
 
