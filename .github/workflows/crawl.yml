@@ -1,0 +1,141 @@
+# Only collects data: crawls for a set time and adds to the artifact
+# "paida-data". Shares a concurrency group with Measure, so the two never
+# write the data at the same time.
+name: Crawl
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes to crawl (at most 300)
+        type: number
+        default: 60
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: paida-data
+  cancel-in-progress: false
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      # A failed download stops the job rather than starting over from nothing.
+      - name: find data
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      # Unpacks while downloading, so no second copy takes up the disk.
+      - name: download data
+        id: download
+        if: ${{ steps.source.outputs.id != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: paida-data
+          path: data
+          run-id: ${{ steps.source.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: count before
+        run: python3 tools/guard.py before
+      - name: restore data
+        id: restore
+        run: |
+          df -h . | tail -1
+          if [ -f data/paida.db ]; then
+            echo "::notice::restored $(./target/release/paida stats | head -1)"
+          else
+            echo "::notice::no previous data, starting fresh"
+          fi
+      - run: ./target/release/paida seed seeds/seeds.txt
+      # Batches, so the index is updated regularly and the run ends on time.
+      - name: crawl
+        shell: bash
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          minutes=${MINUTES%.*}
+          if (( minutes > 300 )); then minutes=300; fi
+          end=$(( SECONDS + minutes * 60 ))
+          batch=0
+          ulimit -n 65535 2>/dev/null || true
+          while (( SECONDS < end )); do
+            # Long batches: starting and ending one costs time. Each one adds
+            # the sites found through links and updates the index.
+            left=$(( (end - SECONDS + 59) / 60 ))
+            if (( left > 30 )); then left=30; fi
+            ./target/release/paida expand --limit 100
+            ./target/release/paida crawl --max-pages 1000000 --max-minutes "$left" --max-depth 2 --concurrency 384 --requests 192 | tee batch.log
+            batch=$(( batch + 1 ))
+            if grep -q '^attempted 0 URLs' batch.log; then break; fi
+          done
+          echo "::notice::batches=$batch"
+      # Apply the current normalizer if it changed since the data was indexed.
+      - name: reindex if the normalizer changed
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^pub const NORMALIZER_VERSION: &str = "\([^"]*\)";$/\1/p' src/normalize.rs)
+          if [ -z "$version" ]; then
+            echo "::error::NORMALIZER_VERSION is missing from src/normalize.rs"
+            exit 1
+          fi
+          marker=data/normalizer.version
+          stored=$(cat "$marker" 2>/dev/null || true)
+          # Migrate the old source-hash marker without forcing a one-time full
+          # rebuild when it proves the current normalizer was already indexed.
+          if [ -z "$stored" ] && [ -f data/normalizer.sha ]; then
+            legacy=$(cat data/normalizer.sha)
+            # Version 1 was introduced without changing normalization behavior.
+            # Remove only its two declaration lines to compare against the
+            # exact source that the legacy hash recorded.
+            legacy_source_hash=$(sed '/^\/\/\/ Increment only when indexed text produced by normalization changes semantically\.$/d; /^pub const NORMALIZER_VERSION: &str = "1";$/{N;d;}' src/normalize.rs | sha256sum | cut -d' ' -f1)
+            if [ "$legacy" = "$legacy_source_hash" ]; then
+              stored="$version"
+              printf '%s\n' "$version" > "$marker"
+            fi
+          fi
+          if [ "$stored" != "$version" ]; then
+            ./target/release/paida reindex
+            printf '%s\n' "$version" > "$marker"
+          fi
+      # Pages saved before scoring existed are caught up a little each run.
+      - name: spam scan
+        shell: bash
+        run: ./target/release/paida spam-scan --max-minutes 10 | sed 's/^/::notice::/'
+      # The next two steps also run after a failure or a cancel, but never when
+      # the old data was not restored. GitHub allows about 5 minutes after a
+      # cancel.
+      # A cancel can leave the crawler running: stop it, then open the database
+      # once so SQLite recovers and folds in its write-ahead log.
+      - name: close data
+        if: ${{ always() && steps.restore.outcome == 'success' }}
+        run: |
+          pkill -TERM -x paida || true
+          sleep 2
+          pkill -KILL -x paida || true
+          ./target/release/paida stats
+      - name: nothing lost
+        id: guard
+        if: ${{ always() && steps.restore.outcome == 'success' }}
+        run: python3 tools/guard.py after
+      - name: save data
+        if: ${{ always() && steps.guard.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: paida-data
+          path: data/
+          # Fast compression: most of the size is already compressed.
+          compression-level: 1
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
+      - name: stats
+        shell: bash
+        run: ./target/release/paida stats | sed 's/^/::notice::/'

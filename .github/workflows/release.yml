@@ -1,0 +1,122 @@
+name: Release
+
+# Builds the server program from main and publishes it as a numbered GitHub release
+# (v0.1.1, v0.1.2, ...). The VPS installs a release with `paida-update` or from the
+# admin panel. Nothing here touches crawl data and nothing updates a server by itself.
+on:
+  workflow_dispatch:
+    inputs:
+      skip_ci_check:
+        description: "Publish even if CI on this commit is not green"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: paida-release
+  cancel-in-progress: false
+
+env:
+  MAJOR_MINOR: "0.1"
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require green CI on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIP: ${{ inputs.skip_ci_check }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$SKIP" == "true" ]]; then
+            echo "::warning::CI check skipped by request."
+            exit 0
+          fi
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&per_page=10" \
+            --jq '[.workflow_runs[] | select(.status == "completed")] | sort_by(.created_at) | last | .conclusion // "none"')
+          if [[ "$result" != "success" ]]; then
+            echo "::error::CI on $GITHUB_SHA is '$result', not 'success'. Fix it first, or run again with skip_ci_check."
+            exit 1
+          fi
+
+      - name: Choose the next version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          last=$(git tag -l "v${MAJOR_MINOR}.*" | awk -F. '{print $3}' | grep -E '^[0-9]+$' | sort -n | tail -n 1 || true)
+          next=$(( ${last:-0} + 1 ))
+          version="v${MAJOR_MINOR}.${next}"
+          if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            echo "::error::Tag $version already exists."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "::notice::Next version: $version"
+
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        env:
+          PAIDA_VERSION: ${{ steps.version.outputs.version }}
+        run: cargo build --release --locked
+
+      - name: Check the program reports this version
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./target/release/paida --version | tee version.txt
+          grep -q "${{ steps.version.outputs.version }}" version.txt
+
+      - name: Collect release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cp target/release/paida dist/paida-linux-x86_64
+          strip dist/paida-linux-x86_64
+          mkdir ops
+          cp deploy/paida-sync deploy/paida-job deploy/paida-update tools/paida_delta_runtime.py tools/paida_delta_core.py ops/
+          tar -C ops -czf dist/paida-ops.tar.gz paida-sync paida-job paida-update paida_delta_runtime.py paida_delta_core.py
+          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-job
+          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-update
+          (cd dist && sha256sum paida-linux-x86_64 paida-ops.tar.gz > SHA256SUMS && cat SHA256SUMS)
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          subject=$(git log -1 --format=%s)
+          gh release create "$VERSION" dist/paida-linux-x86_64 dist/paida-ops.tar.gz dist/SHA256SUMS \
+            --target "$GITHUB_SHA" \
+            --title "Paida $VERSION" \
+            --notes "Built from commit \`${GITHUB_SHA:0:7}\`: $subject" \
+            --generate-notes
+          {
+            echo "## Paida $VERSION published"
+            echo
+            echo "Install on the server:"
+            echo
+            echo '```'
+            echo "sudo paida-update apply $VERSION"
+            echo '```'
+            echo
+            echo "or choose it in the admin panel (Data and versions)."
+          } >> "$GITHUB_STEP_SUMMARY"

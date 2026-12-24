@@ -1,0 +1,207 @@
+name: Admin Human Test
+
+# A separate, manually started session for testing the admin panel by hand.
+# It runs the real program on a throw-away runner with synthetic data (or a read-only
+# copy of paida-data). It never uploads or deletes artifacts.
+# Needs the repository secret PAIDA_TEST_ADMIN_PASSWORD (login: manager).
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: "How long the temporary panel should stay online (1-300 minutes)"
+        required: true
+        type: number
+        default: 30
+      use_real_data:
+        description: "Use a read-only copy of the newest paida-data instead of synthetic pages"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: paida-admin-human-test
+  cancel-in-progress: true
+
+jobs:
+  admin-human-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      ADMIN_PASSWORD: ${{ secrets.PAIDA_TEST_ADMIN_PASSWORD }}
+    steps:
+      - name: Validate inputs
+        env:
+          REQUESTED_MINUTES: ${{ inputs.duration_minutes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ADMIN_PASSWORD" || ${#ADMIN_PASSWORD} -lt 12 ]]; then
+            echo "::error::Create the repository secret PAIDA_TEST_ADMIN_PASSWORD (at least 12 characters) first."
+            exit 1
+          fi
+          if ! [[ "$REQUESTED_MINUTES" =~ ^[0-9]+([.]0+)?$ ]]; then
+            echo "::error::Duration must be a whole number of minutes."
+            exit 1
+          fi
+          minutes=${REQUESTED_MINUTES%%.*}
+          if (( minutes < 1 || minutes > 300 )); then
+            echo "::error::Duration must be between 1 and 300 minutes."
+            exit 1
+          fi
+          echo "SESSION_MINUTES=$minutes" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Prepare data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          USE_REAL: ${{ inputs.use_real_data }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$USE_REAL" == "true" ]]; then
+            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last | .workflow_run.id // empty')
+            test -n "$run_id" || { echo "::error::No non-expired paida-data artifact."; exit 1; }
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name paida-data --dir data
+            test -f data/paida.db
+            echo "DATA_NOTE=read-only copy of the newest paida-data" >> "$GITHUB_ENV"
+          else
+            ./target/release/paida --data data synth --pages 20000 --queries 20
+            echo "DATA_NOTE=20,000 synthetic pages" >> "$GITHUB_ENV"
+          fi
+
+      - name: Prepare the update tool test bed
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The panel's "install version" button runs the real tool; give the runner what it needs.
+          sudo useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin paida || true
+          sudo mkdir -p /var/lib/paida/update /opt/paida
+          sudo chmod 755 /var/lib/paida/update
+          sudo chmod +x deploy/paida-update
+
+      - name: Create the manager account
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/admin"
+          printf '%s\n' "$ADMIN_PASSWORD" | PAIDA_ADMIN_DB="$RUNNER_TEMP/admin/admin.db" \
+            ./target/release/paida --data data admin-init manager --password-stdin
+
+      - name: Install Cloudflare Tunnel
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
+            --output /usr/local/bin/cloudflared
+          chmod +x /usr/local/bin/cloudflared
+
+      - name: Run the panel and publish the temporary link
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          export PAIDA_ADMIN_DB="$RUNNER_TEMP/admin/admin.db"
+          export PAIDA_ADMIN_ALLOWED_CIDRS="127.0.0.0/8,::1/128"   # the tunnel connects from localhost
+          export PAIDA_JOBS_WITHOUT_CGROUP=1                       # no systemd limits on this runner
+          export PAIDA_UPDATE_TOOL="$GITHUB_WORKSPACE/deploy/paida-update"
+
+          ./target/release/paida --data data serve --addr 127.0.0.1:8080 > paida-server.log 2>&1 &
+          PAIDA_PID=$!
+          cleanup() {
+            [[ -n "${CLOUDFLARED_PID:-}" ]] && kill "$CLOUDFLARED_PID" 2>/dev/null || true
+            kill "$PAIDA_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT INT TERM
+
+          ready=0
+          for _ in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then ready=1; break; fi
+            if ! kill -0 "$PAIDA_PID" 2>/dev/null; then
+              cat paida-server.log; echo "::error::Paida exited before becoming ready."; exit 1
+            fi
+            sleep 2
+          done
+          (( ready == 1 )) || { cat paida-server.log; echo "::error::Paida did not become ready."; exit 1; }
+
+          # Exercise the real browser authentication contract before exposing the
+          # temporary panel: CSRF cookie/header, manager login, session cookie,
+          # authenticated identity and dashboard endpoint.
+          python3 - <<'PY'
+          import http.cookiejar, json, os, urllib.request
+          base = "http://127.0.0.1:8080"
+          jar = http.cookiejar.CookieJar()
+          client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+          with client.open(base + "/admin/api/csrf", timeout=10) as response:
+              csrf = json.load(response)["csrfToken"]
+          payload = json.dumps({"username": "manager", "password": os.environ["ADMIN_PASSWORD"]}).encode()
+          request = urllib.request.Request(base + "/admin/api/login", data=payload,
+              headers={"Content-Type": "application/json", "x-paida-csrf": csrf}, method="POST")
+          with client.open(request, timeout=30) as response:
+              login = json.load(response)
+          if not login.get("ok") or login.get("user", {}).get("role") != "manager":
+              raise SystemExit("manager login did not return an active manager session")
+          with client.open(base + "/admin/api/me", timeout=10) as response:
+              me = json.load(response)
+          if me.get("user", {}).get("username") != "manager" or me.get("user", {}).get("role") != "manager":
+              raise SystemExit("authenticated identity did not match the manager account")
+          with client.open(base + "/admin/api/dashboard", timeout=20) as response:
+              if response.status != 200:
+                  raise SystemExit("authenticated dashboard request failed")
+          print("ADMIN_LOGIN_TEST=PASS username=manager role=manager csrf=session dashboard=200")
+          PY
+
+          cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080 > cloudflared.log 2>&1 &
+          CLOUDFLARED_PID=$!
+          base=""
+          for _ in $(seq 1 90); do
+            base=$(grep -Eo 'https://[a-zA-Z0-9-]+\.trycloudflare\.com' cloudflared.log | head -n 1 || true)
+            [[ -n "$base" ]] && break
+            if ! kill -0 "$CLOUDFLARED_PID" 2>/dev/null; then
+              cat cloudflared.log; echo "::error::Tunnel exited."; exit 1
+            fi
+            sleep 2
+          done
+          [[ -n "$base" ]] || { cat cloudflared.log; echo "::error::No tunnel URL."; exit 1; }
+          panel="$base/admin"
+
+          {
+            echo "## Paida — Admin Human Test"
+            echo
+            echo "**Temporary panel:** [$panel]($panel)"
+            echo
+            echo "- Login: user \`manager\`, password = the repository secret \`PAIDA_TEST_ADMIN_PASSWORD\`"
+            echo "- Session: **$SESSION_MINUTES minutes**; data: $DATA_NOTE"
+            echo "- Crawl jobs started here run on this runner only and are never uploaded"
+            echo "- The public search page is at [$base]($base)"
+            echo
+            echo "> Keep this run open while testing. The link stops working when it ends."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Temporary admin panel::$panel"
+
+          end_at=$((SECONDS + SESSION_MINUTES * 60))
+          while (( SECONDS < end_at )); do
+            kill -0 "$PAIDA_PID" 2>/dev/null || { cat paida-server.log; echo "::error::Paida stopped."; exit 1; }
+            kill -0 "$CLOUDFLARED_PID" 2>/dev/null || { cat cloudflared.log; echo "::error::Tunnel stopped."; exit 1; }
+            sleep 10
+          done
+          echo "**Session ended:** the link is offline." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Show logs if the session failed
+        if: failure()
+        run: |
+          echo "----- Paida -----"; cat paida-server.log 2>/dev/null || true
+          echo "----- Tunnel -----"; cat cloudflared.log 2>/dev/null || true

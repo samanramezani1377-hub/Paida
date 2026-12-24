@@ -1,0 +1,118 @@
+name: Media Crawler
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Maximum crawl duration in minutes
+        type: number
+        default: 60
+        required: true
+      max_pages:
+        description: Maximum HTML pages to process
+        type: number
+        default: 10000
+        required: true
+      delay_ms:
+        description: Minimum pause between page requests in milliseconds
+        type: number
+        default: 1000
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: paida-images-github
+  cancel-in-progress: false
+
+jobs:
+  image-crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --locked
+
+      # Restore only the independent image-crawler state, never paida-data.
+      - name: Find latest image crawler version
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not) | select(.name | startswith("paida-images-v"))] | sort_by(.created_at) | last | if . == null then empty else [.name, (.workflow_run.id|tostring)] | @tsv end')
+          name=""
+          id=""
+          if [[ -n "$latest" ]]; then
+            IFS=$'\t' read -r name id <<< "$latest"
+          fi
+          if [[ -z "$id" ]]; then
+            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/image-crawler.yml/runs?per_page=100" \
+              --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .conclusion == \"success\") | .id" | head -1)
+            if [[ -n "$prior" ]]; then
+              echo "::error::A previous successful image crawler version exists but its state artifact is missing or expired. Restore a valid version artifact; refusing to restart version numbering."
+              exit 1
+            fi
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Restore latest image crawler state
+        if: ${{ steps.source.outputs.id != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.source.outputs.name }}
+          path: data/images
+          run-id: ${{ steps.source.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Run independent image crawler
+        env:
+          MINUTES: ${{ inputs.minutes }}
+          MAX_PAGES: ${{ inputs.max_pages }}
+          DELAY_MS: ${{ inputs.delay_ms }}
+        run: |
+          set -euo pipefail
+          minutes=${MINUTES%.*}
+          pages=${MAX_PAGES%.*}
+          delay=${DELAY_MS%.*}
+          (( minutes > 300 )) && minutes=300
+          (( pages > 100000 )) && pages=100000
+          (( delay < 250 )) && delay=250
+          ./target/release/paida images-crawl \
+            --seed-file seeds/seeds.txt \
+            --producer github \
+            --minutes "$minutes" \
+            --max-pages "$pages" \
+            --delay-ms "$delay"
+
+      - name: Identify immutable version bundle
+        id: version
+        run: |
+          set -euo pipefail
+          file=$(find data/images/outgoing -maxdepth 1 -type f -name 'github-*.json' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+          test -n "$file"
+          version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["manifest"]["version"])' "$file")
+          printf -v label 'paida-images-v%06d' "$version"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "name=$label" >> "$GITHUB_OUTPUT"
+          find data/images/outgoing -maxdepth 1 -type f ! -name "$(basename "$file")" -delete
+          echo "::notice::Produced $label"
+
+      # One artifact contains both the immutable delta and the matching resumable DB state.
+      - name: Upload version and crawler state atomically
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.name }}
+          path: |
+            data/images/images.db
+            ${{ steps.version.outputs.file }}
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 90

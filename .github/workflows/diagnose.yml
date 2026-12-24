@@ -1,0 +1,29 @@
+# Explains why chosen sites have few pages. The list is in tools/diagnose.py.
+name: Diagnose
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/diagnose.py", ".github/workflows/diagnose.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: restore data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=30" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          test -n "$id"
+          gh run download "$id" -n paida-data -D data
+      - run: python3 tools/diagnose.py
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish.sh diagnose.md diagnose.md

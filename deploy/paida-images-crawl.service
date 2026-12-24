@@ -1,0 +1,28 @@
+[Unit]
+Description=Paida independent image metadata crawler (manual, national-network capable)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/opt/paida/current/paida
+ConditionPathExists=/opt/paida/current/seeds/seeds.txt
+
+[Service]
+Type=oneshot
+User=paida
+Group=paida
+EnvironmentFile=/etc/paida/paida.env
+WorkingDirectory=/opt/paida/current
+ExecStart=/opt/paida/current/paida --data ${PAIDA_IMAGES_DATA_DIR} images-crawl --seed-file seeds/seeds.txt --producer vps --minutes 120 --max-pages 50000 --delay-ms 1000
+TimeoutStartSec=3h
+CPUQuota=50%
+MemoryMax=1G
+IOWeight=10
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/paida/images
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

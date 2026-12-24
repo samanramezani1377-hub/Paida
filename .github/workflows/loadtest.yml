@@ -1,0 +1,27 @@
+# Speed and size on synthetic pages. No crawling.
+name: Load test
+on:
+  push:
+    paths: ["src/bench.rs", "src/index.rs", "src/store.rs", ".github/workflows/loadtest.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        pages: [100000, 1000000]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: load test
+        shell: bash
+        run: |
+          df -h .
+          /usr/bin/time -v ./target/release/paida --data bench-data synth --pages ${{ matrix.pages }} 2>&1 | tee load.log
+          grep -E '^result|Maximum resident' load.log | sed -E 's/^[[:space:]]*/::notice::/'

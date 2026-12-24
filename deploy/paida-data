@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Consistent, verified data snapshots and rollback for a stopped Paida service.
+# Usage: paida-data snapshot [label] | list | verify <snapshot> | rollback <snapshot>
+set -euo pipefail
+ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
+[[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
+DATA_DIR=${PAIDA_DATA_DIR:-/var/lib/paida/data}
+SNAPSHOT_DIR=${PAIDA_SNAPSHOT_DIR:-/var/lib/paida/snapshots}
+SERVICE=${PAIDA_SERVICE:-paida.service}
+HEALTH_URL=${PAIDA_HEALTH_URL:-http://127.0.0.1:8080/health}
+LOCK_FILE=${PAIDA_DATA_LOCK:-/run/paida-data.lock}
+die(){ echo "error: $*" >&2; exit 1; }
+[[ $EUID -eq 0 ]] || die "run as root (sudo)"
+install -d -o root -g root -m 755 "$SNAPSHOT_DIR"
+exec 9>"$LOCK_FILE"
+flock -n 9 || die "another data operation is running"
+# Serialize mutating data maintenance against all managed crawl/reindex jobs.
+# Read-only list/verify operations do not take this shared maintenance lock.
+if [[ "${1:-}" == "snapshot" || "${1:-}" == "rollback" ]]; then
+  exec 8>/run/paida-maintenance.lock
+  flock -n 8 || die "a Paida job or data maintenance operation is active"
+fi
+valid_name(){ [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ && "$1" != "." && "$1" != ".." ]]; }
+PARTIAL_DIR=""
+ROLLBACK_SAFETY_DIR=""
+ROLLBACK_COMMITTED=0
+service_was_active=0
+if systemctl is-active --quiet "$SERVICE"; then service_was_active=1; fi
+stopped=0
+restart_service(){
+  if (( service_was_active == 1 )); then
+    systemctl start "$SERVICE" || return 1
+    local i
+    for i in $(seq 1 30); do
+      if curl --fail --silent --max-time 2 "$HEALTH_URL" >/dev/null 2>&1; then return 0; fi
+      sleep 2
+    done
+    return 1
+  fi
+}
+stop_service(){
+  # Refuse maintenance while a panel job is active. paida-job units are
+  # BindsTo=paida.service, so stopping the service first would kill them.
+  local running
+  running=$(systemctl list-units --type=service --state=running --no-legend 'paida-job-*.service' 2>/dev/null || true)
+  [[ -z "$running" ]] || die "Paida maintenance/crawl job is still running; wait for it to finish: $running"
+  if (( service_was_active == 1 )); then systemctl stop "$SERVICE"; stopped=1; fi
+}
+resume_on_exit(){
+  local rc=$?
+  [[ -z "$PARTIAL_DIR" ]] || rm -rf -- "$PARTIAL_DIR"
+  if (( rc != 0 && ROLLBACK_COMMITTED == 0 )) && [[ -n "$ROLLBACK_SAFETY_DIR" ]]; then
+    rm -rf -- "$ROLLBACK_SAFETY_DIR"
+  fi
+  if (( stopped == 1 )); then
+    if ! restart_service; then
+      echo "CRITICAL: data operation ended but Paida did not pass health check; inspect systemctl status $SERVICE" >&2
+      rc=1
+    fi
+  fi
+  exit "$rc"
+}
+trap resume_on_exit EXIT
+db_check(){
+  local dir=$1
+  [[ -s "$dir/paida.db" ]] || die "SQLite database missing in $dir"
+  python3 - "$dir/paida.db" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True, timeout=30)
+try:
+    result = db.execute("PRAGMA integrity_check").fetchone()[0]
+    if result != "ok":
+        raise SystemExit("SQLite integrity_check failed: " + str(result))
+    required = {"urls", "hosts"}
+    present = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    missing = required - present
+    if missing:
+        raise SystemExit("SQLite schema missing: " + ", ".join(sorted(missing)))
+finally:
+    db.close()
+PY
+}
+validate_data(){
+  local dir=$1
+  db_check "$dir"
+  [[ -d "$dir/index3" ]] || die "Tantivy index3 directory missing in $dir"
+  [[ -f "$dir/index3.built" ]] || die "index3.built marker missing in $dir"
+  [[ -n "$(find "$dir/index3" -type f -print -quit)" ]] || die "Tantivy index3 is empty in $dir"
+}
+make_manifest(){
+  local dir=$1
+  ( cd "$dir" && find . -type f ! -name SHA256SUMS ! -name SNAPSHOT.json -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS )
+}
+prune_snapshots_except(){
+  local keep_path=$1 item
+  while IFS= read -r -d '' item; do
+    [[ "$item" == "$keep_path" ]] && continue
+    rm -rf -- "$item"
+    echo "pruned old snapshot: $(basename "$item")"
+  done < <(find "$SNAPSHOT_DIR" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -print0)
+}
+verify_snapshot(){
+  local dir=$1
+  [[ -d "$dir" && -f "$dir/SHA256SUMS" ]] || die "snapshot or checksum manifest missing: $dir"
+  ( cd "$dir" && sha256sum --quiet -c SHA256SUMS ) || die "snapshot checksum verification failed: $dir"
+  validate_data "$dir"
+}
+snapshot(){
+  local label=${1:-manual-$(date -u +%Y%m%dT%H%M%SZ)}
+  valid_name "$label" || die "invalid snapshot name"
+  local dest="$SNAPSHOT_DIR/$label" tmp="$SNAPSHOT_DIR/.$label.partial.$(date +%s%N)"
+  PARTIAL_DIR="$tmp"
+  [[ ! -e "$dest" ]] || die "snapshot already exists: $label"
+  stop_service
+  [[ -d "$DATA_DIR" ]] || die "data directory not found: $DATA_DIR"
+  python3 - "$DATA_DIR/paida.db" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect(sys.argv[1], timeout=30)
+try:
+    db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+finally:
+    db.close()
+PY
+  rm -rf -- "$tmp"
+  mkdir -m 700 "$tmp"
+  cp -a "$DATA_DIR/." "$tmp/"
+  rm -f "$tmp/paida.db-wal" "$tmp/paida.db-shm"
+  validate_data "$tmp"
+  make_manifest "$tmp"
+  verify_snapshot "$tmp"
+  printf '{"name":"%s","created_at":"%s","format":1}\n' "$label" "$(date -u +%FT%TZ)" > "$tmp/SNAPSHOT.json"
+  chmod -R go-rwx "$tmp"
+  mv "$tmp" "$dest"
+  PARTIAL_DIR=""
+  echo "snapshot created and verified: $label"
+  prune_snapshots_except "$dest"
+}
+list_snapshots(){
+  find "$SNAPSHOT_DIR" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -printf '%f\t%TY-%Tm-%Td %TH:%TM\t%k KB\n' | sort -r
+}
+rollback(){
+  local name=$1
+  valid_name "$name" || die "invalid snapshot name"
+  local src="$SNAPSHOT_DIR/$name"
+  verify_snapshot "$src"
+  stop_service
+  local safety="pre-rollback-$(date -u +%Y%m%dT%H%M%SZ)"
+  local safety_dir="$SNAPSHOT_DIR/$safety"
+  [[ ! -e "$safety_dir" ]] || die "safety snapshot collision"
+  ROLLBACK_SAFETY_DIR="$safety_dir"
+  cp -a "$DATA_DIR" "$safety_dir"
+  rm -f "$safety_dir/paida.db-wal" "$safety_dir/paida.db-shm"
+  make_manifest "$safety_dir"
+  verify_snapshot "$safety_dir"
+  local parent tmp old
+  parent=$(dirname "$DATA_DIR")
+  tmp="$parent/.paida-restore.$$"
+  old="$parent/.paida-before-rollback.$$"
+  rm -rf -- "$tmp" "$old"
+  mkdir -m 700 "$tmp"
+  cp -a "$src/." "$tmp/"
+  rm -f "$tmp/SHA256SUMS" "$tmp/SNAPSHOT.json"
+  validate_data "$tmp"
+  mv "$DATA_DIR" "$old"
+  if ! mv "$tmp" "$DATA_DIR"; then
+    mv "$old" "$DATA_DIR"
+    die "could not activate restored data; original data was put back"
+  fi
+  ROLLBACK_COMMITTED=1
+  rm -rf -- "$old"
+  echo "rollback activated snapshot: $name (previous live data saved as $safety)"
+  # The restored snapshot is now active; retain only the former active data
+  # as the single rollback point. This keeps active + one previous version.
+  prune_snapshots_except "$safety_dir"
+}
+case "${1:-}" in
+  snapshot) shift; snapshot "${1:-}" ;;
+  list) list_snapshots ;;
+  verify) [[ -n "${2:-}" ]] || die "usage: paida-data verify <snapshot>"; verify_snapshot "$SNAPSHOT_DIR/$2"; echo "snapshot is valid: $2" ;;
+  rollback) [[ -n "${2:-}" ]] || die "usage: paida-data rollback <snapshot>"; rollback "$2" ;;
+  *) die "usage: paida-data snapshot [label] | list | verify <snapshot> | rollback <snapshot>" ;;
+esac

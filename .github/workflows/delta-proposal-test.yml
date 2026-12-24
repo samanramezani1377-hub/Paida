@@ -1,0 +1,154 @@
+name: Delta Proposal Test
+
+# Manual-only evaluation. The selected paida-data artifact is input-only.
+# All SQL, Tantivy, symlink and crawler writes happen in disposable runner copies.
+on:
+  # Run the real-data acceptance suite when the production Delta switch or its
+  # validation harness changes. Manual dispatch remains available for reruns.
+  push:
+    branches: [main]
+    paths:
+      - "deploy/paida-sync"
+      - "tools/test_delta_full_proposal.py"
+      - ".github/workflows/delta-proposal-test.yml"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Optional run ID containing the latest paida-data artifact; leave blank to select the newest available one"
+        required: false
+        type: string
+        default: ""
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: paida-delta-proposal-test
+  cancel-in-progress: false
+
+jobs:
+  delta-proposal-test:
+    name: Five-stage isolated real-data Delta validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Validate test harness syntax
+        run: |
+          python3 -m py_compile tools/test_delta_proposal.py
+          python3 -m py_compile tools/test_delta_full_proposal.py
+
+      - name: Run existing Rust test suite
+        run: cargo test --locked
+
+      - name: Build production crawler and isolated API probe
+        run: cargo build --release --locked --bin paida --example delta_hot_reload_server --example delta_index_probe --example delta_index_update_probe
+
+      - name: Select latest source artifact
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_RUN_ID: ${{ inputs.source_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$REQUESTED_RUN_ID" ]]; then
+            run_id="$REQUESTED_RUN_ID"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.id' | grep -qx "$run_id"
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
+          else
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=paida-data&per_page=100" \
+              --jq '[.artifacts[] | select(.name == "paida-data" and (.expired | not))] | sort_by(.created_at) | last')
+            run_id=$(jq -r '.workflow_run.id // empty' <<< "$artifact")
+          fi
+          artifact_id=$(jq -r '.id // empty' <<< "$artifact")
+          artifact_size=$(jq -r '.size_in_bytes // empty' <<< "$artifact")
+          artifact_created_at=$(jq -r '.created_at // empty' <<< "$artifact")
+          test -n "$run_id" && test -n "$artifact_id" && test "$artifact_size" -gt 0 || {
+            echo "::error::No usable paida-data artifact found. Select a recent successful Crawler run."; exit 1;
+          }
+          {
+            echo "run_id=$run_id"
+            echo "artifact_id=$artifact_id"
+            echo "artifact_size=$artifact_size"
+            echo "artifact_created_at=$artifact_created_at"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice::Selected paida-data artifact $artifact_id from run $run_id ($artifact_size bytes; created $artifact_created_at)"
+
+      - name: Preflight runner disk capacity
+        env:
+          ARTIFACT_SIZE: ${{ steps.source.outputs.artifact_size }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          available=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1 | tr -d ' ')
+          # Budget for the downloaded archive, extracted source, an isolated
+          # SQLite audit snapshot, two full test generations, Rust outputs and temp files.
+          required=$((ARTIFACT_SIZE * 3 + 5 * 1024 * 1024 * 1024))
+          echo "Artifact archive: $ARTIFACT_SIZE bytes"
+          echo "Runner disk available: $available bytes"
+          echo "Conservative minimum before download: $required bytes"
+          df -h "$RUNNER_TEMP"
+          if (( available < required )); then
+            echo "::error::Insufficient runner disk. Select/configure a runner with at least $((required / 1024 / 1024 / 1024)) GiB free before downloading this artifact."
+            exit 1
+          fi
+
+      - name: Download source artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: paida-data
+          path: source-data
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Inspect and protect original artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=$(find source-data -name paida.db -type f -print -quit)
+          test -s "$db"
+          echo "Database: $db"
+          du -sh source-data
+          df -h "$RUNNER_TEMP"
+          # The artifact becomes read-only before any test begins.
+          chmod -R a-w source-data
+          test ! -w "$db"
+          echo "SOURCE_ARTIFACT_READ_ONLY=1"
+
+      - name: Stage 1 and 2 - CDC prototype and complete SQLite Delta round-trip
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_delta_proposal.py --data source-data --repo-root . --out delta-proposal-basic-report
+
+      - name: Stage 3, 4 and 5 - Tantivy, live switch and 2,000-page mixed crawler
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_delta_full_proposal.py \
+            --data source-data \
+            --repo-root . \
+            --basic-report delta-proposal-basic-report/report.json \
+            --out delta-proposal-full-report
+
+      - name: Upload reports only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paida-delta-five-stage-report-${{ github.run_id }}
+          path: |
+            delta-proposal-basic-report/
+            delta-proposal-full-report/
+          if-no-files-found: warn
+          retention-days: 30

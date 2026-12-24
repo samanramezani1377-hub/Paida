@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Safe full-dataset transfer. The snapshot includes paida.db, Tantivy index,
+# crawler queues, sitemap state, host metadata and every other data-directory file.
+# Usage: paida-transfer snapshot [label]
+#        paida-transfer send user@host:/absolute/incoming/path [label]
+#        paida-transfer verify /path/to/snapshot-or-extracted-artifact
+#        paida-transfer install /path/to/snapshot-or-extracted-artifact
+set -euo pipefail
+
+ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
+[[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
+DATA_DIR=${PAIDA_DATA_DIR:-/var/lib/paida/data}
+SNAPSHOT_DIR=${PAIDA_SNAPSHOT_DIR:-/var/lib/paida/snapshots}
+DATA_TOOL=${PAIDA_DATA_TOOL:-/usr/local/sbin/paida-data}
+SYNC_STATE=${PAIDA_SYNC_STATE_DIR:-/var/lib/paida/sync}/state.json
+SERVICE=${PAIDA_SERVICE:-paida.service}
+RUN_USER=${PAIDA_USER:-paida}
+LOCK=/run/paida-maintenance.lock
+
+die(){ echo "error: $*" >&2; exit 1; }
+[[ $EUID -eq 0 ]] || die "run as root (sudo)"
+valid_name(){ [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ && "$1" != "." && "$1" != ".." ]]; }
+
+validate_tree(){
+  local dir=$1
+  [[ -s "$dir/paida.db" ]] || die "paida.db is missing or empty in $dir"
+  [[ -d "$dir/index3" && -f "$dir/index3.built" ]] || die "Tantivy index3 or index3.built is missing in $dir"
+  [[ -n "$(find "$dir/index3" -type f -print -quit)" ]] || die "Tantivy index3 is empty"
+  python3 - "$dir/paida.db" <<'PY'
+import sqlite3, sys
+db=sqlite3.connect("file:"+sys.argv[1]+"?mode=ro",uri=True,timeout=60)
+try:
+    result=db.execute("PRAGMA integrity_check").fetchone()[0]
+    if result!="ok": raise SystemExit("SQLite integrity_check failed: "+str(result))
+    violations=db.execute("PRAGMA foreign_key_check").fetchall()
+    if violations: raise SystemExit(f"SQLite foreign_key_check failed: {len(violations)} violations")
+    required={"urls","hosts"}
+    present={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if not required.issubset(present): raise SystemExit("SQLite schema is incomplete")
+    print("SQLite integrity and crawler schema: PASS")
+finally: db.close()
+PY
+}
+
+snapshot(){
+  if [[ -f "$SYNC_STATE" ]]; then
+    phase=$(python3 - "$SYNC_STATE" <<'PY'
+import json,sys
+try: print(json.load(open(sys.argv[1])).get("phase","unknown"))
+except Exception: print("unknown")
+PY
+)
+    [[ "$phase" == completed || "$phase" == ready ]] || die "Delta cycle is not complete (phase=$phase); finish or recover it before exporting the latest crawl data"
+  fi
+  local label=${1:-transfer-$(date -u +%Y%m%dT%H%M%SZ)}
+  valid_name "$label" || die "invalid snapshot label"
+  "$DATA_TOOL" snapshot "$label"
+  echo
+  echo "Verified transfer source: $SNAPSHOT_DIR/$label"
+  echo "All files under the data directory are included, not just paida.db."
+}
+
+verify(){
+  local src
+  src=$(realpath "${1:-}")
+  [[ -d "$src" ]] || die "dataset directory not found"
+  if [[ -f "$src/SHA256SUMS" ]]; then
+    (cd "$src" && sha256sum --quiet -c SHA256SUMS) || die "snapshot checksum verification failed"
+    echo "SHA-256 manifest: PASS"
+  else
+    echo "No SHA256SUMS manifest (for example, a GitHub Actions artifact); structural validation will be used."
+  fi
+  validate_tree "$src"
+}
+
+send(){
+  local remote=$1 label=${2:-transfer-$(date -u +%Y%m%dT%H%M%SZ)}
+  [[ "$remote" =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:/[A-Za-z0-9_./-]+$ ]] || die "destination must be user@host:/absolute/path (no spaces)"
+  valid_name "$label" || die "invalid snapshot label"
+  if [[ -d "$SNAPSHOT_DIR/$label" ]]; then
+    "$DATA_TOOL" verify "$label"
+  else
+    snapshot "$label"
+  fi
+  local host=${remote%%:*} path=${remote#*:}
+  ssh "$host" "mkdir -p -- '$path/$label'"
+  rsync -a --no-owner --no-group --partial --human-readable --info=progress2 "$SNAPSHOT_DIR/$label/" "$host:$path/$label/"
+  echo
+  echo "Transfer finished. On the destination VPS run:"
+  echo "  sudo paida-transfer verify '$path/$label'"
+  echo "  sudo paida-transfer install '$path/$label'"
+}
+
+install_dataset(){
+  local source target parent tmp old
+  source=$(realpath "${1:-}")
+  [[ -d "$source" ]] || die "source dataset directory not found"
+  if [[ -f "$source/SHA256SUMS" ]]; then
+    (cd "$source" && sha256sum --quiet -c SHA256SUMS) || die "source checksum verification failed"
+  fi
+  validate_tree "$source"
+  systemctl is-active --quiet "$SERVICE" && die "stop $SERVICE before installing the initial dataset"
+  exec 8>"$LOCK"; flock -n 8 || die "another Paida maintenance operation is active"
+
+  target=$DATA_DIR
+  parent=$(dirname "$target")
+  install -d -o root -g root -m 755 "$parent"
+  if [[ -e "$target" || -L "$target" ]]; then
+    [[ -d "$target" && ! -L "$target" ]] || die "destination exists and is not a plain directory: $target"
+    [[ -z "$(find "$target" -mindepth 1 -maxdepth 1 -print -quit)" ]] || die "destination is not empty; refusing to overwrite existing Paida data"
+  fi
+
+  local required available
+  required=$(du -sb "$source" | awk '{print $1}')
+  available=$(df -PB1 "$parent" | awk 'NR==2 {print $4}')
+  (( available > required + 536870912 )) || die "insufficient destination disk space: need about $((required + 536870912)) bytes, available $available"
+  tmp="$parent/.paida-import.$.partial"
+  old="$parent/.paida-import.$.empty"
+  [[ ! -e "$tmp" && ! -e "$old" ]] || die "temporary import path already exists"
+  mkdir -m 700 "$tmp"
+  trap 'rm -rf -- "$tmp"' EXIT
+  cp -a "$source/." "$tmp/"
+  rm -f "$tmp/SHA256SUMS" "$tmp/SNAPSHOT.json" "$tmp/paida.db-wal" "$tmp/paida.db-shm"
+  validate_tree "$tmp"
+  chown -R "$RUN_USER:$RUN_USER" "$tmp"
+  chmod 750 "$tmp"
+  if [[ -d "$target" ]]; then mv "$target" "$old"; fi
+  if ! mv "$tmp" "$target"; then
+    [[ ! -d "$old" ]] || mv "$old" "$target"
+    die "could not activate imported data; previous empty destination restored"
+  fi
+  [[ ! -d "$old" ]] || rmdir "$old"
+  trap - EXIT
+  echo "Dataset installed and verified at $target"
+  echo "The service has not been started. Create the manager account, then start Paida."
+}
+
+case "${1:-}" in
+  snapshot) shift; snapshot "${1:-}" ;;
+  send) [[ -n "${2:-}" ]] || die "usage: paida-transfer send user@host:/absolute/path [label]"; send "$2" "${3:-}" ;;
+  verify) [[ -n "${2:-}" ]] || die "usage: paida-transfer verify <dataset-directory>"; verify "$2" ;;
+  install) [[ -n "${2:-}" ]] || die "usage: paida-transfer install <dataset-directory>"; install_dataset "$2" ;;
+  *) die "usage: paida-transfer snapshot [label] | send user@host:/absolute/path [label] | verify <directory> | install <directory>" ;;
+esac
