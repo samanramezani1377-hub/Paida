@@ -322,15 +322,15 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 برگزاری دوره آنلاین آموزش برنامه نویسی پایتون - دانشگاه صنعتی سیرجان | https://sirjantech.ac.ir/%d8%a8%d8%b1%da%af%d8%b2%d8%a7%d8%b1%db%8c-%d8%af%d9%88%d8%b1%d9%87-%d8%a2%d9%86%d9%8
   1.00 آموزش پایتون | دوره جامع برنامه‌نویسی پایتون از مقدماتی تا پیشرفته با  | https://tosinso.com/courses/elementary-python-step-by-step
 آموزش جاوا اسکریپت
+  0.98 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
   0.98 آموزش جاوا اسکریپت متوسط | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%88%D8%A7_%D8%A7%D8%B3%DA%A9
   1.00 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
-  0.98 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
   0.98 بهترین سایت آموزش جاوا اسکریپت | https://sabzlearn.ir/blog/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B3%D8%A7%DB%
   0.97 مقالات جاوا اسکریپت مرجع آموزش جاوا اسکریپت | https://javascript.ir/blog?Search=%D8%AC%D8%A7%D9%88%D8%A7+%D8%A7%D8%B3%DA%A9%D8%B1%DB%8C%D9%BE%D8%AA
 دوره طراحی سایت
   1.00 دوره طراحی سایت - دانشگاه خوارزمی - مرکز یادگیری آزاد و الکترونیکی | https://elc.khu.ac.ir/find.php?item=13.28740.74904.fa
-  0.92 بهترین دوره‌ طراحی سایت با وردپرس (معرفی 5 دوره با کیفیت) | https://academy.rtl-theme.com/blog/best-web-design-course-with-wordpress/
   0.95 معرفی 10 تا از بهترین دوره های طراحی سایت | https://darkoobedu.ir/best-web-design-training-sites-in-iran/
+  0.92 بهترین دوره‌ طراحی سایت با وردپرس (معرفی 5 دوره با کیفیت) | https://academy.rtl-theme.com/blog/best-web-design-course-with-wordpress/
   0.96 دوره طراحی سایت تا ورود به بازار کار با وردپرس | https://toplearn.com/courses/web/%D8%AF%D9%88%D8%B1%D9%87-%D8%B7%D8%B1%D8%A7%D8%AD%DB%8C-%D8%B3%D8%A7%DB%8C%D8
   0.94 ثبت نام آسان در دوره های طراحی سایت در تبریز - اخبار کسب و کار | https://akhbarekasbokar.com/%d8%ab%d8%a8%d8%aa-%d9%86%d8%a7%d9%85-%d8%a2%d8%b3%d8%a7%d9%86-%d8%af%d8%b1-%d8%af
 آموزش اکسل
@@ -727,8 +727,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 اظهارنامه مالیاتی چیست؟ راهنمای تهیه و ارسال اظهارنامه مالیاتی 1404 | https://www.sepidarsystem.com/blog/income-tax-return/
   0.83 ثبت اظهارنامه مالیاتی فوری - ثبت نام اظهارنامه مالیاتی | https://www.komakkar.com/tax-returns
   0.99 اظهارنامه مالیاتی چیست؟ + قوانین و ضوابط اظهارنامه مالیاتی | https://chargoon.com/blog/what-is-a-tax-return/
-  0.99 اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالیاتی | تهیه اظهارنامه مالی | https://www.bineshsabt.com/%d8%a7%d8%b8%d9%87%d8%a7%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%85%d8%a7%d9%84%db%8c%d8%
   1.00 اظهارنامه مالیاتی | تهیه اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالی | https://www.paytakhtsabt.com/%D8%A7%D8%B8%D9%87%D8%A7%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%85%D8%A7%D9%84%DB%8C%D
+  0.99 اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالیاتی | تهیه اظهارنامه مالی | https://www.bineshsabt.com/%d8%a7%d8%b8%d9%87%d8%a7%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%85%d8%a7%d9%84%db%8c%d8%
 رهگیری مرسوله پستی
   1.00 رهگیری مرسوله پستی - پیشخوانک | https://pishkhanak.com/services/postal-tracking-inquiry
   1.00 رهگیری مرسوله پستی با کد رهگیری | احرازینو | https://ehrazino.com/tools/postal-tracking/
@@ -1229,8 +1229,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 رزرو هتل کيش با بهترین قیمت و تا ۸۹٪ تخفیف | فدک | https://www.fadaktrains.com/hotel/KIH
 تور دبی
   0.98 تور دبی - بهترین قیمت تور دبی از تهران و سایر شهرها | علی بابا | https://www.alibaba.ir/tour/united_arab_emirates-dubai
-  0.99 تور دبی | تور دبی از تهران | قیمت تور دبی | طاهاگشت | https://www.tahagasht.com/tours/dubai-tour
   0.98 تور دبی | قیمت تور دبی از تهران 1405 ☀️ کارناوال | https://www.karnaval.ir/tour/tehran-to-dubai
+  0.99 تور دبی | تور دبی از تهران | قیمت تور دبی | طاهاگشت | https://www.tahagasht.com/tours/dubai-tour
   0.99 تور دبی - ارزان ترین قیمت تور دبی لحظه آخری از تهران | https://www.trip.ir/tour/dubai
   1.00 تور دبی از تهران - ارزانترین قیمت تور دبی لحظه آخری 1405 | https://www.alefbatour.com/tour/dubai
 بلیط چارتر مشهد
@@ -1896,8 +1896,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 تعویض پلاک
   1.00 تعویض پلاک | https://shayanews.com/fa/tags/399/1/%D8%AA%D8%B9%D9%88%DB%8C%D8%B6-%D9%BE%D9%84%D8%A7%DA%A9
   0.70 ساعت کاری تعویض پلاک؛ تعویض پلاک تا چه ساعتی باز است؟ | https://khabarpu.com/rp/1724756487-working-hours-license-plate-replacement.htm
-  0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
   0.74 هزینه تعویض پلاک | https://hamyab24.ir/blog/license-plate-replacement-fee/
+  0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
   0.90 مدارک تعویض پلاک | https://hamyab24.ir/blog/change-of-license-plate-and-engine/
 بیمه شخص ثالث
   0.98 مشاهده آخرین جدول قیمت بیمه شخص ثالث 1405 | https://www.iranjib.ir/showgroup/62/%D8%AD%D9%82-%D8%A8%DB%8C%D9%85%D9%87-%D8%B4%D8%AE%D8%B5-%D8%AB%D8%A7%D9%8
@@ -1909,8 +1909,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 گواهینامه رانندگی - خبرآنلاین | https://www.khabaronline.ir/tag/%DA%AF%D9%88%D8%A7%D9%87%DB%8C%D9%86%D8%A7%D9%85%D9%87+%D8%B1%D8%A7%D9%86%D9%8
   0.97 گواهینامه های رانندگی یک ساله فاقد اعتبار شد | https://www.bultannews.com/fa/news/480/%DA%AF%D9%88%D8%A7%D9%87%DB%8C%D9%86%D8%A7%D9%85%D9%87-%D9%87%D8%A7%DB%
   0.80 اعمال قوانین سختگیرانه برای گرفتن گواهینامه رانندگی | نیک صالحی | https://www.niksalehi.com/newspaper/%DA%AF%D8%B1%D9%81%D8%AA%D9%86-%DA%AF%D9%88%D8%A7%D9%87%DB%8C%D9%86%D8%A7%
-  0.69 استعلام گواهینامه رانندگی - رهگیری گواهینامه از پست | https://pishkhan24.com/drivinglicence/
   0.89 گواهینامه رانندگی - خبرگزاری سلامت | https://www.tebna.ir/tag/%DA%AF%D9%88%D8%A7%D9%87%DB%8C%D9%86%D8%A7%D9%85%D9%87+%D8%B1%D8%A7%D9%86%D9%86%D8%AF
+  0.69 استعلام گواهینامه رانندگی - رهگیری گواهینامه از پست | https://pishkhan24.com/drivinglicence/
 استخدام فروشنده
   0.99 فرم استخدام فروشنده | https://porsline.ir/survey-templates/%D9%81%D8%B1%D9%85-%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%81%D8%B
   0.95 استخدام فروشنده | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D9%81%D8%B1%D9%88%D8%B4%D9%86%D8
@@ -2009,9 +2009,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.33 حقوق برنامه نویس Java جونیور در سال ۱۴۰۵ | بازه درآمد | https://salary.irantalent.com/salary-report/java-junior-salary/
 آموزش جاوا
   0.99 آموزش جاوا از مقدماتی تا پیشرفته کاربردی؛ برنامه‌نویسی Java | https://maktabkhooneh.org/learn/java/
+  0.93 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
   0.97 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
   0.88 آموزش جاوا اسکریپت متوسط | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%88%D8%A7_%D8%A7%D8%B3%DA%A9
-  0.93 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
   0.99 بهترین دوره آموزش جاوا (Java) مقدماتی تا پیشرفته با فیلم رایگان | https://tosinso.com/courses/java-programming-zero-to-hero
 آموزش سی پلاس پلاس
   0.99 آموزش C++ | دوره‌های سی پلاس پلاس از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/c-plus-plus/
