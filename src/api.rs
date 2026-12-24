@@ -165,23 +165,12 @@ async fn home() -> impl IntoResponse {
     )
 }
 
-fn default_images_data_dir(data: &Path) -> PathBuf {
-    // Production serves Search from /var/lib/paida/search-current, while the
-    // independent media dataset lives beside that symlink at /var/lib/paida.
-    // Local/test data directories retain their self-contained images-store.
-    if data.file_name().is_some_and(|name| name == "search-current") {
-        data.parent().unwrap_or(data).to_path_buf()
-    } else {
-        data.join("images-store")
-    }
-}
-
 pub fn router(data: PathBuf) -> anyhow::Result<Router> {
     let images_data = std::env::var("PAIDA_IMAGES_DATA_DIR")
         .ok()
         .filter(|v| !v.trim().is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| default_images_data_dir(&data));
+        .unwrap_or_else(|| crate::images::default_data_root(&data));
     let app = Arc::new(App {
         index: SearchIndex::open_current(&data, &Store::open(&data)?)?,
         data,
