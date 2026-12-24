@@ -20,11 +20,13 @@ jobs:
           set -euo pipefail
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          cp deploy/paida-sync deploy/paida-job deploy/paida-update tools/paida_delta_runtime.py tools/paida_delta_core.py "$tmp/"
-          tar -C "$tmp" -czf "$tmp/paida-ops.tar.gz" paida-sync paida-job paida-update paida_delta_runtime.py paida_delta_core.py
+          cp deploy/paida-sync deploy/paida-job deploy/paida-update deploy/sudoers-paida tools/paida_delta_runtime.py tools/paida_delta_core.py "$tmp/"
+          tar -C "$tmp" -czf "$tmp/paida-ops.tar.gz" paida-sync paida-job paida-update sudoers-paida paida_delta_runtime.py paida_delta_core.py
           tar -tzf "$tmp/paida-ops.tar.gz" | grep -Fxq paida-update
           tar -tzf "$tmp/paida-ops.tar.gz" | grep -Fxq paida-sync
+          tar -tzf "$tmp/paida-ops.tar.gz" | grep -Fxq sudoers-paida
           bash -n "$tmp/paida-update"
+          visudo -cf "$tmp/sudoers-paida"
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - name: Validate Delta workflow helpers
