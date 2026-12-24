@@ -71,7 +71,10 @@ fn schema() -> (Schema, Fields) {
 /// changes. The rebuild checkpoint also includes NORMALIZER_VERSION.
 const INDEX_SCHEMA_VERSION: &str = "3";
 pub const INDEX_DIR: &str = "index3";
-fn reindex_version() -> String {
+// v0.1.3 wrote an empty marker after completing this exact index generation.
+// Keep this explicit: a future schema/normalizer bump must not adopt old markers.
+const LEGACY_EMPTY_MARKER_VERSION: &str = "index-schema-3-normalizer-2";
+pub fn reindex_version() -> String {
     format!("index-schema-{INDEX_SCHEMA_VERSION}-normalizer-{NORMALIZER_VERSION}")
 }
 const OLD_INDEX_DIRS: [&str; 2] = ["index", "index2"];
@@ -260,16 +263,32 @@ impl SearchIndex {
         })
     }
 
-    /// Opens the index, first filling it if the data was collected with an
-    /// older schema. An interrupted rebuild resumes from its stored checkpoint.
+    /// Opens the index, rebuilding only when its on-disk generation is not
+    /// compatible. An interrupted rebuild resumes from its stored checkpoint.
     pub fn open_current(dir: &Path, store: &Store) -> Result<Self> {
+        let index_path = dir.join(INDEX_DIR);
+        // v0.1.3 used an empty marker for a completed index3 build. Its schema
+        // and normalizer are exactly the generation named below. Remember that
+        // the Tantivy metadata existed before open_or_create can create a new one.
+        let has_legacy_index = index_path.join("meta.json").is_file();
         let index = Self::open(dir)?;
         let mark = dir.join(format!("{INDEX_DIR}.built"));
         let version = reindex_version();
-        let is_built = std::fs::read_to_string(&mark).is_ok_and(|stored| stored.trim() == version);
-        if !is_built {
+        let marker = std::fs::read_to_string(&mark).ok();
+        let is_current = marker
+            .as_deref()
+            .is_some_and(|stored| stored.trim() == version);
+        let is_compatible_legacy = version == LEGACY_EMPTY_MARKER_VERSION
+            && has_legacy_index
+            && marker.as_deref().is_some_and(|stored| stored.trim().is_empty());
+
+        if is_compatible_legacy {
+            // Adopt the already-built index without marking every stored page
+            // dirty or forcing a corpus-wide rebuild during service startup.
+            std::fs::write(&mark, &version)?;
+        } else if !is_current {
             index.rebuild(store)?;
-            std::fs::write(mark, version)?;
+            std::fs::write(&mark, &version)?;
             for old in OLD_INDEX_DIRS {
                 let path = dir.join(old);
                 if path.exists() {
@@ -585,29 +604,53 @@ mod tests {
     use std::fs;
 
     #[test]
-    fn open_current_rebuilds_when_the_build_marker_is_stale() {
+    fn open_current_adopts_v013_empty_marker_without_rebuilding_the_corpus() {
         let dir = std::env::temp_dir().join(format!("paida-index-marker-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         store.add_seed("marker.ir", "https://marker.ir/").unwrap();
-        let doc = Doc {
-            url: "https://marker.ir/".into(),
-            title: "آزمون بازسازی ایندکس".into(),
+        let first = Doc {
+            url: "https://marker.ir/first".into(),
+            title: "صفحهٔ از قبل ایندکس‌شده".into(),
             description: String::new(),
-            text: "محتوای ذخیره‌شده برای آزمون بازسازی".into(),
+            text: "محتوای قدیمی برای آزمون سازگاری ایندکس".into(),
             published: None,
             outbound_links: 0,
             ext_links: None,
-            text_chars: 36,
+            text_chars: 40,
         };
-        store.save_page(&doc, 200).unwrap();
+        store.save_page(&first, 200).unwrap();
 
-        // A legacy/empty marker must not suppress a schema-version rebuild.
+        // Build the existing index as v0.1.3 did, then leave its empty marker.
+        let legacy = SearchIndex::open(&dir).unwrap();
+        legacy.update(&store).unwrap();
+        drop(legacy);
         let marker = dir.join(format!("{INDEX_DIR}.built"));
         fs::write(&marker, "").unwrap();
+
+        // A newly changed page must remain incremental work; adopting the
+        // legacy marker must not set every existing row dirty again.
+        let second = Doc {
+            url: "https://marker.ir/second".into(),
+            title: "صفحهٔ تازه".into(),
+            description: String::new(),
+            text: "این صفحه باید فقط با به‌روزرسانی افزایشی وارد ایندکس شود".into(),
+            published: None,
+            outbound_links: 0,
+            ext_links: None,
+            text_chars: 55,
+        };
+        store.save_page(&second, 200).unwrap();
+
         let index = SearchIndex::open_current(&dir, &store).unwrap();
-        assert_eq!(index.search(&store, "بازسازی", 0, 10).unwrap().len(), 1);
-        assert_eq!(fs::read_to_string(marker).unwrap(), reindex_version());
+        assert_eq!(fs::read_to_string(&marker).unwrap(), reindex_version());
+        let dirty = store.dirty(10).unwrap();
+        assert_eq!(dirty.len(), 1);
+        assert_eq!(dirty[0].0, second.url);
+        assert_eq!(index.search(&store, "قدیمی", 0, 10).unwrap().len(), 1);
+
+        index.update(&store).unwrap();
+        assert_eq!(index.search(&store, "تازه", 0, 10).unwrap().len(), 1);
 
         drop(index);
         drop(store);
