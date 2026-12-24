@@ -90,9 +90,10 @@ jobs:
           cp target/release/paida dist/paida-linux-x86_64
           strip dist/paida-linux-x86_64
           mkdir ops
-          cp deploy/paida-sync deploy/paida-job tools/paida_delta_runtime.py tools/paida_delta_core.py ops/
-          tar -C ops -czf dist/paida-ops.tar.gz paida-sync paida-job paida_delta_runtime.py paida_delta_core.py
+          cp deploy/paida-sync deploy/paida-job deploy/paida-update tools/paida_delta_runtime.py tools/paida_delta_core.py ops/
+          tar -C ops -czf dist/paida-ops.tar.gz paida-sync paida-job paida-update paida_delta_runtime.py paida_delta_core.py
           tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-job
+          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-update
           (cd dist && sha256sum paida-linux-x86_64 paida-ops.tar.gz > SHA256SUMS && cat SHA256SUMS)
 
       - name: Publish the release
