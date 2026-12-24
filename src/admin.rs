@@ -3108,6 +3108,10 @@ struct ImageImportRequest {
     filename: String,
 }
 #[derive(Deserialize)]
+struct ImageArtifactDownload {
+    artifact_id: i64,
+}
+#[derive(Deserialize)]
 struct SnapshotCreate {
     #[serde(default)]
     label: Option<String>,
@@ -3561,6 +3565,93 @@ async fn image_versions(State(s): State<AdminState>, h: HeaderMap) -> Response {
     }
 }
 
+async fn image_github_artifacts(State(s): State<AdminState>, h: HeaderMap) -> Response {
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let result = tokio::task::spawn_blocking(|| run_update_tool(&["images-list"])).await;
+    let (ok, output) = match result {
+        Ok(Ok(value)) => value,
+        _ => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
+    if !ok {
+        return (
+            StatusCode::BAD_GATEWAY,
+            Json(json!({"error":redact(&output)})),
+        )
+            .into_response();
+    }
+    match serde_json::from_str::<Value>(output.trim()) {
+        Ok(value) => {
+            if let Ok(c) = s.connect() {
+                let _ = audit(
+                    &c, Some(&u), &u.username, "images_github_list", "success",
+                    "images", None, "دریافت فهرست نسخه‌های رسانه از GitHub", None, None,
+                );
+            }
+            Json(value).into_response()
+        }
+        Err(_) => (
+            StatusCode::BAD_GATEWAY,
+            Json(json!({"error":"پاسخ فهرست Artifactهای GitHub معتبر نبود"})),
+        )
+            .into_response(),
+    }
+}
+
+async fn download_github_image_artifact(
+    State(s): State<AdminState>,
+    h: HeaderMap,
+    Json(body): Json<ImageArtifactDownload>,
+) -> Response {
+    if !csrf_ok(&h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let u = match auth(&s, &h) {
+        Ok(u) => u,
+        Err(e) => return e.into_response(),
+    };
+    if operator(&u).is_err() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    if body.artifact_id <= 0 {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    let id = body.artifact_id.to_string();
+    let result = tokio::task::spawn_blocking(move || run_update_tool(&["images-download", &id])).await;
+    let (ok, output) = match result {
+        Ok(Ok(value)) => value,
+        _ => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
+    if !ok {
+        return (
+            StatusCode::BAD_GATEWAY,
+            Json(json!({"error":redact(&output)})),
+        )
+            .into_response();
+    }
+    match serde_json::from_str::<Value>(output.trim()) {
+        Ok(value) => {
+            if let Ok(c) = s.connect() {
+                let _ = audit(
+                    &c, Some(&u), &u.username, "images_github_download", "success",
+                    "images", Some(&id), "دریافت دستی نسخه رسانه از GitHub", None, Some(&value),
+                );
+            }
+            Json(value).into_response()
+        }
+        Err(_) => (
+            StatusCode::BAD_GATEWAY,
+            Json(json!({"error":"پاسخ دریافت Artifact معتبر نبود"})),
+        )
+            .into_response(),
+    }
+}
+
 async fn import_image_version(
     State(s): State<AdminState>,
     h: HeaderMap,
@@ -3653,6 +3744,8 @@ pub fn router(data: PathBuf) -> Result<Router> {
             post(verify_data_snapshot),
         )
         .route("/admin/api/images/versions", get(image_versions))
+        .route("/admin/api/images/github-artifacts", get(image_github_artifacts))
+        .route("/admin/api/images/github-download", post(download_github_image_artifact))
         .route("/admin/api/images/import", post(import_image_version))
         .route("/admin/api/data/rollback", post(rollback_data_snapshot))
         .route(

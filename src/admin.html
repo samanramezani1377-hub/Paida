@@ -134,8 +134,10 @@
           <div class="notice blue">نصب فقط وقتی انجام می‌شود که صف عملیات خالی باشد. فایل برنامه با SHA-256 بررسی می‌شود، سرویس چند ثانیه راه‌اندازی مجدد می‌شود و اگر بررسی سلامت شکست بخورد، نسخه‌ی قبلی خودکار برمی‌گردد. داده و دیتابیس دست‌نخورده می‌مانند.</div></div>
         <div class="card" id="imageVersionsCard" style="margin-bottom:14px">
           <h2 class="card-title">نسخه‌های مستقل تصاویر و ویدیوها</h2>
-          <div class="notice blue">این مجموعه از دیتای اصلی Paida جداست. خزش تصاویر و ویدیوها فقط URL و metadata را نگه می‌دارد و فایل رسانه‌ای را دانلود نمی‌کند. فایل نسخه GitHub را پس از دریافت در مسیر data/images/incoming/ روی VPS قرار دهید؛ پنل Manifest و Checksum را بررسی می‌کند و نسخه‌ها را به‌ترتیب زنجیره وارد می‌کند.</div>
-          <div class="form-actions"><button class="secondary" id="refreshImageVersions">به‌روزرسانی نسخه‌ها</button></div>
+          <div class="notice blue">این مجموعه از دیتای اصلی Paida جداست. فهرست نسخه‌ها با همان دسترسی GitHub موجود روی سرور خوانده می‌شود؛ ورود یا تأیید هویت جداگانه‌ای لازم نیست. با انتخاب هر نسخه فقط Bundle تغییرات JSON به مسیر ورودی دریافت می‌شود؛ دیتابیس کامل داخل Artifact جایگزین دیتابیس VPS نخواهد شد. پس از دریافت، Import همچنان با تأیید دستی تو انجام می‌شود.</div>
+          <div class="form-actions"><button id="refreshGitHubImageVersions">بارگذاری نسخه‌ها از GitHub</button><button class="secondary" id="refreshImageVersions">به‌روزرسانی نسخه‌های دریافت‌شده</button></div>
+          <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>نسخه GitHub</th><th>زمان ساخت</th><th>حجم Artifact</th><th>وضعیت روی VPS</th><th>عملیات</th></tr></thead><tbody id="githubImageVersionsTable"><tr><td colspan="5" class="empty">برای مشاهده نسخه‌ها، دکمه بارگذاری از GitHub را بزن.</td></tr></tbody></table></div>
+          <h3 style="margin-top:18px">نسخه‌های دریافت‌شده روی VPS</h3>
           <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>نسخه</th><th>نسخه والد</th><th>رکورد</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="imageVersionsTable"><tr><td colspan="5" class="empty">در حال دریافت…</td></tr></tbody></table></div>
         </div>
         <div class="card"><h2 class="card-title">وضعیت قابلیت‌های داده</h2><div id="dataCapabilities" class="health-list"></div></div>
@@ -316,6 +318,36 @@ async function loadImageVersions(){
   });
   if(!tb.children.length)tb.appendChild(el("tr",null)).appendChild(el("td","نسخه‌ای در مسیر incoming پیدا نشد","empty"));
 }
+async function loadGitHubImageVersions(){
+  const tb=$("githubImageVersionsTable");tb.replaceChildren();
+  const d=await api("/images/github-artifacts");
+  const local=await api("/images/versions");
+  const localByVersion=new Map((local.items||[]).filter(v=>v.producer==="github").map(v=>[Number(v.version),v]));
+  const items=(d.items||[]).slice().sort((a,b)=>Number(a.version)-Number(b.version));
+  items.forEach(a=>{
+    const tr=el("tr");cell(tr,"paida-images-v"+String(a.version).padStart(6,"0"));
+    cell(tr,a.created_at?new Date(a.created_at).toLocaleString("fa-IR"):"—");
+    cell(tr,bytes(a.size_in_bytes));
+    const staged=localByVersion.get(Number(a.version));
+    const status=el("td");
+    status.appendChild(tag(staged?(staged.imported?"وارد شده":"دریافت شده؛ آماده ورود"):"آماده دریافت",staged&&staged.imported?"success":"queued"));
+    tr.appendChild(status);
+    const action=el("td",null,"row-actions");
+    if(staged)action.appendChild(el("span",staged.imported?"قبلاً وارد شده":"روی VPS موجود است","muted"));
+    else action.appendChild(actionButton("دریافت",()=>downloadGitHubImageArtifact(Number(a.id)),"secondary"));
+    tr.appendChild(action);tb.appendChild(tr);
+  });
+  if(!tb.children.length)tb.appendChild(el("tr",null)).appendChild(el("td","نسخه معتبر و منقضی‌نشده‌ای در GitHub پیدا نشد","empty"));
+}
+async function downloadGitHubImageArtifact(artifactId){
+  if(!confirm("Artifact انتخاب‌شده از GitHub دریافت شود؟ فقط Bundle تغییرات وارد پوشه ورودی می‌شود و دیتابیس VPS جایگزین نخواهد شد."))return;
+  try{
+    const d=await api("/images/github-download",{method:"POST",body:{artifact_id:artifactId}});
+    toast("نسخه "+d.filename+" دریافت شد؛ اکنون می‌توانی آن را بررسی و Import کنی");
+    await loadImageVersions();
+    await loadGitHubImageVersions();
+  }catch(e){toast(e.message);}
+}
 async function importImageVersion(filename){
   if(!confirm("این نسخه پس از بررسی Checksum و زنجیره نسخه وارد دیتای مستقل تصاویر و ویدیوها شود؟"))return;
   try{
@@ -370,6 +402,7 @@ $("installVersion").addEventListener("click",()=>installVersion().catch(e=>toast
  $("createSnapshot").addEventListener("click",()=>createSnapshot().catch(e=>toast(e.message)));
  $("refreshSnapshots").addEventListener("click",()=>loadSnapshots().catch(e=>toast(e.message)));
 $("refreshImageVersions").addEventListener("click",()=>loadImageVersions().catch(e=>toast(e.message)));
+$("refreshGitHubImageVersions").addEventListener("click",()=>loadGitHubImageVersions().catch(e=>toast(e.message)));
 $("reloadVersions").addEventListener("click",()=>loadVersions().catch(e=>toast(e.message)));
 getCsrf().then(()=>api("/me")).then(d=>showApp(d.user)).catch(()=>showLogin());
 setInterval(()=>{if(state.user&&state.page==="dashboard")loadDashboard().catch(()=>{});},30000);

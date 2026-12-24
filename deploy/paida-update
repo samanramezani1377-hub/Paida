@@ -60,6 +60,118 @@ for r in json.load(sys.stdin):
 '
 }
 
+
+cmd_images_list() {
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local dir page count status
+  dir=$(mktemp -d)
+  for page in $(seq 1 10); do
+    if ! curl_api -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/$REPO/actions/artifacts?per_page=100&page=$page" > "$dir/$page.json"; then
+      rm -rf "$dir"
+      die "دریافت فهرست Artifactهای GitHub ناموفق بود؛ دسترسی همان توکن موجود را بررسی کنید"
+    fi
+    count=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("artifacts", [])))' "$dir/$page.json")
+    if (( count < 100 )); then break; fi
+  done
+  if python3 - "$dir" <<'PY'
+import glob, json, os, re, sys
+items = {}
+for path in glob.glob(os.path.join(sys.argv[1], "*.json")):
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f).get("artifacts", [])
+    for a in rows:
+        m = re.fullmatch(r"paida-images-v([0-9]{6})", a.get("name", ""))
+        if not m or a.get("expired"):
+            continue
+        run = a.get("workflow_run") or {}
+        item = {
+            "id": a["id"], "name": a["name"], "version": int(m.group(1)),
+            "size_in_bytes": a.get("size_in_bytes", 0),
+            "created_at": a.get("created_at"),
+            "run_id": run.get("id"), "head_sha": run.get("head_sha")
+        }
+        old = items.get(item["version"])
+        if old is None or item["created_at"] > old["created_at"]:
+            items[item["version"]] = item
+print(json.dumps({"items": sorted(items.values(), key=lambda x: x["version"])}, ensure_ascii=False))
+PY
+  then status=0; else status=$?; fi
+  rm -rf "$dir"
+  return "$status"
+}
+
+cmd_images_download() {
+  [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+  [[ -r "$TOKEN_FILE" ]] || die "توکن GitHub موجود نیست؛ فایل دسترسی فعلی $TOKEN_FILE باید برای ابزار مدیریتی قابل خواندن باشد"
+  local id=\${1:-} meta name zip_file incoming filename
+  [[ "$id" =~ ^[0-9]{1,20}$ ]] || die "شناسه Artifact نامعتبر است"
+  meta=$(curl_api -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$REPO/actions/artifacts/$id") || die "خواندن اطلاعات Artifact ناموفق بود"
+  name=$(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("name","") if not d.get("expired", True) else "")' <<<"$meta")
+  [[ "$name" =~ ^paida-images-v([0-9]{6})$ ]] || die "Artifact پیدا نشد، منقضی شده یا از نوع نسخه رسانه نیست"
+  zip_file=$(mktemp /var/tmp/paida-images-artifact.XXXXXX.zip)
+  incoming=\${PAIDA_IMAGES_DATA_DIR:-/var/lib/paida}/images/incoming
+  install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 "$incoming"
+  if ! curl_api -H "Accept: application/vnd.github+json" \
+    -o "$zip_file" "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"; then
+    rm -f "$zip_file"
+    die "دریافت Artifact از GitHub ناموفق بود"
+  fi
+  if ! filename=$(python3 - "$zip_file" "$incoming" "$name" <<'PY'
+import hashlib, json, os, re, shutil, stat, sys, tempfile, zipfile
+archive, incoming, artifact = sys.argv[1:4]
+version = int(re.fullmatch(r"paida-images-v([0-9]{6})", artifact).group(1))
+with zipfile.ZipFile(archive) as z:
+    candidates = []
+    for info in z.infolist():
+        base = info.filename.rsplit("/", 1)[-1]
+        if "/outgoing/" in "/" + info.filename and re.fullmatch(r"github-[0-9]{6}\.json", base):
+            mode = (info.external_attr >> 16) & 0o170000
+            if stat.S_ISLNK(mode) or info.file_size > 256 * 1024 * 1024:
+                raise SystemExit("فایل Bundle نامعتبر یا بزرگ‌تر از سقف مجاز است")
+            candidates.append(info)
+    if len(candidates) != 1:
+        raise SystemExit("Artifact باید دقیقاً یک Bundle نسخه‌ای در outgoing داشته باشد")
+    info = candidates[0]
+    payload = z.read(info)
+bundle = json.loads(payload)
+manifest = bundle.get("manifest", {})
+if manifest.get("dataset") != "paida-images" or manifest.get("producer") != "github" or int(manifest.get("version", -1)) != version:
+    raise SystemExit("Manifest با نام و نسخه Artifact هم‌خوانی ندارد")
+filename = info.filename.rsplit("/", 1)[-1]
+os.makedirs(incoming, mode=0o750, exist_ok=True)
+target = os.path.join(incoming, filename)
+digest = hashlib.sha256(payload).hexdigest()
+if os.path.exists(target):
+    with open(target, "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest() != digest:
+            raise SystemExit("فایلی با همین نام و محتوای متفاوت از قبل وجود دارد؛ چیزی بازنویسی نشد")
+    print(filename)
+    raise SystemExit(0)
+fd, temporary = tempfile.mkstemp(prefix=".github-", suffix=".part", dir=incoming)
+try:
+    with os.fdopen(fd, "wb") as f:
+        f.write(payload)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(temporary, 0o640)
+    os.replace(temporary, target)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+print(filename)
+PY
+  ); then
+    rm -f "$zip_file"
+    die "Artifact دریافت شد اما Bundle آن معتبر نبود؛ نسخه‌ای وارد مسیر ورودی نشد"
+  fi
+  rm -f "$zip_file"
+  chown "$RUN_USER:$RUN_USER" "$incoming/$filename"
+  chmod 640 "$incoming/$filename"
+  printf '{"ok":true,"filename":"%s","artifact":"%s"}\n' "$filename" "$name"
+}
+
 latest_tag() { cmd_list | sed -n '1{s/\t.*//;p}'; }
 
 current_tag() {
@@ -270,6 +382,12 @@ main() {
   shift || true
   case "$sub" in
     list) cmd_list ;;
+    images-list)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_list ;;
+    images-download)
+      [[ $EUID -eq 0 ]] || die "run as root (sudo)"
+      cmd_images_download "${1:-}" ;;
     status) cmd_status ;;
     rollback)
       [[ $EUID -eq 0 ]] || die "run as root (sudo)"
