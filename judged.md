@@ -11,11 +11,11 @@ jobs: relevant in top 5 32/32, first result relevant 32/32, share of top 5 relev
 programming and courses: relevant in top 5 41/42, first result relevant 40/42, share of top 5 relevant 0.86, MRR 0.957
 health: relevant in top 5 43/43, first result relevant 43/43, share of top 5 relevant 0.98, MRR 1.000
 books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.92, MRR 0.979
-video: relevant in top 5 19/20, first result relevant 19/20, share of top 5 relevant 0.77, MRR 0.950
+video: relevant in top 5 19/20, first result relevant 19/20, share of top 5 relevant 0.78, MRR 0.950
 travel: relevant in top 5 35/35, first result relevant 35/35, share of top 5 relevant 0.94, MRR 1.000
 sport: relevant in top 5 28/29, first result relevant 28/29, share of top 5 relevant 0.93, MRR 0.966
 education: relevant in top 5 24/25, first result relevant 23/25, share of top 5 relevant 0.86, MRR 0.940
-daily life: relevant in top 5 36/36, first result relevant 35/36, share of top 5 relevant 0.93, MRR 0.986
+daily life: relevant in top 5 36/36, first result relevant 35/36, share of top 5 relevant 0.94, MRR 0.986
 technology: relevant in top 5 28/28, first result relevant 27/28, share of top 5 relevant 0.91, MRR 0.982
 news: relevant in top 5 29/29, first result relevant 29/29, share of top 5 relevant 0.96, MRR 1.000
 services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relevant 1.00, MRR 1.000
@@ -210,8 +210,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 قیمت ماشین لباسشویی
   0.94 ✔️ قیمت ماشین لباسشویی ال جی امروز (23 آذر 1405) | https://khanelg.com/product-category/washing-machine/
   0.87 خرید و قیمت ماشین لباسشویی بوش ( 22 آذر 1405 ) | خانه بوش | https://khanebosch.com/product-category/all-products/washingmachine/
-  0.84 ✔️ قیمت ماشین لباسشویی 8 کیلویی ال جی امروز (23 آذر 1405) | https://khanelg.com/product-category/washing-machine/8-kg-washing-machine/
   0.97 خرید و قیمت ماشین لباسشویی ایرانی خارجی برندهای معتبر (۲۴ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D9%85%D8%A7%D8%B4%DB%8C%D9%86-%D9%84%D8%A
+  0.84 ✔️ قیمت ماشین لباسشویی 8 کیلویی ال جی امروز (23 آذر 1405) | https://khanelg.com/product-category/washing-machine/8-kg-washing-machine/
   0.97 خرید ماشین لباسشویی🫧 قیمت روز لباسشویی‌های جدید 23 آذر | https://www.technolife.com/category/home-app/electric/cleaning/washing-machine
 خرید ساعت هوشمند
   0.87 راهنمای خرید ساعت هوشمند ارزان | پلازا | https://www.plaza.ir/315993/cheap-smartwatch-buying-guide
@@ -600,9 +600,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 تعبیر خواب
   0.42 تعبیر خواب ببر-تعبیر خواب جنگیدن با ببر | https://hasti-li.ir/2018/tabir-khab-babr.html
   0.71 تعبیر خواب بالا آوردن؛ تعبیر خواب استفراغ چیست و چه پیامی دارد؟ - چطور | https://www.chetor.com/332695-%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d8%a8%d8%a7%d9%84%d8%a7
-  0.39 تعبیر خواب مرگ | https://hasti-li.ir/2019/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d9%85%d8%b1%da%af.html
+  0.38 تعبیر خواب مرگ | https://hasti-li.ir/2019/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d9%85%d8%b1%da%af.html
   1.00 تعبیر خواب | تعبیر خواب از زبان معبران ایرانی و خارجی و مسلمان و غیر م | https://www.niksalehi.com/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8
-  0.37 تعبیر خواب سلمان | نیک صالحی | https://www.niksalehi.com/%d8%aa%d8%b9%d8%a8%db%8c%d8%b1-%d8%ae%d9%88%d8%a7%d8%a8-%d8%b3%d9%84%d9%85%d8%a7%d9%
+  0.98 تعبیر خواب | تعبیر خواب کامل و دقیق به صورت آنلاین - ستاره | https://setare.com/fa/news/10875/%D8%AA%D8%B9%D8%A8%DB%8C%D8%B1-%D8%AE%D9%88%D8%A7%D8%A8-%D8%AA%D8%B9%D8%A8%DB
 نگهداری از گل آپارتمانی
   0.88 10 فایده نگهداری از گل‌ آپارتمانی - باغ گل رضوان | https://www.rezvangol.ir/the-benefits-of-keeping-flowers-and-houseplants/
   0.95 معرفی و دانلود کتاب نگهداری و پرورش گل و گیاه آپارتمانی pdf + خلاصه را | https://taaghche.com/book/33335/%D9%86%DA%AF%D9%87%D8%AF%D8%A7%D8%B1%DB%8C-%D9%88-%D9%BE%D8%B1%D9%88%D8%B1%D8%
@@ -1057,8 +1057,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 آموزش وردپرس از صفر تا صد 💯 رایگان | https://www.zhaket.com/blog/wordpress-training/
   1.00 آموزش وردپرس؛ یادگیری رایگان وردپرس از صفر تا صد | https://www.rtl-theme.com/free-wordpress-tutorial/
   0.99 آموزش وردپرس - مجله مبین هاست | https://www.mobinhost.com/mag/wordpress/
-  0.98 بهترین آموزش وردپرس | آموزش حرفه ای صفر تا 100 وردپرس بصورت اختصاصی -  | https://vebeet.com/tutorials/wordpress-tutorials/
   1.00 آموزش وردپرس | https://www.web24.ir/cat/13/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%88%D8%B1%D8%AF%D9%BE%D8%B1%D8%B3
+  0.98 بهترین آموزش وردپرس | آموزش حرفه ای صفر تا 100 وردپرس بصورت اختصاصی -  | https://vebeet.com/tutorials/wordpress-tutorials/
 ساخت ربات تلگرام
   1.00 سفارش ساخت ربات تلگرام | https://www.karlancer.com/hire/social-media-bot
   0.99 مقایسه ساخت ربات تلگرام بدون دانش کافی و سفارش ساخت ربات تلگرام | https://www.honaronline.ir/%D8%A8%D8%AE%D8%B4-%D8%AA%D8%A8%D9%84%DB%8C%D8%BA%D8%A7%D8%AA-107/208205-%D9%85%D9%
@@ -2345,10 +2345,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 معرفی سینمایی کمدی ایرانی 1405| 6 فیلم | https://iranmojo.com/blog/movies/iranian-comedy-movies-2026/
 فیلم خارجی دوبله فارسی
   0.99 بهترین فیلم های خارجی دوبله فارسی؛ ۱۲ فیلم جذاب برای تماشا - فال و فیل | https://falofilm.ir/introduction-to-movies-and-series/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%81%db%8c%d9%84%
+  1.00 دانلود فیلم های خارجی با دوبله و زیرنویس فارسی | https://www.doostihaa.com/topics/dl-film
   0.88 دانلود فیلم و سریال دوبله فارسی | http://www.irandooble.com/
   0.80 100 ها عنوان فیلم های خارجی زیرنویس فارسی | دانلود و معرفی فیلم خارجی  | https://www.plaza.ir/tag/foreign-movies-with-persian-subtitles
   0.99 دانلود فیلم خارجی با دوبله یا زیرنویس فارسی [با تماشا آنلاین] | مایکت | https://myket.ir/video/movie
-  0.43 دانلود فیلم توکارو Rage 2014 با دوبله فارسی - آپ تی وی | https://www.uptvs.com/contents/54920.html
 سریال پلیسی
   0.88 سریال پلیسی ایرانی | https://jamejamonline.ir/fa/tags/567580/1/%D8%B3%D8%B1%DB%8C%D8%A7%D9%84-%D9%BE%D9%84%DB%8C%D8%B3%DB%8C-%D8%A7
   0.52 نگاهی به سریال های پلیسی ایرانی از گذشته تا کنون | پلازا | https://www.plaza.ir/263848/best-iranian-police-tv-series
@@ -2510,7 +2510,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.92 آخرین اخبار - برنامه بازی های لیگ | https://vista.ir/t/8/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87+%D8%A8%D8%A7%D8%B2%DB%8C+%D9%87%D8%A7%DB%8C+%D9%84%D
   0.02 اخبار بازی‌های پاراآسیایی, برنامه, نتایج و جدول مسابقات پاراآسیایی | https://khabarpu.com/tags/sport/asian-para-games.html
   0.95 برنامه بازی های هفته شانزدهم و معوقه هفته یازدهم لیگ برتر ایران | روزن | https://7sobh.com/video/%D8%A8%D8%AE%D8%B4-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-74/60181556-%D8%A8%D8%B1%D9%86%D8%A7
-  0.04 اخبار بازی‌های آسیایی, برنامه, نتایج و جدول مسابقات آسیایی ناگویا | https://khabarpu.com/tags/sport/asian-games.html
+  0.14 زمان و مکان بازیهای هفته اول لیگ برتر | ایپنا | https://www.ipna.ir/%d8%b2%d9%85%d8%a7%d9%86-%d9%88-%d9%85%da%a9%d8%a7%d9%86-%d8%a8%d8%a7%d8%b2%db%8c%d9%87%d8
 لیگ جزیره
   1.00 لیگ جزیره | https://www.sharghdaily.com/tags/%D9%84%DB%8C%DA%AF_%D8%AC%D8%B2%DB%8C%D8%B1%D9%87
   0.89 سوپرگل باورنکردنی از فاصله ۵۱ متری در لیگ جزیره | https://www.bartarinha.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-123
