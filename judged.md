@@ -1,16 +1,16 @@
 ## Summary
 
 ```
-relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.972
+relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.973
 time-sensitive queries 137; first result: current-year evidence 80, older-year evidence 13, undated 44, no result 0
 spam domains in top 5: 0
 economy: relevant in top 5 46/46, first result relevant 45/46, share of top 5 relevant 0.92, MRR 0.986
 shopping: relevant in top 5 44/44, first result relevant 40/44, share of top 5 relevant 0.81, MRR 0.949
-cars: relevant in top 5 33/33, first result relevant 28/33, share of top 5 relevant 0.77, MRR 0.904
+cars: relevant in top 5 33/33, first result relevant 28/33, share of top 5 relevant 0.77, MRR 0.909
 jobs: relevant in top 5 32/32, first result relevant 32/32, share of top 5 relevant 0.89, MRR 1.000
 programming and courses: relevant in top 5 41/42, first result relevant 40/42, share of top 5 relevant 0.86, MRR 0.957
 health: relevant in top 5 43/43, first result relevant 43/43, share of top 5 relevant 0.98, MRR 1.000
-books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.92, MRR 0.972
+books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 relevant 0.92, MRR 0.979
 video: relevant in top 5 19/20, first result relevant 19/20, share of top 5 relevant 0.77, MRR 0.950
 travel: relevant in top 5 35/35, first result relevant 35/35, share of top 5 relevant 0.94, MRR 1.000
 sport: relevant in top 5 28/29, first result relevant 28/29, share of top 5 relevant 0.93, MRR 0.966
@@ -27,7 +27,7 @@ freshness sport: current 2, old 0, undated 7, no_result 0
 freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 0, old 2, undated 4, no_result 0
 freshness news: current 10, old 2, undated 6, no_result 0
-same queries now: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.972
+same queries now: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.973
 before: relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.972
 lost: none
 gained: none
@@ -497,8 +497,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.95 تور استانبول پاییز1405 | https://www.trip.ir/tour/d/97171/%D8%AA%D9%88%D8%B1-%D8%A7%D8%B3%D8%AA%D8%A7%D9%86%D8%A8%D9%88%D9%84-%D9%BE%D8
 جاهای دیدنی اصفهان
   0.99 جاهای دیدنی اصفهان | عکس و لوکیشن + ساعت بازدید | https://www.alibaba.ir/mag/isfahan/isfahan-ci/isfahan-sights/
-  1.00 جاهای دیدنی اصفهان در نوروز؛ نصف جهان بهاری - چطور | https://www.chetor.com/318474-%d8%ac%d8%a7%d9%87%d8%a7%db%8c-%d8%af%db%8c%d8%af%d9%86%db%8c-%d8%a7%d8%b5%d9%81
   1.00 جاهای دیدنی اصفهان؛ ۳۲ مکان تفریحی اصفهان با آدرس و عکس | https://takhfifan.com/blog/best-places-in-isfahan/
+  1.00 جاهای دیدنی اصفهان در نوروز؛ نصف جهان بهاری - چطور | https://www.chetor.com/318474-%d8%ac%d8%a7%d9%87%d8%a7%db%8c-%d8%af%db%8c%d8%af%d9%86%db%8c-%d8%a7%d8%b5%d9%81
   1.00 جاهای دیدنی اصفهان | 45 جاذبه گردشگری + آدرس و قیمت | https://www.trip.ir/blog/92452/%D8%AC%D8%A7%D9%87%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AF%D9%86%DB%8C-%D8%A7%D8%B5%D9%8
   1.00 جاهای دیدنی اصفهان ❤️ [101 دیدنی با عکس و آدرس ] | https://www.iranhotelonline.com/blog/post-600/%D8%AC%D8%A7%D9%87%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AF%D9%86%DB%8C-%D
 اقامتگاه بوم گردی
@@ -660,8 +660,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 اخبار استارتاپ ایرانی
   0.99 اخبار و مطالب مرتبط با استارتاپ‌های ایرانی | آرمان کسب و کار | https://armanekasbokar.ir/category/%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%aa%d8%a7%d9%be-%d9%87%d8%a7%db%8c-%d8%a7%
   0.99 اخبار استارتاپ و کسب‌وکار نوپا ایران - خبرآنلاین | https://www.khabaronline.ir/service/science/startup
-  0.97 اخبار استارتاپ‌ها - اقتصاد گستر | اقتصاد گستر | https://eghtesadgostar.com/category/startups/
   0.32 خبر " چرا خروج از سرمایه‌گذاری در استارتاپ‌های ایرانی دشوار است؟ " | ه | https://hamyarekarafarin.com/%da%86%d8%b1%d8%a7-%d8%ae%d8%b1%d9%88%d8%ac-%d8%a7%d8%b2-%d8%b3%d8%b1%d9%85%d8%a7
+  0.97 اخبار استارتاپ‌ها - اقتصاد گستر | اقتصاد گستر | https://eghtesadgostar.com/category/startups/
   0.84 اخبار و مطالب مرتبط با استارتاپ‌ها | تحلیل سرمایه | تحلیل سرمایه | https://tahlilsarmaye.com/category/startups/
 اخبار امروز ایران
   0.96 اخبار مهم امروز ایران و جهان, مهمترین اخبار سیاسی ورزشی اقتصادی | https://khabarpu.com/cat/top-news.htm
@@ -727,8 +727,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 اظهارنامه مالیاتی چیست؟ راهنمای تهیه و ارسال اظهارنامه مالیاتی 1404 | https://www.sepidarsystem.com/blog/income-tax-return/
   0.83 ثبت اظهارنامه مالیاتی فوری - ثبت نام اظهارنامه مالیاتی | https://www.komakkar.com/tax-returns
   0.99 اظهارنامه مالیاتی چیست؟ + قوانین و ضوابط اظهارنامه مالیاتی | https://chargoon.com/blog/what-is-a-tax-return/
-  1.00 اظهارنامه مالیاتی | تهیه اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالی | https://www.paytakhtsabt.com/%D8%A7%D8%B8%D9%87%D8%A7%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%85%D8%A7%D9%84%DB%8C%D
   0.99 اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالیاتی | تهیه اظهارنامه مالی | https://www.bineshsabt.com/%d8%a7%d8%b8%d9%87%d8%a7%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d9%85%d8%a7%d9%84%db%8c%d8%
+  1.00 اظهارنامه مالیاتی | تهیه اظهارنامه مالیاتی | مهلت ارائه اظهارنامه مالی | https://www.paytakhtsabt.com/%D8%A7%D8%B8%D9%87%D8%A7%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D9%85%D8%A7%D9%84%DB%8C%D
 رهگیری مرسوله پستی
   1.00 رهگیری مرسوله پستی - پیشخوانک | https://pishkhanak.com/services/postal-tracking-inquiry
   1.00 رهگیری مرسوله پستی با کد رهگیری | احرازینو | https://ehrazino.com/tools/postal-tracking/
@@ -1859,8 +1859,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.37 ام وی ام X33، مشخصات ام وی ام x33 و بررسی تخصصی – همراه مکانیک | https://www.hamrah-mechanic.com/carreview/modirankhodro/mvmx33/
 قیمت نیسان آبی
   0.16 قیمت محصولات نیسان کارخانه و بازار "دوشنبه ۲۳ آذر" - Nissan | https://khodro45.com/pricing/brand-nissan/
-  0.03 داستان متفاوت نیسان آبی در ایران و ژاپن - زومان | https://www.zoomon.ir/world-economy/9986-nissan-junior-history-iran-japan/
   0.52 خرید و فروش نیسان وانت آبی زامیاد + مشخصات و قیمت نیسان آبی | https://dieseliran.com/blue-nissan-vanet/
+  0.03 داستان متفاوت نیسان آبی در ایران و ژاپن - زومان | https://www.zoomon.ir/world-economy/9986-nissan-junior-history-iran-japan/
   0.46 نیسان آبی | پایگاه خبری تحلیلی نیمروز ۲۴ | https://nimrooz24.ir/tag/%D9%86%DB%8C%D8%B3%D8%A7%D9%86-%D8%A2%D8%A8%DB%8C/
   0.03 نیسان وانت زامیاد Z24 محصولی از شرکت سایپا: قدیمی اما استوار | https://bimeh.com/mag/zamyad-pickup/
 قیمت موتور هوندا
@@ -1885,8 +1885,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.80 خلافی خودرو آنلاین - ایمنا | https://www.imna.ir/tag/%D8%AE%D9%84%D8%A7%D9%81%DB%8C+%D8%AE%D9%88%D8%AF%D8%B1%D9%88+%D8%A2%D9%86%D9%84%D8%A7
   0.98 استعلام خلافی خودرو - ایمنا | https://www.imna.ir/tag/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85+%D8%AE%D9%84%D8%A7%D9%81%DB%8C+%D8%AE%D9%88
   0.69 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://borna.news/fa/news/1506388/%D9%86%D8%AD%D9%88%D9%87-%D9%BE%D8%B1%D8%AF%D8%A7%D8%AE%D8%AA-%D8%AE%D9%84%
-  0.87 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://khabarpu.com/rp/1691316738.htm
   1.00 دانلود خلافی خلافی خودرو | اناردونی | https://anardoni.com/ios/app/comappkhalafikhodro
+  0.87 نحوه پرداخت خلافی خودرو با تمام جزئیات | https://khabarpu.com/rp/1691316738.htm
 معاینه فنی
   0.88 معاینه فنی خودرو - نوبت دهی معاینه فنی ماشین- آذر 1405 | https://khodro45.com/mag/car-technical-inspection/
   0.99 معاینه فنی - مشرق نیوز | https://www.mashreghnews.ir/tag/%D9%85%D8%B9%D8%A7%DB%8C%D9%86%D9%87+%D9%81%D9%86%DB%8C
@@ -1896,8 +1896,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 تعویض پلاک
   1.00 تعویض پلاک | https://shayanews.com/fa/tags/399/1/%D8%AA%D8%B9%D9%88%DB%8C%D8%B6-%D9%BE%D9%84%D8%A7%DA%A9
   0.70 ساعت کاری تعویض پلاک؛ تعویض پلاک تا چه ساعتی باز است؟ | https://khabarpu.com/rp/1724756487-working-hours-license-plate-replacement.htm
-  0.74 هزینه تعویض پلاک | https://hamyab24.ir/blog/license-plate-replacement-fee/
   0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
+  0.74 هزینه تعویض پلاک | https://hamyab24.ir/blog/license-plate-replacement-fee/
   0.90 مدارک تعویض پلاک | https://hamyab24.ir/blog/change-of-license-plate-and-engine/
 بیمه شخص ثالث
   0.98 مشاهده آخرین جدول قیمت بیمه شخص ثالث 1405 | https://www.iranjib.ir/showgroup/62/%D8%AD%D9%82-%D8%A8%DB%8C%D9%85%D9%87-%D8%B4%D8%AE%D8%B5-%D8%AB%D8%A7%D9%8
@@ -2282,7 +2282,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.84 کتاب فلسفه اگزیستانس اثر کارل یاسپرس | ایران کتاب | https://www.iranketab.ir/book/8432-existentialist-philosophy
   0.90 معرفی و دانلود کتاب فلسفه علم + خلاصه رایگان | https://taaghche.com/book/10006/%D9%81%D9%84%D8%B3%D9%81%D9%87-%D8%B9%D9%84%D9%85
   0.80 کتاب فلسفه، هندسه و معماری اثر حسن بُلخاری قِهی | دانلود و خرید کتاب ف | https://fidibo.com/book/78472-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%81%D9%84%D8%B3%D9%81%D9%87-%D9%87%D9%86%D8%AF%D8%B3
-  0.94 کتاب فلسفه برای آدم‌های پرمشغله اثر آلن استیونس | ایران کتاب | https://www.iranketab.ir/book/220203-philosophy-for-busy-people
+  1.00 کتاب‌های فلسفه | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D9%81%D9%84%D8%B3%D9%81%D9%87
 کتاب اقتصاد
   1.00 کتاب های اقتصاد | دانلود کتاب های اقتصاد | https://fidibo.com/ebooks/social-sciences-economy
   0.95 کتاب اقتصاد کلان اثر گریگوری منکیو | دانلود و خرید کتاب اقتصاد کلان | https://fidibo.com/book/67392-%DA%A9%D8%AA%D8%A7%D8%A8-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%DA%A9%D9%84%D8%A7
@@ -2322,8 +2322,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 گلستان سعدی
   0.98 کتاب گلستان سعدی اثر هوشنگ گلشیری | دانلود و خرید کتاب گلستان سعدی | https://fidibo.com/book/95529-%DA%A9%D8%AA%D8%A7%D8%A8-%DA%AF%D9%84%D8%B3%D8%AA%D8%A7%D9%86-%D8%B3%D8%B9%D8%AF
   1.00 کتاب گلستان سعدی اثر مصلح بن عبدالله سعدی | دانلود و خرید کتاب گلستان  | https://fidibo.com/book/95527-%DA%A9%D8%AA%D8%A7%D8%A8-%DA%AF%D9%84%D8%B3%D8%AA%D8%A7%D9%86-%D8%B3%D8%B9%D8%AF
-  0.88 گلستان سعدی | متن کامل، معنی ساده و تحلیل حکایت ها | https://www.asriran.com/fa/services/1/Golestan-Saadi
   0.98 دانلود گلستان سعدی(صوتی) | اناردونی | https://anardoni.com/ios/app/comgolestanaubbaran
+  0.88 گلستان سعدی | متن کامل، معنی ساده و تحلیل حکایت ها | https://www.asriran.com/fa/services/1/Golestan-Saadi
   1.00 گلستان سعدی | https://www.parsnaz.com/tag/%da%af%d9%84%d8%b3%d8%aa%d8%a7%d9%86-%d8%b3%d8%b9%d8%af%db%8c
 مثنوی معنوی
   1.00 کتاب مثنوی معنوی اثر مولانا (مولوی) | دانلود و خرید کتاب مثنوی معنوی | https://fidibo.com/book/78564-%DA%A9%D8%AA%D8%A7%D8%A8-%D9%85%D8%AB%D9%86%D9%88%DB%8C-%D9%85%D8%B9%D9%86%D9%88
@@ -2333,8 +2333,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 مثنوی معنوی (دفتر پنجم) | فراکتاب | https://www.faraketab.ir/book/7707-&
 رمان خارجی ترجمه شده
   0.33 خرید و دانلود رمان خارجی و ایرانی + نمونه رایگان | https://taaghche.com/category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%B1%D9%85%D8%A7%D9%86
-  0.11 دانلود کتاب رمان روبر هلمون - دانلود کتاب رمان خارجی روبر هلمون - کتاب | https://www.takbook.com/224473-story-irani/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%da%a9%d8%aa%d8%a7%d8%a8-%d8%b
   0.64 کتاب‌های داستان و رمان خارجی | کتابراه | https://ketabrah.com/books/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%B1%D9%85%D8%A7%D9
+  0.11 دانلود کتاب رمان روبر هلمون - دانلود کتاب رمان خارجی روبر هلمون - کتاب | https://www.takbook.com/224473-story-irani/%d8%af%d8%a7%d9%86%d9%84%d9%88%d8%af-%da%a9%d8%aa%d8%a7%d8%a8-%d8%b
   0.23 کتاب هایی که به بیشترین زبان های دنیا ترجمه شده اند | ایران کتاب | https://www.iranketab.ir/tag/340-list-of-literary-works-by-number-of-translations
   0.23 📚 خرید رمان | معرفی بهترین رمان‌های ایرانی و خارجی پرطرفدار | https://haminstore.com/product-category/book/novel-and-story/
 فیلم کمدی ایرانی
@@ -2605,8 +2605,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.94 راهنمای جامع انتخاب رشته نهم به دهم؛ چگونه انتخاب رشته کنیم؟ | https://www.paytakhteketab.com/blog/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ac%d8%a7%d9%85%d8%b9-%d8%a7
   0.97 زمان انتخاب رشته نهم به دهم ۱۴۰۵ - تاریخ تعیین رشته | https://www.heyvagroup.com/shownews/8615/%D8%B2%D9%85%D8%A7%D9%86-%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8-%D8%B1%
   0.98 با چه معدلی چه رشته ای می توان رفت - معدل لازم برای انتخاب رشته نهم | https://www.heyvagroup.com/shownews/9260/%D8%A8%D8%A7-%DA%86%D9%87-%D9%85%D8%B9%D8%AF%D9%84%DB%8C-%DA%86%D9%87
-  0.27 اهمیت پایه نهم - چرا پایه نهم مهم ترین مقطع تحصیلی است؟ | موسسه موفقیت | https://amoozeshcenter.com/%D8%A7%D9%87%D9%85%DB%8C%D8%AA-%D9%BE%D8%A7%DB%8C%D9%87-%D9%86%D9%87%D9%85-%D9%88-%
   0.97 چگونه استعداد تحصیلی خود را کشف کنیم؟ راهنمای جامع برای انتخاب رشته پا | https://soeal.ir/%da%86%da%af%d9%88%d9%86%d9%87-%d8%a7%d8%b3%d8%aa%d8%b9%d8%af%d8%a7%d8%af-%d8%aa%d8%ad%d8%b5%
+  0.27 اهمیت پایه نهم - چرا پایه نهم مهم ترین مقطع تحصیلی است؟ | موسسه موفقیت | https://amoozeshcenter.com/%D8%A7%D9%87%D9%85%DB%8C%D8%AA-%D9%BE%D8%A7%DB%8C%D9%87-%D9%86%D9%87%D9%85-%D9%88-%
 منابع آزمون دکتری
   0.96 منابع آزمون دکتری معماری؛ معرفی منابع و کتاب‌های مهم هر درس | هفت شهر  | https://haftshahraria.com/articles/%d9%85%d9%86%d8%a7%d8%a8%d8%b9-%d8%a2%d8%b2%d9%85%d9%88%d9%86-%d8%af%da%a9%
   0.81 بهترین منابع آزمون دکتری ۱۴۰۶ حقوق خصوصی از نگاه رتبه‌های برتر | مجله  | https://aftabhoghooghi.ir/2026/10/25/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%d9%86%d8%a7%d8%a8%d8%b9-%d8%a
