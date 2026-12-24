@@ -45,6 +45,10 @@ fn schema() -> (Schema, Fields) {
     (b.build(), f)
 }
 
+fn original_page_url(key: &str) -> &str {
+    key.split_once('\n').map(|(_, page_url)| page_url).unwrap_or_default()
+}
+
 fn connect(data: &Path) -> Result<Connection> {
     let c = crate::images::open(data)?;
     c.busy_timeout(std::time::Duration::from_secs(10))?;
@@ -189,7 +193,7 @@ pub fn search_images(data: &Path, raw: &str, page: usize) -> Result<Vec<ImageHit
             .unwrap_or(0);
         out.push(ImageHit {
             image_url: text(f.image_url),
-            page_url: text(f.page_url),
+            page_url: original_page_url(&text(f.key)).to_owned(),
             alt: text(f.alt),
             title: text(f.title),
             width: number(f.width),
@@ -327,7 +331,7 @@ pub fn search_videos(data: &Path, raw: &str, page: usize) -> Result<Vec<crate::i
             .unwrap_or(0);
         out.push(crate::images::VideoHit {
             video_url: val(f.video_url),
-            page_url: val(f.page_url),
+            page_url: original_page_url(&val(f.key)).to_owned(),
             title: val(f.title),
             description: val(f.description),
             thumbnail_url: val(f.thumbnail_url),
