@@ -8,6 +8,9 @@ User=paida
 Group=paida
 EnvironmentFile=/etc/paida/paida.env
 Environment=PAIDA_SEARCH_DATA_DIR=/var/lib/paida/search-current
+# Keep the independent media dataset aligned with paida-update even when an
+# older paida.env file does not yet define this setting.
+Environment=PAIDA_IMAGES_DATA_DIR=/var/lib/paida
 ExecStart=/opt/paida/current/paida --data ${PAIDA_SEARCH_DATA_DIR} serve --addr ${PAIDA_ADDR}
 Restart=on-failure
 # Keep interactive Search/API work ahead of maintenance workloads.
