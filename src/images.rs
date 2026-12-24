@@ -61,6 +61,41 @@ CREATE TABLE IF NOT EXISTS producer_state(
 );
 ";
 
+/// Resolve the independent media dataset root for both Search and Admin.
+/// Production serves the search database through a stable symlink, so media
+/// data belongs beside it, not inside a replaceable search generation.
+pub fn default_data_root(search_data: &Path) -> PathBuf {
+    if search_data
+        .file_name()
+        .is_some_and(|name| name == "search-current")
+    {
+        search_data.parent().unwrap_or(search_data).to_path_buf()
+    } else {
+        search_data.join("images-store")
+    }
+}
+
+#[cfg(test)]
+mod data_root_tests {
+    use super::*;
+
+    #[test]
+    fn production_search_symlink_uses_shared_paida_data_root() {
+        assert_eq!(
+            default_data_root(Path::new("/var/lib/paida/search-current")),
+            PathBuf::from("/var/lib/paida")
+        );
+    }
+
+    #[test]
+    fn local_search_data_keeps_an_isolated_images_store() {
+        assert_eq!(
+            default_data_root(Path::new("/tmp/paida-test-data")),
+            PathBuf::from("/tmp/paida-test-data/images-store")
+        );
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ImageRecord {
     pub image_url: String,
