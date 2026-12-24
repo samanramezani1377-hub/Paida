@@ -200,7 +200,7 @@ ensure_images_data_env() {
     local tmp
     tmp=$(mktemp "$(dirname "$ENV_FILE")/.paida.env.XXXXXX") || return 1
     cat "$ENV_FILE" > "$tmp" || { rm -f "$tmp"; return 1; }
-    printf '\\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\\n' >> "$tmp"
+    printf '\nPAIDA_IMAGES_DATA_DIR=/var/lib/paida\n' >> "$tmp"
     chmod --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
     chown --reference="$ENV_FILE" "$tmp" || { rm -f "$tmp"; return 1; }
     mv -f "$tmp" "$ENV_FILE" || { rm -f "$tmp"; return 1; }
@@ -364,6 +364,7 @@ do_apply() {
 
   if [[ "$tag" == "$from" ]]; then
     ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
+    ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
     log "$tag is already the running version"
     write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
     return 0
