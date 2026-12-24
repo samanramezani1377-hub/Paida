@@ -228,6 +228,15 @@ ensure_images_data_env() {
   fi
 }
 
+# Prepare only the dedicated media directories. Never chown the shared data root
+# or the search corpus; the service account owns only its images subtree.
+ensure_images_data_dir() {
+  local root=${PAIDA_IMAGES_DATA_DIR:-/var/lib/paida}
+  [[ "$root" == /* && "$root" != "/" ]] || return 1
+  install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 \
+    "$root/images" "$root/images/incoming"
+}
+
 write_status() {
   # write_status <state> <from> <to> <message>
   mkdir -p "$STATE_DIR"
@@ -386,6 +395,7 @@ do_apply() {
   if [[ "$tag" == "$from" ]]; then
     ensure_ops "$ROOT/releases/$tag" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
     ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+    ensure_images_data_dir || fail "آماده‌سازی مسیر داده‌های تصاویر ناموفق بود"
     log "$tag is already the running version"
     write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
     return 0
@@ -418,6 +428,7 @@ do_apply() {
 
   ensure_ops "$dir" "$tag" || fail "دریافت ابزارهای همراه نسخه ناموفق بود"
   ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
+  ensure_images_data_dir || fail "آماده‌سازی مسیر داده‌های تصاویر ناموفق بود"
 
   log "switching $from -> $tag"
   if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi

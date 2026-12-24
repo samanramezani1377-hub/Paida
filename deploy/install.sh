@@ -16,7 +16,7 @@ id paida >/dev/null 2>&1 || useradd --system --home-dir /var/lib/paida --shell /
 
 install -d -o root  -g root  -m 755 /opt/paida /opt/paida/releases
 install -d -o root  -g paida -m 750 /etc/paida
-install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/snapshots /var/lib/paida/images /var/log/paida
+install -d -o paida -g paida -m 750 /var/lib/paida /var/lib/paida/snapshots /var/lib/paida/images /var/lib/paida/images/incoming /var/log/paida
 [[ -d /var/lib/paida/data-live ]] || install -d -o paida -g paida -m 750 /var/lib/paida/data
 
 # The service reads search-current: it must be a link to real data before the first start.

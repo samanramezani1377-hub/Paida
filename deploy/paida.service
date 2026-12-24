@@ -11,6 +11,9 @@ Environment=PAIDA_SEARCH_DATA_DIR=/var/lib/paida/search-current
 # Keep the independent media dataset aligned with paida-update even when an
 # older paida.env file does not yet define this setting.
 Environment=PAIDA_IMAGES_DATA_DIR=/var/lib/paida
+# Run this preparation step as root even though the service itself runs as paida.
+# It creates/repairs only the dedicated media directories, never the corpus root.
+ExecStartPre=+/usr/bin/install -d -o paida -g paida -m 0750 /var/lib/paida/images /var/lib/paida/images/incoming
 ExecStart=/opt/paida/current/paida --data ${PAIDA_SEARCH_DATA_DIR} serve --addr ${PAIDA_ADDR}
 Restart=on-failure
 # Keep interactive Search/API work ahead of maintenance workloads.

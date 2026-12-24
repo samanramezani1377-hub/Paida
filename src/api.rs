@@ -88,7 +88,14 @@ async fn image_search(
         .await
     {
         Ok(Ok(hits)) => Ok(Json(hits)),
-        _ => Err(StatusCode::INTERNAL_SERVER_ERROR),
+        Ok(Err(error)) => {
+            eprintln!("image search failed: {error:#}");
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+        Err(error) => {
+            eprintln!("image search task failed: {error}");
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
     }
 }
 
@@ -104,7 +111,14 @@ async fn video_search(
         .await
     {
         Ok(Ok(h)) => Ok(Json(h)),
-        _ => Err(StatusCode::INTERNAL_SERVER_ERROR),
+        Ok(Err(error)) => {
+            eprintln!("video search failed: {error:#}");
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+        Err(error) => {
+            eprintln!("video search task failed: {error}");
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
     }
 }
 async fn news_search(

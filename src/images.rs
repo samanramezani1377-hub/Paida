@@ -161,8 +161,11 @@ pub fn db_path(data: &Path) -> PathBuf {
 
 pub(crate) fn open(data: &Path) -> Result<Connection> {
     let dir = data.join("images");
-    std::fs::create_dir_all(&dir)?;
-    let c = Connection::open(dir.join("images.db"))?;
+    std::fs::create_dir_all(&dir)
+        .with_context(|| format!("creating image data directory {}", dir.display()))?;
+    let db_path = dir.join("images.db");
+    let c = Connection::open(&db_path)
+        .with_context(|| format!("opening image metadata database {}", db_path.display()))?;
     c.busy_timeout(Duration::from_secs(10))?;
     c.execute_batch(SCHEMA)?;
     let has_retry_at: bool = c.query_row(
