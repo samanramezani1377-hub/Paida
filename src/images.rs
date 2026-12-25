@@ -907,7 +907,7 @@ pub async fn crawl(
     write_bundle(data, producer, "complete")
 }
 
-pub #[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct ImportReport {
     pub status: String,
     pub producer: String,
@@ -927,7 +927,7 @@ fn valid_import_url(raw: &str) -> bool {
     Url::parse(raw).is_ok_and(|url| public_web_url(&url))
 }
 
-fn import_bundle(data: &Path, file: &Path) -> Result<ImportReport> {
+pub fn import_bundle(data: &Path, file: &Path) -> Result<ImportReport> {
     let size = std::fs::metadata(file)
         .with_context(|| format!("reading image bundle metadata {}", file.display()))?
         .len();
@@ -1222,9 +1222,9 @@ mod tests {
         add_change(&c, "github", &record).unwrap();
         drop(c);
         let bundle_path = write_bundle(&source, "github", "complete").unwrap();
-        assert_eq!(import_bundle(&target, &bundle_path).unwrap(), "imported");
+        assert_eq!(import_bundle(&target, &bundle_path).unwrap().status, "imported");
         assert_eq!(
-            import_bundle(&target, &bundle_path).unwrap(),
+            import_bundle(&target, &bundle_path).unwrap().status,
             "already_imported"
         );
         crate::media_index::initialize(&target).unwrap();

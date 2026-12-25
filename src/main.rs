@@ -166,7 +166,7 @@ async fn main() -> Result<()> {
             return Ok(());
         }
         Cmd::ImagesImport { file } => {
-            println!("{}", paida::images::import_bundle(&cli.data, file)?);
+            println!("{}", serde_json::to_string(&paida::images::import_bundle(&cli.data, file)?)?);
             return Ok(());
         }
         Cmd::ImagesVersions => {
