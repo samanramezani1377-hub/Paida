@@ -866,13 +866,47 @@ pub fn search_videos(
         );
     }
     let mut known_assets: HashSet<String> = candidates.iter().map(|c| c.3.clone()).collect();
+    let mut media_page_urls = page_urls.clone();
+    let mut page_url_set: HashSet<String> = media_page_urls.iter().cloned().collect();
+    for candidate in &candidates {
+        if page_url_set.insert(candidate.4.clone()) {
+            media_page_urls.push(candidate.4.clone());
+        }
+    }
+    let media_db = Connection::open(crate::images::db_path(data))?;
+    let mut page_thumbnails: HashMap<String, (u64, String)> = HashMap::new();
+    if !media_page_urls.is_empty() {
+        let marks = vec!["?"; media_page_urls.len()].join(",");
+        let sql = format!(
+            "SELECT image_url,page_url,width,height FROM images WHERE page_url IN ({marks})"
+        );
+        let mut stmt = media_db.prepare(&sql)?;
+        let rows = stmt.query_map(rusqlite::params_from_iter(media_page_urls.iter()), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, Option<u32>>(2)?,
+                row.get::<_, Option<u32>>(3)?,
+            ))
+        })?;
+        for row in rows {
+            let (image_url, page_url, width, height) = row?;
+            if decorative_image(&image_url, width, height) {
+                continue;
+            }
+            let area = width.zip(height).map(|(w, h)| u64::from(w) * u64::from(h)).unwrap_or(1);
+            let replace = page_thumbnails.get(&page_url).is_none_or(|(best, _)| area > *best);
+            if replace {
+                page_thumbnails.insert(page_url, (area, image_url));
+            }
+        }
+    }
     if !page_urls.is_empty() {
         let marks = vec!["?"; page_urls.len()].join(",");
         let sql = format!(
             "SELECT video_url,page_url,title,description,thumbnail_url,duration,last_seen
              FROM videos WHERE page_url IN ({marks})"
         );
-        let media_db = Connection::open(crate::images::db_path(data))?;
         let mut stmt = media_db.prepare(&sql)?;
         let rows = stmt.query_map(rusqlite::params_from_iter(page_urls.iter()), |row| {
             Ok((
@@ -905,6 +939,14 @@ pub fn search_videos(
                 page_snippet.clone()
             } else {
                 description
+            };
+            let thumbnail = if thumbnail.trim().is_empty() {
+                page_thumbnails
+                    .get(&page_url)
+                    .map(|(_, image_url)| image_url.clone())
+                    .unwrap_or_default()
+            } else {
+                thumbnail
             };
             candidates.push((
                 0,
@@ -971,6 +1013,14 @@ pub fn search_videos(
                 _ => {}
             }
         }
+        let thumbnail = if thumbnail.trim().is_empty() {
+            page_thumbnails
+                .get(&page_url)
+                .map(|(_, image_url)| image_url.clone())
+                .unwrap_or_default()
+        } else {
+            thumbnail
+        };
         if thumbnail.trim().is_empty() {
             score *= 0.8;
         }
@@ -1287,7 +1337,7 @@ mod tests {
         .unwrap();
         db.execute(
             "INSERT INTO videos(video_url,page_url,title,description,thumbnail_url,duration,last_seen)
-             VALUES('https://cdn.example.ir/book-intro.mp4',?1,'','','https://cdn.example.ir/book-thumb.jpg','',?2)",
+             VALUES('https://cdn.example.ir/book-intro.mp4',?1,'','','','',?2)",
             params![page_url, crate::store::now()],
         ).unwrap();
         drop(db);
@@ -1300,6 +1350,7 @@ mod tests {
         assert_eq!(images[0].title, "راهنمای خرید کتاب");
         assert_eq!(videos.len(), 1);
         assert_eq!(videos[0].title, "راهنمای خرید کتاب");
+        assert_eq!(videos[0].thumbnail_url, "https://cdn.example.ir/book-cover.jpg");
         assert!(videos[0].description.contains("کتاب"));
         fs::remove_dir_all(&data).unwrap();
     }
