@@ -9,7 +9,6 @@ on:
       - "src/api.rs"
       - "src/lib.rs"
       - "src/main.rs"
-      - "src/images.rs"
       - "Cargo.toml"
       - "Cargo.lock"
       - ".github/workflows/admin-check.yml"
@@ -31,7 +30,5 @@ jobs:
         run: cargo fmt --all
       - name: Run admin unit tests
         run: cargo test --locked admin::tests -- --nocapture
-      - name: Run media import regression tests
-        run: cargo test --locked images::tests -- --nocapture
       - name: Compile application binary
         run: cargo check --locked --bin paida

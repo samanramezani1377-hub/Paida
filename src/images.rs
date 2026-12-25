@@ -946,9 +946,11 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<ImportReport> {
         || total_records.is_none_or(|n| n > 1_000_000)
         || b.manifest.producer.is_empty()
         || b.manifest.producer.len() > 32
-        || !b.manifest.producer.bytes().all(|v| {
-            v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-'
-        })
+        || !b
+            .manifest
+            .producer
+            .bytes()
+            .all(|v| v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-')
         || expected_version != Some(b.manifest.version)
     {
         bail!("image bundle manifest is invalid");
@@ -1051,9 +1053,7 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<ImportReport> {
     let last = u64::try_from(last_db).context("invalid stored image producer version")?;
     let next = last.checked_add(1).context("image version overflow")?;
     if b.manifest.parent_version != last || b.manifest.version != next {
-        bail!(
-            "version chain mismatch: expected parent {last} and next version {next}"
-        );
+        bail!("version chain mismatch: expected parent {last} and next version {next}");
     }
 
     let records_db = i64::try_from(valid_images.len() + valid_videos.len())
@@ -1085,7 +1085,12 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<ImportReport> {
 
     let has_skips = skipped_images > 0 || skipped_videos > 0 || cleared_thumbnails > 0;
     Ok(ImportReport {
-        status: if has_skips { "imported_with_skips" } else { "imported" }.into(),
+        status: if has_skips {
+            "imported_with_skips"
+        } else {
+            "imported"
+        }
+        .into(),
         producer: b.manifest.producer,
         version: b.manifest.version,
         source_checksum: b.manifest.checksum,
@@ -1222,7 +1227,10 @@ mod tests {
         add_change(&c, "github", &record).unwrap();
         drop(c);
         let bundle_path = write_bundle(&source, "github", "complete").unwrap();
-        assert_eq!(import_bundle(&target, &bundle_path).unwrap().status, "imported");
+        assert_eq!(
+            import_bundle(&target, &bundle_path).unwrap().status,
+            "imported"
+        );
         assert_eq!(
             import_bundle(&target, &bundle_path).unwrap().status,
             "already_imported"
@@ -1235,11 +1243,11 @@ mod tests {
 
     #[test]
     fn import_sanitizes_oversized_svg_data_urls_without_rejecting_bundle() {
-        let base = std::env::temp_dir().join(format!("paida-images-sanitize-{}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("paida-images-sanitize-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let source = base.join("source");
         let target = base.join("target");
-        let c = open(&source).unwrap();
         let good = ImageRecord {
             image_url: "https://cdn.example.ir/good.jpg".into(),
             page_url: "https://example.ir/news/1".into(),
@@ -1279,7 +1287,9 @@ mod tests {
         assert_eq!(report.skipped_images, 1);
         assert_eq!(report.imported_videos, 0);
         let c = open(&target).unwrap();
-        let count: i64 = c.query_row("SELECT COUNT(*) FROM images", [], |r| r.get(0)).unwrap();
+        let count: i64 = c
+            .query_row("SELECT COUNT(*) FROM images", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(count, 1);
         drop(c);
         let _ = std::fs::remove_dir_all(&base);
@@ -1306,7 +1316,9 @@ mod tests {
         let base = Url::parse("https://example.ir/").unwrap();
         assert!(safe_http_url(&base, "javascript:alert(1)").is_none());
         assert!(safe_http_url(&base, "data:image/png,abc").is_none());
-        assert!(safe_http_url(&base, &format!("https://example.ir/{}", "a".repeat(5000))).is_none());
+        assert!(
+            safe_http_url(&base, &format!("https://example.ir/{}", "a".repeat(5000))).is_none()
+        );
     }
 }
 
