@@ -3132,6 +3132,8 @@ mod tests {
                 [],
             )
             .unwrap();
+        // Direct SQL changes bypass refresh_spam_sites' cache invalidation.
+        clear_inbound_site_cache();
         let clean = store.search_rank_signals(&candidates, false).unwrap();
         assert_eq!(clean[url].inbound_sites, 1);
         assert_eq!(store.inbound_sites("target-authority.ir").unwrap(), 1);
