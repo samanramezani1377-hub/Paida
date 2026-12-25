@@ -359,7 +359,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: grid;
   width: min(100% - 64px, var(--content-width));
   min-height: 82px;
-  grid-template-columns: auto minmax(240px, 1fr);
+  grid-template-columns: auto minmax(240px, 1fr) auto;
   align-items: center;
   gap: 28px;
   margin-inline: auto;
@@ -583,7 +583,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     padding-bottom: 14px;
   }
   .results-brand-group { gap: 10px; }
-  .results-search { grid-column: 1 / -1; max-width: none; }
+  .results-header-inner > .theme-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .results-search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
   .results-main { padding-top: 22px; }
   .results-footer { padding-bottom: 20px; }
 }
@@ -713,10 +718,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
         </span>
         <span class="brand-name">پیدا</span>
       </a>
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="تغییر به حالت تاریک" title="تغییر پوسته">
-        <svg class="icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
-        <svg class="icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-      </button>
       </div>
 
       <form id="resultsForm" class="search-form results-search" role="search" novalidate>
@@ -733,6 +734,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
           <span>جست‌وجو</span>
         </button>
       </form>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="تغییر به حالت تاریک" title="تغییر پوسته">
+        <svg class="icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+        <svg class="icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42 1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
     </div>
   </header>
 
