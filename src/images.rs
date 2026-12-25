@@ -190,7 +190,28 @@ pub(crate) fn open(data: &Path) -> Result<Connection> {
             [],
         )?;
     }
-    c.execute_batch("CREATE INDEX IF NOT EXISTS pages_due ON pages(state,retry_at,depth);")?;
+    let videos_have_index_dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('videos') WHERE name='index_dirty')",
+        [],
+        |r| r.get(0),
+    )?;
+    if !videos_have_index_dirty {
+        c.execute(
+            "ALTER TABLE videos ADD COLUMN index_dirty INTEGER NOT NULL DEFAULT 1",
+            [],
+        )?;
+    }
+    // The media worker checks for pending rows frequently. Partial indexes
+    // keep the no-op path proportional to queued work instead of scanning the
+    // complete media tables on every poll.
+    c.execute_batch(
+        "CREATE INDEX IF NOT EXISTS images_dirty_queue
+             ON images(last_seen) WHERE index_dirty=1;
+         CREATE INDEX IF NOT EXISTS videos_dirty_queue
+             ON videos(last_seen) WHERE index_dirty=1;
+         CREATE INDEX IF NOT EXISTS pages_due
+             ON pages(state,retry_at,depth);",
+    )?;
     Ok(c)
 }
 
