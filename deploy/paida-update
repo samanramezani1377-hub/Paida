@@ -478,11 +478,6 @@ do_apply() {
   fi
 
   local busy; busy=$(busy_jobs)
-    write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
-    return 0
-  fi
-
-  local busy; busy=$(busy_jobs)
   if [[ "$busy" != 0 && "$force" != force ]]; then
     fail "یک Job در حال اجراست؛ پس از پایان آن دوباره تلاش کنید"
   fi
