@@ -280,7 +280,14 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     let page_title = doc
         .select(&selector("title"))
         .next()
-        .map(|n| n.text().collect::<String>().trim().chars().take(500).collect::<String>())
+        .map(|n| {
+            n.text()
+                .collect::<String>()
+                .trim()
+                .chars()
+                .take(500)
+                .collect::<String>()
+        })
         .unwrap_or_default();
     let mut out = Vec::new();
     let mut unique = std::collections::BTreeSet::new();
@@ -349,7 +356,12 @@ pub(crate) fn is_video_media_url(raw: &str) -> bool {
     let path = parsed
         .as_ref()
         .map(|url| url.path().to_ascii_lowercase())
-        .unwrap_or_else(|| raw.split(['?', '#']).next().unwrap_or(raw).to_ascii_lowercase());
+        .unwrap_or_else(|| {
+            raw.split(['?', '#'])
+                .next()
+                .unwrap_or(raw)
+                .to_ascii_lowercase()
+        });
     let filename = path.rsplit('/').next().unwrap_or("");
     let extension = filename.rsplit_once('.').map(|(_, ext)| ext).unwrap_or("");
     match extension {
@@ -359,8 +371,13 @@ pub(crate) fn is_video_media_url(raw: &str) -> bool {
             let Some(url) = parsed else { return false };
             let host = url.host_str().unwrap_or("").to_ascii_lowercase();
             let provider = [
-                "youtube.com", "youtu.be", "aparat.com", "vimeo.com",
-                "dailymotion.com", "namasha.com", "telewebion.com",
+                "youtube.com",
+                "youtu.be",
+                "aparat.com",
+                "vimeo.com",
+                "dailymotion.com",
+                "namasha.com",
+                "telewebion.com",
             ]
             .iter()
             .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")));
@@ -374,8 +391,17 @@ fn is_decorative_image_url(raw: &str, width: Option<u32>, height: Option<u32>) -
         .map(|url| url.path().to_ascii_lowercase())
         .unwrap_or_default();
     let decorative = [
-        "logo", "favicon", "avatar", "badge", "trustseal", "enamad",
-        "pixel", "spacer", "placeholder", "loading", "sprite",
+        "logo",
+        "favicon",
+        "avatar",
+        "badge",
+        "trustseal",
+        "enamad",
+        "pixel",
+        "spacer",
+        "placeholder",
+        "loading",
+        "sprite",
     ];
     decorative.iter().any(|token| path.contains(token))
         || matches!((width, height), (Some(w), Some(h)) if w < 96 || h < 72 || w.saturating_mul(h) < 10_000)
@@ -400,7 +426,9 @@ fn extract_video_records(page_url: &Url, html: &str, seen: i64) -> Vec<VideoReco
         .trim()
         .to_string();
     let page_thumb = doc
-        .select(&selector("meta[property='og:image'][content],meta[name='twitter:image'][content]"))
+        .select(&selector(
+            "meta[property='og:image'][content],meta[name='twitter:image'][content]",
+        ))
         .next()
         .and_then(|n| n.value().attr("content"))
         .unwrap_or("")
@@ -1397,7 +1425,7 @@ mod tests {
 #[cfg(test)]
 mod video_tests {
     use super::*;
- 
+
     #[test]
     fn media_extraction_uses_page_context_and_rejects_decorative_assets() {
         let page = Url::parse("https://example.ir/book/guide").unwrap();
@@ -1424,7 +1452,10 @@ mod video_tests {
         assert_eq!(records.len(), 1);
         assert!(records[0].video_url.ends_with("/course-intro.mp4"));
         assert_eq!(records[0].title, "معرفی دوره آموزشی");
-        assert_eq!(records[0].thumbnail_url, "https://cdn.example.ir/home-preview.jpg");
+        assert_eq!(
+            records[0].thumbnail_url,
+            "https://cdn.example.ir/home-preview.jpg"
+        );
     }
 
     #[test]

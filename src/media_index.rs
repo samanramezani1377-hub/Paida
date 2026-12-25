@@ -490,8 +490,17 @@ fn decorative_image(image_url: &str, width: Option<u32>, height: Option<u32>) ->
         .map(|url| url.path().to_ascii_lowercase())
         .unwrap_or_default();
     [
-        "logo", "favicon", "avatar", "badge", "trustseal", "enamad",
-        "pixel", "spacer", "placeholder", "loading", "sprite",
+        "logo",
+        "favicon",
+        "avatar",
+        "badge",
+        "trustseal",
+        "enamad",
+        "pixel",
+        "spacer",
+        "placeholder",
+        "loading",
+        "sprite",
     ]
     .iter()
     .any(|token| path.contains(token))
@@ -599,7 +608,10 @@ pub fn search_images(
     let page_urls: Vec<String> = page_hits.iter().map(|hit| hit.url.clone()).collect();
     let mut page_context = HashMap::new();
     for hit in &page_hits {
-        page_context.insert(hit.url.clone(), (hit.score, hit.title.clone(), hit.host.clone()));
+        page_context.insert(
+            hit.url.clone(),
+            (hit.score, hit.title.clone(), hit.host.clone()),
+        );
     }
     let mut known_assets: HashSet<String> = candidates.iter().map(|c| c.3.clone()).collect();
     if !page_urls.is_empty() {
@@ -623,7 +635,9 @@ pub fn search_images(
         })?;
         for row in rows {
             let (image_url, page_url, alt, title, width, height, last_seen) = row?;
-            if decorative_image(&image_url, width, height) || !known_assets.insert(image_url.clone()) {
+            if decorative_image(&image_url, width, height)
+                || !known_assets.insert(image_url.clone())
+            {
                 continue;
             }
             let Some((page_score, page_title, host)) = page_context.get(&page_url) else {
@@ -635,8 +649,17 @@ pub fn search_images(
                 title
             };
             candidates.push((
-                0, *page_score, host.clone(), image_url, page_url, alt, title,
-                width, height, last_seen, true,
+                0,
+                *page_score,
+                host.clone(),
+                image_url,
+                page_url,
+                alt,
+                title,
+                width,
+                height,
+                last_seen,
+                true,
             ));
         }
     }
@@ -648,7 +671,20 @@ pub fn search_images(
     let signals = store.search_rank_signals(&lookup, spam::asks_about_it(&terms))?;
     let mut seen_assets = HashSet::new();
     let mut ranked = Vec::new();
-    for (tier, mut score, host, image_url, page_url, alt, title, width, height, last_seen, page_ranked) in candidates {
+    for (
+        tier,
+        mut score,
+        host,
+        image_url,
+        page_url,
+        alt,
+        title,
+        width,
+        height,
+        last_seen,
+        page_ranked,
+    ) in candidates
+    {
         if decorative_image(&image_url, width, height) || !seen_assets.insert(image_url.clone()) {
             continue;
         }
@@ -795,7 +831,15 @@ pub fn search_videos(
     let page_urls: Vec<String> = page_hits.iter().map(|hit| hit.url.clone()).collect();
     let mut page_context = HashMap::new();
     for hit in &page_hits {
-        page_context.insert(hit.url.clone(), (hit.score, hit.title.clone(), hit.snippet.clone(), hit.host.clone()));
+        page_context.insert(
+            hit.url.clone(),
+            (
+                hit.score,
+                hit.title.clone(),
+                hit.snippet.clone(),
+                hit.host.clone(),
+            ),
+        );
     }
     let mut known_assets: HashSet<String> = candidates.iter().map(|c| c.3.clone()).collect();
     if !page_urls.is_empty() {
@@ -819,17 +863,37 @@ pub fn search_videos(
         })?;
         for row in rows {
             let (video_url, page_url, title, description, thumbnail, duration, last_seen) = row?;
-            if !crate::images::is_video_media_url(&video_url) || !known_assets.insert(video_url.clone()) {
+            if !crate::images::is_video_media_url(&video_url)
+                || !known_assets.insert(video_url.clone())
+            {
                 continue;
             }
-            let Some((page_score, page_title, page_snippet, host)) = page_context.get(&page_url) else {
+            let Some((page_score, page_title, page_snippet, host)) = page_context.get(&page_url)
+            else {
                 continue;
             };
-            let title = if title.trim().is_empty() { page_title.clone() } else { title };
-            let description = if description.trim().is_empty() { page_snippet.clone() } else { description };
+            let title = if title.trim().is_empty() {
+                page_title.clone()
+            } else {
+                title
+            };
+            let description = if description.trim().is_empty() {
+                page_snippet.clone()
+            } else {
+                description
+            };
             candidates.push((
-                0, *page_score, host.clone(), video_url, page_url, title,
-                description, thumbnail, duration, last_seen, true,
+                0,
+                *page_score,
+                host.clone(),
+                video_url,
+                page_url,
+                title,
+                description,
+                thumbnail,
+                duration,
+                last_seen,
+                true,
             ));
         }
     }
@@ -856,7 +920,8 @@ pub fn search_videos(
         page_ranked,
     ) in candidates
     {
-        if !crate::images::is_video_media_url(&video_url) || !seen_assets.insert(video_url.clone()) {
+        if !crate::images::is_video_media_url(&video_url) || !seen_assets.insert(video_url.clone())
+        {
             continue;
         }
         let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
@@ -1157,19 +1222,22 @@ mod tests {
         let store = Store::open(&search_data).unwrap();
         let page_url = "https://example.ir/guide/book";
         store.add_seed("example.ir", page_url).unwrap();
-        store.save_page(
-            &crate::store::Doc {
-                url: page_url.into(),
-                title: "راهنمای خرید کتاب".into(),
-                description: "راهنمای جامع انتخاب کتاب".into(),
-                text: "این صفحه درباره راهنمای خرید کتاب و معرفی کتاب‌های آموزشی است. ".repeat(20),
-                published: None,
-                outbound_links: 0,
-                ext_links: None,
-                text_chars: 1000,
-            },
-            200,
-        ).unwrap();
+        store
+            .save_page(
+                &crate::store::Doc {
+                    url: page_url.into(),
+                    title: "راهنمای خرید کتاب".into(),
+                    description: "راهنمای جامع انتخاب کتاب".into(),
+                    text: "این صفحه درباره راهنمای خرید کتاب و معرفی کتاب‌های آموزشی است. "
+                        .repeat(20),
+                    published: None,
+                    outbound_links: 0,
+                    ext_links: None,
+                    text_chars: 1000,
+                },
+                200,
+            )
+            .unwrap();
         let page_index = SearchIndex::open(&search_data).unwrap();
         page_index.update(&store).unwrap();
         drop(page_index);
@@ -1181,7 +1249,8 @@ mod tests {
             "INSERT INTO images(image_url,page_url,alt,title,width,height,last_seen)
              VALUES('https://cdn.example.ir/book-cover.jpg',?1,'','',640,480,?2)",
             params![page_url, crate::store::now()],
-        ).unwrap();
+        )
+        .unwrap();
         db.execute(
             "INSERT INTO videos(video_url,page_url,title,description,thumbnail_url,duration,last_seen)
              VALUES('https://cdn.example.ir/book-intro.mp4',?1,'','','https://cdn.example.ir/book-thumb.jpg','',?2)",
@@ -1200,5 +1269,4 @@ mod tests {
         assert!(videos[0].description.contains("کتاب"));
         fs::remove_dir_all(&data).unwrap();
     }
-
 }
