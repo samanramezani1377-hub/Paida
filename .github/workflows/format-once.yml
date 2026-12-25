@@ -8,7 +8,6 @@ permissions:
   contents: write
 jobs:
   format:
-    if: ${{ github.event.head_commit.message == 'Temporary: format Paida media search' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
