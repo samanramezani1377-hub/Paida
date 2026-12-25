@@ -3067,7 +3067,9 @@ mod tests {
 
         let candidates = vec![(url.to_string(), "batch-rank.ir".to_string())];
         store.trust_host("rank-source-one.ir").unwrap();
-        store.link_hosts("batch-rank.ir", "rank-source-one.ir").unwrap();
+        store
+            .link_hosts("batch-rank.ir", "rank-source-one.ir")
+            .unwrap();
         let signals = store.search_rank_signals(&candidates, false).unwrap();
         let signal = signals.get(url).unwrap();
         let legacy = store.ranking_info(url).unwrap().unwrap();
@@ -3085,7 +3087,9 @@ mod tests {
 
         // A newly observed link invalidates the cached authority count at once.
         store.trust_host("rank-source-two.ir").unwrap();
-        store.link_hosts("batch-rank.ir", "rank-source-two.ir").unwrap();
+        store
+            .link_hosts("batch-rank.ir", "rank-source-two.ir")
+            .unwrap();
         let refreshed = store.search_rank_signals(&candidates, false).unwrap();
         assert_eq!(refreshed[url].inbound_sites, 2);
 
