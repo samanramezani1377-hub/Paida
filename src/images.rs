@@ -1246,7 +1246,6 @@ mod tests {
         let base =
             std::env::temp_dir().join(format!("paida-images-sanitize-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
-        let source = base.join("source");
         let target = base.join("target");
         let good = ImageRecord {
             image_url: "https://cdn.example.ir/good.jpg".into(),
