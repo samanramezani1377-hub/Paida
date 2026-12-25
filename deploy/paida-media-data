@@ -184,6 +184,21 @@ PY
   echo "verified media snapshot created: $BACKUP_DIR"
 }
 
+# Create the first previous generation automatically during a software update.
+# Keep an already-valid backup unchanged; never manufacture a backup from an
+# uninitialized or incomplete active dataset.
+ensure_backup() {
+  if [[ -d "$BACKUP_DIR" ]] && ( validate_tree "$BACKUP_DIR" ) >/dev/null 2>&1; then
+    echo "verified media snapshot already exists: $BACKUP_DIR"
+    return 0
+  fi
+  if ! ( validate_tree "$MEDIA_DIR" ) >/dev/null 2>&1; then
+    echo "media dataset is not initialized; initial snapshot skipped"
+    return 0
+  fi
+  snapshot
+}
+
 verify() {
   local target=${1:-backup}
   case "$target" in
@@ -239,8 +254,9 @@ status() {
 
 case "${1:-}" in
   snapshot) snapshot ;;
+  ensure-backup) ensure_backup ;;
   verify) shift; verify "${1:-backup}" ;;
   rollback|restore) rollback ;;
   status) status ;;
-  *) die "usage: paida-media-data snapshot | verify [active|backup] | rollback | status" ;;
+  *) die "usage: paida-media-data snapshot | ensure-backup | verify [active|backup] | rollback | status" ;;
 esac

@@ -263,6 +263,20 @@ ensure_images_data_dir() {
     "$root/images" "$root/images/incoming"
 }
 
+# Bootstrap the independent media backup on the first update that has a
+# complete active media dataset. The helper is idempotent and preserves a
+# previously verified generation.
+ensure_initial_media_backup() {
+  local helper=/usr/local/sbin/paida-media-data output
+  [[ -x "$helper" ]] || { log "media backup bootstrap skipped: helper is unavailable"; return 0; }
+  if output=$("$helper" ensure-backup 2>&1); then
+    log "$output"
+    return 0
+  fi
+  log "WARNING: initial media backup could not be created: $output"
+  return 1
+}
+
 write_status() {
   # write_status <state> <from> <to> <message>
   mkdir -p "$STATE_DIR"
@@ -449,7 +463,21 @@ do_apply() {
     ensure_panel_sudoers "$ROOT/releases/$tag/ops/sudoers-paida" || fail "اعتبارسنجی یا نصب مجوزهای پنل ناموفق بود"
     ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
     ensure_images_data_dir || fail "آماده‌سازی مسیر داده‌های تصاویر ناموفق بود"
+    local media_backup_warning=0
+    ensure_initial_media_backup || media_backup_warning=1
+    if ! wait_healthy "$ROOT/current"; then
+      fail "پس از آماده‌سازی نسخه پشتیبان رسانه، سرویس فعلی آماده نیست"
+    fi
     log "$tag is already the running version"
+    if (( media_backup_warning == 1 )); then
+      write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست؛ ساخت پشتیبان رسانه ناموفق بود"
+    else
+      write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
+    fi
+    return 0
+  fi
+
+  local busy; busy=$(busy_jobs)
     write_status succeeded "$from" "$tag" "این نسخه از قبل در حال اجراست"
     return 0
   fi
@@ -483,6 +511,11 @@ do_apply() {
   ensure_panel_sudoers "$dir/ops/sudoers-paida" || fail "اعتبارسنجی یا نصب مجوزهای پنل ناموفق بود"
   ensure_images_data_env || fail "تنظیم مسیر مشترک داده‌های رسانه ناموفق بود"
   ensure_images_data_dir || fail "آماده‌سازی مسیر داده‌های تصاویر ناموفق بود"
+  local media_backup_warning=0
+  ensure_initial_media_backup || media_backup_warning=1
+  if [[ -n "$from" ]] && ! wait_healthy "$ROOT/current"; then
+    fail "پس از آماده‌سازی نسخه پشتیبان رسانه، سرویس فعلی آماده نیست"
+  fi
 
   log "switching $from -> $tag"
   if [[ -n "$from" ]]; then ln -sfn "$(readlink "$ROOT/current")" "$ROOT/.previous.new"; fi
@@ -498,7 +531,11 @@ do_apply() {
   systemctl restart "$SERVICE" || true
   if wait_healthy "$dir"; then
     log "update to $tag succeeded"
-    write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود"
+    if (( media_backup_warning == 1 )); then
+      write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود؛ ساخت پشتیبان رسانه ناموفق بود"
+    else
+      write_status succeeded "$from" "$tag" "نسخه $tag نصب شد و بررسی سلامت موفق بود"
+    fi
     prune
     return 0
   fi

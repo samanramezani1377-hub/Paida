@@ -32,14 +32,19 @@ run_tool() {
     bash deploy/paida-media-data "$@"
 }
 
-run_tool snapshot
+run_tool ensure-backup
 test "$(cat "$ROOT/images-previous/generation.txt")" = one
 run_tool verify backup
+run_tool ensure-backup
+test "$(cat "$ROOT/images-previous/generation.txt")" = one
 
 printf 'two\n' > "$ROOT/images/generation.txt"
 printf '{"generation":"two"}\n' > "$ROOT/images/index-v2/meta.json"
 printf '{"generation":"two"}\n' > "$ROOT/images/video-index-v2/meta.json"
 run_tool verify active
+# The automatic bootstrap must not overwrite the valid previous generation.
+run_tool ensure-backup
+test "$(cat "$ROOT/images-previous/generation.txt")" = one
 run_tool rollback
 
 test "$(cat "$ROOT/images/generation.txt")" = one
