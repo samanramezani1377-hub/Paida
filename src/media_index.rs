@@ -558,6 +558,16 @@ fn decorative_image(image_url: &str, width: Option<u32>, height: Option<u32>) ->
         || matches!((width, height), (Some(w), Some(h)) if w < 96 || h < 72 || w.saturating_mul(h) < 10_000)
 }
 
+fn open_media_search_db(data: &Path) -> Result<Connection> {
+    let connection = Connection::open(crate::images::db_path(data))?;
+    // The media index worker writes metadata while searches read it. Use a
+    // bounded wait for transient SQLite locks and make the query connection
+    // explicitly read-only.
+    connection.busy_timeout(Duration::from_secs(10))?;
+    connection.pragma_update(None, "query_only", true)?;
+    Ok(connection)
+}
+
 pub fn search_images(
     data: &Path,
     search_data: &Path,
@@ -671,7 +681,7 @@ pub fn search_images(
             "SELECT image_url,page_url,alt,title,width,height,last_seen
              FROM images WHERE page_url IN ({marks})"
         );
-        let media_db = Connection::open(crate::images::db_path(data))?;
+        let media_db = open_media_search_db(data)?;
         let mut stmt = media_db.prepare(&sql)?;
         let rows = stmt.query_map(rusqlite::params_from_iter(page_urls.iter()), |row| {
             Ok((
@@ -900,7 +910,7 @@ pub fn search_videos(
             media_page_urls.push(candidate.4.clone());
         }
     }
-    let media_db = Connection::open(crate::images::db_path(data))?;
+    let media_db = open_media_search_db(data)?;
     let mut page_thumbnails: HashMap<String, (u64, String)> = HashMap::new();
     if !media_page_urls.is_empty() {
         let marks = vec!["?"; media_page_urls.len()].join(",");
