@@ -1122,7 +1122,7 @@ mod tests {
 
         process_pending(&data).unwrap();
         let search_data = data.join("search");
-        let _store = crate::store::Store::open(&search_data).unwrap();
+        let store = crate::store::Store::open(&search_data).unwrap();
         let images_first = search_images(&data, &search_data, "pagination", 0).unwrap();
         let images_second = search_images(&data, &search_data, "pagination", 1).unwrap();
         assert_eq!(images_first.len(), 10);
@@ -1145,6 +1145,7 @@ mod tests {
             .collect();
         assert_eq!(video_urls.len(), 12);
 
+        drop(store);
         fs::remove_dir_all(&data).unwrap();
     }
 
@@ -1174,7 +1175,7 @@ mod tests {
         initialize(&data).unwrap();
         process_pending(&data).unwrap();
         let search_data = data.join("search");
-        let _store = crate::store::Store::open(&search_data).unwrap();
+        let store = crate::store::Store::open(&search_data).unwrap();
         let first_images = search_images(&data, &search_data, "book", 0).unwrap();
         let first_videos = search_videos(&data, &search_data, "lessons", 0).unwrap();
         assert_eq!(first_images.len(), 1);
@@ -1296,6 +1297,7 @@ mod tests {
         );
         assert!(!data.join("images/index-v1").exists());
         assert!(!data.join("images/video-index-v1").exists());
+        drop(store);
         fs::remove_dir_all(&data).unwrap();
     }
 
