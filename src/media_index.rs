@@ -840,7 +840,7 @@ pub fn search_videos(
         .collect();
     let signals = store.search_rank_signals(&lookup, spam::asks_about_it(&terms))?;
     let mut seen_assets = HashSet::new();
-    let mut seen_titles = HashSet::new();
+    let mut seen_titles: HashMap<(String, String), String> = HashMap::new();
     let mut ranked = Vec::new();
     for (
         tier,
@@ -872,8 +872,15 @@ pub fn search_videos(
         } else {
             description.trim()
         };
-        if !title_key.is_empty() && !seen_titles.insert((site.clone(), title_key.to_lowercase())) {
-            continue;
+        if !title_key.is_empty() {
+            let key = (site.clone(), title_key.to_lowercase());
+            match seen_titles.get(&key) {
+                Some(first_page) if first_page != &page_url => continue,
+                None => {
+                    seen_titles.insert(key, page_url.clone());
+                }
+                _ => {}
+            }
         }
         if thumbnail.trim().is_empty() {
             score *= 0.8;
