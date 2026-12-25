@@ -359,10 +359,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   display: grid;
   width: min(100% - 64px, var(--content-width));
   min-height: 82px;
-  grid-template-columns: auto minmax(240px, 1fr) auto;
+  grid-template-columns: auto minmax(240px, 1fr);
   align-items: center;
-  gap: 34px;
+  gap: 28px;
   margin-inline: auto;
+}
+.results-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
 }
 .results-search { max-width: 680px; }
 .results-search .search-input { height: 42px; font-size: 14px; }
@@ -378,26 +383,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .results-main {
   width: min(100% - 64px, 790px);
   margin: 0 auto;
-  padding: 40px 0 72px;
-}
-.results-heading { margin-bottom: 23px; }
-.results-eyebrow {
-  margin: 0 0 4px;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
-}
-.results-title {
-  margin: 0;
-  color: var(--fg);
-  font-size: clamp(19px, 3vw, 24px);
-  font-weight: 700;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-.results-title-query {
-  color: var(--accent-ink);
-  font-weight: 800;
+  padding: 28px 0 72px;
 }
 .status-line {
   min-height: 27px;
@@ -591,13 +577,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
   .results-header-inner {
     min-height: auto;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 13px 16px;
     padding-top: 14px;
     padding-bottom: 14px;
   }
+  .results-brand-group { gap: 10px; }
   .results-search { grid-column: 1 / -1; max-width: none; }
-  .results-main { padding-top: 30px; }
+  .results-main { padding-top: 22px; }
   .results-footer { padding-bottom: 20px; }
 }
 @media (max-width: 480px) {
@@ -631,8 +618,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .results-search .search-input { height: 40px; font-size: 13px; }
   .results-search .search-submit { width: 43px; min-width: 43px; height: 40px; border-radius: 11px; }
   .results-main { padding-top: 25px; }
-  .results-heading { margin-bottom: 17px; }
-  .results-title { font-size: 19px; }
   .result-item { padding: 16px 0 18px; }
   .result-title { font-size: 16px; }
   .result-snippet { font-size: 12px; line-height: 2; }
@@ -716,6 +701,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 <div id="resultsPage" class="results-page" hidden>
   <header class="results-topbar">
     <div class="results-header-inner">
+      <div class="results-brand-group">
       <a class="brand brand--compact" href="/" aria-label="بازگشت به صفحه اصلی پیدا">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" fill="none">
@@ -727,6 +713,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
         </span>
         <span class="brand-name">پیدا</span>
       </a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="تغییر به حالت تاریک" title="تغییر پوسته">
+        <svg class="icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+        <svg class="icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+      </div>
 
       <form id="resultsForm" class="search-form results-search" role="search" novalidate>
         <label class="sr-only" for="resultsQuery">ویرایش عبارت جست‌وجو</label>
@@ -742,20 +733,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
           <span>جست‌وجو</span>
         </button>
       </form>
-
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="تغییر به حالت تاریک" title="تغییر پوسته">
-        <svg class="icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
-        <svg class="icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-      </button>
     </div>
   </header>
 
   <main class="results-main">
-    <div class="results-heading">
-      <p class="results-eyebrow">جست‌وجوی وب</p>
-      <h1 class="results-title">نتایج برای <span id="queryLabel" class="results-title-query"></span></h1>
-    </div>
-
     <nav class="result-tabs" aria-label="نوع نتایج">
       <button class="result-tab" type="button" data-kind="web" aria-pressed="true">همه</button>
       <button class="result-tab" type="button" data-kind="images" aria-pressed="false">تصاویر</button>
@@ -1142,7 +1123,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     failedPage = null;
     syncInputs(trimmed);
     clearValidation();
-    $("queryLabel").textContent = "«" + trimmed + "»";
     setMode(true);
     results.replaceChildren();
     emptyState.hidden = true;
