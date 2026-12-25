@@ -92,13 +92,11 @@ jobs:
           mkdir ops
           cp deploy/paida-sync deploy/paida-job deploy/paida-update deploy/paida-data deploy/paida-data-panel deploy/paida-transfer deploy/paida-media-data deploy/sudoers-paida tools/paida_delta_runtime.py tools/paida_delta_core.py ops/
           tar -C ops -czf dist/paida-ops.tar.gz paida-sync paida-job paida-update paida-data paida-data-panel paida-transfer paida-media-data sudoers-paida paida_delta_runtime.py paida_delta_core.py
-          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-job
-          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-data
-          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-data-panel
-          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-transfer
-          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-update
-          tar -tzf dist/paida-ops.tar.gz | grep -Fxq paida-media-data
-          tar -tzf dist/paida-ops.tar.gz | grep -Fxq sudoers-paida
+          tar -tzf dist/paida-ops.tar.gz > dist/paida-ops.contents
+          for required in paida-job paida-data paida-data-panel paida-transfer paida-update paida-media-data sudoers-paida; do
+            grep -Fxq "$required" dist/paida-ops.contents
+          done
+          rm dist/paida-ops.contents
           (cd dist && sha256sum paida-linux-x86_64 paida-ops.tar.gz > SHA256SUMS && cat SHA256SUMS)
 
       - name: Publish the release
