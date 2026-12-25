@@ -84,7 +84,8 @@ async fn image_search(
         return Err(StatusCode::BAD_REQUEST);
     }
     let images_data = app.images_data.clone();
-    match tokio::task::spawn_blocking(move || crate::images::search(&images_data, &p.q, p.page))
+    let search_data = app.data.clone();
+    match tokio::task::spawn_blocking(move || crate::images::search(&images_data, &search_data, &p.q, p.page))
         .await
     {
         Ok(Ok(hits)) => Ok(Json(hits)),
@@ -107,7 +108,8 @@ async fn video_search(
         return Err(StatusCode::BAD_REQUEST);
     }
     let data = app.images_data.clone();
-    match tokio::task::spawn_blocking(move || crate::images::search_videos(&data, &p.q, p.page))
+    let search_data = app.data.clone();
+    match tokio::task::spawn_blocking(move || crate::images::search_videos(&data, &search_data, &p.q, p.page))
         .await
     {
         Ok(Ok(h)) => Ok(Json(h)),

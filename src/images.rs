@@ -1112,8 +1112,8 @@ pub struct ImageHit {
     pub last_seen: i64,
 }
 
-pub fn search(data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
-    crate::media_index::search_images(data, query, page)
+pub fn search(data: &Path, search_data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
+    crate::media_index::search_images(data, search_data, query, page)
 }
 #[derive(Clone, Debug, Serialize)]
 pub struct VideoHit {
@@ -1125,8 +1125,8 @@ pub struct VideoHit {
     pub duration: String,
     pub last_seen: i64,
 }
-pub fn search_videos(data: &Path, query: &str, page: usize) -> Result<Vec<VideoHit>> {
-    crate::media_index::search_videos(data, query, page)
+pub fn search_videos(data: &Path, search_data: &Path, query: &str, page: usize) -> Result<Vec<VideoHit>> {
+    crate::media_index::search_videos(data, search_data, query, page)
 }
 pub fn ensure_initialized(data: &Path) -> Result<()> {
     drop(open(data)?);
