@@ -66,31 +66,10 @@ fn original_page_url(key: &str) -> &str {
 }
 
 fn connect(data: &Path) -> Result<Connection> {
+    // images::open owns schema creation and backwards-compatible migrations.
+    // Do not repeat table introspection or journal-mode changes on each poll.
     let c = crate::images::open(data)?;
     c.busy_timeout(std::time::Duration::from_secs(10))?;
-    c.execute_batch("PRAGMA journal_mode=WAL;")?;
-    let exists: bool = c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('images') WHERE name='index_dirty')",
-        [],
-        |r| r.get(0),
-    )?;
-    if !exists {
-        c.execute(
-            "ALTER TABLE images ADD COLUMN index_dirty INTEGER NOT NULL DEFAULT 1",
-            [],
-        )?;
-    }
-    let videos_have_index_dirty: bool = c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('videos') WHERE name='index_dirty')",
-        [],
-        |r| r.get(0),
-    )?;
-    if !videos_have_index_dirty {
-        c.execute(
-            "ALTER TABLE videos ADD COLUMN index_dirty INTEGER NOT NULL DEFAULT 1",
-            [],
-        )?;
-    }
     Ok(c)
 }
 
@@ -104,14 +83,6 @@ fn index(data: &Path) -> Result<(Index, tantivy::IndexReader, Fields)> {
 }
 
 fn sync(index: &Index, fields: &Fields, c: &Connection) -> Result<usize> {
-    let dirty: bool = c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)",
-        [],
-        |r| r.get(0),
-    )?;
-    if !dirty {
-        return Ok(0);
-    }
     let mut writer = index.writer(32_000_000)?;
     let mut indexed = 0;
     loop {
@@ -240,6 +211,16 @@ fn process_images(data: &Path) -> Result<usize> {
         .lock()
         .map_err(|_| anyhow::anyhow!("image index lock poisoned"))?;
     let c = connect(data)?;
+    let dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)",
+        [],
+        |r| r.get(0),
+    )?;
+    if !dirty {
+        return Ok(0);
+    }
+    // Opening a Tantivy reader maps index segments. Avoid doing that on every
+    // idle poll when there is no queued media work.
     let (index, _reader, fields) = index(data)?;
     sync(&index, &fields, &c)
 }
@@ -249,6 +230,14 @@ fn process_videos(data: &Path) -> Result<usize> {
         .lock()
         .map_err(|_| anyhow::anyhow!("video index lock poisoned"))?;
     let c = connect(data)?;
+    let dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)",
+        [],
+        |r| r.get(0),
+    )?;
+    if !dirty {
+        return Ok(0);
+    }
     let (index, _reader, fields) = video_index(data)?;
     sync_videos(&index, &fields, &c)
 }
@@ -356,14 +345,6 @@ fn video_index(data: &Path) -> Result<(Index, tantivy::IndexReader, VideoFields)
 }
 
 fn sync_videos(index: &Index, fields: &VideoFields, c: &Connection) -> Result<usize> {
-    let dirty: bool = c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)",
-        [],
-        |r| r.get(0),
-    )?;
-    if !dirty {
-        return Ok(0);
-    }
     let mut writer = index.writer(32_000_000)?;
     let mut indexed = 0;
     loop {
@@ -1128,6 +1109,40 @@ pub fn search_videos(
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn idle_dirty_checks_use_partial_indexes_instead_of_scanning_media_tables() {
+        let data = std::env::temp_dir().join(format!(
+            "paida-media-dirty-plan-{}-{}",
+            std::process::id(),
+            crate::store::now()
+        ));
+        let _ = fs::remove_dir_all(&data);
+        crate::images::ensure_initialized(&data).unwrap();
+        let db = Connection::open(data.join("images/images.db")).unwrap();
+
+        for sql in [
+            "EXPLAIN QUERY PLAN SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)",
+            "EXPLAIN QUERY PLAN SELECT EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)",
+            "EXPLAIN QUERY PLAN SELECT image_url FROM images WHERE index_dirty=1 ORDER BY last_seen LIMIT 1000",
+            "EXPLAIN QUERY PLAN SELECT video_url FROM videos WHERE index_dirty=1 ORDER BY last_seen LIMIT 1000",
+        ] {
+            let mut stmt = db.prepare(sql).unwrap();
+            let details = stmt
+                .query_map([], |row| row.get::<_, String>(3))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap()
+                .join(" ");
+            assert!(
+                details.contains("dirty_queue"),
+                "expected partial dirty-queue index for {sql}, got: {details}"
+            );
+        }
+
+        drop(db);
+        fs::remove_dir_all(&data).unwrap();
+    }
 
     #[test]
     fn image_and_video_pagination_returns_the_next_page() {
