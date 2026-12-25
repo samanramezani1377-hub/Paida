@@ -3,7 +3,8 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
@@ -138,6 +139,28 @@ impl Rated {
 /// `example.ir` and `www.example.ir` are one site.
 fn site_of(host: &str) -> &str {
     host.strip_prefix("www.").unwrap_or(host)
+}
+
+/// Inbound-link authority changes far less often than users search. Reuse the
+/// exact computed count briefly, invalidating a site as soon as its graph or
+/// trust state changes. This avoids rereading thousands of link rows per query.
+const INBOUND_CACHE_TTL: Duration = Duration::from_secs(30);
+static INBOUND_SITE_CACHE: OnceLock<Mutex<HashMap<String, (Instant, i64)>>> = OnceLock::new();
+
+fn invalidate_inbound_site_cache(site: &str) {
+    if let Some(cache) = INBOUND_SITE_CACHE.get()
+        && let Ok(mut cache) = cache.lock()
+    {
+        cache.remove(site);
+    }
+}
+
+fn clear_inbound_site_cache() {
+    if let Some(cache) = INBOUND_SITE_CACHE.get()
+        && let Ok(mut cache) = cache.lock()
+    {
+        cache.clear();
+    }
 }
 
 fn host_of(url: &str) -> String {
@@ -532,6 +555,7 @@ impl Store {
             self.db
                 .execute("DELETE FROM foreign_hosts WHERE host = ?1", [&name])?;
         }
+        invalidate_inbound_site_cache(site_of(host));
         Ok(())
     }
 
@@ -762,6 +786,7 @@ impl Store {
             "INSERT INTO host_links(target, source, last_seen) VALUES(?1, ?2, ?3)\n             ON CONFLICT(target,source) DO UPDATE SET last_seen=excluded.last_seen",
             params![target, source, now()],
         )?;
+        invalidate_inbound_site_cache(site_of(target));
         Ok(())
     }
 
@@ -1403,43 +1428,85 @@ impl Store {
         for row in &pages {
             sites.insert(site_of(&row.5).to_string());
         }
-        let mut targets = Vec::with_capacity(sites.len() * 2);
-        for site in &sites {
-            targets.push(site.clone());
-            targets.push(format!("www.{site}"));
-        }
-        let mut inbound: HashMap<String, HashSet<String>> = HashMap::new();
-        let active_since = now() - LINK_ACTIVE_SECS;
-        for chunk in targets.chunks(10_000) {
-            let target_marks = vec!["?"; chunk.len()].join(",");
-            let inbound_sql = format!(
-                "SELECT DISTINCT target, source,
-                        EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=host_links.source),
-                        EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source),
-                        EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source AND sr.spam >= {})
-                 FROM host_links WHERE last_seen >= {} AND target IN ({target_marks})",
-                spam::SITE_SPAM,
-                active_since
-            );
-            let mut inbound_stmt = self.db.prepare(&inbound_sql)?;
-            let inbound_rows =
-                inbound_stmt.query_map(rusqlite::params_from_iter(chunk.iter()), |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, String>(1)?,
-                        r.get::<_, bool>(2)?,
-                        r.get::<_, bool>(3)?,
-                        r.get::<_, bool>(4)?,
-                    ))
-                })?;
-            for row in inbound_rows {
-                let (target, source, trusted, rated, rated_spam) = row?;
-                if (trusted || (rated && !rated_spam)) && !spam::is_spam_host(&source) {
-                    inbound
-                        .entry(site_of(&target).to_string())
-                        .or_default()
-                        .insert(source);
+
+        // Reuse recent inbound-site counts. A site's cache entry is invalidated
+        // immediately when its links or trust/rating data are changed.
+        let cache = INBOUND_SITE_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+        let mut inbound_counts = HashMap::with_capacity(sites.len());
+        let mut missing_sites = HashSet::new();
+        {
+            let mut cached = cache
+                .lock()
+                .map_err(|_| anyhow::anyhow!("inbound authority cache poisoned"))?;
+            let instant = Instant::now();
+            for site in &sites {
+                match cached.get(site) {
+                    Some((updated, count))
+                        if instant.duration_since(*updated) < INBOUND_CACHE_TTL =>
+                    {
+                        inbound_counts.insert(site.clone(), *count);
+                    }
+                    _ => {
+                        missing_sites.insert(site.clone());
+                    }
                 }
+            }
+            if cached.len() > 50_000 {
+                cached.retain(|_, (updated, _)| {
+                    instant.duration_since(*updated) < INBOUND_CACHE_TTL
+                });
+            }
+        }
+
+        if !missing_sites.is_empty() {
+            let mut targets = Vec::with_capacity(missing_sites.len() * 2);
+            for site in &missing_sites {
+                targets.push(site.clone());
+                targets.push(format!("www.{site}"));
+            }
+            let mut inbound: HashMap<String, HashSet<String>> = HashMap::new();
+            let active_since = now() - LINK_ACTIVE_SECS;
+            for chunk in targets.chunks(10_000) {
+                let target_marks = vec!["?"; chunk.len()].join(",");
+                let inbound_sql = format!(
+                    "SELECT DISTINCT target, source,
+                            EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=host_links.source),
+                            EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source),
+                            EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source AND sr.spam >= {})
+                     FROM host_links WHERE last_seen >= {} AND target IN ({target_marks})",
+                    spam::SITE_SPAM,
+                    active_since
+                );
+                let mut inbound_stmt = self.db.prepare(&inbound_sql)?;
+                let inbound_rows =
+                    inbound_stmt.query_map(rusqlite::params_from_iter(chunk.iter()), |r| {
+                        Ok((
+                            r.get::<_, String>(0)?,
+                            r.get::<_, String>(1)?,
+                            r.get::<_, bool>(2)?,
+                            r.get::<_, bool>(3)?,
+                            r.get::<_, bool>(4)?,
+                        ))
+                    })?;
+                for row in inbound_rows {
+                    let (target, source, trusted, rated, rated_spam) = row?;
+                    if (trusted || (rated && !rated_spam)) && !spam::is_spam_host(&source) {
+                        inbound
+                            .entry(site_of(&target).to_string())
+                            .or_default()
+                            .insert(source);
+                    }
+                }
+            }
+
+            let instant = Instant::now();
+            let mut cached = cache
+                .lock()
+                .map_err(|_| anyhow::anyhow!("inbound authority cache poisoned"))?;
+            for site in missing_sites {
+                let count = inbound.get(&site).map_or(0, |sources| sources.len() as i64);
+                cached.insert(site.clone(), (instant, count));
+                inbound_counts.insert(site, count);
             }
         }
 
@@ -1477,7 +1544,7 @@ impl Store {
                 effective_page_quality,
                 site_quality.unwrap_or(50.0),
             );
-            let inbound_sites = inbound.get(site_of(&host)).map_or(0, |v| v.len() as i64);
+            let inbound_sites = inbound_counts.get(site_of(&host)).copied().unwrap_or(0);
             result.insert(
                 url,
                 SearchRankSignals {
@@ -1894,6 +1961,7 @@ impl Store {
             }
         }
         tx.commit()?;
+        clear_inbound_site_cache();
         Ok(judged)
     }
 
