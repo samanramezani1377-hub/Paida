@@ -3693,7 +3693,7 @@ async fn import_image_version(
         tokio::task::spawn_blocking(move || crate::images::import_incoming(&data, &call_name))
             .await;
     match result {
-        Ok(Ok(status)) => {
+        Ok(Ok(report)) => {
             if let Ok(c) = s.connect() {
                 let _ = audit(
                     &c,
@@ -3703,12 +3703,12 @@ async fn import_image_version(
                     "success",
                     "images",
                     Some(&filename),
-                    "ورود نسخه داده تصاویر",
+                    "ورود نسخه داده تصاویر با پاک‌سازی خودکار رکوردهای نامعتبر",
                     None,
-                    Some(&json!({"status":status})),
+                    Some(&json!({"report":report})),
                 );
             }
-            Json(json!({"ok":true,"status":status})).into_response()
+            Json(json!({"ok":true,"status":report.status,"report":report})).into_response()
         }
         Ok(Err(e)) => (
             StatusCode::CONFLICT,

@@ -353,7 +353,17 @@ async function importImageVersion(filename){
   if(!confirm("این نسخه پس از بررسی Checksum و زنجیره نسخه وارد دیتای مستقل تصاویر و ویدیوها شود؟"))return;
   try{
     const d=await api("/images/import",{method:"POST",body:{filename}});
-    toast(d.status==="already_imported"?"این نسخه قبلاً وارد شده است":"نسخه رسانه با موفقیت وارد شد");
+    if(d.status==="already_imported"){
+      toast("این نسخه قبلاً وارد شده است");
+    }else{
+      const r=d.report||{};
+      const imported=(Number(r.imported_images)||0)+(Number(r.imported_videos)||0);
+      const skipped=(Number(r.skipped_images)||0)+(Number(r.skipped_videos)||0);
+      const details="ورود "+number(imported)+" رکورد";
+      const cleanup=skipped?"؛ حذف ایمن "+number(skipped)+" رکورد نامعتبر":"";
+      const thumbs=Number(r.cleared_thumbnails)||0;
+      toast(details+cleanup+(thumbs?"؛ حذف "+number(thumbs)+" تصویر بندانگشتی نامعتبر":""));
+    }
     await loadImageVersions();
   }catch(e){toast(e.message);await loadImageVersions().catch(()=>{});}
 }

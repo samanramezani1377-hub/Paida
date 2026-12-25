@@ -248,7 +248,14 @@ fn public_web_url(url: &Url) -> bool {
 
 fn safe_http_url(base: &Url, raw: &str) -> Option<String> {
     let raw = raw.trim();
-    if raw.is_empty() || raw.starts_with("data:") || raw.starts_with("javascript:") {
+    // Media URLs are metadata, not payload containers. In particular, some
+    // sites expose an entire base64-encoded SVG document as an HTTP path.
+    // Keep extraction bounded and reject these pathological URLs early.
+    if raw.is_empty()
+        || raw.len() > 4096
+        || raw.starts_with("data:")
+        || raw.starts_with("javascript:")
+    {
         return None;
     }
     let mut u = base.join(raw).ok()?;
@@ -256,7 +263,8 @@ fn safe_http_url(base: &Url, raw: &str) -> Option<String> {
         return None;
     }
     u = normalize_url(u);
-    Some(u.to_string())
+    let normalized = u.to_string();
+    (normalized.len() <= 4096).then_some(normalized)
 }
 
 fn parse_srcset(value: &str) -> Vec<&str> {
@@ -899,7 +907,27 @@ pub async fn crawl(
     write_bundle(data, producer, "complete")
 }
 
-pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
+pub #[derive(Clone, Debug, Serialize)]
+pub struct ImportReport {
+    pub status: String,
+    pub producer: String,
+    pub version: u64,
+    pub source_checksum: String,
+    pub imported_images: usize,
+    pub imported_videos: usize,
+    pub skipped_images: usize,
+    pub skipped_videos: usize,
+    pub cleared_thumbnails: usize,
+}
+
+fn valid_import_url(raw: &str) -> bool {
+    if raw.is_empty() || raw.len() > 4096 {
+        return false;
+    }
+    Url::parse(raw).is_ok_and(|url| public_web_url(&url))
+}
+
+fn import_bundle(data: &Path, file: &Path) -> Result<ImportReport> {
     let size = std::fs::metadata(file)
         .with_context(|| format!("reading image bundle metadata {}", file.display()))?
         .len();
@@ -909,59 +937,25 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
     let bytes =
         std::fs::read(file).with_context(|| format!("reading image bundle {}", file.display()))?;
     let b: ImageBundle = serde_json::from_slice(&bytes).context("invalid image bundle JSON")?;
+    let expected_version = b.manifest.parent_version.checked_add(1);
+    let total_records = b.records.len().checked_add(b.videos.len());
     if b.manifest.dataset != "paida-images"
         || b.manifest.format_version != 1
         || b.manifest.records != b.records.len()
         || b.manifest.video_records != b.videos.len()
-        || b.records.len() + b.videos.len() > 1_000_000
+        || total_records.is_none_or(|n| n > 1_000_000)
         || b.manifest.producer.is_empty()
         || b.manifest.producer.len() > 32
-        || !b
-            .manifest
-            .producer
-            .bytes()
-            .all(|v| v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-')
-        || b.manifest.version != b.manifest.parent_version + 1
+        || !b.manifest.producer.bytes().all(|v| {
+            v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-'
+        })
+        || expected_version != Some(b.manifest.version)
     {
         bail!("image bundle manifest is invalid");
     }
-    for record in &b.records {
-        for raw in [&record.image_url, &record.page_url] {
-            let url = Url::parse(raw).context("invalid URL in image bundle")?;
-            if !public_web_url(&url) || raw.len() > 4096 {
-                bail!("unsafe URL in image bundle");
-            }
-        }
-        if record.alt.len() > 2000
-            || record.title.len() > 2000
-            || record.last_seen < 0
-            || record.width.is_some_and(|v| v == 0 || v > 100_000)
-            || record.height.is_some_and(|v| v == 0 || v > 100_000)
-        {
-            bail!("invalid image metadata record");
-        }
-    }
-    for r in &b.videos {
-        for raw in [&r.video_url, &r.page_url] {
-            let u = Url::parse(raw).context("invalid video URL in bundle")?;
-            if !public_web_url(&u) || raw.len() > 4096 {
-                bail!("unsafe video URL in bundle");
-            }
-        }
-        if !r.thumbnail_url.is_empty() {
-            let u = Url::parse(&r.thumbnail_url).context("invalid thumbnail URL")?;
-            if !public_web_url(&u) {
-                bail!("unsafe thumbnail URL");
-            }
-        }
-        if r.title.len() > 2000
-            || r.description.len() > 4000
-            || r.duration.len() > 64
-            || r.last_seen < 0
-        {
-            bail!("invalid video metadata");
-        }
-    }
+
+    // Verify the immutable source payload before any sanitization. The
+    // manifest checksum must describe the artifact exactly as produced.
     let checksum_bytes = if b.videos.is_empty() {
         serde_json::to_vec(&b.records)?
     } else {
@@ -971,23 +965,81 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
     if checksum != b.manifest.checksum {
         bail!("image bundle checksum mismatch");
     }
+
     let c = open(data)?;
+    let version_db =
+        i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
     let existing: Option<String> = c
         .query_row(
             "SELECT checksum FROM imports WHERE producer=?1 AND version=?2",
-            params![
-                b.manifest.producer,
-                i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?
-            ],
+            params![b.manifest.producer, version_db],
             |r| r.get(0),
         )
         .optional()?;
     if let Some(old) = existing {
         if old == b.manifest.checksum {
-            return Ok("already_imported".into());
+            return Ok(ImportReport {
+                status: "already_imported".into(),
+                producer: b.manifest.producer,
+                version: b.manifest.version,
+                source_checksum: b.manifest.checksum,
+                imported_images: 0,
+                imported_videos: 0,
+                skipped_images: 0,
+                skipped_videos: 0,
+                cleared_thumbnails: 0,
+            });
         }
         bail!("version identity collision: same producer/version has a different checksum");
     }
+
+    let mut valid_images = Vec::with_capacity(b.records.len());
+    let mut skipped_images = 0usize;
+    for record in &b.records {
+        let metadata_valid = record.alt.len() <= 2000
+            && record.title.len() <= 2000
+            && record.last_seen >= 0
+            && record.width.is_none_or(|v| v > 0 && v <= 100_000)
+            && record.height.is_none_or(|v| v > 0 && v <= 100_000);
+        if metadata_valid
+            && valid_import_url(&record.image_url)
+            && valid_import_url(&record.page_url)
+        {
+            valid_images.push(record.clone());
+        } else {
+            skipped_images += 1;
+        }
+    }
+
+    let mut valid_videos = Vec::with_capacity(b.videos.len());
+    let mut skipped_videos = 0usize;
+    let mut cleared_thumbnails = 0usize;
+    for record in &b.videos {
+        let metadata_valid = record.title.len() <= 2000
+            && record.description.len() <= 4000
+            && record.duration.len() <= 64
+            && record.last_seen >= 0;
+        if !metadata_valid
+            || !valid_import_url(&record.video_url)
+            || !valid_import_url(&record.page_url)
+        {
+            skipped_videos += 1;
+            continue;
+        }
+        let mut clean = record.clone();
+        if !clean.thumbnail_url.is_empty() && !valid_import_url(&clean.thumbnail_url) {
+            // A broken/unsafe thumbnail does not invalidate an otherwise
+            // useful video record. Keep the video and omit only its thumbnail.
+            clean.thumbnail_url.clear();
+            cleared_thumbnails += 1;
+        }
+        valid_videos.push(clean);
+    }
+
+    if total_records.unwrap_or(0) > 0 && valid_images.is_empty() && valid_videos.is_empty() {
+        bail!("no valid media records remain after bundle sanitization; version was not imported");
+    }
+
     let last_db = c
         .query_row(
             "SELECT last_version FROM producer_state WHERE producer=?1",
@@ -997,22 +1049,21 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
         .optional()?
         .unwrap_or(0);
     let last = u64::try_from(last_db).context("invalid stored image producer version")?;
-    if b.manifest.parent_version != last || b.manifest.version != last + 1 {
+    let next = last.checked_add(1).context("image version overflow")?;
+    if b.manifest.parent_version != last || b.manifest.version != next {
         bail!(
-            "version chain mismatch: expected parent {last} and next version {}",
-            last + 1
+            "version chain mismatch: expected parent {last} and next version {next}"
         );
     }
-    let version_db =
-        i64::try_from(b.manifest.version).context("image version exceeds SQLite range")?;
-    let records_db = i64::try_from(b.records.len() + b.videos.len())
+
+    let records_db = i64::try_from(valid_images.len() + valid_videos.len())
         .context("media record count exceeds SQLite range")?;
     let mut c = c;
     let tx = c.transaction()?;
-    for record in &b.records {
+    for record in &valid_images {
         save_record(&tx, record)?;
     }
-    for record in &b.videos {
+    for record in &valid_videos {
         save_video_record(&tx, record)?;
     }
     tx.execute(
@@ -1031,9 +1082,20 @@ pub fn import_bundle(data: &Path, file: &Path) -> Result<String> {
         params![b.manifest.producer, version_db],
     )?;
     tx.commit()?;
-    Ok("imported".into())
-}
 
+    let has_skips = skipped_images > 0 || skipped_videos > 0 || cleared_thumbnails > 0;
+    Ok(ImportReport {
+        status: if has_skips { "imported_with_skips" } else { "imported" }.into(),
+        producer: b.manifest.producer,
+        version: b.manifest.version,
+        source_checksum: b.manifest.checksum,
+        imported_images: valid_images.len(),
+        imported_videos: valid_videos.len(),
+        skipped_images,
+        skipped_videos,
+        cleared_thumbnails,
+    })
+}
 #[derive(Clone, Debug, Serialize)]
 pub struct ImageHit {
     pub image_url: String,
@@ -1120,7 +1182,7 @@ pub fn incoming_versions(data: &Path) -> Result<Vec<LocalVersion>> {
     Ok(out)
 }
 
-pub fn import_incoming(data: &Path, filename: &str) -> Result<String> {
+pub fn import_incoming(data: &Path, filename: &str) -> Result<ImportReport> {
     if filename.is_empty()
         || filename.len() > 160
         || !filename
@@ -1172,6 +1234,58 @@ mod tests {
     }
 
     #[test]
+    fn import_sanitizes_oversized_svg_data_urls_without_rejecting_bundle() {
+        let base = std::env::temp_dir().join(format!("paida-images-sanitize-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let source = base.join("source");
+        let target = base.join("target");
+        let c = open(&source).unwrap();
+        let good = ImageRecord {
+            image_url: "https://cdn.example.ir/good.jpg".into(),
+            page_url: "https://example.ir/news/1".into(),
+            alt: "تصویر سالم".into(),
+            title: "خبر".into(),
+            width: Some(640),
+            height: Some(480),
+            last_seen: 100,
+        };
+        let mut bad = good.clone();
+        bad.image_url = format!("https://vistaamc.ir/{}", "PCFET0NUWVBF".repeat(800));
+        let records = vec![good, bad];
+        let payload = serde_json::to_vec(&records).unwrap();
+        let bundle = ImageBundle {
+            manifest: ImageManifest {
+                dataset: "paida-images".into(),
+                producer: "github".into(),
+                version: 1,
+                parent_version: 0,
+                format_version: 1,
+                created_at: 100,
+                records: records.len(),
+                video_records: 0,
+                checksum: hex_sha256(&payload),
+                crawl_state: "complete".into(),
+            },
+            records,
+            videos: Vec::new(),
+        };
+        let path = base.join("bundle.json");
+        std::fs::create_dir_all(&base).unwrap();
+        std::fs::write(&path, serde_json::to_vec(&bundle).unwrap()).unwrap();
+
+        let report = import_bundle(&target, &path).unwrap();
+        assert_eq!(report.status, "imported_with_skips");
+        assert_eq!(report.imported_images, 1);
+        assert_eq!(report.skipped_images, 1);
+        assert_eq!(report.imported_videos, 0);
+        let c = open(&target).unwrap();
+        let count: i64 = c.query_row("SELECT COUNT(*) FROM images", [], |r| r.get(0)).unwrap();
+        assert_eq!(count, 1);
+        drop(c);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
     fn extracts_image_metadata_without_fetching_assets() {
         let base = Url::parse("https://example.ir/news/1").unwrap();
         let html = r#"<img src="/a.jpg" alt="عکس خبر" width="640" height="480"><img src="data:image/png;base64,xx"><meta property="og:image" content="https://cdn.example.ir/b.jpg">"#;
@@ -1192,6 +1306,7 @@ mod tests {
         let base = Url::parse("https://example.ir/").unwrap();
         assert!(safe_http_url(&base, "javascript:alert(1)").is_none());
         assert!(safe_http_url(&base, "data:image/png,abc").is_none());
+        assert!(safe_http_url(&base, &format!("https://example.ir/{}", "a".repeat(5000))).is_none());
     }
 }
 
