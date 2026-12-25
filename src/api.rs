@@ -85,8 +85,10 @@ async fn image_search(
     }
     let images_data = app.images_data.clone();
     let search_data = app.data.clone();
-    match tokio::task::spawn_blocking(move || crate::images::search(&images_data, &search_data, &p.q, p.page))
-        .await
+    match tokio::task::spawn_blocking(move || {
+        crate::images::search(&images_data, &search_data, &p.q, p.page)
+    })
+    .await
     {
         Ok(Ok(hits)) => Ok(Json(hits)),
         Ok(Err(error)) => {
@@ -109,8 +111,10 @@ async fn video_search(
     }
     let data = app.images_data.clone();
     let search_data = app.data.clone();
-    match tokio::task::spawn_blocking(move || crate::images::search_videos(&data, &search_data, &p.q, p.page))
-        .await
+    match tokio::task::spawn_blocking(move || {
+        crate::images::search_videos(&data, &search_data, &p.q, p.page)
+    })
+    .await
     {
         Ok(Ok(h)) => Ok(Json(h)),
         Ok(Err(error)) => {

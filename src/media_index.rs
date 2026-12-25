@@ -235,7 +235,6 @@ pub fn start_worker(search_data: PathBuf) -> Result<tokio::task::JoinHandle<()>>
     }))
 }
 
-
 struct VideoFields {
     key: tantivy::schema::Field,
     video_url: tantivy::schema::Field,
@@ -359,7 +358,11 @@ fn media_authority(links: i64) -> f32 {
 }
 
 fn media_partial_minimum(terms: usize) -> usize {
-    if terms <= 1 { 0 } else { terms.div_ceil(2).min(terms - 1) }
+    if terms <= 1 {
+        0
+    } else {
+        terms.div_ceil(2).min(terms - 1)
+    }
 }
 
 fn media_query(
@@ -374,18 +377,41 @@ fn media_query(
     for term in terms {
         let mut alternatives: Vec<(Occur, Box<dyn Query>)> = Vec::new();
         for (field, boost) in fields {
-            let q = TermQuery::new(Term::from_field_text(*field, term), IndexRecordOption::WithFreqs);
-            alternatives.push((Occur::Should, Box::new(BoostQuery::new(Box::new(q), *boost))));
+            let q = TermQuery::new(
+                Term::from_field_text(*field, term),
+                IndexRecordOption::WithFreqs,
+            );
+            alternatives.push((
+                Occur::Should,
+                Box::new(BoostQuery::new(Box::new(q), *boost)),
+            ));
             for form in surfaces.get(term).into_iter().flatten() {
-                let q = TermQuery::new(Term::from_field_text(*field, form), IndexRecordOption::WithFreqs);
-                alternatives.push((Occur::Should, Box::new(BoostQuery::new(Box::new(q), *boost * 1.35))));
+                let q = TermQuery::new(
+                    Term::from_field_text(*field, form),
+                    IndexRecordOption::WithFreqs,
+                );
+                alternatives.push((
+                    Occur::Should,
+                    Box::new(BoostQuery::new(Box::new(q), *boost * 1.35)),
+                ));
             }
             if let Some(words) = parts.get(term) {
-                let phrase = PhraseQuery::new(words.iter().map(|w| Term::from_field_text(*field, w)).collect());
-                alternatives.push((Occur::Should, Box::new(BoostQuery::new(Box::new(phrase), *boost))));
+                let phrase = PhraseQuery::new(
+                    words
+                        .iter()
+                        .map(|w| Term::from_field_text(*field, w))
+                        .collect(),
+                );
+                alternatives.push((
+                    Occur::Should,
+                    Box::new(BoostQuery::new(Box::new(phrase), *boost)),
+                ));
             }
         }
-        clauses.push((occur, Box::new(BooleanQuery::new(alternatives)) as Box<dyn Query>));
+        clauses.push((
+            occur,
+            Box::new(BooleanQuery::new(alternatives)) as Box<dyn Query>,
+        ));
     }
     if minimum > 0 {
         BooleanQuery::with_minimum_required_clauses(clauses, minimum)
@@ -399,8 +425,16 @@ fn media_phrase_bonus(
     terms: &[String],
     boost: f32,
 ) -> (Occur, Box<dyn Query>) {
-    let phrase = PhraseQuery::new(terms.iter().map(|t| Term::from_field_text(title, t)).collect());
-    (Occur::Should, Box::new(BoostQuery::new(Box::new(phrase), boost)))
+    let phrase = PhraseQuery::new(
+        terms
+            .iter()
+            .map(|t| Term::from_field_text(title, t))
+            .collect(),
+    );
+    (
+        Occur::Should,
+        Box::new(BoostQuery::new(Box::new(phrase), boost)),
+    )
 }
 
 fn diverse_media_page<T>(ranked: Vec<(String, T)>, page: usize, size: usize) -> Vec<T> {
@@ -411,7 +445,9 @@ fn diverse_media_page<T>(ranked: Vec<(String, T)>, page: usize, size: usize) -> 
         let mut over = VecDeque::new();
         current.clear();
         while current.len() < size {
-            let Some((host, item)) = waiting.pop_front() else { break };
+            let Some((host, item)) = waiting.pop_front() else {
+                break;
+            };
             let count = shown.entry(host.clone()).or_default();
             if *count < MEDIA_PER_HOST {
                 *count += 1;
@@ -421,7 +457,9 @@ fn diverse_media_page<T>(ranked: Vec<(String, T)>, page: usize, size: usize) -> 
             }
         }
         while current.len() < size {
-            let Some((_, item)) = over.pop_front() else { break };
+            let Some((_, item)) = over.pop_front() else {
+                break;
+            };
             current.push(item);
         }
         over.append(&mut waiting);
@@ -430,13 +468,12 @@ fn diverse_media_page<T>(ranked: Vec<(String, T)>, page: usize, size: usize) -> 
     current
 }
 
-fn media_rank_factor(
-    signal: Option<&crate::store::SearchRankSignals>,
-    host: &str,
-) -> f32 {
-    signal.map(|s| s.rank_factor).unwrap_or_else(|| {
-        if spam::is_spam_host(host) { 0.1 } else { 1.0 }
-    })
+fn media_rank_factor(signal: Option<&crate::store::SearchRankSignals>, host: &str) -> f32 {
+    signal.map(|s| s.rank_factor).unwrap_or_else(
+        || {
+            if spam::is_spam_host(host) { 0.1 } else { 1.0 }
+        },
+    )
 }
 
 fn candidate_limit(page: usize) -> usize {
@@ -453,11 +490,15 @@ pub fn search_images(
     raw: &str,
     page: usize,
 ) -> Result<Vec<ImageHit>> {
-    if raw.trim().is_empty() { return Ok(Vec::new()); }
+    if raw.trim().is_empty() {
+        return Ok(Vec::new());
+    }
     let (_index, reader, f) = open_image_index(data)?;
     let mut terms = for_query(raw);
     terms.truncate(16);
-    if terms.is_empty() { return Ok(Vec::new()); }
+    if terms.is_empty() {
+        return Ok(Vec::new());
+    }
     let parts = compound_parts(raw);
     let surfaces = query_surfaces(raw);
     let fields = [(f.alt, 3.0), (f.title, 2.5), (f.page_url, 0.45)];
@@ -465,48 +506,99 @@ pub fn search_images(
     let limit = candidate_limit(page);
     let mut found: Vec<(u8, f32, tantivy::DocAddress)> = Vec::new();
     let full_base = media_query(&fields, &terms, &parts, &surfaces, Occur::Must, 0);
-    let mut full_clauses: Vec<(Occur, Box<dyn Query>)> =
-        vec![(Occur::Must, Box::new(full_base))];
+    let mut full_clauses: Vec<(Occur, Box<dyn Query>)> = vec![(Occur::Must, Box::new(full_base))];
     if terms.len() > 1 {
         full_clauses.push(media_phrase_bonus(f.title, &terms, 4.0));
         full_clauses.push(media_phrase_bonus(f.alt, &terms, 2.5));
     }
     let full = BooleanQuery::new(full_clauses);
-    found.extend(searcher.search(&full, &TopDocs::with_limit(limit).order_by_score())?
-        .into_iter().map(|(score, addr)| (0, score, addr)));
+    found.extend(
+        searcher
+            .search(&full, &TopDocs::with_limit(limit).order_by_score())?
+            .into_iter()
+            .map(|(score, addr)| (0, score, addr)),
+    );
     if terms.len() > 1 {
-        let partial = media_query(&fields, &terms, &parts, &surfaces, Occur::Should, media_partial_minimum(terms.len()));
-        found.extend(searcher.search(&partial, &TopDocs::with_limit(limit).order_by_score())?
-            .into_iter().map(|(score, addr)| (1, score, addr)));
+        let partial = media_query(
+            &fields,
+            &terms,
+            &parts,
+            &surfaces,
+            Occur::Should,
+            media_partial_minimum(terms.len()),
+        );
+        found.extend(
+            searcher
+                .search(&partial, &TopDocs::with_limit(limit).order_by_score())?
+                .into_iter()
+                .map(|(score, addr)| (1, score, addr)),
+        );
     }
 
     let mut seen_docs = HashSet::new();
     let mut candidates = Vec::new();
     for (tier, score, addr) in found {
-        if !seen_docs.insert(addr) { continue; }
+        if !seen_docs.insert(addr) {
+            continue;
+        }
         let d: TantivyDocument = searcher.doc(addr)?;
-        let val = |field| d.get_first(field).and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let num = |field| d.get_first(field).and_then(|v| v.as_u64()).map(|v| v as u32);
+        let val = |field| {
+            d.get_first(field)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string()
+        };
+        let num = |field| {
+            d.get_first(field)
+                .and_then(|v| v.as_u64())
+                .map(|v| v as u32)
+        };
         let key = val(f.key);
         let page_url = original_page_url(&key).to_owned();
-        let host = url::Url::parse(&page_url).ok().and_then(|u| u.host_str().map(str::to_ascii_lowercase)).unwrap_or_default();
-        if host.is_empty() { continue; }
-        candidates.push((tier, score, host, val(f.image_url), page_url, val(f.alt), val(f.title), num(f.width), num(f.height),
-            d.get_first(f.last_seen).and_then(|v| v.as_i64()).unwrap_or(0)));
+        let host = url::Url::parse(&page_url)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
+            .unwrap_or_default();
+        if host.is_empty() {
+            continue;
+        }
+        candidates.push((
+            tier,
+            score,
+            host,
+            val(f.image_url),
+            page_url,
+            val(f.alt),
+            val(f.title),
+            num(f.width),
+            num(f.height),
+            d.get_first(f.last_seen)
+                .and_then(|v| v.as_i64())
+                .unwrap_or(0),
+        ));
     }
 
-    let lookup: Vec<(String, String)> = candidates.iter().map(|c| (c.4.clone(), c.2.clone())).collect();
+    let lookup: Vec<(String, String)> = candidates
+        .iter()
+        .map(|c| (c.4.clone(), c.2.clone()))
+        .collect();
     let store = Store::open_search(search_data)?;
     let signals = store.search_rank_signals(&lookup, spam::asks_about_it(&terms))?;
     let mut seen_assets = HashSet::new();
     let mut ranked = Vec::new();
-    for (tier, mut score, host, image_url, page_url, alt, title, width, height, last_seen) in candidates {
+    for (tier, mut score, host, image_url, page_url, alt, title, width, height, last_seen) in
+        candidates
+    {
         let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
         let signal = signals.get(&page_url);
         score *= media_rank_factor(signal, &host);
-        if let Some(s) = signal { score *= media_authority(s.inbound_sites); }
+        if let Some(s) = signal {
+            score *= media_authority(s.inbound_sites);
+        }
         // Avoid repeated copies of the same remote asset and duplicate titles on one site.
-        if !seen_assets.insert(image_url.clone()) { continue; }
+        if !seen_assets.insert(image_url.clone()) {
+            continue;
+        }
         // Deprioritize likely tracking pixels and tiny decorative assets without
         // discarding records whose dimensions were not supplied by the source.
         let dimension_factor = match (width, height) {
@@ -519,12 +611,30 @@ pub fn search_images(
         // A small tie-breaker for recently observed assets; no hard expiry.
         let age_days = (crate::store::now().saturating_sub(last_seen).max(0) / 86_400) as f32;
         score *= 1.0 + 0.03 / (1.0 + age_days / 30.0);
-        ranked.push((tier, site, score, image_url, page_url, alt, title, width, height, last_seen));
+        ranked.push((
+            tier, site, score, image_url, page_url, alt, title, width, height, last_seen,
+        ));
     }
     ranked.sort_by(|a, b| a.0.cmp(&b.0).then(b.2.total_cmp(&a.2)));
-    let ranked = ranked.into_iter().map(|(_, site, _, image_url, page_url, alt, title, width, height, last_seen)| {
-        (site, ImageHit { image_url, page_url, alt, title, width, height, last_seen })
-    }).collect();
+    let ranked = ranked
+        .into_iter()
+        .map(
+            |(_, site, _, image_url, page_url, alt, title, width, height, last_seen)| {
+                (
+                    site,
+                    ImageHit {
+                        image_url,
+                        page_url,
+                        alt,
+                        title,
+                        width,
+                        height,
+                        last_seen,
+                    },
+                )
+            },
+        )
+        .collect();
     Ok(diverse_media_page(ranked, page, MEDIA_PAGE_SIZE))
 }
 
@@ -534,11 +644,15 @@ pub fn search_videos(
     raw: &str,
     page: usize,
 ) -> Result<Vec<crate::images::VideoHit>> {
-    if raw.trim().is_empty() { return Ok(Vec::new()); }
+    if raw.trim().is_empty() {
+        return Ok(Vec::new());
+    }
     let (_index, reader, f) = open_video_index(data)?;
     let mut terms = for_query(raw);
     terms.truncate(16);
-    if terms.is_empty() { return Ok(Vec::new()); }
+    if terms.is_empty() {
+        return Ok(Vec::new());
+    }
     let parts = compound_parts(raw);
     let surfaces = query_surfaces(raw);
     let fields = [(f.title, 3.5), (f.description, 2.0), (f.page_url, 0.4)];
@@ -552,51 +666,155 @@ pub fn search_videos(
         clauses.push(media_phrase_bonus(f.description, &terms, 2.0));
     }
     let full = BooleanQuery::new(clauses);
-    found.extend(searcher.search(&full, &TopDocs::with_limit(limit).order_by_score())?
-        .into_iter().map(|(score, addr)| (0, score, addr)));
+    found.extend(
+        searcher
+            .search(&full, &TopDocs::with_limit(limit).order_by_score())?
+            .into_iter()
+            .map(|(score, addr)| (0, score, addr)),
+    );
     if terms.len() > 1 {
-        let partial = media_query(&fields, &terms, &parts, &surfaces, Occur::Should, media_partial_minimum(terms.len()));
-        found.extend(searcher.search(&partial, &TopDocs::with_limit(limit).order_by_score())?
-            .into_iter().map(|(score, addr)| (1, score, addr)));
+        let partial = media_query(
+            &fields,
+            &terms,
+            &parts,
+            &surfaces,
+            Occur::Should,
+            media_partial_minimum(terms.len()),
+        );
+        found.extend(
+            searcher
+                .search(&partial, &TopDocs::with_limit(limit).order_by_score())?
+                .into_iter()
+                .map(|(score, addr)| (1, score, addr)),
+        );
     }
 
     let mut seen_docs = HashSet::new();
     let mut candidates = Vec::new();
     for (tier, score, addr) in found {
-        if !seen_docs.insert(addr) { continue; }
+        if !seen_docs.insert(addr) {
+            continue;
+        }
         let d: TantivyDocument = searcher.doc(addr)?;
-        let val = |field| d.get_first(field).and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let val = |field| {
+            d.get_first(field)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string()
+        };
         let key = val(f.key);
         let page_url = original_page_url(&key).to_owned();
-        let host = url::Url::parse(&page_url).ok().and_then(|u| u.host_str().map(str::to_ascii_lowercase)).unwrap_or_default();
-        if host.is_empty() { continue; }
-        candidates.push((tier, score, host, val(f.video_url), page_url, val(f.title), val(f.description), val(f.thumbnail_url), val(f.duration),
-            d.get_first(f.last_seen).and_then(|v| v.as_i64()).unwrap_or(0)));
+        let host = url::Url::parse(&page_url)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
+            .unwrap_or_default();
+        if host.is_empty() {
+            continue;
+        }
+        candidates.push((
+            tier,
+            score,
+            host,
+            val(f.video_url),
+            page_url,
+            val(f.title),
+            val(f.description),
+            val(f.thumbnail_url),
+            val(f.duration),
+            d.get_first(f.last_seen)
+                .and_then(|v| v.as_i64())
+                .unwrap_or(0),
+        ));
     }
 
-    let lookup: Vec<(String, String)> = candidates.iter().map(|c| (c.4.clone(), c.2.clone())).collect();
+    let lookup: Vec<(String, String)> = candidates
+        .iter()
+        .map(|c| (c.4.clone(), c.2.clone()))
+        .collect();
     let store = Store::open_search(search_data)?;
     let signals = store.search_rank_signals(&lookup, spam::asks_about_it(&terms))?;
     let mut seen_assets = HashSet::new();
     let mut seen_titles = HashSet::new();
     let mut ranked = Vec::new();
-    for (tier, mut score, host, video_url, page_url, title, description, thumbnail, duration, last_seen) in candidates {
+    for (
+        tier,
+        mut score,
+        host,
+        video_url,
+        page_url,
+        title,
+        description,
+        thumbnail,
+        duration,
+        last_seen,
+    ) in candidates
+    {
         let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
         let signal = signals.get(&page_url);
         score *= media_rank_factor(signal, &host);
-        if let Some(s) = signal { score *= media_authority(s.inbound_sites); }
-        if !seen_assets.insert(video_url.clone()) { continue; }
-        let title_key = if !title.trim().is_empty() { title.trim() } else { description.trim() };
-        if !title_key.is_empty() && !seen_titles.insert((site.clone(), title_key.to_lowercase())) { continue; }
-        if thumbnail.trim().is_empty() { score *= 0.8; }
+        if let Some(s) = signal {
+            score *= media_authority(s.inbound_sites);
+        }
+        if !seen_assets.insert(video_url.clone()) {
+            continue;
+        }
+        let title_key = if !title.trim().is_empty() {
+            title.trim()
+        } else {
+            description.trim()
+        };
+        if !title_key.is_empty() && !seen_titles.insert((site.clone(), title_key.to_lowercase())) {
+            continue;
+        }
+        if thumbnail.trim().is_empty() {
+            score *= 0.8;
+        }
         let age_days = (crate::store::now().saturating_sub(last_seen).max(0) / 86_400) as f32;
         score *= 1.0 + 0.03 / (1.0 + age_days / 30.0);
-        ranked.push((tier, site, score, video_url, page_url, title, description, thumbnail, duration, last_seen));
+        ranked.push((
+            tier,
+            site,
+            score,
+            video_url,
+            page_url,
+            title,
+            description,
+            thumbnail,
+            duration,
+            last_seen,
+        ));
     }
     ranked.sort_by(|a, b| a.0.cmp(&b.0).then(b.2.total_cmp(&a.2)));
-    let ranked = ranked.into_iter().map(|(_, site, _, video_url, page_url, title, description, thumbnail_url, duration, last_seen)| {
-        (site, crate::images::VideoHit { video_url, page_url, title, description, thumbnail_url, duration, last_seen })
-    }).collect();
+    let ranked = ranked
+        .into_iter()
+        .map(
+            |(
+                _,
+                site,
+                _,
+                video_url,
+                page_url,
+                title,
+                description,
+                thumbnail_url,
+                duration,
+                last_seen,
+            )| {
+                (
+                    site,
+                    crate::images::VideoHit {
+                        video_url,
+                        page_url,
+                        title,
+                        description,
+                        thumbnail_url,
+                        duration,
+                        last_seen,
+                    },
+                )
+            },
+        )
+        .collect();
     Ok(diverse_media_page(ranked, page, MEDIA_PAGE_SIZE))
 }
 
@@ -749,23 +967,65 @@ mod tests {
             )
         };
         assert_eq!(pending, (2, 2));
-        assert!(search_images(&data, &search_data, "atlas", 0).unwrap().is_empty());
-        assert!(search_videos(&data, &search_data, "updated", 0).unwrap().is_empty());
+        assert!(
+            search_images(&data, &search_data, "atlas", 0)
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            search_videos(&data, &search_data, "updated", 0)
+                .unwrap()
+                .is_empty()
+        );
         process_pending(&data).unwrap();
-        assert_eq!(search_images(&data, &search_data, "book", 0).unwrap().len(), 2);
-        assert_eq!(search_videos(&data, &search_data, "lessons", 0).unwrap().len(), 2);
-        assert_eq!(search_images(&data, &search_data, "atlas", 0).unwrap().len(), 1);
-        assert_eq!(search_videos(&data, &search_data, "updated", 0).unwrap().len(), 1);
+        assert_eq!(
+            search_images(&data, &search_data, "book", 0).unwrap().len(),
+            2
+        );
+        assert_eq!(
+            search_videos(&data, &search_data, "lessons", 0)
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            search_images(&data, &search_data, "atlas", 0)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            search_videos(&data, &search_data, "updated", 0)
+                .unwrap()
+                .len(),
+            1
+        );
 
         // A missing Tantivy directory must be reconstructed from SQLite metadata.
         fs::remove_dir_all(data.join("images/index-v2")).unwrap();
         fs::remove_dir_all(data.join("images/video-index-v2")).unwrap();
         initialize(&data).unwrap();
-        assert!(search_images(&data, &search_data, "book", 0).unwrap().is_empty());
-        assert!(search_videos(&data, &search_data, "lessons", 0).unwrap().is_empty());
+        assert!(
+            search_images(&data, &search_data, "book", 0)
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            search_videos(&data, &search_data, "lessons", 0)
+                .unwrap()
+                .is_empty()
+        );
         process_pending(&data).unwrap();
-        assert_eq!(search_images(&data, &search_data, "book", 0).unwrap().len(), 2);
-        assert_eq!(search_videos(&data, &search_data, "lessons", 0).unwrap().len(), 2);
+        assert_eq!(
+            search_images(&data, &search_data, "book", 0).unwrap().len(),
+            2
+        );
+        assert_eq!(
+            search_videos(&data, &search_data, "lessons", 0)
+                .unwrap()
+                .len(),
+            2
+        );
         fs::remove_dir_all(&data).unwrap();
     }
 }
