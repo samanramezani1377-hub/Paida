@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use crate::images::ImageHit;
+use crate::index::SearchIndex;
 use crate::normalize::{compound_parts, for_index, for_query, query_surfaces};
 use crate::spam;
 use crate::store::Store;
@@ -484,6 +485,19 @@ fn candidate_limit(page: usize) -> usize {
         .min(10_000)
 }
 
+fn decorative_image(image_url: &str, width: Option<u32>, height: Option<u32>) -> bool {
+    let path = url::Url::parse(image_url)
+        .map(|url| url.path().to_ascii_lowercase())
+        .unwrap_or_default();
+    [
+        "logo", "favicon", "avatar", "badge", "trustseal", "enamad",
+        "pixel", "spacer", "placeholder", "loading", "sprite",
+    ]
+    .iter()
+    .any(|token| path.contains(token))
+        || matches!((width, height), (Some(w), Some(h)) if w < 96 || h < 72 || w.saturating_mul(h) < 10_000)
+}
+
 pub fn search_images(
     data: &Path,
     search_data: &Path,
@@ -575,40 +589,83 @@ pub fn search_images(
             d.get_first(f.last_seen)
                 .and_then(|v| v.as_i64())
                 .unwrap_or(0),
+            false,
         ));
     }
 
+    let store = Store::open_search(search_data)?;
+    let page_index = SearchIndex::open(search_data)?;
+    let page_hits = page_index.search(&store, raw, 0, 500)?;
+    let page_urls: Vec<String> = page_hits.iter().map(|hit| hit.url.clone()).collect();
+    let mut page_context = HashMap::new();
+    for hit in &page_hits {
+        page_context.insert(hit.url.clone(), (hit.score, hit.title.clone(), hit.host.clone()));
+    }
+    let mut known_assets: HashSet<String> = candidates.iter().map(|c| c.3.clone()).collect();
+    if !page_urls.is_empty() {
+        let marks = vec!["?"; page_urls.len()].join(",");
+        let sql = format!(
+            "SELECT image_url,page_url,alt,title,width,height,last_seen
+             FROM images WHERE page_url IN ({marks})"
+        );
+        let media_db = Connection::open(crate::images::db_path(data))?;
+        let mut stmt = media_db.prepare(&sql)?;
+        let rows = stmt.query_map(rusqlite::params_from_iter(page_urls.iter()), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, Option<u32>>(4)?,
+                row.get::<_, Option<u32>>(5)?,
+                row.get::<_, i64>(6)?,
+            ))
+        })?;
+        for row in rows {
+            let (image_url, page_url, alt, title, width, height, last_seen) = row?;
+            if decorative_image(&image_url, width, height) || !known_assets.insert(image_url.clone()) {
+                continue;
+            }
+            let Some((page_score, page_title, host)) = page_context.get(&page_url) else {
+                continue;
+            };
+            let title = if title.trim().is_empty() {
+                page_title.clone()
+            } else {
+                title
+            };
+            candidates.push((
+                0, *page_score, host.clone(), image_url, page_url, alt, title,
+                width, height, last_seen, true,
+            ));
+        }
+    }
     let lookup: Vec<(String, String)> = candidates
         .iter()
+        .filter(|candidate| !candidate.10)
         .map(|c| (c.4.clone(), c.2.clone()))
         .collect();
-    let store = Store::open_search(search_data)?;
     let signals = store.search_rank_signals(&lookup, spam::asks_about_it(&terms))?;
     let mut seen_assets = HashSet::new();
     let mut ranked = Vec::new();
-    for (tier, mut score, host, image_url, page_url, alt, title, width, height, last_seen) in
-        candidates
-    {
-        let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
-        let signal = signals.get(&page_url);
-        score *= media_rank_factor(signal, &host);
-        if let Some(s) = signal {
-            score *= media_authority(s.inbound_sites);
-        }
-        // Avoid repeated copies of the same remote asset and duplicate titles on one site.
-        if !seen_assets.insert(image_url.clone()) {
+    for (tier, mut score, host, image_url, page_url, alt, title, width, height, last_seen, page_ranked) in candidates {
+        if decorative_image(&image_url, width, height) || !seen_assets.insert(image_url.clone()) {
             continue;
         }
-        // Deprioritize likely tracking pixels and tiny decorative assets without
-        // discarding records whose dimensions were not supplied by the source.
+        let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
+        if !page_ranked {
+            let signal = signals.get(&page_url);
+            score *= media_rank_factor(signal, &host);
+            if let Some(s) = signal {
+                score *= media_authority(s.inbound_sites);
+            }
+        }
         let dimension_factor = match (width, height) {
-            (Some(w), Some(h)) if w < 96 || h < 72 || w.saturating_mul(h) < 10_000 => 0.35,
             (Some(w), Some(h)) if w >= 320 && h >= 180 => 1.15,
             (Some(_), Some(_)) => 1.0,
             _ => 0.85,
         };
         score *= dimension_factor;
-        // A small tie-breaker for recently observed assets; no hard expiry.
         let age_days = (crate::store::now().saturating_sub(last_seen).max(0) / 86_400) as f32;
         score *= 1.0 + 0.03 / (1.0 + age_days / 30.0);
         ranked.push((
@@ -711,11 +768,15 @@ pub fn search_videos(
         if host.is_empty() {
             continue;
         }
+        let video_url = val(f.video_url);
+        if !crate::images::is_video_media_url(&video_url) {
+            continue;
+        }
         candidates.push((
             tier,
             score,
             host,
-            val(f.video_url),
+            video_url,
             page_url,
             val(f.title),
             val(f.description),
@@ -724,14 +785,59 @@ pub fn search_videos(
             d.get_first(f.last_seen)
                 .and_then(|v| v.as_i64())
                 .unwrap_or(0),
+            false,
         ));
     }
 
+    let store = Store::open_search(search_data)?;
+    let page_index = SearchIndex::open(search_data)?;
+    let page_hits = page_index.search(&store, raw, 0, 500)?;
+    let page_urls: Vec<String> = page_hits.iter().map(|hit| hit.url.clone()).collect();
+    let mut page_context = HashMap::new();
+    for hit in &page_hits {
+        page_context.insert(hit.url.clone(), (hit.score, hit.title.clone(), hit.snippet.clone(), hit.host.clone()));
+    }
+    let mut known_assets: HashSet<String> = candidates.iter().map(|c| c.3.clone()).collect();
+    if !page_urls.is_empty() {
+        let marks = vec!["?"; page_urls.len()].join(",");
+        let sql = format!(
+            "SELECT video_url,page_url,title,description,thumbnail_url,duration,last_seen
+             FROM videos WHERE page_url IN ({marks})"
+        );
+        let media_db = Connection::open(crate::images::db_path(data))?;
+        let mut stmt = media_db.prepare(&sql)?;
+        let rows = stmt.query_map(rusqlite::params_from_iter(page_urls.iter()), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+                row.get::<_, String>(5)?,
+                row.get::<_, i64>(6)?,
+            ))
+        })?;
+        for row in rows {
+            let (video_url, page_url, title, description, thumbnail, duration, last_seen) = row?;
+            if !crate::images::is_video_media_url(&video_url) || !known_assets.insert(video_url.clone()) {
+                continue;
+            }
+            let Some((page_score, page_title, page_snippet, host)) = page_context.get(&page_url) else {
+                continue;
+            };
+            let title = if title.trim().is_empty() { page_title.clone() } else { title };
+            let description = if description.trim().is_empty() { page_snippet.clone() } else { description };
+            candidates.push((
+                0, *page_score, host.clone(), video_url, page_url, title,
+                description, thumbnail, duration, last_seen, true,
+            ));
+        }
+    }
     let lookup: Vec<(String, String)> = candidates
         .iter()
+        .filter(|candidate| !candidate.10)
         .map(|c| (c.4.clone(), c.2.clone()))
         .collect();
-    let store = Store::open_search(search_data)?;
     let signals = store.search_rank_signals(&lookup, spam::asks_about_it(&terms))?;
     let mut seen_assets = HashSet::new();
     let mut seen_titles = HashSet::new();
@@ -747,16 +853,19 @@ pub fn search_videos(
         thumbnail,
         duration,
         last_seen,
+        page_ranked,
     ) in candidates
     {
-        let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
-        let signal = signals.get(&page_url);
-        score *= media_rank_factor(signal, &host);
-        if let Some(s) = signal {
-            score *= media_authority(s.inbound_sites);
-        }
-        if !seen_assets.insert(video_url.clone()) {
+        if !crate::images::is_video_media_url(&video_url) || !seen_assets.insert(video_url.clone()) {
             continue;
+        }
+        let site = host.strip_prefix("www.").unwrap_or(&host).to_string();
+        if !page_ranked {
+            let signal = signals.get(&page_url);
+            score *= media_rank_factor(signal, &host);
+            if let Some(s) = signal {
+                score *= media_authority(s.inbound_sites);
+            }
         }
         let title_key = if !title.trim().is_empty() {
             title.trim()
@@ -1028,4 +1137,61 @@ mod tests {
         );
         fs::remove_dir_all(&data).unwrap();
     }
+
+    #[test]
+    fn media_results_use_main_page_index_when_asset_metadata_is_missing() {
+        let data = std::env::temp_dir().join(format!(
+            "paida-media-page-context-{}-{}",
+            std::process::id(),
+            crate::store::now()
+        ));
+        let _ = fs::remove_dir_all(&data);
+        let search_data = data.join("search");
+        let store = Store::open(&search_data).unwrap();
+        let page_url = "https://example.ir/guide/book";
+        store.add_seed("example.ir", page_url).unwrap();
+        store.save_page(
+            &crate::store::Doc {
+                url: page_url.into(),
+                title: "راهنمای خرید کتاب".into(),
+                description: "راهنمای جامع انتخاب کتاب".into(),
+                text: "این صفحه درباره راهنمای خرید کتاب و معرفی کتاب‌های آموزشی است. ".repeat(20),
+                published: None,
+                outbound_links: 0,
+                ext_links: None,
+                text_chars: 1000,
+            },
+            200,
+        ).unwrap();
+        let page_index = SearchIndex::open(&search_data).unwrap();
+        page_index.update(&store).unwrap();
+        drop(page_index);
+        drop(store);
+
+        crate::images::ensure_initialized(&data).unwrap();
+        let db = Connection::open(data.join("images/images.db")).unwrap();
+        db.execute(
+            "INSERT INTO images(image_url,page_url,alt,title,width,height,last_seen)
+             VALUES('https://cdn.example.ir/book-cover.jpg',?1,'','',640,480,?2)",
+            params![page_url, crate::store::now()],
+        ).unwrap();
+        db.execute(
+            "INSERT INTO videos(video_url,page_url,title,description,thumbnail_url,duration,last_seen)
+             VALUES('https://cdn.example.ir/book-intro.mp4',?1,'','','https://cdn.example.ir/book-thumb.jpg','',?2)",
+            params![page_url, crate::store::now()],
+        ).unwrap();
+        drop(db);
+
+        initialize(&data).unwrap();
+        process_pending(&data).unwrap();
+        let images = search_images(&data, &search_data, "کتاب", 0).unwrap();
+        let videos = search_videos(&data, &search_data, "کتاب", 0).unwrap();
+        assert_eq!(images.len(), 1);
+        assert_eq!(images[0].title, "راهنمای خرید کتاب");
+        assert_eq!(videos.len(), 1);
+        assert_eq!(videos[0].title, "راهنمای خرید کتاب");
+        assert!(videos[0].description.contains("کتاب"));
+        fs::remove_dir_all(&data).unwrap();
+    }
+
 }

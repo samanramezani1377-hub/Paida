@@ -277,11 +277,17 @@ fn parse_srcset(value: &str) -> Vec<&str> {
 
 fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
     let doc = Html::parse_document(html);
+    let page_title = doc
+        .select(&selector("title"))
+        .next()
+        .map(|n| n.text().collect::<String>().trim().chars().take(500).collect::<String>())
+        .unwrap_or_default();
     let mut out = Vec::new();
     let mut unique = std::collections::BTreeSet::new();
     let mut add =
         |raw: &str, alt: String, title: String, width: Option<u32>, height: Option<u32>| {
             if let Some(image_url) = safe_http_url(page_url, raw)
+                && !is_decorative_image_url(&image_url, width, height)
                 && unique.insert(image_url.clone())
             {
                 out.push(ImageRecord {
@@ -308,7 +314,7 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
             .collect();
         let title: String = v
             .attr("title")
-            .unwrap_or("")
+            .unwrap_or(&page_title)
             .trim()
             .chars()
             .take(500)
@@ -332,10 +338,47 @@ fn extract_records(page_url: &Url, html: &str, seen: i64) -> Vec<ImageRecord> {
         "meta[property='og:image'][content], meta[name='twitter:image'][content]",
     )) {
         if let Some(src) = meta.value().attr("content") {
-            add(src, String::new(), String::new(), None, None);
+            add(src, String::new(), page_title.clone(), None, None);
         }
     }
     out
+}
+
+pub(crate) fn is_video_media_url(raw: &str) -> bool {
+    let parsed = Url::parse(raw).ok();
+    let path = parsed
+        .as_ref()
+        .map(|url| url.path().to_ascii_lowercase())
+        .unwrap_or_else(|| raw.split(['?', '#']).next().unwrap_or(raw).to_ascii_lowercase());
+    let filename = path.rsplit('/').next().unwrap_or("");
+    let extension = filename.rsplit_once('.').map(|(_, ext)| ext).unwrap_or("");
+    match extension {
+        "mp4" | "webm" | "m4v" | "mov" | "ogv" | "m3u8" | "mpd" | "flv" => true,
+        "mp3" | "m4a" | "aac" | "wav" | "opus" | "flac" | "ogg" | "html" | "htm" | "webp" => false,
+        _ => {
+            let Some(url) = parsed else { return false };
+            let host = url.host_str().unwrap_or("").to_ascii_lowercase();
+            let provider = [
+                "youtube.com", "youtu.be", "aparat.com", "vimeo.com",
+                "dailymotion.com", "namasha.com", "telewebion.com",
+            ]
+            .iter()
+            .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")));
+            provider && path.len() > 1
+        }
+    }
+}
+
+fn is_decorative_image_url(raw: &str, width: Option<u32>, height: Option<u32>) -> bool {
+    let path = Url::parse(raw)
+        .map(|url| url.path().to_ascii_lowercase())
+        .unwrap_or_default();
+    let decorative = [
+        "logo", "favicon", "avatar", "badge", "trustseal", "enamad",
+        "pixel", "spacer", "placeholder", "loading", "sprite",
+    ];
+    decorative.iter().any(|token| path.contains(token))
+        || matches!((width, height), (Some(w), Some(h)) if w < 96 || h < 72 || w.saturating_mul(h) < 10_000)
 }
 
 fn extract_video_records(page_url: &Url, html: &str, seen: i64) -> Vec<VideoRecord> {
@@ -356,13 +399,33 @@ fn extract_video_records(page_url: &Url, html: &str, seen: i64) -> Vec<VideoReco
         .unwrap_or("")
         .trim()
         .to_string();
+    let page_thumb = doc
+        .select(&selector("meta[property='og:image'][content],meta[name='twitter:image'][content]"))
+        .next()
+        .and_then(|n| n.value().attr("content"))
+        .unwrap_or("")
+        .to_string();
     let mut add =
         |raw: &str, title: String, description: String, thumb: String, duration: String| {
+            if !is_video_media_url(raw) {
+                return;
+            }
+            if page_url.path() == "/"
+                && title.trim() == page_title.trim()
+                && description.trim() == page_desc.trim()
+            {
+                return;
+            }
             if let Some(video_url) = safe_http_url(page_url, raw) {
-                let thumbnail_url = if thumb.is_empty() {
+                let thumbnail_source = if thumb.is_empty() {
+                    page_thumb.as_str()
+                } else {
+                    thumb.as_str()
+                };
+                let thumbnail_url = if thumbnail_source.is_empty() {
                     String::new()
                 } else {
-                    safe_http_url(page_url, &thumb).unwrap_or_default()
+                    safe_http_url(page_url, thumbnail_source).unwrap_or_default()
                 };
                 if unique.insert(video_url.clone()) {
                     out.push(VideoRecord {
@@ -381,7 +444,11 @@ fn extract_video_records(page_url: &Url, html: &str, seen: i64) -> Vec<VideoReco
         if let Some(raw) = node.value().attr("src") {
             add(
                 raw,
-                page_title.clone(),
+                node.value()
+                    .attr("title")
+                    .or_else(|| node.value().attr("aria-label"))
+                    .unwrap_or(&page_title)
+                    .to_string(),
                 page_desc.clone(),
                 String::new(),
                 String::new(),
@@ -1330,6 +1397,45 @@ mod tests {
 #[cfg(test)]
 mod video_tests {
     use super::*;
+ 
+    #[test]
+    fn media_extraction_uses_page_context_and_rejects_decorative_assets() {
+        let page = Url::parse("https://example.ir/book/guide").unwrap();
+        let html = r#"<title>راهنمای خرید کتاب</title>
+            <img src="/book-cover.jpg" alt="جلد کتاب" width="640" height="480">
+            <img src="/assets/logo.svg" width="600" height="200">
+            <img src="/assets/tiny.gif" width="16" height="16">"#;
+        let records = extract_records(&page, html, 123);
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].title, "راهنمای خرید کتاب");
+        assert_eq!(records[0].alt, "جلد کتاب");
+    }
+
+    #[test]
+    fn video_extraction_rejects_audio_and_generic_homepage_media() {
+        let page = Url::parse("https://example.ir/").unwrap();
+        let html = r#"<title>صفحه اصلی</title>
+            <meta name="description" content="معرفی عمومی سایت">
+            <meta property="og:image" content="https://cdn.example.ir/home-preview.jpg">
+            <video src="/podcast.mp3"></video>
+            <video src="/generic-home-video.mp4"></video>
+            <video src="/course-intro.mp4" title="معرفی دوره آموزشی"></video>"#;
+        let records = extract_video_records(&page, html, 123);
+        assert_eq!(records.len(), 1);
+        assert!(records[0].video_url.ends_with("/course-intro.mp4"));
+        assert_eq!(records[0].title, "معرفی دوره آموزشی");
+        assert_eq!(records[0].thumbnail_url, "https://cdn.example.ir/home-preview.jpg");
+    }
+
+    #[test]
+    fn video_url_validation_accepts_streams_and_rejects_audio_or_documents() {
+        assert!(is_video_media_url("https://cdn.example.ir/video.mp4"));
+        assert!(is_video_media_url("/media/stream.m3u8"));
+        assert!(is_video_media_url("https://www.youtube.com/embed/abc123"));
+        assert!(!is_video_media_url("https://cdn.example.ir/audio.mp3"));
+        assert!(!is_video_media_url("https://cdn.example.ir/page.html"));
+        assert!(!is_video_media_url("https://cdn.example.ir/thumb.webp"));
+    }
     #[test]
     fn extracts_native_and_schema_video_metadata_without_downloading_media() {
         let page = Url::parse("https://media.example.ir/watch/1").unwrap();
