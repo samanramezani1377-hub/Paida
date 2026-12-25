@@ -368,12 +368,12 @@ ensure_ops() {
     tar -xzf "$archive" -C "$partial" --no-same-owner || {
       rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
     }
-    if [[ ! -x "$partial/paida-sync" || ! -x "$partial/paida-job" || ! -f "$partial/paida-update" ]]; then
+    if [[ ! -x "$partial/paida-sync" || ! -x "$partial/paida-job" || ! -x "$partial/paida-data" || ! -x "$partial/paida-data-panel" || ! -x "$partial/paida-transfer" || ! -f "$partial/paida-update" ]]; then
       rm -rf -- "$partial"; rm -f -- "$archive"
       log "release $tag has an incomplete operational bundle"
       return 1
     fi
-    chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" || {
+    chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" "$partial/paida-data" "$partial/paida-data-panel" "$partial/paida-transfer" || {
       rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
     }
     if [[ -x "$partial/paida-media-data" ]]; then
@@ -403,6 +403,9 @@ ensure_ops() {
     [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
   fi
   install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+  install -m 755 -o root -g root "$dir/ops/paida-data" /usr/local/sbin/paida-data || return 1
+  install -m 755 -o root -g root "$dir/ops/paida-data-panel" /usr/local/sbin/paida-data-panel || return 1
+  install -m 755 -o root -g root "$dir/ops/paida-transfer" /usr/local/sbin/paida-transfer || return 1
   if [[ -x "$dir/ops/paida-media-data" ]]; then
     install -m 755 -o root -g root "$dir/ops/paida-media-data" /usr/local/sbin/paida-media-data || return 1
   fi
