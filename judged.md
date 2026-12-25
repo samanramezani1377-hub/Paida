@@ -186,8 +186,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 قیمت گوشی شیائومی
   1.00 قیمت گوشی شیائومی | https://fararu.com/fa/tags/111693/1/%D9%82%DB%8C%D9%85%D8%AA-%DA%AF%D9%88%D8%B4%DB%8C-%D8%B4%DB%8C%D8%A7%D8%A6
   0.49 قیمت گوشی شیائومی امروز 23 آذر - خرید جدیدترین مدل های گوشی شیائومی | https://www.technolife.com/category/mobile/mobile-phone/brand-xiaomi
-  1.00 قیمت گوشی شیائومی لیست روز 25 آذر|خرید با تخفیف | https://www.19kala.com/xiaomi-mobile-phones
   0.35 قیمت گوشی شیائومی + خرید انواع موبایل شیائومی 📱 (آذر 24) | https://farnaa.com/category/mobile/xiaomi
+  1.00 قیمت گوشی شیائومی لیست روز 25 آذر|خرید با تخفیف | https://www.19kala.com/xiaomi-mobile-phones
   0.93 قیمت گوشی شیائومی - قیمت روز گوشی شیائومی - سخت افزار مگ | https://sakhtafzarmag.com/%d9%82%db%8c%d9%85%d8%aa-%da%af%d9%88%d8%b4%db%8c-%d8%b4%db%8c%d8%a7%d8%a6%d9%88%d9%
 خرید لپ تاپ دانشجویی
   1.00 راهنمای خرید لپ تاپ دانشجویی، 4 لپ تاپ دانشجویی اقتصادی | https://shop.sazgar.com/the-best-laptop-for-college/
@@ -290,7 +290,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 کار دورکاری حسابداری؛ ویژگی های حسابداری دورکاری + مزایا و معایب | https://hacinhaseb.com/blog/0DD654B0-B77E-11EE-AC91-204747CF0A1B/
   0.95 سامانه کار دورکاری و فریلنسری حسابداران | تکمیل رزومه مشاوران | https://hacinhaseb.com/blog/2C778F0E-6576-42ED-AA74-C590D5EDD858/
   0.84 پروژه های خدمات کسب و کار دورکاری برای فریلنسرها در کارلنسر | https://www.karlancer.com/jobs/business-services
-  0.92 قرارداد دورکاری 1405 | حسابداری انواع قرارداد دورکاری - سپیدار سیستم | https://www.sepidarsystem.com/blog/telecommuting-contract/
+  0.90 استخدام دورکاری و کار در منزل - مهر 1405 - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs/type/remote
 نمونه رزومه فارسی
   0.98 نمونه رزومه کاری مشاغل مختلف (۵۰+ نمونه رزومه) | کاربوم | https://karboom.io/mag/articles/%D9%86%D9%85%D9%88%D9%86%D9%87-%D8%B1%D8%B2%D9%88%D9%85%D9%87-%DA%A9%D8%A7%D8%
   0.83 نمونه رزومه مدرس زبان انگلیسی + مراحل نحوه نوشتن رزومه | https://dehkhodaedu.com/%d9%86%d9%85%d9%88%d9%86%d9%87-%d8%b1%d8%b2%d9%88%d9%85%d9%87-%d9%85%d8%af%d8%b1%d8%b3
@@ -323,8 +323,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 آموزش پایتون | دوره جامع برنامه‌نویسی پایتون از مقدماتی تا پیشرفته با  | https://tosinso.com/courses/elementary-python-step-by-step
 آموزش جاوا اسکریپت
   0.98 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
-  0.98 آموزش جاوا اسکریپت متوسط | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%88%D8%A7_%D8%A7%D8%B3%DA%A9
   1.00 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
+  0.98 آموزش جاوا اسکریپت متوسط | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%88%D8%A7_%D8%A7%D8%B3%DA%A9
   0.98 بهترین سایت آموزش جاوا اسکریپت | https://sabzlearn.ir/blog/%D9%85%D8%B9%D8%B1%D9%81%DB%8C-%D8%A8%D9%87%D8%AA%D8%B1%DB%8C%D9%86-%D8%B3%D8%A7%DB%
   0.97 مقالات جاوا اسکریپت مرجع آموزش جاوا اسکریپت | https://javascript.ir/blog?Search=%D8%AC%D8%A7%D9%88%D8%A7+%D8%A7%D8%B3%DA%A9%D8%B1%DB%8C%D9%BE%D8%AA
 دوره طراحی سایت
@@ -353,14 +353,14 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 مجموعه دوره آموزش هوش مصنوعی (AI) | https://tosinso.com/courses/ai
 آموزش زبان انگلیسی آنلاین
   1.00 آموزش زبان انگلیسی آنلاین و حضوری در منزل | https://www.komakkar.com/English-training
-  0.83 آموزش آنلاین و تدریس خصوصی زبان انگلیسی در اهواز - قیمت بهترین اساتید  | https://www.komakkar.com/English-training/ahvaz
   1.00 آموزش زبان انگلیسی از مبتدی تا پیشرفته | دوره های آنلاین | مکتب‌خونه | https://maktabkhooneh.org/learn/english-language/
+  0.83 آموزش آنلاین و تدریس خصوصی زبان انگلیسی در اهواز - قیمت بهترین اساتید  | https://www.komakkar.com/English-training/ahvaz
   0.98 شرایط آموزش زبان انگلیسی غیر حضوری در پردیسان | https://pardisan-edu.com/online-language-training/
   0.98 چالش‌ها و راهکارهای تدریس خصوصی زبان انگلیسی آنلاین | آموزش مؤثر زبان  | https://tehranzaban.com/2023/06/07/%DA%86%D8%A7%D9%84%D8%B4%D9%87%D8%A7%DB%8C-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%
 آموزش لینوکس
   1.00 آموزش لینوکس - مجله مبین هاست | https://www.mobinhost.com/mag/os/linux/
-  0.99 بایگانی‌های آموزش لینوکس | تک تیپ | https://techtip.ir/category/%d8%a2%d9%85%d9%88%d8%b2%d8%b4/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d9%84%db%8c%d9%86%d
   0.99 مجموعه دوره آموزش لینوکس (Linux) و دواپس - مقدماتی تا پیشرفته | https://tosinso.com/courses/linux
+  0.99 بایگانی‌های آموزش لینوکس | تک تیپ | https://techtip.ir/category/%d8%a2%d9%85%d9%88%d8%b2%d8%b4/%d8%a2%d9%85%d9%88%d8%b2%d8%b4-%d9%84%db%8c%d9%86%d
   0.99 آموزش لینوکس به صورت رایگان و کاربردی ، آموزش LINUX OS - پارس‌پک | https://parspack.com/blog/os/linux
   1.00 دوره آموزش لینوکس Linux | https://sabzlearn.ir/course/linux/
 درمان سرماخوردگی کودکان
@@ -384,8 +384,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 نوبت دکتر آنلاین
   0.98 دانلود پذیرش ۲۴ | نوبت آنلاین دکتر | https://myket.ir/app/com.paziresh24.paziresh24
   0.96 درمون | سامانه رزرو نوبت دکتر و مشاوره آنلاین پزشکی | https://www.beytoote.com/health/malady-remedy/darmun-online-doctor-appointment-consultation.html
-  0.87 دکتر برداشتن زگیل با نوبت آنلاین | https://roobera.com/fields/services/wart-removal/
   0.99 دکتریاب | نوبت دهی آنلاین دکتر و رزرو اینترنتی وقت پزشکان | https://doctor-yab.ir/
+  0.87 دکتر برداشتن زگیل با نوبت آنلاین | https://roobera.com/fields/services/wart-removal/
   0.82 لیست دکتر واژینیسموس با نوبت آنلاین | https://roobera.com/fields/disease/vaginismus/
 علت کمردرد
   0.98 علت کمردرد و بررسی سریع‌ترین راه‌های درمان خانگی آن | https://kermany.com/%d8%aa%d8%a7%d8%ab%db%8c%d8%b1-%da%af%d8%b0%d8%a7%d8%b1%d8%aa%d8%b1%db%8c%d9%86-%d8%af%d8%
@@ -487,14 +487,14 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 بلیط قطار | خرید بلیط قطار | https://safarmarket.com/trains
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
-  0.72 بلیط قطار ارومیه با بهترین قیمت | https://www.flytoday.ir/train/urmia
   0.65 بلیط قطار ساری – ارزان‌ترین قیمت | https://www.flytoday.ir/train/sari
+  0.72 بلیط قطار ارومیه با بهترین قیمت | https://www.flytoday.ir/train/urmia
 تور استانبول
   0.99 تور ارزان استانبول - ارزان ترین تور استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-inexpensive
   0.95 تور استانبول نوروز 1404 - تور عید استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-nowruz
   0.93 تور استانبول از تبریز | رزرو تور های استانبول از شهر تبریز | https://safarmarket.com/tours/tabriz_to_istanbul
   0.88 قیمت تور استانبول چطور تعیین میشود؟ | https://ofogheeghtesad.com/tourism/content/381353/
-  0.95 تور استانبول پاییز1405 | https://www.trip.ir/tour/d/97171/%D8%AA%D9%88%D8%B1-%D8%A7%D8%B3%D8%AA%D8%A7%D9%86%D8%A8%D9%88%D9%84-%D9%BE%D8
+  1.00 تور استانبول - ارزانترین قیمت تور لحظه آخری استانبول | https://www.alefbatour.com/tour/istanbul
 جاهای دیدنی اصفهان
   0.99 جاهای دیدنی اصفهان | عکس و لوکیشن + ساعت بازدید | https://www.alibaba.ir/mag/isfahan/isfahan-ci/isfahan-sights/
   1.00 جاهای دیدنی اصفهان؛ ۳۲ مکان تفریحی اصفهان با آدرس و عکس | https://takhfifan.com/blog/best-places-in-isfahan/
@@ -716,7 +716,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.96 کد اینترنت همراه اول؛ استعلام مانده و خرید بسته - زومیت | https://www.zoomit.ir/mobile-learning/409044-mci-internet-inquiry-code/
   0.99 دانلود برنامه اینترنت همراه اول (غیررسمی) اندروید | بازار | https://cafebazaar.ir/app/ir.imapay.irmci_internet_pack
   0.93 تنظیمات اینترنت همراه اول SMS.ir | https://sms.ir/blog/guides/automation-integrations/enable-mci-internet/
-  0.98 بسته های اینترنت همراه اول SMS.ir | https://sms.ir/blog/guides/automation-integrations/%D8%A8%D8%B3%D8%AA%D9%87-%D9%87%D8%A7%DB%8C-%D8%A7%DB%8C%D9
+  0.88 تنظیمات اینترنت همراه اول نوترینو (اندروید، آیفون) - موبایل کمک | فناو | https://mobilekomak.com/howto/%D8%AA%D9%86%D8%B8%DB%8C%D9%85%D8%A7%D8%AA-%D8%A7%DB%8C%D9%86%D8%AA%D8%B1%D9%86%
 خرید بسته اینترنت ایرانسل
   1.00 راهنمای خرید بسته اینترنت ایرانسل | معرفی کامل انواع بسته‌های اینترنت  | https://www.melipayamak.com/blog/posts/irancell-internet-plan/
   0.99 خرید بسته اینترنت ایرانسل، همراه اول و رایتل | https://pishkhan24.com/internetpackage/
@@ -1012,8 +1012,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 آموزش داکر (Docker) از سطح ۰ تا پیشرفته با تمرین‌های کاربردی ‏| Quera | https://quera.org/college/landpage/20258/docker
   1.00 آموزش داکر Docker - پر کاربرد برای هر برنامه نویس - رایگان | سکان آکاد | https://sokanacademy.com/academy/courses/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%DA%A9%D8%A7%D8%B1%D8%A8%D8%B1%D8%AF%D
 آموزش گیت
-  0.99 آموزش گیت لب (GitLab) | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%DA%AF%DB%8C%D8%AA-%D9%84%D8%A8-gitlab?cartego
   0.94 آموزش گیت و گیت هاب مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/git/
+  0.99 آموزش گیت لب (GitLab) | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%DA%AF%DB%8C%D8%AA-%D9%84%D8%A8-gitlab?cartego
   1.00 دوره آموزش گیت Git و گیت هاب GitHub | https://sabzlearn.ir/course/git-github/
   0.98 دوره آموزشی آشنایی و آموزش گیت هاب | https://webinar.sku.ac.ir/TD-2683/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DB%8C-%D8%A2%D8%B4%D
   0.97 آموزش گیت با تمرین‌های عملی و برگرفته از صنعت ‏| Quera | https://quera.org/college/landpage/8241/git
@@ -1376,7 +1376,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.85 طرز تهیه حلوا زنجبیلی تبریز، مرحله به مرحله فقط با 4 قلم مواد | https://namnak.com/ginger-halwa-recipe.p92250
   0.99 آموزش و طرز تهیه حلوا دسری خوشمزه و خوش طعم | https://hasti-li.ir/2018/tarz-tahiye-halva.html
   0.99 طرز تهیه حلوا – خوش کده | https://khoshkadeh.ir/tag/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%ad%d9%84%d9%88%d8%a7/
-  0.98 مواد لازم و آموزش طرز تهیه حلوا زعفرانی خوشمزه و مجلسی | https://nezareha.com/1445/%d8%b7%d8%b1%d8%b2-%d8%aa%d9%87%db%8c%d9%87-%d8%ad%d9%84%d9%88%d8%a7/
+  0.97 طرز تهیه حلوا شکری یا حلوا ارده غذایی | پورتال پرشین وی سایت | https://persianv.com/khaneh/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D8%AD%D9%84%D9%88%D8%A7-%D8%B4%DA%A9%
 طرز تهیه پیتزا
   0.98 طرز تهیه پیتزا چیزبایت | https://jamejamonline.ir/fa/news/1281686/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D9%BE%DB%8C%D8%AA%D8%B2%
   0.94 طرز تهیه “پیتزا مخلوط” خانگی و خوشمزه + نکات تکمیلی | https://namnak.com/%D8%B7%D8%B1%D8%B2-%D8%AA%D9%87%DB%8C%D9%87-%D9%BE%DB%8C%D8%AA%D8%B2%D8%A7-%D9%85%D8%AE%D9%
@@ -1768,9 +1768,9 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 خرید کیف زنانه و دخترانه {کیفیت بالا و قیمت مناسب} | https://parsismode.com/product-category/%da%a9%db%8c%d9%81-%d8%b2%d9%86%d8%a7%d9%86%d9%87/
   1.00 خرید کیف زنانه عمده با قیمت مناسب و تنوع بالا | https://rochimart.com/product-cat/wholesale-women-bags
 خرید مانتو
-  0.88 مانتو اداری از کجا بخریم؟ انتخابی مطمئن برای خرید مانتو فرم | https://parsismode.com/blog/%d9%85%d8%a7%d9%86%d8%aa%d9%88-%d8%a7%d8%af%d8%a7%d8%b1%db%8c-%d8%a7%d8%b2-%da%a9%
+  0.95 مانتو اداری از کجا بخریم؟ انتخابی مطمئن برای خرید مانتو فرم | https://parsismode.com/blog/%d9%85%d8%a7%d9%86%d8%aa%d9%88-%d8%a7%d8%af%d8%a7%d8%b1%db%8c-%d8%a7%d8%b2-%da%a9%
   0.88 خرید مانتو جین زنانه ارزان | خرید مانتو لی کوتاه و بلند - برندیول ❤️ | https://brandiol.com/product-category/apparel/women-apparel/manto/woman-jean-mantou/
-  0.83 خرید مانتو تابستانی | قیمت مانتوهای تابستانه خنک | https://parsismode.com/product-category/%d9%85%d8%a7%d9%86%d8%aa%d9%88/%d9%85%d8%a7%d9%86%d8%aa%d9%88-%d8%aa%d
+  0.86 مانتو لمه | خرید مانتو با پارچه لمه {کلکسیون جدید} | https://parsismode.com/product-category/%D9%85%D8%A7%D9%86%D8%AA%D9%88/%D9%85%D8%A7%D9%86%D8%AA%D9%88-%D9%84%D
   0.88 خرید مانتو کتان زنانه ارزان شیک و جدید | مانتو کتون دخترانه - برندیول  | https://brandiol.com/product-category/apparel/women-apparel/manto/woman-cotton-mantou/
   0.75 راهنمای کامل خرید مانتو لنین، از انواع پارچه تا جدیدترین مدل‌ها | اسنپ | https://snapppay.ir/mag/linen-manto-trends/
 خرید کاپشن مردانه
@@ -1896,8 +1896,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 تعویض پلاک
   1.00 تعویض پلاک | https://shayanews.com/fa/tags/399/1/%D8%AA%D8%B9%D9%88%DB%8C%D8%B6-%D9%BE%D9%84%D8%A7%DA%A9
   0.70 ساعت کاری تعویض پلاک؛ تعویض پلاک تا چه ساعتی باز است؟ | https://khabarpu.com/rp/1724756487-working-hours-license-plate-replacement.htm
-  0.74 هزینه تعویض پلاک | https://hamyab24.ir/blog/license-plate-replacement-fee/
   0.85 هزینه تعویض پلاک موتور در سال ۱۴۰۵ چقدر است؟ ✅ | https://bimeh.com/mag/motorcycle-lisence-plate-replacement-documents/
+  0.74 هزینه تعویض پلاک | https://hamyab24.ir/blog/license-plate-replacement-fee/
   0.90 مدارک تعویض پلاک | https://hamyab24.ir/blog/change-of-license-plate-and-engine/
 بیمه شخص ثالث
   0.98 مشاهده آخرین جدول قیمت بیمه شخص ثالث 1405 | https://www.iranjib.ir/showgroup/62/%D8%AD%D9%82-%D8%A8%DB%8C%D9%85%D9%87-%D8%B4%D8%AE%D8%B5-%D8%AB%D8%A7%D9%8
@@ -1988,7 +1988,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 استخدام مشهد و کاریابی مشهد | https://karboom.io/jobs/mashhad
   0.99 استخدام مشهد | کاریابی مشهد و خراسان | ایران تلنت | https://www.irantalent.com/jobs/jobs-in-khorasan-razavi
   0.16 آگهی استخدام - آگهی کار - فرصت شغلی - آذر 1405 | جاب‌ویژن | https://jobvision.ir/jobs
-  0.91 دیوار مشهد - آگهی های رایگان خرید، فروش و استخدام | دیوار | https://divar.ir/s/mashhad
+  0.60 آگهی استخدام کارآموزی | https://karboom.io/jobs/intern
 آگهی استخدام تبریز
   1.00 فرصت های شغلی و آگهی های استخدام تبریز | https://karboom.io/jobs/tabriz
   0.98 جدیدترین آگهی های استخدام و کاریابی تبریز | آذر ۱۴۰۵ | https://iranestekhdam.ir/category/%D8%A2%DA%AF%D9%87%DB%8C-%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-%D8%A2%D
@@ -2011,8 +2011,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 آموزش جاوا از مقدماتی تا پیشرفته کاربردی؛ برنامه‌نویسی Java | https://maktabkhooneh.org/learn/java/
   0.93 آموزش جاوا اسکریپت JavaScript - حضوری و آنلاین | https://darkoobedu.ir/product-category/javasrcipt/
   0.97 آموزش جاوا اسکریپت (JavaScript) مقدماتی تا پیشرفته و پروژه محور | https://maktabkhooneh.org/learn/java-script/
-  0.88 آموزش جاوا اسکریپت متوسط | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%88%D8%A7_%D8%A7%D8%B3%DA%A9
   0.99 بهترین دوره آموزش جاوا (Java) مقدماتی تا پیشرفته با فیلم رایگان | https://tosinso.com/courses/java-programming-zero-to-hero
+  0.88 آموزش جاوا اسکریپت متوسط | https://toplearn.com/courses/mobile/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%88%D8%A7_%D8%A7%D8%B3%DA%A9
 آموزش سی پلاس پلاس
   0.99 آموزش C++ | دوره‌های سی پلاس پلاس از مبتدی تا پیشرفته | https://maktabkhooneh.org/learn/c-plus-plus/
   0.99 بهترین دوره آموزش C++ (سی پلاس پلاس) صفر تا صد با 8 درس رایگان | https://tosinso.com/courses/c-plus-plus-zero-to-hero
@@ -2046,8 +2046,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 آموزش لاراول
   0.98 آموزش لاراول | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/laravel/
   0.97 آموزش لاراول مقدماتی تا پیشرفته به همراه پروژه فروشگاهی | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%84%D8%A7%D8%B1%D8%A7%D9%88%D9%84-%D9%85%D9
-  0.99 دوره جامع و پروژه محور آموزش لاراول (Laravel) | ویژه بازارکار و استخدا | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%85%D8%B9_%D9%84%D8%A7%D8%B1%D8
   0.92 آموزش لاراول از 0 تا 100 (ویژه بازار کار) - داناپ | https://danup.ir/course-category/programming/web-development/laravel/
+  0.99 دوره جامع و پروژه محور آموزش لاراول (Laravel) | ویژه بازارکار و استخدا | https://toplearn.com/courses/web/%D8%A2%D9%85%D9%88%D8%B2%D8%B4_%D8%AC%D8%A7%D9%85%D8%B9_%D9%84%D8%A7%D8%B1%D8
   0.97 دوره آموزش لاراول 9 و تغییرات Laravel 10 با 2 پروژه عملی - دانشجویار | https://www.daneshjooyar.com/laravel9/
 آموزش جنگو
   0.98 آموزش جنگو | مقدماتی تا پیشرفته | ویدیویی | https://maktabkhooneh.org/learn/django/
@@ -2131,8 +2131,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 دوره آموزش بلاکچین - دانشگاه علم و صنعت ایران - دانشکده ریاضی و علوم ک | https://math.iust.ac.ir/content/80121/%D8%AF%D9%88%D8%B1%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%A8%D9%84%D8%
   0.90 مقالات بلاکچین؛ آموزش صفر تا صدی مطالب حوزه بلاکچین | والکس | https://wallex.ir/blog/category/technology/blockchain/
   0.90 آموزش کیف پول بلاکچین سامسونگ (Samsung) [آپدیت 2025] | https://ramzarzyar.com/samsung-blockchain-wallet/
-  0.97 بلاکچین چیست؟ آموزش 100 درصد "فناوری بلاک چین"✅ | https://ramzarzyar.com/what-is-a-blockchain/
   0.29 بلاکچین چیست؟ و چگونه کار می کند؟ - زوم ارز | https://zoomarz.com/all-about-blockchain/
+  0.97 بلاکچین چیست؟ آموزش 100 درصد "فناوری بلاک چین"✅ | https://ramzarzyar.com/what-is-a-blockchain/
 درمان جوش صورت
   0.99 جوش صورت و درمان جوش صورت | https://www.beytoote.com/attire/cuticle/acne-treatment.html
   0.96 تاثیر مصرف كدو و كرفس در درمان جوش صورت | https://www.irannaz.com/news_detail_3037.html
@@ -2344,11 +2344,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.81 بهترین فیلم های کمدی ایرانی برای شب چله + تماشای بهترین‌های شب یلدا |  | https://mag.cafebazaar.ir/best-iranian-comedy-films-for-chelleh-yalda/
   0.97 معرفی سینمایی کمدی ایرانی 1405| 6 فیلم | https://iranmojo.com/blog/movies/iranian-comedy-movies-2026/
 فیلم خارجی دوبله فارسی
+  1.00 دانلود فیلم های خارجی با دوبله فارسی | https://www.doostihaa.com/topics/dl-film/dubing-movies
   0.99 بهترین فیلم های خارجی دوبله فارسی؛ ۱۲ فیلم جذاب برای تماشا - فال و فیل | https://falofilm.ir/introduction-to-movies-and-series/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%81%db%8c%d9%84%
   1.00 دانلود فیلم های خارجی با دوبله و زیرنویس فارسی | https://www.doostihaa.com/topics/dl-film
-  0.88 دانلود فیلم و سریال دوبله فارسی | http://www.irandooble.com/
+  0.88 دانلود فیلم و سریال دوبله فارسی | https://www.irandooble.com/
   0.80 100 ها عنوان فیلم های خارجی زیرنویس فارسی | دانلود و معرفی فیلم خارجی  | https://www.plaza.ir/tag/foreign-movies-with-persian-subtitles
-  0.99 دانلود فیلم خارجی با دوبله یا زیرنویس فارسی [با تماشا آنلاین] | مایکت | https://myket.ir/video/movie
 سریال پلیسی
   0.88 سریال پلیسی ایرانی | https://jamejamonline.ir/fa/tags/567580/1/%D8%B3%D8%B1%DB%8C%D8%A7%D9%84-%D9%BE%D9%84%DB%8C%D8%B3%DB%8C-%D8%A7
   0.52 نگاهی به سریال های پلیسی ایرانی از گذشته تا کنون | پلازا | https://www.plaza.ir/263848/best-iranian-police-tv-series
@@ -2443,8 +2443,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 بلیط دبی - قیمت بلیط هواپیما دبی امروز |تریپ | https://www.trip.ir/flight/dubai
   0.97 خرید بلیط هواپیما دبی کیش (پرواز دبی کیش) | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D8%AF%D8%A
   1.00 بلیط هواپیما دبی ✈️ خرید آنلاین با تضمین بهترین قیمت | https://www.booking.ir/flights/dubai/
-  0.95 بلیط هواپیما دبی ساری؛ ارزان ترین قیمت | https://utravs.com/flight/international/dubai-to-sari
   1.00 بلیط هواپیما دبی - خرید بلیط تهران دبی | پته | https://www.pateh.com/flight/int-ika-dxb/
+  0.95 بلیط هواپیما دبی ساری؛ ارزان ترین قیمت | https://utravs.com/flight/international/dubai-to-sari
 بلیط هواپیما اهواز
   1.00 بلیط هواپیما اهواز – خرید بلیط هواپیما اهواز ارزان قیمت | یوتراوز | https://utravs.com/flight/Ahvaz
   1.00 بلیط هواپیما اهواز | قیمت بلیط چارتر پرواز اهواز | https://www.trip.ir/flight/ahvaz
