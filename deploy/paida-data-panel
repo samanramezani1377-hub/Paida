@@ -3,7 +3,9 @@
 set -euo pipefail
 ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
 [[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
-DATA_TOOL=${PAIDA_DATA_TOOL:-/usr/local/sbin/paida-data}
+ROOT=${PAIDA_ROOT:-/opt/paida}
+DATA_TOOL=${PAIDA_DATA_TOOL:-$ROOT/current/ops/paida-data}
+[[ -x "$DATA_TOOL" ]] || DATA_TOOL=/usr/local/sbin/paida-data
 STATE_DIR=${PAIDA_DATA_OPERATION_DIR:-/var/lib/paida/data-operations}
 die(){ echo "error: $*" >&2; exit 1; }
 [[ $EUID -eq 0 ]] || die "run as root (sudo)"

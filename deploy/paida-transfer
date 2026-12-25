@@ -11,7 +11,9 @@ ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
 [[ -f "$ENV_FILE" ]] && . "$ENV_FILE"
 DATA_DIR=${PAIDA_DATA_DIR:-/var/lib/paida/data}
 SNAPSHOT_DIR=${PAIDA_SNAPSHOT_DIR:-/var/lib/paida/snapshots}
-DATA_TOOL=${PAIDA_DATA_TOOL:-/usr/local/sbin/paida-data}
+ROOT=${PAIDA_ROOT:-/opt/paida}
+DATA_TOOL=${PAIDA_DATA_TOOL:-$ROOT/current/ops/paida-data}
+[[ -x "$DATA_TOOL" ]] || DATA_TOOL=/usr/local/sbin/paida-data
 SYNC_STATE=${PAIDA_SYNC_STATE_DIR:-/var/lib/paida/sync}/state.json
 SERVICE=${PAIDA_SERVICE:-paida.service}
 RUN_USER=${PAIDA_USER:-paida}
