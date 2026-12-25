@@ -16,6 +16,7 @@ LOG_FILE=${PAIDA_UPDATE_LOG:-/var/log/paida/update.log}
 ADMIN_DB=${PAIDA_ADMIN_DB:-/var/lib/paida/admin/admin.db}
 SERVICE=${PAIDA_SERVICE:-paida.service}
 HEALTH_URL=${PAIDA_HEALTH_URL:-http://${PAIDA_ADDR:-127.0.0.1:8080}/health}
+READY_URL=${PAIDA_READY_URL:-http://${PAIDA_ADDR:-127.0.0.1:8080}/ready}
 RUN_USER=${PAIDA_USER:-paida}
 KEEP=${PAIDA_KEEP_RELEASES:-5}
 ASSET=paida-linux-x86_64
@@ -313,12 +314,19 @@ verify_running() {
   serving_release "$1"
 }
 wait_healthy() {
-  local dir=${1:-} i
+  local dir=${1:-} i code ready=0
   for i in $(seq 1 45); do
-    if curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1 \
-      && { [[ -z "$dir" ]] || verify_running "$dir"; }; then
+    code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 3 "$READY_URL" 2>/dev/null || true)
+    if [[ "$code" == "200" ]]; then
+      ready=1
+    elif [[ "$code" == "404" ]] && curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
+      # Compatibility with the previously installed binary during rollback.
+      ready=1
+    fi
+    if (( ready == 1 )) && { [[ -z "$dir" ]] || verify_running "$dir"; }; then
       return 0
     fi
+    ready=0
     sleep 2
   done
   return 1

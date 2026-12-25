@@ -2,7 +2,7 @@
 name: Load test
 on:
   push:
-    paths: ["src/bench.rs", "src/index.rs", "src/store.rs", ".github/workflows/loadtest.yml"]
+    paths: ["src/bench.rs", "src/index.rs", "src/store.rs", "src/simhash.rs", "src/spam.rs", ".github/workflows/loadtest.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,3 +25,9 @@ jobs:
           df -h .
           /usr/bin/time -v ./target/release/paida --data bench-data synth --pages ${{ matrix.pages }} 2>&1 | tee load.log
           grep -E '^result|Maximum resident' load.log | sed -E 's/^[[:space:]]*/::notice::/'
+      - name: site spam and duplicate analysis
+        if: matrix.pages == 1000000
+        shell: bash
+        run: |
+          /usr/bin/time -v ./target/release/paida --data bench-data spam-scan --max-minutes 60 2>&1 | tee spam.log
+          grep -E '^spam scan:|Maximum resident|Elapsed' spam.log | sed -E 's/^[[:space:]]*/::notice::/'

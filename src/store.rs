@@ -1038,6 +1038,27 @@ impl Store {
             .unwrap_or(0)
             != 0)
     }
+    /// Fetches news flags/publication dates for a result batch in bounded SQL chunks.
+    pub fn news_metadata(&self, urls: &[String]) -> Result<HashMap<String, Option<i64>>> {
+        let mut result=HashMap::new();
+        for chunk in urls.chunks(500) {
+            if chunk.is_empty() { continue; }
+            let marks=vec!["?";chunk.len()].join(",");
+            let sql=format!(
+                "SELECT url,published FROM urls WHERE news=1 AND url IN ({marks})"
+            );
+            let mut statement=self.db.prepare(&sql)?;
+            let rows=statement.query_map(params_from_iter(chunk.iter()),|r| {
+                Ok((r.get::<_,String>(0)?,r.get::<_,Option<i64>>(1)?))
+            })?;
+            for row in rows {
+                let (url,published)=row?;
+                result.insert(url,published);
+            }
+        }
+        Ok(result)
+    }
+
     pub fn news_published(&self, url: &str) -> Result<Option<i64>> {
         let mut q = self
             .db
