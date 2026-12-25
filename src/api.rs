@@ -100,11 +100,7 @@ fn configured_limit(name: &str, default: usize, maximum: usize) -> usize {
         .clamp(1, maximum)
 }
 
-fn reserve(
-    app: &App,
-    ip: IpAddr,
-    media: bool,
-) -> Result<OwnedSemaphorePermit, StatusCode> {
+fn reserve(app: &App, ip: IpAddr, media: bool) -> Result<OwnedSemaphorePermit, StatusCode> {
     let (class, limit, slots) = if media {
         (1, MEDIA_RATE_PER_MINUTE, app.media_slots.clone())
     } else {

@@ -563,7 +563,10 @@ impl SearchIndex {
             candidates.push((tier, score, host, url.to_string()));
         }
         if news_only {
-            let urls: Vec<String> = candidates.iter().map(|(_, _, _, url)| url.clone()).collect();
+            let urls: Vec<String> = candidates
+                .iter()
+                .map(|(_, _, _, url)| url.clone())
+                .collect();
             let news = store.news_pages(&urls)?;
             candidates.retain(|(_, _, _, url)| news.contains_key(url));
         }
@@ -714,10 +717,7 @@ mod tests {
 
     #[test]
     fn news_search_filters_candidates_and_keeps_web_search_unchanged() {
-        let dir = std::env::temp_dir().join(format!(
-            "paida-news-search-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("paida-news-search-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
 

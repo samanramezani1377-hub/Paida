@@ -35,7 +35,7 @@ INSERT INTO hosts VALUES('main-before.ir');
 main.commit(); main.close()
 PY
 
-bash "$ROOT/deploy/paida-data" snapshot ci-media-rollback
+bash "$ROOT/deploy/paida-data" snapshot ci-data-rollback
 python3 - "$TMP/data/paida.db" <<'PY'
 import sqlite3,sys
 main=sqlite3.connect(sys.argv[1])

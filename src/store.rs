@@ -222,7 +222,10 @@ impl Store {
                 "ALTER TABLE host_links ADD COLUMN last_seen INTEGER NOT NULL DEFAULT 0;",
             )?;
             // Preserve the existing graph once; future observations refresh its age.
-            db.execute("UPDATE host_links SET last_seen=?1 WHERE last_seen=0", [now()])?;
+            db.execute(
+                "UPDATE host_links SET last_seen=?1 WHERE last_seen=0",
+                [now()],
+            )?;
         }
         db.execute_batch(
             "CREATE INDEX IF NOT EXISTS host_links_target_seen ON host_links(target,last_seen);\n             CREATE INDEX IF NOT EXISTS host_links_source_seen ON host_links(source,last_seen);",
@@ -1040,20 +1043,20 @@ impl Store {
     }
     /// Fetches news flags/publication dates for a result batch in bounded SQL chunks.
     pub fn news_metadata(&self, urls: &[String]) -> Result<HashMap<String, Option<i64>>> {
-        let mut result=HashMap::new();
+        let mut result = HashMap::new();
         for chunk in urls.chunks(500) {
-            if chunk.is_empty() { continue; }
-            let marks=vec!["?";chunk.len()].join(",");
-            let sql=format!(
-                "SELECT url,published FROM urls WHERE news=1 AND url IN ({marks})"
-            );
-            let mut statement=self.db.prepare(&sql)?;
-            let rows=statement.query_map(rusqlite::params_from_iter(chunk.iter()),|r| {
-                Ok((r.get::<_,String>(0)?,r.get::<_,Option<i64>>(1)?))
+            if chunk.is_empty() {
+                continue;
+            }
+            let marks = vec!["?"; chunk.len()].join(",");
+            let sql = format!("SELECT url,published FROM urls WHERE news=1 AND url IN ({marks})");
+            let mut statement = self.db.prepare(&sql)?;
+            let rows = statement.query_map(rusqlite::params_from_iter(chunk.iter()), |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, Option<i64>>(1)?))
             })?;
             for row in rows {
-                let (url,published)=row?;
-                result.insert(url,published);
+                let (url, published) = row?;
+                result.insert(url, published);
             }
         }
         Ok(result)
@@ -1074,9 +1077,7 @@ impl Store {
                 continue;
             }
             let marks = vec!["?"; chunk.len()].join(",");
-            let sql = format!(
-                "SELECT url,published FROM urls WHERE news=1 AND url IN ({marks})"
-            );
+            let sql = format!("SELECT url,published FROM urls WHERE news=1 AND url IN ({marks})");
             let mut stmt = self.db.prepare(&sql)?;
             let rows = stmt.query_map(rusqlite::params_from_iter(chunk.iter()), |row| {
                 Ok((row.get::<_, String>(0)?, row.get::<_, Option<i64>>(1)?))
@@ -1378,22 +1379,19 @@ impl Store {
                  WHERE u.text_z IS NOT NULL AND u.url IN ({url_marks})"
             );
             let mut page_stmt = self.db.prepare(&page_sql)?;
-            let page_rows = page_stmt.query_map(
-                rusqlite::params_from_iter(chunk.iter()),
-                |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, String>(1)?,
-                        r.get::<_, Option<i64>>(2)?,
-                        r.get::<_, Option<f64>>(3)?,
-                        r.get::<_, f64>(4)?,
-                        r.get::<_, String>(5)?,
-                        r.get::<_, Option<f64>>(6)?,
-                        r.get::<_, Option<f64>>(7)?,
-                        r.get::<_, bool>(8)?,
-                    ))
-                },
-            )?;
+            let page_rows = page_stmt.query_map(rusqlite::params_from_iter(chunk.iter()), |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, Option<i64>>(2)?,
+                    r.get::<_, Option<f64>>(3)?,
+                    r.get::<_, f64>(4)?,
+                    r.get::<_, String>(5)?,
+                    r.get::<_, Option<f64>>(6)?,
+                    r.get::<_, Option<f64>>(7)?,
+                    r.get::<_, bool>(8)?,
+                ))
+            })?;
             pages.extend(page_rows.collect::<rusqlite::Result<Vec<_>>>()?);
         }
 
@@ -1424,9 +1422,8 @@ impl Store {
                 active_since
             );
             let mut inbound_stmt = self.db.prepare(&inbound_sql)?;
-            let inbound_rows = inbound_stmt.query_map(
-                rusqlite::params_from_iter(chunk.iter()),
-                |r| {
+            let inbound_rows =
+                inbound_stmt.query_map(rusqlite::params_from_iter(chunk.iter()), |r| {
                     Ok((
                         r.get::<_, String>(0)?,
                         r.get::<_, String>(1)?,
@@ -1434,8 +1431,7 @@ impl Store {
                         r.get::<_, bool>(3)?,
                         r.get::<_, bool>(4)?,
                     ))
-                },
-            )?;
+                })?;
             for row in inbound_rows {
                 let (target, source, trusted, rated, rated_spam) = row?;
                 if (trusted || (rated && !rated_spam)) && !spam::is_spam_host(&source) {
@@ -1725,7 +1721,9 @@ impl Store {
             .map(|h| site_of(h).to_string())
             .collect();
         let links: Vec<(String, String)> = {
-            let mut q = self.db.prepare("SELECT source, target FROM host_links WHERE last_seen >= ?1")?;
+            let mut q = self
+                .db
+                .prepare("SELECT source, target FROM host_links WHERE last_seen >= ?1")?;
             let rows = q.query_map([now() - LINK_ACTIVE_SECS], |r| {
                 let source: String = r.get(0)?;
                 let target: String = r.get(1)?;
@@ -1790,8 +1788,7 @@ impl Store {
             sum.pages = 0;
             // Keep the title sets gathered in the streaming first pass.
         }
-        for (page_id, (site, page_spam, page_quality, _, _, home)) in pages.iter().enumerate()
-        {
+        for (page_id, (site, page_spam, page_quality, _, _, home)) in pages.iter().enumerate() {
             let weight = spam::page_weight(inbound_counts[page_id], *home);
             let sum = &mut sums[*site];
             sum.weight += weight;
@@ -1968,9 +1965,9 @@ impl Store {
         for (target, text) in desired {
             wanted.entry(target.clone()).or_insert_with(|| text.clone());
         }
-        let mut query = self.db.prepare_cached(
-            "SELECT target, text FROM anchor_observations WHERE source_page=?1",
-        )?;
+        let mut query = self
+            .db
+            .prepare_cached("SELECT target, text FROM anchor_observations WHERE source_page=?1")?;
         let existing = query
             .query_map([source_page], |row| {
                 Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
@@ -2033,9 +2030,9 @@ impl Store {
     }
 
     fn mark_anchor_target_dirty(&self, target: &str) -> Result<()> {
-        let mut mark = self.db.prepare_cached(
-            "UPDATE urls SET dirty=1 WHERE url=?1 AND text_z IS NOT NULL",
-        )?;
+        let mut mark = self
+            .db
+            .prepare_cached("UPDATE urls SET dirty=1 WHERE url=?1 AND text_z IS NOT NULL")?;
         let variants = address_variants(target);
         for (n, url) in variants.iter().enumerate() {
             if !variants[..n].contains(url) {
@@ -3017,10 +3014,7 @@ mod tests {
 
     #[test]
     fn unrated_sites_do_not_contribute_link_authority() {
-        let dir = std::env::temp_dir().join(format!(
-            "paida-unrated-link-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("paida-unrated-link-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         let url = "https://target-authority.ir/page";
@@ -3040,7 +3034,9 @@ mod tests {
                 200,
             )
             .unwrap();
-        store.link_hosts("target-authority.ir", "unknown-source.ir").unwrap();
+        store
+            .link_hosts("target-authority.ir", "unknown-source.ir")
+            .unwrap();
 
         let candidates = vec![(url.to_string(), "target-authority.ir".to_string())];
         let unknown = store.search_rank_signals(&candidates, false).unwrap();
@@ -3076,10 +3072,7 @@ mod tests {
 
     #[test]
     fn expired_links_stop_contributing_until_observed_again() {
-        let dir = std::env::temp_dir().join(format!(
-            "paida-link-freshness-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("paida-link-freshness-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         store.trust_host("trusted-source.ir").unwrap();
@@ -3102,10 +3095,7 @@ mod tests {
 
     #[test]
     fn refreshing_one_source_page_does_not_remove_other_page_anchors() {
-        let dir = std::env::temp_dir().join(format!(
-            "paida-page-anchors-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("paida-page-anchors-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = Store::open(&dir).unwrap();
         let target = "https://target-anchors.ir/article";
@@ -3151,11 +3141,7 @@ mod tests {
         assert_eq!(observations, 2);
 
         store
-            .replace_page_anchors(
-                "https://source-anchors.ir/one",
-                "source-anchors.ir",
-                &[],
-            )
+            .replace_page_anchors("https://source-anchors.ir/one", "source-anchors.ir", &[])
             .unwrap();
         assert_eq!(
             store.anchors(target).unwrap(),
@@ -3163,11 +3149,7 @@ mod tests {
         );
 
         store
-            .replace_page_anchors(
-                "https://source-anchors.ir/two",
-                "source-anchors.ir",
-                &[],
-            )
+            .replace_page_anchors("https://source-anchors.ir/two", "source-anchors.ir", &[])
             .unwrap();
         assert!(store.anchors(target).unwrap().is_empty());
 

@@ -785,7 +785,9 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     let mut sitemap_turn = true;
     let mut last_disk_check = Instant::now();
     let mut disk_check_due = true;
-    let disk_limit = opts.max_disk_bytes.map(|limit| limit.saturating_mul(95) / 100);
+    let disk_limit = opts
+        .max_disk_bytes
+        .map(|limit| limit.saturating_mul(95) / 100);
     loop {
         if disk_check_due || last_disk_check.elapsed() >= Duration::from_secs(10) {
             disk_check_due = false;

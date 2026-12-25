@@ -1235,10 +1235,13 @@ fn health_report(s: &AdminState) -> Value {
     items.push(health_entry(
         "media_backup",
         "نسخهٔ پشتیبان رسانه",
-        if media_backup_ok { "healthy" } else { "warning" },
         if media_backup_ok {
-            format!("نسخهٔ قبلی رسانه موجود است: {}",
-                media_backup.display())
+            "healthy"
+        } else {
+            "warning"
+        },
+        if media_backup_ok {
+            format!("نسخهٔ قبلی رسانه موجود است: {}", media_backup.display())
         } else {
             "نسخهٔ پشتیبان رسانه وجود ندارد؛ sudo paida-media-data snapshot را اجرا کنید".into()
         },
