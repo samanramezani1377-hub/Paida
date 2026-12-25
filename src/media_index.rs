@@ -207,9 +207,33 @@ fn process_videos(data: &Path) -> Result<usize> {
     sync_videos(&index, &fields, &c)
 }
 
+fn cleanup_legacy_indexes(data: &Path) -> Result<()> {
+    let c = connect(data)?;
+    let pending: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)
+             OR EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)",
+        [],
+        |row| row.get(0),
+    )?;
+    let image_v2_ready = data.join(INDEX_DIR).join("meta.json").is_file();
+    let video_v2_ready = data.join("images/video-index-v2/meta.json").is_file();
+    if !pending && image_v2_ready && video_v2_ready {
+        for old in ["images/index-v1", "images/video-index-v1"] {
+            let path = data.join(old);
+            if path.exists() {
+                std::fs::remove_dir_all(path)?;
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Apply queued SQLite-to-Tantivy media updates outside the HTTP request path.
 pub fn process_pending(data: &Path) -> Result<(usize, usize)> {
-    Ok((process_images(data)?, process_videos(data)?))
+    let images = process_images(data)?;
+    let videos = process_videos(data)?;
+    cleanup_legacy_indexes(data)?;
+    Ok((images, videos))
 }
 
 /// Start a retrying worker; searches keep reading the latest committed index.
@@ -1185,6 +1209,10 @@ mod tests {
         // A missing Tantivy directory must be reconstructed from SQLite metadata.
         fs::remove_dir_all(data.join("images/index-v2")).unwrap();
         fs::remove_dir_all(data.join("images/video-index-v2")).unwrap();
+        fs::create_dir_all(data.join("images/index-v1")).unwrap();
+        fs::create_dir_all(data.join("images/video-index-v1")).unwrap();
+        fs::write(data.join("images/index-v1/legacy"), b"old image index").unwrap();
+        fs::write(data.join("images/video-index-v1/legacy"), b"old video index").unwrap();
         initialize(&data).unwrap();
         assert!(
             search_images(&data, &search_data, "book", 0)
@@ -1207,6 +1235,8 @@ mod tests {
                 .len(),
             2
         );
+        assert!(!data.join("images/index-v1").exists());
+        assert!(!data.join("images/video-index-v1").exists());
         fs::remove_dir_all(&data).unwrap();
     }
 
