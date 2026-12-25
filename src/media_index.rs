@@ -194,8 +194,6 @@ pub fn check_ready(data: &Path) -> Result<MediaReadiness> {
     let integrity: String = c.query_row("PRAGMA quick_check(1)", [], |row| row.get(0))?;
     anyhow::ensure!(integrity == "ok", "media SQLite quick_check failed");
 
-    let images: i64 = c.query_row("SELECT COUNT(*) FROM images", [], |row| row.get(0))?;
-    let videos: i64 = c.query_row("SELECT COUNT(*) FROM videos", [], |row| row.get(0))?;
     let pending_images: i64 = c.query_row(
         "SELECT COUNT(*) FROM images WHERE index_dirty=1",
         [],
