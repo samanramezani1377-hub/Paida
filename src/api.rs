@@ -100,17 +100,27 @@ fn configured_limit(name: &str, default: usize, maximum: usize) -> usize {
         .clamp(1, maximum)
 }
 
-fn reserve(app: &App, ip: IpAddr, media: bool) -> Result<OwnedSemaphorePermit, StatusCode> {
-    let (class, limit, slots) = if media {
-        (1, MEDIA_RATE_PER_MINUTE, app.media_slots.clone())
-    } else {
-        (0, SEARCH_RATE_PER_MINUTE, app.search_slots.clone())
-    };
-    if !app.rate.allow(ip, class, limit) {
+fn reserve(app: &App, ip: IpAddr) -> Result<OwnedSemaphorePermit, StatusCode> {
+    if !app.rate.allow(ip, 0, SEARCH_RATE_PER_MINUTE) {
         return Err(StatusCode::TOO_MANY_REQUESTS);
     }
-    slots
+    app.search_slots
+        .clone()
         .try_acquire_owned()
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+}
+
+async fn reserve_media(app: &App, ip: IpAddr) -> Result<OwnedSemaphorePermit, StatusCode> {
+    if !app.rate.allow(ip, 1, MEDIA_RATE_PER_MINUTE) {
+        return Err(StatusCode::TOO_MANY_REQUESTS);
+    }
+    // Media ranking can be I/O-heavy. Queue within the existing per-process
+    // limit instead of rejecting an otherwise valid search with an immediate
+    // 503 whenever all media workers are briefly occupied.
+    app.media_slots
+        .clone()
+        .acquire_owned()
+        .await
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
 }
 
@@ -133,7 +143,7 @@ async fn search(
     if p.q.len() > 500 || p.page > 50 {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let permit = reserve(&app, peer.ip(), false)?;
+    let permit = reserve(&app, peer.ip())?;
     let started = Instant::now();
     let user_agent = headers
         .get(header::USER_AGENT)
@@ -170,7 +180,7 @@ async fn image_search(
     if p.q.len() > 500 || p.page > 50 {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let permit = reserve(&app, peer.ip(), true)?;
+    let permit = reserve_media(&app, peer.ip()).await?;
     let images_data = app.images_data.clone();
     let search_data = app.data.clone();
     match tokio::task::spawn_blocking(move || {
@@ -199,7 +209,7 @@ async fn video_search(
     if p.q.len() > 500 || p.page > 50 {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let permit = reserve(&app, peer.ip(), true)?;
+    let permit = reserve_media(&app, peer.ip()).await?;
     let data = app.images_data.clone();
     let search_data = app.data.clone();
     match tokio::task::spawn_blocking(move || {
