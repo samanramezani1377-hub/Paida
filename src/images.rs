@@ -1237,7 +1237,7 @@ mod tests {
         );
         crate::media_index::initialize(&target).unwrap();
         crate::media_index::process_pending(&target).unwrap();
-        assert_eq!(search(&target, "سفر", 0).unwrap().len(), 1);
+        assert_eq!(search(&target, &target, "سفر", 0).unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(&base);
     }
 
