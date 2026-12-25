@@ -327,6 +327,7 @@ async fn main() -> Result<()> {
             let admin_router = paida::admin::router(cli.data.clone())?;
             let _admin_worker = paida::admin::start_worker(cli.data.clone());
             let mut router = api::router(cli.data.clone())?;
+            let _media_index_worker = paida::media_index::start_worker(cli.data.clone())?;
             // Historical news classification is maintenance work, not a
             // prerequisite for binding either listener or passing /health.
             start_news_backfill(cli.data.clone());

@@ -185,6 +185,9 @@ pub fn router(data: PathBuf) -> anyhow::Result<Router> {
         .filter(|v| !v.trim().is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| crate::images::default_data_root(&data));
+    // Prepare read-only media indexes before exposing the search routes.
+    // The background worker is started by the serve command.
+    crate::media_index::initialize(&images_data)?;
     let app = Arc::new(App {
         index: SearchIndex::open_current(&data, &Store::open(&data)?)?,
         data,
