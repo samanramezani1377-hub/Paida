@@ -537,7 +537,12 @@ impl Store {
     pub fn open_search(dir: &Path) -> Result<Self> {
         let db = Connection::open(dir.join("paida.db"))?;
         db.busy_timeout(std::time::Duration::from_secs(5))?;
-        db.execute_batch("PRAGMA query_only=ON;")?;
+        // Search opens short-lived read-only connections. A larger per-connection
+        // page cache and SQLite mmap reduce repeated random reads without changing
+        // query semantics or ranking. The mmap is shared by the OS page cache.
+        db.execute_batch(
+            "PRAGMA query_only=ON; PRAGMA cache_size=-8192; PRAGMA mmap_size=536870912;",
+        )?;
         Ok(Self {
             db,
             data_dir: dir.to_path_buf(),
