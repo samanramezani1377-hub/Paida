@@ -1212,7 +1212,11 @@ mod tests {
         fs::create_dir_all(data.join("images/index-v1")).unwrap();
         fs::create_dir_all(data.join("images/video-index-v1")).unwrap();
         fs::write(data.join("images/index-v1/legacy"), b"old image index").unwrap();
-        fs::write(data.join("images/video-index-v1/legacy"), b"old video index").unwrap();
+        fs::write(
+            data.join("images/video-index-v1/legacy"),
+            b"old video index",
+        )
+        .unwrap();
         initialize(&data).unwrap();
         assert!(
             search_images(&data, &search_data, "book", 0)
