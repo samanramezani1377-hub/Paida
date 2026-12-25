@@ -43,7 +43,7 @@ main.execute("INSERT INTO urls VALUES('https://main-after.ir/')")
 main.commit(); main.close()
 PY
 
-bash "$ROOT/deploy/paida-data" rollback ci-media-rollback
+bash "$ROOT/deploy/paida-data" rollback ci-data-rollback
 
 python3 - "$TMP/data/paida.db" "$TMP/snapshots" <<'PY'
 import sqlite3,sys,pathlib
