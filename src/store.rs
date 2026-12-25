@@ -1457,9 +1457,8 @@ impl Store {
                 }
             }
             if cached.len() > 50_000 {
-                cached.retain(|_, (updated, _)| {
-                    instant.duration_since(*updated) < INBOUND_CACHE_TTL
-                });
+                cached
+                    .retain(|_, (updated, _)| instant.duration_since(*updated) < INBOUND_CACHE_TTL);
             }
         }
 
@@ -3144,6 +3143,8 @@ mod tests {
                 [spam::SITE_SPAM],
             )
             .unwrap();
+        // This direct SQL mutation bypasses refresh_spam_sites' cache invalidation.
+        clear_inbound_site_cache();
         let spam_source = store.search_rank_signals(&candidates, false).unwrap();
         assert_eq!(spam_source[url].inbound_sites, 0);
         assert_eq!(store.inbound_sites("target-authority.ir").unwrap(), 0);
