@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+# Snapshot and restore the independent image/video metadata dataset.
+# Keeps one verified previous generation beside the active images directory.
+set -euo pipefail
+
+ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}
+[[ ! -f "$ENV_FILE" ]] || . "$ENV_FILE"
+BASE=${PAIDA_IMAGES_DATA_DIR:-/var/lib/paida}
+MEDIA_DIR=${PAIDA_MEDIA_DATA_DIR:-$BASE/images}
+BACKUP_DIR=${PAIDA_IMAGES_BACKUP_DIR:-/var/lib/paida/images-previous}
+SERVICE=${PAIDA_SERVICE:-paida.service}
+CRAWLER_SERVICE=${PAIDA_IMAGES_CRAWLER_SERVICE:-paida-images-crawl.service}
+LOCK=${PAIDA_MAINTENANCE_LOCK:-/run/paida-maintenance.lock}
+READY_URL=${PAIDA_READINESS_URL:-http://${PAIDA_ADDR:-127.0.0.1:8080}/ready}
+HEALTH_URL=${PAIDA_HEALTH_URL:-http://${PAIDA_ADDR:-127.0.0.1:8080}/health}
+TEST_MODE=${PAIDA_MEDIA_TEST_MODE:-0}
+
+die() { echo "error: $*" >&2; exit 1; }
+[[ $EUID -eq 0 ]] || die "run as root (sudo)"
+
+valid_dir() {
+  [[ "$1" == /* && "$1" != "/" && "$1" != *"/../"* && "$1" != */.. ]]
+}
+valid_dir "$MEDIA_DIR" || die "invalid media directory"
+valid_dir "$BACKUP_DIR" || die "invalid media backup directory"
+[[ "$(dirname "$MEDIA_DIR")" == "$(dirname "$BACKUP_DIR")" ]] \
+  || die "active and previous media directories must share a parent filesystem"
+[[ "$MEDIA_DIR" != "$BACKUP_DIR" ]] || die "active and previous paths must differ"
+
+install -d -o root -g root -m 755 "$(dirname "$MEDIA_DIR")" "$(dirname "$BACKUP_DIR")"
+exec 9>"$LOCK"
+flock -n 9 || die "another Paida job or data maintenance operation is active"
+
+service_was_active=0
+crawler_was_active=0
+services_stopped=0
+restore_committed=0
+TEMP_DIR=""
+
+is_active() {
+  [[ "$TEST_MODE" == 1 ]] && return 1
+  systemctl is-active --quiet "$1"
+}
+
+stop_services() {
+  [[ "$TEST_MODE" == 1 ]] && return 0
+  is_active "$SERVICE" && service_was_active=1
+  is_active "$CRAWLER_SERVICE" && crawler_was_active=1
+  (( crawler_was_active == 0 )) || systemctl stop "$CRAWLER_SERVICE"
+  (( service_was_active == 0 )) || systemctl stop "$SERVICE"
+  services_stopped=1
+}
+
+wait_ready() {
+  [[ "$TEST_MODE" == 1 ]] && return 0
+  local i
+  for i in $(seq 1 45); do
+    local ready_code
+    ready_code=$(curl --silent --output /dev/null --write-out "%{http_code}" --max-time 3 "$READY_URL" 2>/dev/null || true)
+    if [[ "$ready_code" == "200" ]]; then
+      return 0
+    fi
+    # Older releases predate /ready; their /health endpoint is the only
+    # compatible post-restart signal until the next binary update.
+    if [[ "$ready_code" == "404" ]] && curl --fail --silent --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+resume_services() {
+  [[ "$TEST_MODE" == 1 ]] && return 0
+  (( services_stopped == 1 )) || return 0
+  (( service_was_active == 0 )) || systemctl start "$SERVICE"
+  if (( service_was_active == 1 )) && ! wait_ready; then
+    echo "CRITICAL: Paida did not pass /ready after media maintenance" >&2
+    return 1
+  fi
+  (( crawler_was_active == 0 )) || systemctl start "$CRAWLER_SERVICE"
+}
+
+recover_previous_media() {
+  [[ "$TEST_MODE" == 1 ]] && return 1
+  [[ -d "$MEDIA_DIR" && -d "$BACKUP_DIR" ]] || return 1
+  local parent failed
+  parent=$(dirname "$MEDIA_DIR")
+  failed="$parent/.images-readiness-failed.$"
+  systemctl stop "$SERVICE" || true
+  rm -rf -- "$failed"
+  mv "$MEDIA_DIR" "$failed" || return 1
+  if ! mv "$BACKUP_DIR" "$MEDIA_DIR"; then
+    mv "$failed" "$MEDIA_DIR" || true
+    return 1
+  fi
+  if ! mv "$failed" "$BACKUP_DIR"; then
+    echo "CRITICAL: failed media generation remains at $failed" >&2
+    return 1
+  fi
+  systemctl start "$SERVICE" || return 1
+  if (( service_was_active == 1 )) && ! wait_ready; then
+    echo "CRITICAL: previous media generation was restored but Paida still fails /ready" >&2
+    return 1
+  fi
+  (( crawler_was_active == 0 )) || systemctl start "$CRAWLER_SERVICE"
+  echo "restored the former active media generation after readiness failed"
+  return 0
+}
+
+cleanup() {
+  local rc=$?
+  [[ -z "$TEMP_DIR" ]] || rm -rf -- "$TEMP_DIR"
+  if (( rc != 0 && restore_committed == 0 )) && [[ -n "${ROLLBACK_DIR:-}" && -d "${ROLLBACK_DIR:-}" ]]; then
+    rm -rf -- "$ROLLBACK_DIR"
+  fi
+  if ! resume_services; then
+    rc=1
+    if (( restore_committed == 1 )); then
+      recover_previous_media || echo "CRITICAL: automatic media rollback after readiness failure failed" >&2
+    fi
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+
+validate_tree() {
+  local dir=$1
+  [[ -d "$dir" ]] || die "media dataset directory missing: $dir"
+  [[ -s "$dir/images.db" ]] || die "images.db is missing or empty"
+  [[ -f "$dir/index-v2/meta.json" ]] || die "image Tantivy index is missing"
+  [[ -f "$dir/video-index-v2/meta.json" ]] || die "video Tantivy index is missing"
+  python3 - "$dir/images.db" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True, timeout=30)
+try:
+    result = db.execute("PRAGMA integrity_check").fetchone()[0]
+    if result != "ok":
+        raise SystemExit("media SQLite integrity_check failed: " + str(result))
+    tables = {row[0] for row in db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'"
+    )}
+    required = {"images", "videos", "pages", "imports", "producer_state"}
+    missing = required - tables
+    if missing:
+        raise SystemExit("media database missing tables: " + ", ".join(sorted(missing)))
+finally:
+    db.close()
+print("media SQLite integrity and schema: PASS")
+PY
+}
+
+snapshot() {
+  validate_tree "$MEDIA_DIR"
+  stop_services
+  python3 - "$MEDIA_DIR/images.db" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect(sys.argv[1], timeout=30)
+try:
+    db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+finally:
+    db.close()
+PY
+  local parent temp old
+  parent=$(dirname "$BACKUP_DIR")
+  temp="$parent/.images-previous.partial.$$"
+  old="$parent/.images-previous.old.$$"
+  TEMP_DIR="$temp"
+  ROLLBACK_DIR="$old"
+  rm -rf -- "$temp" "$old"
+  cp -a "$MEDIA_DIR" "$temp"
+  rm -f "$temp/images.db-wal" "$temp/images.db-shm"
+  validate_tree "$temp"
+  printf '{"created_at":"%s","format":1,"dataset":"paida-images"}\n' \
+    "$(date -u +%FT%TZ)" > "$temp/SNAPSHOT.json"
+  if [[ -d "$BACKUP_DIR" ]]; then mv "$BACKUP_DIR" "$old"; fi
+  if ! mv "$temp" "$BACKUP_DIR"; then
+    [[ ! -d "$old" ]] || mv "$old" "$BACKUP_DIR"
+    die "could not activate the new media snapshot"
+  fi
+  TEMP_DIR=""
+  rm -rf -- "$old"
+  ROLLBACK_DIR=""
+  echo "verified media snapshot created: $BACKUP_DIR"
+}
+
+verify() {
+  local target=${1:-backup}
+  case "$target" in
+    active) validate_tree "$MEDIA_DIR" ;;
+    backup) validate_tree "$BACKUP_DIR" ;;
+    *) die "usage: paida-media-data verify [active|backup]" ;;
+  esac
+  echo "media dataset is valid: $target"
+}
+
+rollback() {
+  [[ -d "$BACKUP_DIR" ]] || die "verified previous media generation is missing"
+  validate_tree "$BACKUP_DIR"
+  validate_tree "$MEDIA_DIR"
+  stop_services
+  local parent old failed
+  parent=$(dirname "$MEDIA_DIR")
+  old="$parent/.images-before-rollback.$$"
+  failed="$parent/.images-failed-restore.$$"
+  TEMP_DIR="$failed"
+  ROLLBACK_DIR="$old"
+  rm -rf -- "$old" "$failed"
+  mv "$MEDIA_DIR" "$old"
+  if ! mv "$BACKUP_DIR" "$MEDIA_DIR"; then
+    mv "$old" "$MEDIA_DIR"
+    die "could not activate the previous media dataset; active data was restored"
+  fi
+  if ! validate_tree "$MEDIA_DIR"; then
+    mv "$MEDIA_DIR" "$failed"
+    mv "$old" "$MEDIA_DIR"
+    mv "$failed" "$BACKUP_DIR"
+    die "restored media dataset failed validation; previous active data was put back"
+  fi
+  # The restored generation is now active. From this point onward, never
+  # delete the former active data if moving it into the backup slot fails.
+  restore_committed=1
+  if ! mv "$old" "$BACKUP_DIR"; then
+    TEMP_DIR=""
+    ROLLBACK_DIR=""
+    die "previous generation is active, but the former active data remains at $old; preserve it and inspect the backup path"
+  fi
+  TEMP_DIR=""
+  ROLLBACK_DIR=""
+  echo "previous media generation activated; former active generation retained at $BACKUP_DIR"
+}
+
+status() {
+  printf 'active: '
+  [[ -d "$MEDIA_DIR" ]] && du -sh "$MEDIA_DIR" || echo "missing"
+  printf 'previous: '
+  [[ -d "$BACKUP_DIR" ]] && du -sh "$BACKUP_DIR" || echo "missing"
+}
+
+case "${1:-}" in
+  snapshot) snapshot ;;
+  verify) shift; verify "${1:-backup}" ;;
+  rollback|restore) rollback ;;
+  status) status ;;
+  *) die "usage: paida-media-data snapshot | verify [active|backup] | rollback | status" ;;
+esac

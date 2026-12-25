@@ -12,17 +12,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shell syntax check
-        run: bash -n deploy/paida-update && bash -n deploy/paida-job && bash -n deploy/paida-data && bash -n deploy/paida-data-panel && bash -n deploy/paida-sync && bash -n deploy/paida-transfer && bash -n deploy/install.sh && bash -n deploy/refresh-tools.sh
+        run: bash -n deploy/paida-update && bash -n deploy/paida-job && bash -n deploy/paida-data && bash -n deploy/paida-data-panel && bash -n deploy/paida-media-data && bash -n deploy/paida-sync && bash -n deploy/paida-transfer && bash -n deploy/install.sh && bash -n deploy/refresh-tools.sh
       - name: Test transient job unit lifecycle and cancellation
         run: sudo -n bash tools/test_paida_job_helper.sh
+      - name: Test independent media snapshot and rollback
+        run: sudo -n bash tools/test_paida_media_data.sh
       - name: Verify release operations bundle contains media-aware updater
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          cp deploy/paida-sync deploy/paida-job deploy/paida-update deploy/sudoers-paida tools/paida_delta_runtime.py tools/paida_delta_core.py "$tmp/"
-          tar -C "$tmp" -czf "$tmp/paida-ops.tar.gz" paida-sync paida-job paida-update sudoers-paida paida_delta_runtime.py paida_delta_core.py
+          cp deploy/paida-sync deploy/paida-job deploy/paida-update deploy/paida-media-data deploy/sudoers-paida tools/paida_delta_runtime.py tools/paida_delta_core.py "$tmp/"
+          tar -C "$tmp" -czf "$tmp/paida-ops.tar.gz" paida-sync paida-job paida-update paida-media-data sudoers-paida paida_delta_runtime.py paida_delta_core.py
           tar -tzf "$tmp/paida-ops.tar.gz" | grep -Fxq paida-update
+          tar -tzf "$tmp/paida-ops.tar.gz" | grep -Fxq paida-media-data
+          bash -n "$tmp/paida-media-data"
           tar -tzf "$tmp/paida-ops.tar.gz" | grep -Fxq paida-sync
           tar -tzf "$tmp/paida-ops.tar.gz" | grep -Fxq sudoers-paida
           bash -n "$tmp/paida-update"
@@ -68,6 +72,18 @@ jobs:
               proc = subprocess.Popen([str(binary), "--data", str(data), "serve", "--addr", f"127.0.0.1:{public_port}"],
                                       env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
               try:
+                  public = f"http://127.0.0.1:{public_port}"
+                  for _ in range(90):
+                      if proc.poll() is not None: raise RuntimeError("Paida exited before readiness smoke test")
+                      try:
+                          with urllib.request.urlopen(public + "/ready", timeout=5) as response:
+                              readiness = json.load(response)
+                              assert response.status == 200 and readiness["ok"]
+                              assert "images" in readiness["media"] and "videos" in readiness["media"]
+                              break
+                      except Exception:
+                          time.sleep(1)
+                  else: raise RuntimeError("Paida /ready did not pass its real index checks")
                   base = f"http://127.0.0.1:{admin_port}"
                   for _ in range(90):
                       if proc.poll() is not None: raise RuntimeError("Paida exited before admin smoke test")
@@ -99,6 +115,7 @@ jobs:
                       raise RuntimeError("logout did not revoke the session")
                   except urllib.error.HTTPError as error:
                       assert error.code == 401
+                  print("READINESS_SMOKE=PASS search=PASS media=PASS")
                   print("ADMIN_LOGIN_SMOKE=PASS manager=1 csrf=PASS session=PASS dashboard=PASS logout=PASS")
               finally:
                   proc.terminate()

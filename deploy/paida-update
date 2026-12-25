@@ -368,6 +368,11 @@ ensure_ops() {
     chmod 755 "$partial" "$partial/paida-sync" "$partial/paida-job" "$partial/paida-update" || {
       rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
     }
+    if [[ -x "$partial/paida-media-data" ]]; then
+      chmod 755 "$partial/paida-media-data" || {
+        rm -rf -- "$partial"; rm -f -- "$archive"; return 1;
+      }
+    fi
     for helper in paida_delta_runtime.py paida_delta_core.py; do
       [[ -f "$partial/$helper" ]] || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
       chmod 644 "$partial/$helper" || { rm -rf -- "$partial"; rm -f -- "$archive"; return 1; }
@@ -390,6 +395,9 @@ ensure_ops() {
     [[ -x "$dir/ops/paida-sync" && -x "$dir/ops/paida-job" ]] || return 0
   fi
   install -m 755 -o root -g root "$dir/ops/paida-job" /usr/local/sbin/paida-job || return 1
+  if [[ -x "$dir/ops/paida-media-data" ]]; then
+    install -m 755 -o root -g root "$dir/ops/paida-media-data" /usr/local/sbin/paida-media-data || return 1
+  fi
   if [[ -x "$dir/ops/paida-update" ]]; then
     local updater_tmp
     updater_tmp=$(mktemp /usr/local/sbin/.paida-update.XXXXXX) || return 1

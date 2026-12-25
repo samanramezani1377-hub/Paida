@@ -17,11 +17,11 @@ install -d -o root -g root -m 755 /usr/local/sbin
 install -d -o root -g root -m 755 /etc/systemd/system
 install -d -o root -g root -m 755 /etc/sudoers.d
 
-for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida.service sudoers-paida paida.env.example paida-images-crawl.service; do
+for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida-media-data paida.service sudoers-paida paida.env.example paida-images-crawl.service; do
   curl -fsSL "$RAW/$f" -o "$TMP/$f"
 done
 
-for f in paida-update paida-job paida-data paida-data-panel paida-transfer; do
+for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida-media-data; do
   bash -n "$TMP/$f"
 done
 visudo -cf "$TMP/sudoers-paida" >/dev/null
@@ -31,6 +31,7 @@ install -m 755 -o root -g root "$TMP/paida-job" /usr/local/sbin/paida-job
 install -m 755 -o root -g root "$TMP/paida-data" /usr/local/sbin/paida-data
 install -m 755 -o root -g root "$TMP/paida-data-panel" /usr/local/sbin/paida-data-panel
 install -m 755 -o root -g root "$TMP/paida-transfer" /usr/local/sbin/paida-transfer
+install -m 755 -o root -g root "$TMP/paida-media-data" /usr/local/sbin/paida-media-data
 cat > "$TMP/paida-sync" <<'WRAPPER'
 #!/usr/bin/env bash
 ENV_FILE=${PAIDA_ENV_FILE:-/etc/paida/paida.env}

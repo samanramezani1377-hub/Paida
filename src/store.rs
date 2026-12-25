@@ -21,6 +21,10 @@ PRAGMA synchronous=NORMAL;
 CREATE TABLE IF NOT EXISTS anchors(
   target TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL,
   PRIMARY KEY(target, source));
+CREATE TABLE IF NOT EXISTS anchor_observations(
+  target TEXT NOT NULL, source_page TEXT NOT NULL, source TEXT NOT NULL,
+  text TEXT NOT NULL, last_seen INTEGER NOT NULL,
+  PRIMARY KEY(target, source_page));
 CREATE TABLE IF NOT EXISTS hosts(
   host TEXT PRIMARY KEY, seed INTEGER NOT NULL DEFAULT 0,
   discovery_state INTEGER NOT NULL DEFAULT 0,
@@ -34,7 +38,7 @@ CREATE TABLE IF NOT EXISTS urls(
   title TEXT, description TEXT, text_z BLOB, hash TEXT,
   dirty INTEGER NOT NULL DEFAULT 0, published INTEGER, news INTEGER NOT NULL DEFAULT 0,
   outbound_links INTEGER NOT NULL DEFAULT 0, text_chars INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS trusted_hosts(host TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS host_links(\n  target TEXT NOT NULL, source TEXT NOT NULL, last_seen INTEGER NOT NULL DEFAULT 0,\n  PRIMARY KEY(target, source));\nCREATE TABLE IF NOT EXISTS trusted_hosts(host TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS foreign_hosts(host TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS turns(
   site TEXT PRIMARY KEY, turn INTEGER NOT NULL);
@@ -72,6 +76,8 @@ const DROP_AFTER: i64 = 6;
 
 /// Longest robots.txt kept; what comes after is not read by crawlers either.
 const ROBOTS_MAX_BYTES: usize = 512 * 1024;
+/// Link evidence expires unless the source is observed linking again.
+const LINK_ACTIVE_SECS: i64 = 180 * 24 * 60 * 60;
 
 /// Linking sites whose anchor text is indexed for one page.
 const MAX_ANCHORS: i64 = 20;
@@ -114,7 +120,7 @@ struct Rated {
     simhash: Option<i64>,
 }
 
-type RatedSitePage = (String, usize, String, f64, f64, Option<u64>, Option<i64>);
+type RatedSitePage = (usize, f64, f64, Option<u64>, Option<i64>, bool);
 
 impl Rated {
     fn new(input: &spam::Input) -> Self {
@@ -149,6 +155,7 @@ pub fn now() -> i64 {
 
 pub struct Store {
     db: Connection,
+    data_dir: PathBuf,
     /// Hosts that got new URLs since `take_queued` was last called.
     queued: RefCell<HashSet<String>>,
 }
@@ -188,7 +195,38 @@ impl Store {
         std::fs::create_dir_all(dir)?;
         let db = Connection::open(dir.join("paida.db"))?;
         db.busy_timeout(std::time::Duration::from_secs(5))?;
+        let has_anchor_observations: i64 = db.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='anchor_observations'",
+            [],
+            |row| row.get(0),
+        )?;
         db.execute_batch(SCHEMA)?;
+        db.execute_batch(
+            "CREATE INDEX IF NOT EXISTS anchor_observations_source ON anchor_observations(source,source_page);\n             CREATE INDEX IF NOT EXISTS anchor_observations_target ON anchor_observations(target,last_seen);",
+        )?;
+        if has_anchor_observations == 0 {
+            // Preserve legacy site-level anchors as long-lived observations until
+            // each source page is naturally revisited by the crawler.
+            db.execute(
+                "INSERT OR IGNORE INTO anchor_observations(target,source_page,source,text,last_seen)\n                 SELECT target, 'legacy:' || source || ':' || target, source, text, ?1 FROM anchors",
+                [now()],
+            )?;
+        }
+        let has_link_seen: i64 = db.query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('host_links') WHERE name='last_seen'",
+            [],
+            |row| row.get(0),
+        )?;
+        if has_link_seen == 0 {
+            db.execute_batch(
+                "ALTER TABLE host_links ADD COLUMN last_seen INTEGER NOT NULL DEFAULT 0;",
+            )?;
+            // Preserve the existing graph once; future observations refresh its age.
+            db.execute("UPDATE host_links SET last_seen=?1 WHERE last_seen=0", [now()])?;
+        }
+        db.execute_batch(
+            "CREATE INDEX IF NOT EXISTS host_links_target_seen ON host_links(target,last_seen);\n             CREATE INDEX IF NOT EXISTS host_links_source_seen ON host_links(source,last_seen);",
+        )?;
         // Physical row deletes need a durable Tantivy tombstone. The tombstone
         // survives a process crash until SearchIndex commits the corresponding
         // delete and mark_clean acknowledges it.
@@ -405,6 +443,7 @@ impl Store {
         }
         Ok(Self {
             db,
+            data_dir: dir.to_path_buf(),
             queued: RefCell::default(),
         })
     }
@@ -462,6 +501,11 @@ impl Store {
         Ok(false)
     }
 
+    /// Directory containing paida.db and the Tantivy index.
+    pub fn data_dir(&self) -> &Path {
+        &self.data_dir
+    }
+
     /// Opens the initialized crawl database for search-only reads.
     /// This skips schema creation and migrations on every search request.
     pub fn open_search(dir: &Path) -> Result<Self> {
@@ -470,6 +514,7 @@ impl Store {
         db.execute_batch("PRAGMA query_only=ON;")?;
         Ok(Self {
             db,
+            data_dir: dir.to_path_buf(),
             queued: RefCell::default(),
         })
     }
@@ -711,8 +756,8 @@ impl Store {
     /// Records that the site `source` links to `target`.
     pub fn link_hosts(&self, target: &str, source: &str) -> Result<()> {
         self.db.execute(
-            "INSERT OR IGNORE INTO host_links(target, source) VALUES(?1, ?2)",
-            [target, source],
+            "INSERT INTO host_links(target, source, last_seen) VALUES(?1, ?2, ?3)\n             ON CONFLICT(target,source) DO UPDATE SET last_seen=excluded.last_seen",
+            params![target, source, now()],
         )?;
         Ok(())
     }
@@ -720,12 +765,19 @@ impl Store {
     /// Unseeded hosts with the number of sites linking to each, most linked first.
     pub fn candidates(&self) -> Result<Vec<(String, i64)>> {
         let mut q = self.db.prepare(
-            "SELECT h.host, COUNT(l.source) AS n FROM hosts h
-               LEFT JOIN host_links l ON l.target = h.host
+            "SELECT h.host, COUNT(DISTINCT CASE
+                       WHEN th.host IS NOT NULL OR (sr.host IS NOT NULL AND sr.spam < ?2)
+                       THEN l.source END) AS n
+             FROM hosts h
+             LEFT JOIN host_links l ON l.target = h.host AND l.last_seen >= ?1
+             LEFT JOIN trusted_hosts th ON th.host = l.source
+             LEFT JOIN site_ratings sr ON sr.host = l.source
              WHERE h.seed = 0 AND h.host NOT IN (SELECT host FROM foreign_hosts)
              GROUP BY h.host ORDER BY n DESC, h.rowid",
         )?;
-        let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        let rows = q.query_map(params![now() - LINK_ACTIVE_SECS, spam::SITE_SPAM], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
@@ -991,6 +1043,29 @@ impl Store {
             .db
             .prepare_cached("SELECT published FROM urls WHERE url=?1 AND news=1")?;
         Ok(q.query_row([url], |r| r.get(0)).optional()?.flatten())
+    }
+
+    /// Fetch news flags and publication dates for a ranked candidate batch.
+    pub fn news_pages(&self, urls: &[String]) -> Result<HashMap<String, Option<i64>>> {
+        let mut result = HashMap::new();
+        for chunk in urls.chunks(500) {
+            if chunk.is_empty() {
+                continue;
+            }
+            let marks = vec!["?"; chunk.len()].join(",");
+            let sql = format!(
+                "SELECT url,published FROM urls WHERE news=1 AND url IN ({marks})"
+            );
+            let mut stmt = self.db.prepare(&sql)?;
+            let rows = stmt.query_map(rusqlite::params_from_iter(chunk.iter()), |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, Option<i64>>(1)?))
+            })?;
+            for row in rows {
+                let (url, published) = row?;
+                result.insert(url, published);
+            }
+        }
+        Ok(result)
     }
 
     /// Saves a page. A copy of an already stored page is dropped.
@@ -1267,32 +1342,39 @@ impl Store {
                 urls.push(url.as_str());
             }
         }
-        let url_marks = vec!["?"; urls.len()].join(",");
-        let page_sql = format!(
-            "SELECT u.url, COALESCE(u.title,''), u.published, u.spam,
-                    COALESCE(u.quality,50), u.host, sr.spam, sr.quality,
-                    EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=u.host)
-             FROM urls u
-             LEFT JOIN site_ratings sr
-               ON sr.host=CASE WHEN u.host LIKE 'www.%' THEN substr(u.host,5) ELSE u.host END
-             WHERE u.text_z IS NOT NULL AND u.url IN ({url_marks})"
-        );
-        let mut page_stmt = self.db.prepare(&page_sql)?;
-        let page_rows = page_stmt.query_map(rusqlite::params_from_iter(urls.iter()), |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, Option<i64>>(2)?,
-                r.get::<_, Option<f64>>(3)?,
-                r.get::<_, f64>(4)?,
-                r.get::<_, String>(5)?,
-                r.get::<_, Option<f64>>(6)?,
-                r.get::<_, Option<f64>>(7)?,
-                r.get::<_, bool>(8)?,
-            ))
-        })?;
-        let pages = page_rows.collect::<rusqlite::Result<Vec<_>>>()?;
-        drop(page_stmt);
+        let mut pages = Vec::with_capacity(urls.len());
+        // Keep each SQLite IN clause below the engine's variable limit. News
+        // search can rank tens of thousands of candidates before filtering.
+        for chunk in urls.chunks(10_000) {
+            let url_marks = vec!["?"; chunk.len()].join(",");
+            let page_sql = format!(
+                "SELECT u.url, COALESCE(u.title,''), u.published, u.spam,
+                        COALESCE(u.quality,50), u.host, sr.spam, sr.quality,
+                        EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=u.host)
+                 FROM urls u
+                 LEFT JOIN site_ratings sr
+                   ON sr.host=CASE WHEN u.host LIKE 'www.%' THEN substr(u.host,5) ELSE u.host END
+                 WHERE u.text_z IS NOT NULL AND u.url IN ({url_marks})"
+            );
+            let mut page_stmt = self.db.prepare(&page_sql)?;
+            let page_rows = page_stmt.query_map(
+                rusqlite::params_from_iter(chunk.iter()),
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, Option<i64>>(2)?,
+                        r.get::<_, Option<f64>>(3)?,
+                        r.get::<_, f64>(4)?,
+                        r.get::<_, String>(5)?,
+                        r.get::<_, Option<f64>>(6)?,
+                        r.get::<_, Option<f64>>(7)?,
+                        r.get::<_, bool>(8)?,
+                    ))
+                },
+            )?;
+            pages.extend(page_rows.collect::<rusqlite::Result<Vec<_>>>()?);
+        }
 
         if pages.is_empty() {
             return Ok(HashMap::new());
@@ -1307,35 +1389,42 @@ impl Store {
             targets.push(site.clone());
             targets.push(format!("www.{site}"));
         }
-        let target_marks = vec!["?"; targets.len()].join(",");
-        let inbound_sql = format!(
-            "SELECT DISTINCT target, source,
-                    EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=host_links.source),
-                    EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source AND sr.spam >= {})
-             FROM host_links WHERE target IN ({target_marks})",
-            spam::SITE_SPAM
-        );
-        let mut inbound_stmt = self.db.prepare(&inbound_sql)?;
-        let inbound_rows =
-            inbound_stmt.query_map(rusqlite::params_from_iter(targets.iter()), |r| {
-                Ok((
-                    r.get::<_, String>(0)?,
-                    r.get::<_, String>(1)?,
-                    r.get::<_, bool>(2)?,
-                    r.get::<_, bool>(3)?,
-                ))
-            })?;
         let mut inbound: HashMap<String, HashSet<String>> = HashMap::new();
-        for row in inbound_rows {
-            let (target, source, trusted, rated_spam) = row?;
-            if (trusted || !rated_spam) && !spam::is_spam_host(&source) {
-                inbound
-                    .entry(site_of(&target).to_string())
-                    .or_default()
-                    .insert(source);
+        let active_since = now() - LINK_ACTIVE_SECS;
+        for chunk in targets.chunks(10_000) {
+            let target_marks = vec!["?"; chunk.len()].join(",");
+            let inbound_sql = format!(
+                "SELECT DISTINCT target, source,
+                        EXISTS(SELECT 1 FROM trusted_hosts th WHERE th.host=host_links.source),
+                        EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source),
+                        EXISTS(SELECT 1 FROM site_ratings sr WHERE sr.host=host_links.source AND sr.spam >= {})
+                 FROM host_links WHERE last_seen >= {} AND target IN ({target_marks})",
+                spam::SITE_SPAM,
+                active_since
+            );
+            let mut inbound_stmt = self.db.prepare(&inbound_sql)?;
+            let inbound_rows = inbound_stmt.query_map(
+                rusqlite::params_from_iter(chunk.iter()),
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, bool>(2)?,
+                        r.get::<_, bool>(3)?,
+                        r.get::<_, bool>(4)?,
+                    ))
+                },
+            )?;
+            for row in inbound_rows {
+                let (target, source, trusted, rated, rated_spam) = row?;
+                if (trusted || (rated && !rated_spam)) && !spam::is_spam_host(&source) {
+                    inbound
+                        .entry(site_of(&target).to_string())
+                        .or_default()
+                        .insert(source);
+                }
             }
         }
-        drop(inbound_stmt);
 
         let mut result = HashMap::with_capacity(pages.len());
         for (
@@ -1555,6 +1644,14 @@ impl Store {
         let mut sums: Vec<Sum> = Vec::new();
         let mut ids: HashMap<String, usize> = HashMap::new();
         let mut pages: Vec<RatedSitePage> = Vec::new();
+        // Build the page-to-anchor lookup on SQLite while streaming rows. URLs
+        // are not retained in the Rust page vector across the whole site scan.
+        self.db.execute_batch(
+            "CREATE TEMP TABLE IF NOT EXISTS paida_healthy_sources(host TEXT PRIMARY KEY);\n             CREATE TEMP TABLE IF NOT EXISTS paida_page_targets(\n                 page_id INTEGER NOT NULL, target TEXT NOT NULL,\n                 PRIMARY KEY(page_id,target)\n             ) WITHOUT ROWID;\n             CREATE INDEX IF NOT EXISTS paida_page_targets_target ON paida_page_targets(target);\n             DELETE FROM paida_healthy_sources;\n             DELETE FROM paida_page_targets;",
+        )?;
+        let mut insert_target = self.db.prepare_cached(
+            "INSERT OR IGNORE INTO paida_page_targets(page_id,target) VALUES(?1,?2)",
+        )?;
         {
             let mut q = self.db.prepare(
                 "SELECT url, host, COALESCE(title, ''), spam, COALESCE(quality, 50), simhash, published
@@ -1570,17 +1667,36 @@ impl Store {
                     sums.push(Sum::default());
                     names.len() - 1
                 });
+                let title: String = r.get(2)?;
+                let page_spam: f64 = r.get(3)?;
+                let page_quality: f64 = r.get(4)?;
+                let home = url::Url::parse(&url).is_ok_and(|parsed| parsed.path() == "/");
+                let page_id = pages.len() as i64;
+                for target in address_variants(&url) {
+                    insert_target.execute(params![page_id, target])?;
+                }
+                let weight = spam::page_weight(0, home);
+                let sum = &mut sums[id];
+                sum.weight += weight;
+                sum.spam += weight * page_spam;
+                sum.quality += weight * page_quality;
+                sum.pages += 1;
+                let title = for_query(&title).join(" ");
+                if !title.is_empty() {
+                    sum.titled_pages += 1;
+                    sum.titles.insert(title);
+                }
                 pages.push((
-                    url,
                     id,
-                    r.get(2)?,
-                    r.get(3)?,
-                    r.get(4)?,
+                    page_spam,
+                    page_quality,
                     r.get::<_, Option<i64>>(5)?.map(|h| h as u64),
                     r.get(6)?,
+                    home,
                 ));
             }
         }
+        drop(insert_target);
 
         let trusted: HashSet<String> = self
             .strings("SELECT host FROM trusted_hosts")?
@@ -1588,8 +1704,8 @@ impl Store {
             .map(|h| site_of(h).to_string())
             .collect();
         let links: Vec<(String, String)> = {
-            let mut q = self.db.prepare("SELECT source, target FROM host_links")?;
-            let rows = q.query_map([], |r| {
+            let mut q = self.db.prepare("SELECT source, target FROM host_links WHERE last_seen >= ?1")?;
+            let rows = q.query_map([now() - LINK_ACTIVE_SECS], |r| {
                 let source: String = r.get(0)?;
                 let target: String = r.get(1)?;
                 Ok((site_of(&source).to_string(), site_of(&target).to_string()))
@@ -1597,23 +1713,8 @@ impl Store {
             rows.collect::<rusqlite::Result<_>>()?
         };
 
-        // First pass: identify clearly bad linking sites without giving any
-        // inbound link extra influence. Unknown and unscored sources are not
-        // trusted by default.
-        for (url, site, title, page_spam, page_quality, _, _) in &pages {
-            let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
-            let weight = spam::page_weight(0, home);
-            let sum = &mut sums[*site];
-            sum.weight += weight;
-            sum.spam += weight * *page_spam;
-            sum.quality += weight * *page_quality;
-            sum.pages += 1;
-            let title = for_query(title).join(" ");
-            if !title.is_empty() {
-                sum.titled_pages += 1;
-                sum.titles.insert(title);
-            }
-        }
+        // Page and title aggregates were collected while streaming rows above;
+        // per-page title copies are not retained in memory.
         let preliminary_bad: HashSet<String> = names
             .iter()
             .zip(&sums)
@@ -1627,20 +1728,7 @@ impl Store {
 
         // Only trusted or provisionally clean sites may contribute to a page's
         // authority weight. SQLite counts them in one indexed aggregation.
-        self.db.execute_batch(
-            "CREATE TEMP TABLE IF NOT EXISTS paida_healthy_sources(
-                 host TEXT PRIMARY KEY
-             );
-             CREATE TEMP TABLE IF NOT EXISTS paida_page_targets(
-                 page_id INTEGER NOT NULL,
-                 target TEXT NOT NULL,
-                 PRIMARY KEY(page_id, target)
-             ) WITHOUT ROWID;
-             CREATE INDEX IF NOT EXISTS paida_page_targets_target
-                 ON paida_page_targets(target);
-             DELETE FROM paida_healthy_sources;
-             DELETE FROM paida_page_targets;",
-        )?;
+        self.db.execute("DELETE FROM paida_healthy_sources", [])?;
         {
             let mut insert = self
                 .db
@@ -1653,26 +1741,18 @@ impl Store {
                 }
             }
         }
-        {
-            let mut insert = self.db.prepare_cached(
-                "INSERT OR IGNORE INTO paida_page_targets(page_id, target) VALUES(?1, ?2)",
-            )?;
-            for (page_id, (url, ..)) in pages.iter().enumerate() {
-                for target in address_variants(url) {
-                    insert.execute(params![page_id as i64, target])?;
-                }
-            }
-        }
         let mut inbound_counts = vec![0_i64; pages.len()];
         {
             let mut q = self.db.prepare(
                 "SELECT p.page_id, COUNT(DISTINCT a.source)
                  FROM paida_page_targets p
                  JOIN anchors a ON a.target = p.target
+                 JOIN anchor_observations ao
+                   ON ao.target=a.target AND ao.source=a.source AND ao.last_seen >= ?1
                  JOIN paida_healthy_sources h ON h.host = a.source
                  GROUP BY p.page_id",
             )?;
-            let rows = q.query_map([], |r| {
+            let rows = q.query_map([now() - LINK_ACTIVE_SECS], |r| {
                 Ok((r.get::<_, i64>(0)? as usize, r.get::<_, i64>(1)?))
             })?;
             for row in rows {
@@ -1682,21 +1762,21 @@ impl Store {
         }
 
         // Second pass: calculate site scores with only healthy inbound sites.
-        sums = (0..names.len()).map(|_| Sum::default()).collect();
-        for (page_id, (url, site, title, page_spam, page_quality, _, _)) in pages.iter().enumerate()
+        for sum in &mut sums {
+            sum.weight = 0.0;
+            sum.spam = 0.0;
+            sum.quality = 0.0;
+            sum.pages = 0;
+            // Keep the title sets gathered in the streaming first pass.
+        }
+        for (page_id, (site, page_spam, page_quality, _, _, home)) in pages.iter().enumerate()
         {
-            let home = url::Url::parse(url).is_ok_and(|u| u.path() == "/");
-            let weight = spam::page_weight(inbound_counts[page_id], home);
+            let weight = spam::page_weight(inbound_counts[page_id], *home);
             let sum = &mut sums[*site];
             sum.weight += weight;
             sum.spam += weight * *page_spam;
             sum.quality += weight * *page_quality;
             sum.pages += 1;
-            let title = for_query(title).join(" ");
-            if !title.is_empty() {
-                sum.titled_pages += 1;
-                sum.titles.insert(title);
-            }
         }
 
         // Static spam hosts remain bad even if no page from them is stored.
@@ -1719,14 +1799,11 @@ impl Store {
         // Attribute a copy only when exactly one site is explicitly trusted and
         // its page has a publication date at least a day earlier. Otherwise the
         // cross-site pair remains ambiguous and neither site is penalised.
-        let order: Vec<usize> = (0..pages.len()).collect();
-        let owners: Vec<usize> = order.iter().map(|&i| pages[i].1).collect();
-        let hashes: Vec<Option<u64>> = order.iter().map(|&i| pages[i].5).collect();
-        let published: Vec<Option<i64>> = order.iter().map(|&i| pages[i].6).collect();
-        let mut repeated = vec![false; owners.len()];
-        let mut copied = vec![false; owners.len()];
+        let hashes: Vec<Option<u64>> = pages.iter().map(|page| page.3).collect();
+        let mut repeated = vec![false; pages.len()];
+        let mut copied = vec![false; pages.len()];
         simhash::near_pairs(&hashes, |a, b| {
-            let (x, y) = (owners[a], owners[b]);
+            let (x, y) = (pages[a].0, pages[b].0);
             if x == y {
                 repeated[a] = true;
                 repeated[b] = true;
@@ -1739,7 +1816,7 @@ impl Store {
                 return;
             }
 
-            let dates = published[a].zip(published[b]);
+            let dates = pages[a].4.zip(pages[b].4);
             if x_trusted
                 && dates.is_some_and(|(source, target)| {
                     source < target.saturating_sub(COPY_DATE_LEAD_SECS)
@@ -1754,9 +1831,9 @@ impl Store {
                 copied[a] = true;
             }
         });
-        for (page, &site) in owners.iter().enumerate() {
-            sums[site].repeated += i64::from(repeated[page]);
-            sums[site].copied += i64::from(copied[page]);
+        for (page, record) in pages.iter().enumerate() {
+            sums[record.0].repeated += i64::from(repeated[page]);
+            sums[record.0].copied += i64::from(copied[page]);
         }
 
         let tx = self.db.unchecked_transaction()?;
@@ -1857,18 +1934,87 @@ impl Store {
         ))
     }
 
-    /// Records the words the site `source` uses to link to `target`. One text
-    /// per site, so a single site cannot pile words onto a page.
-    pub fn add_anchor(&self, target: &str, source: &str, text: &str) -> Result<()> {
-        let mut insert = self.db.prepare_cached(
-            "INSERT OR IGNORE INTO anchors(target, source, text) VALUES(?1, ?2, ?3)",
-        )?;
-        if insert.execute([target, source, text])? == 0 {
-            return Ok(());
+    /// Replace the observed anchors of one crawled page. Site-level anchor
+    /// records remain an aggregate over all its pages, so one page cannot erase
+    /// another page's links.
+    pub fn replace_page_anchors(
+        &self,
+        source_page: &str,
+        source: &str,
+        desired: &[(String, String)],
+    ) -> Result<()> {
+        let mut wanted = HashMap::new();
+        for (target, text) in desired {
+            wanted.entry(target.clone()).or_insert_with(|| text.clone());
         }
-        let mut mark = self
-            .db
-            .prepare_cached("UPDATE urls SET dirty = 1 WHERE url = ?1 AND text_z IS NOT NULL")?;
+        let mut query = self.db.prepare_cached(
+            "SELECT target, text FROM anchor_observations WHERE source_page=?1",
+        )?;
+        let existing = query
+            .query_map([source_page], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        drop(query);
+        let existing_map: HashMap<&str, &str> = existing
+            .iter()
+            .map(|(target, text)| (target.as_str(), text.as_str()))
+            .collect();
+        let mut changed = HashSet::new();
+        for (target, text) in &existing {
+            if wanted.get(target) != Some(text) {
+                self.db.execute(
+                    "DELETE FROM anchor_observations WHERE target=?1 AND source_page=?2",
+                    params![target, source_page],
+                )?;
+                changed.insert(target.clone());
+            }
+        }
+        let seen = now();
+        for (target, text) in wanted {
+            if existing_map.get(target.as_str()).copied() == Some(text.as_str()) {
+                self.db.execute(
+                    "UPDATE anchor_observations SET last_seen=?3 WHERE target=?1 AND source_page=?2",
+                    params![target, source_page, seen],
+                )?;
+            } else {
+                self.db.execute(
+                    "INSERT OR REPLACE INTO anchor_observations(target,source_page,source,text,last_seen)\n                     VALUES(?1,?2,?3,?4,?5)",
+                    params![target, source_page, source, text, seen],
+                )?;
+                changed.insert(target);
+            }
+        }
+
+        for target in changed {
+            let current: Option<String> = self
+                .db
+                .query_row(
+                    "SELECT text FROM anchor_observations\n                     WHERE target=?1 AND source=?2 AND last_seen >= ?3\n                     ORDER BY last_seen DESC, source_page LIMIT 1",
+                    params![target, source, now() - LINK_ACTIVE_SECS],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(text) = current {
+                self.db.execute(
+                    "INSERT OR REPLACE INTO anchors(target,source,text) VALUES(?1,?2,?3)",
+                    params![target, source, text],
+                )?;
+            } else {
+                self.db.execute(
+                    "DELETE FROM anchors WHERE target=?1 AND source=?2",
+                    params![target, source],
+                )?;
+            }
+            self.mark_anchor_target_dirty(&target)?;
+        }
+        Ok(())
+    }
+
+    fn mark_anchor_target_dirty(&self, target: &str) -> Result<()> {
+        let mut mark = self.db.prepare_cached(
+            "UPDATE urls SET dirty=1 WHERE url=?1 AND text_z IS NOT NULL",
+        )?;
         let variants = address_variants(target);
         for (n, url) in variants.iter().enumerate() {
             if !variants[..n].contains(url) {
@@ -1878,14 +2024,40 @@ impl Store {
         Ok(())
     }
 
+    /// Records the words the site `source` uses to link to `target`. One text
+    /// per site, so a single site cannot pile words onto a page.
+    pub fn add_anchor(&self, target: &str, source: &str, text: &str) -> Result<()> {
+        let inserted = self.db.execute(
+            "INSERT OR IGNORE INTO anchors(target, source, text) VALUES(?1, ?2, ?3)",
+            [target, source, text],
+        )?;
+        let source_page = format!("legacy-direct:{source}:{target}");
+        self.db.execute(
+            "INSERT OR IGNORE INTO anchor_observations(target,source_page,source,text,last_seen)\n             VALUES(?1,?2,?3,?4,?5)",
+            params![target, source_page, source, text, now()],
+        )?;
+        if inserted > 0 {
+            self.mark_anchor_target_dirty(target)?;
+        }
+        Ok(())
+    }
+
     /// Anchor texts of the links that point to `url`.
     pub fn anchors(&self, url: &str) -> Result<Vec<String>> {
         let [a, b, c, d] = address_variants(url);
         let mut q = self.db.prepare_cached(
-            "SELECT text FROM anchors WHERE target IN (?1, ?2, ?3, ?4)
-             ORDER BY source LIMIT ?5",
+            "SELECT a.text FROM anchors a
+             WHERE a.target IN (?1, ?2, ?3, ?4)
+               AND EXISTS(
+                 SELECT 1 FROM anchor_observations ao
+                 WHERE ao.target=a.target AND ao.source=a.source AND ao.last_seen >= ?6
+               )
+             ORDER BY a.source LIMIT ?5",
         )?;
-        let rows = q.query_map(params![a, b, c, d, MAX_ANCHORS], |r| r.get(0))?;
+        let rows = q.query_map(
+            params![a, b, c, d, MAX_ANCHORS, now() - LINK_ACTIVE_SECS],
+            |r| r.get(0),
+        )?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
@@ -1964,12 +2136,17 @@ impl Store {
     pub fn inbound_sites(&self, site: &str) -> Result<i64> {
         let mut q = self.db.prepare_cached(
             "SELECT DISTINCT source FROM host_links
-             WHERE target IN (?1, ?2)
+             WHERE target IN (?1, ?2) AND last_seen >= ?4
                AND (source IN (SELECT host FROM trusted_hosts)
-                    OR source NOT IN (SELECT host FROM site_ratings WHERE spam >= ?3))",
+                    OR source IN (SELECT host FROM site_ratings WHERE spam < ?3))",
         )?;
         let rows = q.query_map(
-            params![site.to_string(), format!("www.{site}"), spam::SITE_SPAM],
+            params![
+                site.to_string(),
+                format!("www.{site}"),
+                spam::SITE_SPAM,
+                now() - LINK_ACTIVE_SECS
+            ],
             |r| r.get::<_, String>(0),
         )?;
         let mut count = 0_i64;
@@ -2812,6 +2989,166 @@ mod tests {
             (signal.rank_factor - store.rank_factor(url, "batch-rank.ir", false).unwrap()).abs()
                 < 1e-6
         );
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unrated_sites_do_not_contribute_link_authority() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-unrated-link-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        let url = "https://target-authority.ir/page";
+        store.enqueue(url, "target-authority.ir", 1).unwrap();
+        store
+            .save_page(
+                &Doc {
+                    url: url.into(),
+                    title: "صفحه مقصد".into(),
+                    description: String::new(),
+                    text: "متن آزمایشی صفحه مقصد برای سنجش اعتبار لینک".into(),
+                    published: None,
+                    outbound_links: 0,
+                    ext_links: None,
+                    text_chars: 40,
+                },
+                200,
+            )
+            .unwrap();
+        store.link_hosts("target-authority.ir", "unknown-source.ir").unwrap();
+
+        let candidates = vec![(url.to_string(), "target-authority.ir".to_string())];
+        let unknown = store.search_rank_signals(&candidates, false).unwrap();
+        assert_eq!(unknown[url].inbound_sites, 0);
+        assert_eq!(store.inbound_sites("target-authority.ir").unwrap(), 0);
+
+        store
+            .db
+            .execute(
+                "INSERT INTO site_ratings(host,spam,quality,pages,trust,distrust,copied)
+                 VALUES('unknown-source.ir',1,80,10,0,0,0)",
+                [],
+            )
+            .unwrap();
+        let clean = store.search_rank_signals(&candidates, false).unwrap();
+        assert_eq!(clean[url].inbound_sites, 1);
+        assert_eq!(store.inbound_sites("target-authority.ir").unwrap(), 1);
+
+        store
+            .db
+            .execute(
+                "UPDATE site_ratings SET spam=?1 WHERE host='unknown-source.ir'",
+                [spam::SITE_SPAM],
+            )
+            .unwrap();
+        let spam_source = store.search_rank_signals(&candidates, false).unwrap();
+        assert_eq!(spam_source[url].inbound_sites, 0);
+        assert_eq!(store.inbound_sites("target-authority.ir").unwrap(), 0);
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn expired_links_stop_contributing_until_observed_again() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-link-freshness-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        store.trust_host("trusted-source.ir").unwrap();
+        store.link_hosts("target.ir", "trusted-source.ir").unwrap();
+        store
+            .db
+            .execute(
+                "UPDATE host_links SET last_seen=?1 WHERE target='target.ir' AND source='trusted-source.ir'",
+                [now() - LINK_ACTIVE_SECS - 1],
+            )
+            .unwrap();
+        assert_eq!(store.inbound_sites("target.ir").unwrap(), 0);
+
+        store.link_hosts("target.ir", "trusted-source.ir").unwrap();
+        assert_eq!(store.inbound_sites("target.ir").unwrap(), 1);
+
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refreshing_one_source_page_does_not_remove_other_page_anchors() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-page-anchors-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        let target = "https://target-anchors.ir/article";
+        store.enqueue(target, "target-anchors.ir", 1).unwrap();
+        store
+            .save_page(
+                &Doc {
+                    url: target.into(),
+                    title: "صفحه هدف".into(),
+                    description: String::new(),
+                    text: "متن صفحه هدف برای بررسی anchor ها".into(),
+                    published: None,
+                    outbound_links: 0,
+                    ext_links: None,
+                    text_chars: 35,
+                },
+                200,
+            )
+            .unwrap();
+
+        store
+            .replace_page_anchors(
+                "https://source-anchors.ir/one",
+                "source-anchors.ir",
+                &[(target.to_string(), "متن لینک اول".to_string())],
+            )
+            .unwrap();
+        store
+            .replace_page_anchors(
+                "https://source-anchors.ir/two",
+                "source-anchors.ir",
+                &[(target.to_string(), "متن لینک دوم".to_string())],
+            )
+            .unwrap();
+        let observations: i64 = store
+            .db
+            .query_row(
+                "SELECT COUNT(*) FROM anchor_observations WHERE target=?1",
+                [target],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(observations, 2);
+
+        store
+            .replace_page_anchors(
+                "https://source-anchors.ir/one",
+                "source-anchors.ir",
+                &[],
+            )
+            .unwrap();
+        assert_eq!(
+            store.anchors(target).unwrap(),
+            vec!["متن لینک دوم".to_string()]
+        );
+
+        store
+            .replace_page_anchors(
+                "https://source-anchors.ir/two",
+                "source-anchors.ir",
+                &[],
+            )
+            .unwrap();
+        assert!(store.anchors(target).unwrap().is_empty());
 
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();

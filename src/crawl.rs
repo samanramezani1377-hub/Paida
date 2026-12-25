@@ -2,7 +2,8 @@
 //! rescheduled as soon as its task ends, so slow sites do not hold up others.
 
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::time::Duration;
+use std::path::Path;
+use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use texting_robots::{Robot, get_robots_url};
@@ -24,6 +25,8 @@ pub struct Options {
     pub delay: Duration,
     /// No new work is started after this long.
     pub deadline: Option<Duration>,
+    /// Stop starting crawl work before the data directory reaches this size.
+    pub max_disk_bytes: Option<u64>,
 }
 
 impl Default for Options {
@@ -34,6 +37,7 @@ impl Default for Options {
             concurrency: 32,
             delay: Duration::from_secs(1),
             deadline: None,
+            max_disk_bytes: None,
         }
     }
 }
@@ -584,18 +588,20 @@ fn record_anchors(store: &Store, from: &Url, page: &Page) -> Result<()> {
         return Ok(());
     };
     if spam::is_spam_host(source) {
+        store.replace_page_anchors(from.as_str(), site_key(source), &[])?;
         return Ok(());
     }
+    let mut current = Vec::new();
     for (target, text) in &page.anchors {
         let Some(host) = target.host_str() else {
             continue;
         };
         // Only sites that are crawled, so the table stays small.
         if !same_site(host, source) && store.is_seed(host)? {
-            store.add_anchor(target.as_str(), site_key(source), text)?;
+            current.push((target.to_string(), text.clone()));
         }
     }
-    Ok(())
+    store.replace_page_anchors(from.as_str(), site_key(source), &current)
 }
 
 /// `example.ir` and `www.example.ir` are one site.
@@ -670,8 +676,30 @@ fn site_weight(
 }
 
 /// Returns the number of URLs attempted.
+fn directory_bytes(path: &Path) -> Result<u64> {
+    let canonical = std::fs::canonicalize(path)?;
+    fn walk(path: &Path) -> Result<u64> {
+        let metadata = std::fs::symlink_metadata(path)?;
+        if metadata.file_type().is_symlink() {
+            return Ok(0);
+        }
+        if metadata.is_file() {
+            return Ok(metadata.len());
+        }
+        if !metadata.is_dir() {
+            return Ok(0);
+        }
+        let mut total = 0u64;
+        for entry in std::fs::read_dir(path)? {
+            total = total.saturating_add(walk(&entry?.path())?);
+        }
+        Ok(total)
+    }
+    walk(&canonical)
+}
+
 pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<usize> {
-    let started = std::time::Instant::now();
+    let started = Instant::now();
     drop_foreign_sites(store)?;
     for host in BLOCKED_SITES {
         store.reject_host(host)?;
@@ -755,7 +783,25 @@ pub async fn crawl(store: &Store, fetcher: &Fetcher, opts: &Options) -> Result<u
     let stop_at = opts.deadline.map(|d| started + d);
     let over = || stop_at.is_some_and(|t| std::time::Instant::now() >= t);
     let mut sitemap_turn = true;
+    let mut last_disk_check = Instant::now();
+    let mut disk_check_due = true;
+    let disk_limit = opts.max_disk_bytes.map(|limit| limit.saturating_mul(95) / 100);
     loop {
+        if disk_check_due || last_disk_check.elapsed() >= Duration::from_secs(10) {
+            disk_check_due = false;
+            last_disk_check = Instant::now();
+            if let Some(limit) = disk_limit {
+                let used = directory_bytes(store.data_dir())?;
+                if used >= limit {
+                    eprintln!(
+                        "crawl stopped at the disk safety threshold: used={} bytes, configured_limit={} bytes",
+                        used,
+                        opts.max_disk_bytes.unwrap_or(limit)
+                    );
+                    break;
+                }
+            }
+        }
         // Sitemaps must not occupy every worker while page queues are ready.
         // With one worker, alternate sitemap and page work rather than starving
         // either class; with more workers, reserve most slots for page batches.

@@ -993,25 +993,32 @@ async fn disable_user(
 }
 
 fn path_size(path: &Path) -> u64 {
-    let Ok(meta) = fs::symlink_metadata(path) else {
+    fn walk(path: &Path) -> u64 {
+        let Ok(meta) = fs::symlink_metadata(path) else {
+            return 0;
+        };
+        if meta.file_type().is_symlink() {
+            return 0;
+        }
+        if meta.is_file() {
+            return meta.len();
+        }
+        if !meta.is_dir() {
+            return 0;
+        }
+        fs::read_dir(path)
+            .ok()
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|entry| walk(&entry.path()))
+            .sum()
+    }
+    // search-current is a stable symlink to the active data generation.
+    let Ok(canonical) = fs::canonicalize(path) else {
         return 0;
     };
-    if meta.file_type().is_symlink() {
-        return 0;
-    }
-    if meta.is_file() {
-        return meta.len();
-    }
-    if !meta.is_dir() {
-        return 0;
-    }
-    fs::read_dir(path)
-        .ok()
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| path_size(&entry.path()))
-        .sum()
+    walk(&canonical)
 }
 fn disk_usage(path: &Path) -> Option<(u64, u64)> {
     let out = Command::new("df")
@@ -1205,6 +1212,37 @@ fn health_report(s: &AdminState) -> Value {
             "آمادگی ایندکس تأیید نشد".into()
         },
     ));
+    let media = crate::media_index::check_ready(&images_data_root(s));
+    let media_detail = match &media {
+        Ok(state) => format!(
+            "ایندکس رسانه قابل بازشدن است؛ تصاویر={}، ویدیوها={}، در انتظار ایندکس={}+{}",
+            state.images, state.videos, state.pending_images, state.pending_videos
+        ),
+        Err(error) => format!("آمادگی داده یا ایندکس رسانه تأیید نشد: {error:#}"),
+    };
+    items.push(health_entry(
+        "media_indexes",
+        "دیتابیس و ایندکس رسانه",
+        if media.is_ok() { "healthy" } else { "critical" },
+        media_detail,
+    ));
+    let media_backup = std::env::var_os("PAIDA_IMAGES_BACKUP_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/var/lib/paida/images-previous"));
+    let media_backup_ok = media_backup.join("images.db").is_file()
+        && media_backup.join("index-v2/meta.json").is_file()
+        && media_backup.join("video-index-v2/meta.json").is_file();
+    items.push(health_entry(
+        "media_backup",
+        "نسخهٔ پشتیبان رسانه",
+        if media_backup_ok { "healthy" } else { "warning" },
+        if media_backup_ok {
+            format!("نسخهٔ قبلی رسانه موجود است: {}",
+                media_backup.display())
+        } else {
+            "نسخهٔ پشتیبان رسانه وجود ندارد؛ sudo paida-media-data snapshot را اجرا کنید".into()
+        },
+    ));
     items.push(health_entry(
         "search_api",
         "Search API",
@@ -1297,9 +1335,9 @@ fn health_report(s: &AdminState) -> Value {
     ));
     items.push(health_entry(
         "backup",
-        "Backup خارجی",
+        "Backup خارج از سرور",
         "unknown",
-        "مقصد و آزمون Restore هنوز متصل نشده‌اند".into(),
+        "پشتیبان خارج از VPS و آزمون Restore از مقصد خارجی هنوز متصل نشده‌اند".into(),
     ));
     let (total, available) = memory();
     let mp = total

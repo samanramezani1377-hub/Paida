@@ -464,6 +464,29 @@ impl SearchIndex {
     /// Pages with every word come first; if they do not fill the requested
     /// page, pages with only some of the words follow.
     pub fn search(&self, store: &Store, raw: &str, page: usize, size: usize) -> Result<Vec<Hit>> {
+        self.search_inner(store, raw, page, size, false)
+    }
+
+    /// News search retrieves a much wider ranked candidate pool, filters news
+    /// in SQLite before unpacking page text, and applies publication freshness.
+    pub fn search_news(
+        &self,
+        store: &Store,
+        raw: &str,
+        page: usize,
+        size: usize,
+    ) -> Result<Vec<Hit>> {
+        self.search_inner(store, raw, page, size, true)
+    }
+
+    fn search_inner(
+        &self,
+        store: &Store,
+        raw: &str,
+        page: usize,
+        size: usize,
+        news_only: bool,
+    ) -> Result<Vec<Hit>> {
         let mut terms = for_query(raw);
         terms.truncate(16);
         let parts = compound_parts(raw);
@@ -477,7 +500,13 @@ impl SearchIndex {
         let searcher = self.reader.searcher();
         // Enough candidates to survive duplicate removal and the per-site limit.
         let wanted = page.saturating_add(1).saturating_mul(size);
-        let limit = wanted.saturating_mul(10).saturating_add(50);
+        // News pages are sparse in the general web index. Keep this candidate
+        // cap independent of the ten results shown, without unpacking all hits.
+        let limit = if news_only {
+            15_050
+        } else {
+            wanted.saturating_mul(10).saturating_add(50)
+        };
         let collect = |query: &BooleanQuery| {
             searcher.search(query, &TopDocs::with_limit(limit).order_by_score())
         };
@@ -533,6 +562,11 @@ impl SearchIndex {
                 .unwrap_or_default();
             candidates.push((tier, score, host, url.to_string()));
         }
+        if news_only {
+            let urls: Vec<String> = candidates.iter().map(|(_, _, _, url)| url.clone()).collect();
+            let news = store.news_pages(&urls)?;
+            candidates.retain(|(_, _, _, url)| news.contains_key(url));
+        }
         let candidate_ms = candidate_started.elapsed().as_millis();
         let ranking_started = std::time::Instant::now();
         let lookup: Vec<(String, String)> = candidates
@@ -552,7 +586,7 @@ impl SearchIndex {
             if !key.is_empty() && !titles.insert((site.clone(), key)) {
                 continue;
             }
-            if sensitive {
+            if sensitive || news_only {
                 score *= fresh::factor(&signal.title, signal.published, today);
             }
             if self.use_links {
@@ -676,6 +710,48 @@ mod tests {
         let excerpt = snippet(text, &terms);
         assert!(excerpt.contains("کتاب"));
         assert!(excerpt.contains("شیراز"));
+    }
+
+    #[test]
+    fn news_search_filters_candidates_and_keeps_web_search_unchanged() {
+        let dir = std::env::temp_dir().join(format!(
+            "paida-news-search-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+
+        for (host, path, title, is_news) in [
+            ("news-source.ir", "news", "گزارش اخبار آموزش در ایران", true),
+            ("guide-source.ir", "guide", "راهنمای آموزش در ایران", false),
+        ] {
+            let url = format!("https://{host}/{path}");
+            let doc = Doc {
+                url: url.clone(),
+                title: title.into(),
+                description: String::new(),
+                text: "آموزش و اطلاعات کاربردی برای بررسی جست‌وجوی خبری".repeat(4),
+                published: Some(1_700_000_000),
+                outbound_links: 0,
+                ext_links: None,
+                text_chars: 180,
+            };
+            store.enqueue(&url, host, 1).unwrap();
+            store.save_page(&doc, 200).unwrap();
+            store.mark_news(&url, is_news).unwrap();
+        }
+
+        let index = SearchIndex::open_current(&dir, &store).unwrap();
+        index.update(&store).unwrap();
+        let web = index.search(&store, "آموزش", 0, 10).unwrap();
+        let news = index.search_news(&store, "آموزش", 0, 10).unwrap();
+        assert_eq!(web.len(), 2);
+        assert_eq!(news.len(), 1);
+        assert_eq!(news[0].host, "news-source.ir");
+
+        drop(index);
+        drop(store);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

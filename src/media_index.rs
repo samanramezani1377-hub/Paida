@@ -172,6 +172,54 @@ static IMAGE_INDEX_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 static VIDEO_INDEX_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Prepare both media indexes before the HTTP listener starts.
+#[derive(Debug)]
+pub struct MediaReadiness {
+    pub images: u64,
+    pub videos: u64,
+    pub pending_images: u64,
+    pub pending_videos: u64,
+}
+
+/// Verify the independent media database and both committed Tantivy indexes.
+/// This is intentionally read-only apart from SQLite's normal WAL checkpointing.
+pub fn check_ready(data: &Path) -> Result<MediaReadiness> {
+    let db_path = crate::images::db_path(data);
+    anyhow::ensure!(db_path.is_file(), "media SQLite database is missing");
+    let image_meta = data.join(INDEX_DIR).join("meta.json");
+    let video_meta = data.join("images/video-index-v2/meta.json");
+    anyhow::ensure!(image_meta.is_file(), "image Tantivy index is missing");
+    anyhow::ensure!(video_meta.is_file(), "video Tantivy index is missing");
+
+    let c = connect(data)?;
+    let integrity: String = c.query_row("PRAGMA quick_check(1)", [], |row| row.get(0))?;
+    anyhow::ensure!(integrity == "ok", "media SQLite quick_check failed");
+
+    let images: i64 = c.query_row("SELECT COUNT(*) FROM images", [], |row| row.get(0))?;
+    let videos: i64 = c.query_row("SELECT COUNT(*) FROM videos", [], |row| row.get(0))?;
+    let pending_images: i64 = c.query_row(
+        "SELECT COUNT(*) FROM images WHERE index_dirty=1",
+        [],
+        |row| row.get(0),
+    )?;
+    let pending_videos: i64 = c.query_row(
+        "SELECT COUNT(*) FROM videos WHERE index_dirty=1",
+        [],
+        |row| row.get(0),
+    )?;
+
+    let (_, image_reader, _) = open_image_index(data)?;
+    let (_, video_reader, _) = open_video_index(data)?;
+    let image_docs = image_reader.searcher().num_docs();
+    let video_docs = video_reader.searcher().num_docs();
+
+    Ok(MediaReadiness {
+        images: image_docs,
+        videos: video_docs,
+        pending_images: pending_images.max(0) as u64,
+        pending_videos: pending_videos.max(0) as u64,
+    })
+}
+
 pub fn initialize(data: &Path) -> Result<()> {
     let c = connect(data)?;
     if !data.join(INDEX_DIR).join("meta.json").exists() {

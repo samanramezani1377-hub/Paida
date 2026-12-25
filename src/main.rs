@@ -141,9 +141,24 @@ fn start_news_backfill(data: PathBuf) {
 }
 
 fn dir_size(path: &Path) -> std::io::Result<u64> {
-    std::fs::read_dir(path)?
-        .map(|e| Ok(e?.metadata()?.len()))
-        .sum()
+    fn walk(path: &Path) -> std::io::Result<u64> {
+        let metadata = std::fs::symlink_metadata(path)?;
+        if metadata.file_type().is_symlink() {
+            return Ok(0);
+        }
+        if metadata.is_file() {
+            return Ok(metadata.len());
+        }
+        if !metadata.is_dir() {
+            return Ok(0);
+        }
+        let mut total = 0u64;
+        for entry in std::fs::read_dir(path)? {
+            total = total.saturating_add(walk(&entry?.path())?);
+        }
+        Ok(total)
+    }
+    walk(&std::fs::canonicalize(path)?)
 }
 
 #[tokio::main]
@@ -200,18 +215,13 @@ async fn main() -> Result<()> {
             delay_ms,
             max_disk_gb,
         } => {
-            let used =
-                dir_size(&cli.data)? + dir_size(&cli.data.join(index::INDEX_DIR)).unwrap_or(0);
-            if used >= max_disk_gb.saturating_mul(1_000_000_000) {
-                println!("disk limit reached ({used} bytes): not crawling");
-                return Ok(());
-            }
             let opts = crawl::Options {
                 max_pages,
                 max_depth,
                 concurrency: concurrency.max(1),
                 delay: Duration::from_millis(delay_ms),
                 deadline: max_minutes.map(|m| Duration::from_secs(m * 60)),
+                max_disk_bytes: Some(max_disk_gb.saturating_mul(1_000_000_000)),
             };
             let fetcher = Fetcher::new(false)?.limit_requests(requests);
             let n = crawl::crawl(&store, &fetcher, &opts).await?;

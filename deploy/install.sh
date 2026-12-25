@@ -40,7 +40,7 @@ install -d -o root  -g root  -m 700 /var/lib/paida/data-operations
 ref=main
 raw=https://raw.githubusercontent.com/$REPO/$ref/deploy
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida.service sudoers-paida paida.env.example paida-images-crawl.service; do
+for f in paida-update paida-job paida-data paida-data-panel paida-transfer paida-media-data paida.service sudoers-paida paida.env.example paida-images-crawl.service; do
   curl -fsSL "$raw/$f" -o "$tmp/$f"
 done
 
@@ -49,6 +49,7 @@ install -m 755 -o root -g root "$tmp/paida-job" /usr/local/sbin/paida-job
 install -m 755 -o root -g root "$tmp/paida-data" /usr/local/sbin/paida-data
 install -m 755 -o root -g root "$tmp/paida-data-panel" /usr/local/sbin/paida-data-panel
 install -m 755 -o root -g root "$tmp/paida-transfer" /usr/local/sbin/paida-transfer
+install -m 755 -o root -g root "$tmp/paida-media-data" /usr/local/sbin/paida-media-data
 # paida-sync belongs to the installed release, so upgrades and rollbacks move it too.
 cat > "$tmp/paida-sync" <<'WRAPPER'
 #!/usr/bin/env bash
