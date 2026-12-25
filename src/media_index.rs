@@ -48,7 +48,9 @@ fn schema() -> (Schema, Fields) {
 
 fn open_image_index(data: &Path) -> Result<(Index, tantivy::IndexReader, Fields)> {
     let (_schema, fields) = schema();
-    let index = Index::open(tantivy::directory::MmapDirectory::open(data.join(INDEX_DIR))?)?;
+    let index = Index::open(tantivy::directory::MmapDirectory::open(
+        data.join(INDEX_DIR),
+    )?)?;
     let reader = index.reader()?;
     Ok((index, reader, fields))
 }
@@ -98,23 +100,39 @@ fn index(data: &Path) -> Result<(Index, tantivy::IndexReader, Fields)> {
 }
 
 fn sync(index: &Index, fields: &Fields, c: &Connection) -> Result<usize> {
-    let dirty: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)", [], |r| r.get(0))?;
-    if !dirty { return Ok(0); }
+    let dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM images WHERE index_dirty=1)",
+        [],
+        |r| r.get(0),
+    )?;
+    if !dirty {
+        return Ok(0);
+    }
     let mut writer = index.writer(32_000_000)?;
     let mut indexed = 0;
     loop {
         let mut stmt = c.prepare(
             "SELECT image_url,page_url,alt,title,width,height,last_seen FROM images WHERE index_dirty=1 ORDER BY last_seen LIMIT 1000",
         )?;
-        let rows = stmt.query_map([], |r| Ok((
-            r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?,
-            r.get::<_, String>(3)?, r.get::<_, Option<u32>>(4)?, r.get::<_, Option<u32>>(5)?,
-            r.get::<_, i64>(6)?,
-        )))?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, Option<u32>>(4)?,
+                r.get::<_, Option<u32>>(5)?,
+                r.get::<_, i64>(6)?,
+            ))
+        })?;
         let mut batch = Vec::new();
-        for row in rows { batch.push(row?); }
+        for row in rows {
+            batch.push(row?);
+        }
         drop(stmt);
-        if batch.is_empty() { break; }
+        if batch.is_empty() {
+            break;
+        }
         for (image_url, page_url, alt, title, width, height, last_seen) in &batch {
             let key = format!("{image_url}\n{page_url}");
             writer.delete_term(Term::from_field_text(fields.key, &key));
@@ -123,8 +141,12 @@ fn sync(index: &Index, fields: &Fields, c: &Connection) -> Result<usize> {
                 fields.page_url => for_index(page_url), fields.alt => for_index(alt),
                 fields.title => for_index(title), fields.last_seen => *last_seen
             );
-            if let Some(v) = width { d.add_u64(fields.width, *v as u64); }
-            if let Some(v) = height { d.add_u64(fields.height, *v as u64); }
+            if let Some(v) = width {
+                d.add_u64(fields.width, *v as u64);
+            }
+            if let Some(v) = height {
+                d.add_u64(fields.height, *v as u64);
+            }
             writer.add_document(d)?;
         }
         writer.commit()?;
@@ -151,7 +173,11 @@ pub fn initialize(data: &Path) -> Result<()> {
     if !data.join(INDEX_DIR).join("meta.json").exists() {
         c.execute("UPDATE images SET index_dirty=1", [])?;
     }
-    if !data.join("images/video-index-v1").join("meta.json").exists() {
+    if !data
+        .join("images/video-index-v1")
+        .join("meta.json")
+        .exists()
+    {
         c.execute("UPDATE videos SET index_dirty=1", [])?;
     }
     let _ = index(data)?;
@@ -160,14 +186,18 @@ pub fn initialize(data: &Path) -> Result<()> {
 }
 
 fn process_images(data: &Path) -> Result<usize> {
-    let _guard = IMAGE_INDEX_LOCK.lock().map_err(|_| anyhow::anyhow!("image index lock poisoned"))?;
+    let _guard = IMAGE_INDEX_LOCK
+        .lock()
+        .map_err(|_| anyhow::anyhow!("image index lock poisoned"))?;
     let c = connect(data)?;
     let (index, _reader, fields) = index(data)?;
     sync(&index, &fields, &c)
 }
 
 fn process_videos(data: &Path) -> Result<usize> {
-    let _guard = VIDEO_INDEX_LOCK.lock().map_err(|_| anyhow::anyhow!("video index lock poisoned"))?;
+    let _guard = VIDEO_INDEX_LOCK
+        .lock()
+        .map_err(|_| anyhow::anyhow!("video index lock poisoned"))?;
     let c = connect(data)?;
     let (index, _reader, fields) = video_index(data)?;
     sync_videos(&index, &fields, &c)
@@ -181,7 +211,8 @@ pub fn process_pending(data: &Path) -> Result<(usize, usize)> {
 /// Start a retrying worker; searches keep reading the latest committed index.
 pub fn start_worker(search_data: PathBuf) -> Result<tokio::task::JoinHandle<()>> {
     let data = std::env::var("PAIDA_IMAGES_DATA_DIR")
-        .ok().filter(|value| !value.trim().is_empty())
+        .ok()
+        .filter(|value| !value.trim().is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| crate::images::default_data_root(&search_data));
     initialize(&data)?;
@@ -201,12 +232,15 @@ pub fn start_worker(search_data: PathBuf) -> Result<tokio::task::JoinHandle<()>>
     }))
 }
 
-
 pub fn search_images(data: &Path, raw: &str, page: usize) -> Result<Vec<ImageHit>> {
-    if raw.trim().is_empty() { return Ok(Vec::new()); }
+    if raw.trim().is_empty() {
+        return Ok(Vec::new());
+    }
     let (index, reader, f) = open_image_index(data)?;
     let terms = for_query(raw);
-    if terms.is_empty() { return Ok(Vec::new()); }
+    if terms.is_empty() {
+        return Ok(Vec::new());
+    }
     let parser = QueryParser::for_index(&index, vec![f.alt, f.title, f.page_url]);
     let query = parser.parse_query(&terms.join(" "))?;
     let searcher = reader.searcher();
@@ -215,12 +249,28 @@ pub fn search_images(data: &Path, raw: &str, page: usize) -> Result<Vec<ImageHit
     let mut out = Vec::new();
     for (_, addr) in docs.into_iter().skip(page.saturating_mul(10)) {
         let d: TantivyDocument = searcher.doc(addr)?;
-        let text = |field| d.get_first(field).and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let number = |field| d.get_first(field).and_then(|v| v.as_u64()).map(|v| v as u32);
-        let last_seen = d.get_first(f.last_seen).and_then(|v| v.as_i64()).unwrap_or(0);
+        let text = |field| {
+            d.get_first(field)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string()
+        };
+        let number = |field| {
+            d.get_first(field)
+                .and_then(|v| v.as_u64())
+                .map(|v| v as u32)
+        };
+        let last_seen = d
+            .get_first(f.last_seen)
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
         out.push(ImageHit {
-            image_url: text(f.image_url), page_url: original_page_url(&text(f.key)).to_owned(),
-            alt: text(f.alt), title: text(f.title), width: number(f.width), height: number(f.height),
+            image_url: text(f.image_url),
+            page_url: original_page_url(&text(f.key)).to_owned(),
+            alt: text(f.alt),
+            title: text(f.title),
+            width: number(f.width),
+            height: number(f.height),
             last_seen,
         });
     }
@@ -239,7 +289,9 @@ struct VideoFields {
 }
 fn open_video_index(data: &Path) -> Result<(Index, tantivy::IndexReader, VideoFields)> {
     let (_schema, fields) = video_schema();
-    let index = Index::open(tantivy::directory::MmapDirectory::open(data.join("images/video-index-v1"))?)?;
+    let index = Index::open(tantivy::directory::MmapDirectory::open(
+        data.join("images/video-index-v1"),
+    )?)?;
     let reader = index.reader()?;
     Ok((index, reader, fields))
 }
@@ -272,23 +324,39 @@ fn video_index(data: &Path) -> Result<(Index, tantivy::IndexReader, VideoFields)
     Ok((i, r, f))
 }
 fn sync_videos(i: &Index, f: &VideoFields, c: &Connection) -> Result<usize> {
-    let dirty: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)", [], |r| r.get(0))?;
-    if !dirty { return Ok(0); }
+    let dirty: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM videos WHERE index_dirty=1)",
+        [],
+        |r| r.get(0),
+    )?;
+    if !dirty {
+        return Ok(0);
+    }
     let mut writer = i.writer(32_000_000)?;
     let mut indexed = 0;
     loop {
         let mut st = c.prepare(
             "SELECT video_url,page_url,title,description,thumbnail_url,duration,last_seen FROM videos WHERE index_dirty=1 ORDER BY last_seen LIMIT 1000",
         )?;
-        let rows = st.query_map([], |r| Ok((
-            r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?,
-            r.get::<_, String>(3)?, r.get::<_, String>(4)?, r.get::<_, String>(5)?,
-            r.get::<_, i64>(6)?,
-        )))?;
+        let rows = st.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+                r.get::<_, String>(5)?,
+                r.get::<_, i64>(6)?,
+            ))
+        })?;
         let mut batch = Vec::new();
-        for row in rows { batch.push(row?); }
+        for row in rows {
+            batch.push(row?);
+        }
         drop(st);
-        if batch.is_empty() { break; }
+        if batch.is_empty() {
+            break;
+        }
         for (url, page, title, desc, thumb, duration, seen) in &batch {
             let key = format!("{url}\n{page}");
             writer.delete_term(Term::from_field_text(f.key, &key));
@@ -313,10 +381,14 @@ fn sync_videos(i: &Index, f: &VideoFields, c: &Connection) -> Result<usize> {
     Ok(indexed)
 }
 pub fn search_videos(data: &Path, raw: &str, page: usize) -> Result<Vec<crate::images::VideoHit>> {
-    if raw.trim().is_empty() { return Ok(Vec::new()); }
+    if raw.trim().is_empty() {
+        return Ok(Vec::new());
+    }
     let (index, reader, f) = open_video_index(data)?;
     let terms = for_query(raw);
-    if terms.is_empty() { return Ok(Vec::new()); }
+    if terms.is_empty() {
+        return Ok(Vec::new());
+    }
     let parser = QueryParser::for_index(&index, vec![f.title, f.description, f.page_url]);
     let query = parser.parse_query(&terms.join(" "))?;
     let searcher = reader.searcher();
@@ -325,12 +397,24 @@ pub fn search_videos(data: &Path, raw: &str, page: usize) -> Result<Vec<crate::i
     let mut out = Vec::new();
     for (_, addr) in docs.into_iter().skip(page.saturating_mul(10)) {
         let d: TantivyDocument = searcher.doc(addr)?;
-        let val = |field| d.get_first(field).and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let seen = d.get_first(f.last_seen).and_then(|v| v.as_i64()).unwrap_or(0);
+        let val = |field| {
+            d.get_first(field)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string()
+        };
+        let seen = d
+            .get_first(f.last_seen)
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
         out.push(crate::images::VideoHit {
-            video_url: val(f.video_url), page_url: original_page_url(&val(f.key)).to_owned(),
-            title: val(f.title), description: val(f.description), thumbnail_url: val(f.thumbnail_url),
-            duration: val(f.duration), last_seen: seen,
+            video_url: val(f.video_url),
+            page_url: original_page_url(&val(f.key)).to_owned(),
+            title: val(f.title),
+            description: val(f.description),
+            thumbnail_url: val(f.thumbnail_url),
+            duration: val(f.duration),
+            last_seen: seen,
         });
     }
     Ok(out)
@@ -468,8 +552,14 @@ mod tests {
         let pending: (i64, i64) = {
             let c = Connection::open(&db_path).unwrap();
             (
-                c.query_row("SELECT COUNT(*) FROM images WHERE index_dirty=1", [], |r| r.get(0)).unwrap(),
-                c.query_row("SELECT COUNT(*) FROM videos WHERE index_dirty=1", [], |r| r.get(0)).unwrap(),
+                c.query_row("SELECT COUNT(*) FROM images WHERE index_dirty=1", [], |r| {
+                    r.get(0)
+                })
+                .unwrap(),
+                c.query_row("SELECT COUNT(*) FROM videos WHERE index_dirty=1", [], |r| {
+                    r.get(0)
+                })
+                .unwrap(),
             )
         };
         assert_eq!(pending, (2, 2));

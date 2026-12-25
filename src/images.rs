@@ -1165,6 +1165,8 @@ mod tests {
             import_bundle(&target, &bundle_path).unwrap(),
             "already_imported"
         );
+        crate::media_index::initialize(&target).unwrap();
+        crate::media_index::process_pending(&target).unwrap();
         assert_eq!(search(&target, "سفر", 0).unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(&base);
     }
