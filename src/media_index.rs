@@ -894,8 +894,13 @@ pub fn search_videos(
             if decorative_image(&image_url, width, height) {
                 continue;
             }
-            let area = width.zip(height).map(|(w, h)| u64::from(w) * u64::from(h)).unwrap_or(1);
-            let replace = page_thumbnails.get(&page_url).is_none_or(|(best, _)| area > *best);
+            let area = width
+                .zip(height)
+                .map(|(w, h)| u64::from(w) * u64::from(h))
+                .unwrap_or(1);
+            let replace = page_thumbnails
+                .get(&page_url)
+                .is_none_or(|(best, _)| area > *best);
             if replace {
                 page_thumbnails.insert(page_url, (area, image_url));
             }
@@ -1350,7 +1355,10 @@ mod tests {
         assert_eq!(images[0].title, "راهنمای خرید کتاب");
         assert_eq!(videos.len(), 1);
         assert_eq!(videos[0].title, "راهنمای خرید کتاب");
-        assert_eq!(videos[0].thumbnail_url, "https://cdn.example.ir/book-cover.jpg");
+        assert_eq!(
+            videos[0].thumbnail_url,
+            "https://cdn.example.ir/book-cover.jpg"
+        );
         assert!(videos[0].description.contains("کتاب"));
         fs::remove_dir_all(&data).unwrap();
     }
