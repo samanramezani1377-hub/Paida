@@ -1048,7 +1048,7 @@ impl Store {
                 "SELECT url,published FROM urls WHERE news=1 AND url IN ({marks})"
             );
             let mut statement=self.db.prepare(&sql)?;
-            let rows=statement.query_map(params_from_iter(chunk.iter()),|r| {
+            let rows=statement.query_map(rusqlite::params_from_iter(chunk.iter()),|r| {
                 Ok((r.get::<_,String>(0)?,r.get::<_,Option<i64>>(1)?))
             })?;
             for row in rows {
