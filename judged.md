@@ -14,7 +14,7 @@ books: relevant in top 5 24/24, first result relevant 23/24, share of top 5 rele
 video: relevant in top 5 19/20, first result relevant 19/20, share of top 5 relevant 0.78, MRR 0.950
 travel: relevant in top 5 35/35, first result relevant 35/35, share of top 5 relevant 0.94, MRR 1.000
 sport: relevant in top 5 28/29, first result relevant 28/29, share of top 5 relevant 0.93, MRR 0.966
-education: relevant in top 5 24/25, first result relevant 23/25, share of top 5 relevant 0.86, MRR 0.940
+education: relevant in top 5 24/25, first result relevant 23/25, share of top 5 relevant 0.85, MRR 0.940
 daily life: relevant in top 5 36/36, first result relevant 35/36, share of top 5 relevant 0.94, MRR 0.986
 technology: relevant in top 5 28/28, first result relevant 27/28, share of top 5 relevant 0.91, MRR 0.982
 news: relevant in top 5 29/29, first result relevant 29/29, share of top 5 relevant 0.96, MRR 1.000
@@ -1056,8 +1056,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 آموزش وردپرس
   1.00 آموزش وردپرس از صفر تا صد 💯 رایگان | https://www.zhaket.com/blog/wordpress-training/
   1.00 آموزش وردپرس؛ یادگیری رایگان وردپرس از صفر تا صد | https://www.rtl-theme.com/free-wordpress-tutorial/
-  0.99 آموزش وردپرس - مجله مبین هاست | https://www.mobinhost.com/mag/wordpress/
   1.00 آموزش وردپرس | https://www.web24.ir/cat/13/%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%88%D8%B1%D8%AF%D9%BE%D8%B1%D8%B3
+  0.99 آموزش وردپرس - مجله مبین هاست | https://www.mobinhost.com/mag/wordpress/
   0.98 بهترین آموزش وردپرس | آموزش حرفه ای صفر تا 100 وردپرس بصورت اختصاصی -  | https://vebeet.com/tutorials/wordpress-tutorials/
 ساخت ربات تلگرام
   1.00 سفارش ساخت ربات تلگرام | https://www.karlancer.com/hire/social-media-bot
@@ -1800,8 +1800,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 خرید زعفران
   0.86 تشخیص زعفران اصل از تقلبی، راهنمای خرید زعفران اصل | https://zoomlife.ir/reportage/3999-fake-saffron-detection.html
   0.99 راهنمای کامل خرید زعفران با بهترین قیمت از تربت حیدریه و مشهد | https://baamardom.ir/315108/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%da%a9%d8%a7%d9%85%d9%84-%d8%ae%d8%b1%d
-  0.88 خرید زعفران سرگل 8 گرمی اطلس - سحرخیز | https://saharkhizland.com/product/%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86-%D8%B3%D8%B1%DA%AF%D9%84-8-%DA%AF%D8%B1
   0.91 خرید زعفران از بورس کالا + نحوه خرید و جزئیات | https://learning.charisma.ir/commodity/%d8%ae%d8%b1%db%8c%d8%af-%d8%b2%d8%b9%d9%81%d8%b1%d8%a7%d9%86-%d8%a7%d8
+  0.88 خرید زعفران سرگل 8 گرمی اطلس - سحرخیز | https://saharkhizland.com/product/%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86-%D8%B3%D8%B1%DA%AF%D9%84-8-%DA%AF%D8%B1
   0.84 خرید زعفران سرگل 2گرم نارنج - سحرخیز | https://saharkhizland.com/product/%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86-%D8%B3%D8%B1%DA%AF%D9%84-2%DA%AF%D8%B1%
 خرید پسته
   0.97 خرید پسته | قیمت انواع پسته و مغز پسته | شاهونی | https://www.shahouni-shop.com/product-category/%d8%a2%d8%ac%db%8c%d9%84/%d9%be%d8%b3%d8%aa%d9%87/
@@ -2444,7 +2444,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 خرید بلیط هواپیما دبی کیش (پرواز دبی کیش) | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D8%AF%D8%A
   1.00 بلیط هواپیما دبی ✈️ خرید آنلاین با تضمین بهترین قیمت | https://www.booking.ir/flights/dubai/
   0.95 بلیط هواپیما دبی ساری؛ ارزان ترین قیمت | https://utravs.com/flight/international/dubai-to-sari
-  0.90 بلیط هواپیما دبی زاهدان؛ ارزان ترین قیمت | https://utravs.com/flight/international/dubai-to-zahedan
+  1.00 بلیط هواپیما دبی - خرید بلیط تهران دبی | پته | https://www.pateh.com/flight/int-ika-dxb/
 بلیط هواپیما اهواز
   1.00 بلیط هواپیما اهواز – خرید بلیط هواپیما اهواز ارزان قیمت | یوتراوز | https://utravs.com/flight/Ahvaz
   1.00 بلیط هواپیما اهواز | قیمت بلیط چارتر پرواز اهواز | https://www.trip.ir/flight/ahvaz
@@ -2600,7 +2600,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.94 راهنمای ثبت نمرات در سامانه سیدا - نحوه درج نمره در سایت sida | https://www.heyvagroup.com/shownews/8372/%D8%AB%D8%A8%D8%AA-%D9%86%D9%85%D8%B1%D8%A7%D8%AA-%D8%AF%D8%B1-%D8%B3
   0.84 دریافت کارنامه دانش آموزان از سایت سیدا - نحوه مشاهده نمرات | https://www.heyvagroup.com/shownews/8391/%D8%AF%D8%B1%DB%8C%D8%A7%D9%81%D8%AA-%DA%A9%D8%A7%D8%B1%D9%86%D8%A7%D
   0.69 ورود به سایت پادا pada.medu.ir+راهنما ثبت نام مدارس سامانه پادا | https://khabarpu.com/s/pada.medu.ir.htm
-  0.60 فعال سازی برنامه شاد برای کودکستان‌ها | کیدز | https://kids.ir/posts/%D8%B4%D8%A7%D8%AF-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%88%D8%AF%DA%A9%D8%B3%D8%AA%D8%A7%D
+  0.42 فعال سازی برنامه شاد برای کودکستان‌ها | کیدز | https://kids.ir/posts/%D8%B4%D8%A7%D8%AF-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%88%D8%AF%DA%A9%D8%B3%D8%AA%D8%A7%D
 انتخاب رشته نهم
   0.94 راهنمای جامع انتخاب رشته نهم به دهم؛ چگونه انتخاب رشته کنیم؟ | https://www.paytakhteketab.com/blog/%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%ac%d8%a7%d9%85%d8%b9-%d8%a7
   0.97 زمان انتخاب رشته نهم به دهم ۱۴۰۵ - تاریخ تعیین رشته | https://www.heyvagroup.com/shownews/8615/%D8%B2%D9%85%D8%A7%D9%86-%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8-%D8%B1%
