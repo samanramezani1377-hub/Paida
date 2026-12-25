@@ -3062,11 +3062,14 @@ mod tests {
             .unwrap();
 
         let candidates = vec![(url.to_string(), "batch-rank.ir".to_string())];
+        store.trust_host("rank-source-one.ir").unwrap();
+        store.link_hosts("batch-rank.ir", "rank-source-one.ir").unwrap();
         let signals = store.search_rank_signals(&candidates, false).unwrap();
         let signal = signals.get(url).unwrap();
         let legacy = store.ranking_info(url).unwrap().unwrap();
         assert_eq!(signal.title, legacy.0);
         assert_eq!(signal.published, legacy.1);
+        assert_eq!(signal.inbound_sites, 1);
         assert_eq!(
             signal.inbound_sites,
             store.inbound_sites("batch-rank.ir").unwrap()
@@ -3075,6 +3078,12 @@ mod tests {
             (signal.rank_factor - store.rank_factor(url, "batch-rank.ir", false).unwrap()).abs()
                 < 1e-6
         );
+
+        // A newly observed link invalidates the cached authority count at once.
+        store.trust_host("rank-source-two.ir").unwrap();
+        store.link_hosts("batch-rank.ir", "rank-source-two.ir").unwrap();
+        let refreshed = store.search_rank_signals(&candidates, false).unwrap();
+        assert_eq!(refreshed[url].inbound_sites, 2);
 
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();
