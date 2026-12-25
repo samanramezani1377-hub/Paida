@@ -1121,6 +1121,31 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn media_search_connection_waits_for_locks_and_is_read_only() {
+        let data = std::env::temp_dir().join(format!(
+            "paida-media-search-connection-{}-{}",
+            std::process::id(),
+            crate::store::now()
+        ));
+        let _ = fs::remove_dir_all(&data);
+        crate::images::ensure_initialized(&data).unwrap();
+
+        let connection = open_media_search_db(&data).unwrap();
+        let busy_timeout: i64 = connection
+            .query_row("PRAGMA busy_timeout", [], |row| row.get(0))
+            .unwrap();
+        let query_only: i64 = connection
+            .query_row("PRAGMA query_only", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(busy_timeout, 10_000);
+        assert_eq!(query_only, 1);
+        assert!(connection.execute("DELETE FROM images", []).is_err());
+
+        drop(connection);
+        fs::remove_dir_all(&data).unwrap();
+    }
+
+    #[test]
     fn idle_dirty_checks_use_partial_indexes_instead_of_scanning_media_tables() {
         let data = std::env::temp_dir().join(format!(
             "paida-media-dirty-plan-{}-{}",
