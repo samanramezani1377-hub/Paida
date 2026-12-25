@@ -2376,7 +2376,7 @@ async fn update_resources(
     );
     Json(json!({"ok":true,"mode":b.mode,"cpuQuotaPercent":cpu,"memoryMaxMb":mem})).into_response()
 }
-async fn logs(State(s): State<AdminState>, h: HeaderMap, Query(q): Query<ListQuery>) -> Response {
+async fn logs(State(s): State<AdminState>, h: HeaderMap) -> Response {
     let u = match auth(&s, &h) {
         Ok(u) => u,
         Err(e) => return e.into_response(),
@@ -2384,9 +2384,20 @@ async fn logs(State(s): State<AdminState>, h: HeaderMap, Query(q): Query<ListQue
     if u.role != "manager" && u.role != "support" {
         return StatusCode::FORBIDDEN.into_response();
     }
-    let n = q.limit.unwrap_or(1000).clamp(1, 1000).to_string();
-    let out = Command::new("journalctl")
-        .args(["-u", "paida.service", "--no-pager", "-o", "json", "-n", &n])
+    // The service runs as the unprivileged paida account, which cannot read
+    // the system journal directly. Sudoers grants only this exact invocation.
+    let out = Command::new("/usr/bin/sudo")
+        .args([
+            "-n",
+            "/usr/bin/journalctl",
+            "-u",
+            "paida.service",
+            "--no-pager",
+            "-o",
+            "json",
+            "-n",
+            "1000",
+        ])
         .output();
     let Ok(out) = out else {
         return Json(json!({"available":false,"items":[],"message":"journalctl در دسترس نیست"}))
