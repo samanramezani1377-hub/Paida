@@ -2,7 +2,7 @@
 
 ```
 relevant in top 5 467/471, first result relevant 452/471, share of top 5 relevant 0.89, MRR 0.973
-time-sensitive queries 137; first result: current-year evidence 80, older-year evidence 13, undated 44, no result 0
+time-sensitive queries 137; first result: current-year evidence 79, older-year evidence 14, undated 44, no result 0
 spam domains in top 5: 0
 economy: relevant in top 5 46/46, first result relevant 45/46, share of top 5 relevant 0.91, MRR 0.986
 shopping: relevant in top 5 44/44, first result relevant 40/44, share of top 5 relevant 0.81, MRR 0.949
@@ -22,7 +22,7 @@ services: relevant in top 5 5/5, first result relevant 5/5, share of top 5 relev
 freshness economy: current 31, old 1, undated 8, no_result 0
 freshness shopping: current 19, old 0, undated 5, no_result 0
 freshness cars: current 7, old 4, undated 7, no_result 0
-freshness video: current 3, old 0, undated 1, no_result 0
+freshness video: current 2, old 1, undated 1, no_result 0
 freshness sport: current 2, old 0, undated 7, no_result 0
 freshness education: current 8, old 4, undated 6, no_result 0
 freshness technology: current 0, old 2, undated 4, no_result 0
@@ -36,9 +36,9 @@ gained: none
 ## Freshness audit (explicit or inferred Jalali date evidence)
 
 ```
-time-sensitive queries 137; first result: current-year evidence 80, older-year evidence 13, undated 44, no result 0
+time-sensitive queries 137; first result: current-year evidence 79, older-year evidence 14, undated 44, no result 0
 top five contain at least one current-year date: 127/137
-old: نرخ تورم ایران | year=1399 source=excerpt | نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه
+old: نرخ تورم ایران | year=1393 source=excerpt | ایران از نظر نرخ تورم دوم جهان شد
 undated: قیمت پژو ۲۰۶ | year=- source=- | قیمت پژو 206 تیپ 5 99 - همراه مکانیک
 undated: قیمت خودرو صفر | year=- source=- | خرید و فروش و قیمت خودرو صفر و کارکرده در ایران | شیپور
 old: قیمت گذاری خودرو کارکرده | year=1404 source=excerpt | نحوه قیمت گذاری خودرو کارکرده و دست دوم + معرفی عوامل مؤثر - اتو ابزار
@@ -60,6 +60,7 @@ undated: قیمت لیر ترکیه | year=- source=- | 🇹🇷 قیمت لیر
 undated: قیمت مسکن تهران | year=- source=- | قیمت مسکن تهران
 old: قیمت تیبا | year=1400 source=title | قیمت تیبا پلاس 1400 - همراه مکانیک
 undated: قیمت موتورسیکلت | year=- source=- | آخرین اخبار موتورسیکلت, قیمت موتورسیکلت, مشخصات انواع موتورسیکلت
+old: فیلم سینمایی جدید ایرانی | year=1403 source=excerpt | دانلود فیلم های سینمایی ایرانی و خارجی | دانلود فارسی
 undated: برنامه تلویزیونی امشب | year=- source=- | آخرین اخبار - برنامه تلویزیونی
 undated: اخبار پرسپولیس | year=- source=- | اخبار پرسپولیس
 undated: اخبار استقلال | year=- source=- | اخبار استقلال
@@ -154,11 +155,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.96 قیمت دلار و یورو امروز دوشنبه ۲۳ آذر ۱۴۰۵ جدول|ایلنا | https://khabarpu.com/b.htm?u=%D9%82%DB%8C%D9%85%D8%AA-%D8%AF%D9%84%D8%A7%D8%B1-%D9%88-%DB%8C%D9%88%D8%B1%D9%88
   0.89 قیمت یورو (EUR) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/eur
 قیمت بیت کوین
-  0.97 قیمت بیت کوین،تتر و اتریوم امروز جمعه ۲۰ آذر ۱۴۰۵ / قیمت بیت کوین چند؟ | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148539-%D9%82%DB
   0.97 قیمت بیت کوین،تتر و اتریوم امروز یکشنبه ۲۲ آذر ۱۴۰۵ / قیمت بیت کوین چن | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1149022-%D9%82%DB
+  0.99 قیمت بیت کوین (BTC) | نوبیتکس | https://nobitex.ir/price/btc/
   0.97 قیمت بیت کوین امروز شنبه ۲۱ آذر ۱۴۰۵ | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1422321-%D9%82%DB%8C
   0.98 قیمت بیت کوین امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/1422572-%D9%82%DB%8C
-  0.99 قیمت بیت کوین (BTC) | نوبیتکس | https://nobitex.ir/price/btc/
+  0.99 تحلیل اختصاصی قیمت بیت کوین ۳۰ آذر (۲۰ دسامبر) - ارزی | https://arzee.ir/%D8%AA%D8%AD%D9%84%DB%8C%D9%84-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C-%D9%82%DB%8C%D9%85%
 شاخص بورس امروز
   1.00 شاخص بورس امروز - ایمنا | https://www.imna.ir/tag/%D8%B4%D8%A7%D8%AE%D8%B5+%D8%A8%D9%88%D8%B1%D8%B3+%D8%A7%D9%85%D8%B1%D9%88%D8%B2
   1.00 نمودار شاخص بورس امروز - ایمنا | https://www.imna.ir/tag/%D9%86%D9%85%D9%88%D8%AF%D8%A7%D8%B1+%D8%B4%D8%A7%D8%AE%D8%B5+%D8%A8%D9%88%D8%B1%D8%B3
@@ -166,10 +167,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 شاخص کل بورس در معاملات امروز 25 آذر | تابناک | https://tabnak.ir/fa/news/1346215/%D8%B4%D8%A7%D8%AE%D8%B5-%DA%A9%D9%84-%D8%A8%D9%88%D8%B1%D8%B3-%D8%AF%D8%B1-
   0.98 کاهش ۲۷ هزار واحدی شاخص کل بورس | https://www.mizanonline.ir/fa/news/4934744/%DA%A9%D8%A7%D9%87%D8%B4-27-%D9%87%D8%B2%D8%A7%D8%B1-%D9%88%D8%A7%D
 نرخ تورم ایران
-  0.99 نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه | https://midassarmaye.com/%d9%86%d8%b1%d8%ae-%d8%aa%d9%88%d8%b1%d9%85/
   1.00 ایران از نظر نرخ تورم دوم جهان شد | https://www.eghtesadnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-2/100340-%D8%A7%DB%8C%D8%B1%D8%
   0.79 نرخ تورم - قدس آنلاین | https://www.qudsonline.ir/tag/%D9%86%D8%B1%D8%AE+%D8%AA%D9%88%D8%B1%D9%85
   0.41 نرخ تورم و كاسبي دولت از جيب مردم | https://jahanesanat.ir/%D9%86%D8%B1%D8%AE-%D8%AA%D9%88%D8%B1%D9%85-%D9%88-%D9%83%D8%A7%D8%B3%D8%A8%D9%8A-%D8%A
+  0.99 نرخ تورم ایران؛ شاخص بانک مرکزی و محاسبه | https://midassarmaye.com/%d9%86%d8%b1%d8%ae-%d8%aa%d9%88%d8%b1%d9%85/
   0.65 نرخ تورم ایران به روایت اکونومیست | خبر خودرو | https://khabarkhodro.com/fa/news/39153/%D9%86%D8%B1%D8%AE-%D8%AA%D9%88%D8%B1%D9%85-%D8%A7%DB%8C%D8%B1%D8%A7%D9
 قیمت درهم امارات
   0.99 قیمت درهم امارات امروز شنبه ۲۱ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%af%d8%b1%d9%87%d9%85-%d8%a7%d9%85%d8%a7%d8%b1%d8%a7%d8%aa
@@ -470,7 +471,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 رزرو هتل مشهد | هتل‌های مشهد تا 70% تخفیف | کارناوال | https://www.karnaval.ir/stay/list-mashhad
   1.00 رزرو هتل مشهد قسطی - ۲۴۷ هتل مشهد از ۴۵۵ هزار تومان! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%D9%85%D8%B4%D9%87%D8%AF
   1.00 هتل های مشهد - رزرو هتل مشهد تا 82% تخفیف | https://www.iranhotelonline.com/mashhad-hotels/?page=2
-  0.99 رزرو هتل مشهد تا 90٪تخفیف، بهترین قیمت هتل های مشهد | اقامت24 | https://www.eghamat24.com/MashhadHotels.html
+  1.00 رزرو هتل مشهد، رزرو هتل‌های مشهد با بهترین قیمت و تخفیف تا 90٪ | https://www.eligasht.com/hotels/mashhad/
 بلیط هواپیما تهران کیش
   0.99 بلیط هواپیما تهران کیش (پرواز امروز تهران کیش) ۱۰+ ایرلاین ☀️ کارناوال | https://www.karnaval.ir/domestic-flights/tehran-to-kish
   1.00 بلیط هواپیما تهران کیش - ارزان ترین پرواز تهران کیش | https://www.snapptrip.com/flights/THR_city/KIH_city
@@ -488,7 +489,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.78 بلیط قطار فدک - خرید بلیط قطار فدک 5 ستاره | علی بابا | https://www.alibaba.ir/fadaktrain
   0.65 خرید بلیط قطار بن ریل – قیمت بلیط قطار بن ریل | علی بابا | https://www.alibaba.ir/bonrail
   0.65 بلیط قطار ساری – ارزان‌ترین قیمت | https://www.flytoday.ir/train/sari
-  0.72 بلیط قطار ارومیه با بهترین قیمت | https://www.flytoday.ir/train/urmia
+  0.67 بلیط قطار اندیمشک – ارزان‌ترین قیمت | https://www.flytoday.ir/train/andimeshk
 تور استانبول
   0.99 تور ارزان استانبول - ارزان ترین تور استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-inexpensive
   0.95 تور استانبول نوروز 1404 - تور عید استانبول | علی بابا | https://www.alibaba.ir/tour/istanbul-nowruz
@@ -683,16 +684,16 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.95 آخرین اخبار - مجلس دوازدهم | https://vista.ir/t/1/%D9%85%D8%AC%D9%84%D8%B3+%D8%AF%D9%88%D8%A7%D8%B2%D8%AF%D9%87%D9%85
 آلودگی هوای تهران
   1.00 آلودگی هوای تهران | https://www.rouydad24.ir/fa/tags/29884/1/%D8%A2%D9%84%D9%88%D8%AF%DA%AF%DB%8C-%D9%87%D9%88%D8%A7%DB%8C-%D8%AA%
-  0.97 اعلام نتایج سیاهه انتشار آلودگی هوای تهران | https://dana.ir/2171843/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D9%86%D8%AA%D8%A7%DB%8C%D8%AC-%D8%B3%DB%8C%D8%A7%D9%87
   0.98 شاخص آلودگی هوای تهران امروز شنبه ۲۱ آذر ۱۴۰۵؛ هوای پایتخت در چه وضعیت | https://namnak.com/tehran-air-pollution-december-12-2026.p126424
   1.00 آلودگی هوای تهران | https://www.didarnews.ir/fa/tags/14036/1/%D8%A2%D9%84%D9%88%D8%AF%DA%AF%DB%8C-%D9%87%D9%88%D8%A7%DB%8C-%D8%AA%
-  0.99 پشت پرده آلودگی هوای تهران | https://www.armanmeli.ir/fa/news/1527387/%D9%BE%D8%B4%D8%AA-%D9%BE%D8%B1%D8%AF%D9%87-%D8%A2%D9%84%D9%88%D8%AF%
+  0.99 - هشدار آلودگی هوای تهران | https://jamejamonline.ir/fa/tags/591081/1/%D9%87%D8%B4%D8%AF%D8%A7%D8%B1-%D8%A2%D9%84%D9%88%D8%AF%DA%AF%DB%8C-
+  0.87 همه چیز در مورد طرح آلودگی هوا تهران 1405 - جریمه، ساعت | https://bimeh.com/mag/air-pollution-control-plan/
 تعطیلی مدارس فردا
   1.00 اطلاعیه تعطیلی مدارس فردا سه شنبه 4 دی ماه 1403 | مدارس و ادارات کدام  | https://www.namehnews.com/%D8%A8%D8%AE%D8%B4-%DA%AF%D9%88%DA%AF%D9%84-%D9%86%DB%8C%D9%88%D8%B2-66/739716-%D8%A
-  1.00 وضعیت تعطیلی مدارس فردا شنبه ۲۱ آذرماه | رویداد24 | https://www.rouydad24.ir/fa/news/481105/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D
   0.99 تعطیلی مدارس فردا تهران | https://www.fardanews.com/tags/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C_%D9%85%D8%AF%D8%A7%D8%B1%D8%B3_%D9%81%D8%B
-  1.00 تعطیلی مدارس فردا شنبه ؛ غیرحضوری شدن کلاس های درس در تهران و استان ها | https://snn.ir/fa/news/1504254/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D9%81%D8%B
-  1.00 مدارس تهران فردا تعطیل است؟ | جزئیات جدید از تعطیلی مدارس و ادارات تهر | https://www.mosalasonline.com/%D8%A8%D8%AE%D8%B4-%DA%AF%D9%88%DA%AF%D9%84-%D9%86%DB%8C%D9%88%D8%B2-34/158685-%
+  1.00 تعطیلی مدارس فردا شنبه ۲۱ آذر ۱۴۰۵؛ تهران تا پایان آذر غیرحضوری شد | آ | https://vananews.com/fa/news/672219/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D9%81
+  1.00 وضعیت تعطیلی مدارس فردا شنبه ۲۱ آذرماه | رویداد24 | https://www.rouydad24.ir/fa/news/481105/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D
+  0.99 تعطیلی مدارس فردا دوشنبه ۲ آذر ۱۴۰۵ ؛ تعطیلی های سه روزه در کلاس های د | https://snn.ir/fa/news/1493928/%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%DB%8C-%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D9%81%D8%B
 یارانه این ماه
   0.96 خبر فوری اول صبح در مورد یارانه این ماه |طرح جدید وزارت رفاه برای بازت | https://www.namehnews.com/%D8%A8%D8%AE%D8%B4-%D8%AE%D8%A8%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-4/7
   0.96 خبر فوری اول صبح در مورد یارانه این ماه |طرح جدید وزارت رفاه برای بازت | https://www.mosalasonline.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-2/166065-%D8%AE%D8%A8%D8%B1-%D
@@ -703,14 +704,14 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 اخبار اقتصادی - جدیدترین و آخرین اخبار اقتصادی | https://www.shahrekhabar.com/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C
   1.00 اخبار اقتصادی | آخرین و مهمترین اخبار اقتصادی | خبرگزاری تسنیم | Tasni | https://www.tasnimnews.ir/fa/service/7/%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C
   0.87 نحوه تحلیل اخبار اقتصادی در معاملات فارکس | https://sarmayegozarebartar.com/blog/how-to-analyze-economic-news-in-forex-trading/
-  1.00 اخبار اقتصادی | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D
   0.99 اخبار اقتصادی ایران ⭐ (iran economic news) | https://eghtesadafarin.com/iran-economic-news/
+  1.00 اخبار اقتصادی | https://www.rokna.net/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D
 وضعیت آب و هوا
   1.00 وضعیت آب و هوا | https://jamejamonline.ir/fa/tags/29701/1/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%A2%D8%A8-%D9%88-%D9%87%D9%88%D8%A7
   0.99 وضعیت آب و هوا - خبرآنلاین | https://www.khabaronline.ir/tag/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA+%D8%A2%D8%A8+%D9%88+%D9%87%D9%88%D8%A7
   0.99 وضعیت آب و هوا امروز شنبه 21 آذر 1405 | https://www.afkarnews.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-5/1422285-%D9%88%D8%B6
-  0.81 Foreca Weather–دانلود اپلیکیشن پیش‌ بینی دقیق وضعیت آب و هوا اندروید | https://www.farsroid.com/foreca-weather/
   0.93 دانلود وضعیت آب و هوا | اناردونی | https://anardoni.com/ios/app/hosseinghelichweather
+  1.00 وضعیت آب و هوا | https://roozplus.com/fa/tags/20242/1/%D9%88%D8%B6%D8%B9%DB%8C%D8%AA-%D8%A2%D8%A8-%D9%88-%D9%87%D9%88%D8%A7
 اینترنت همراه اول
   0.70 آموزش فعالسازی اینترنت همراه اول در انواع گوشی ها | https://arga-mag.com/9986/%d9%81%d8%b9%d8%a7%d9%84%d8%b3%d8%a7%d8%b2%db%8c-%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d9%8
   0.96 کد اینترنت همراه اول؛ استعلام مانده و خرید بسته - زومیت | https://www.zoomit.ir/mobile-learning/409044-mci-internet-inquiry-code/
@@ -745,8 +746,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   1.00 🇹🇷 قیمت لیر ترکیه امروز به تومان | نرخ لحظه‌ای لیر | https://bitpin.ir/academy/live/currency/try/
   0.99 قیمت لیر ترکیه (TRY) امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/try
   0.79 قیمت لیر ترکیه امروز شنبه ۲۱ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
-  0.84 قیمت لیر ترکیه امروز جمعه ۲۰ آذر ۱۴۰۵ + جدول | https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%B3%D8%A7%DB%8C%D8%B1-%D8%B1%D8%B3%D8%A7%D9%86%D9%87-%D9%87%D8%A7-10
   0.99 قیمت لیر ترکیه امروز شنبه 21 آذر 1405 | https://fararu.com/fa/news/1023465/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%DB%8C%D8%B1-%D8%AA%D8%B1%DA%A9%DB%8C%D9%87-
+  0.94 قیمت لیر ترکیه امروز یکشنبه ۲۲ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%D9%82%DB%8C%D9%85%D8%AA-%D9%84%DB%8C%D8%B1-%D8%AA%D8%B1%DA%A9%DB%8C%D9%87-%D8%A7%D9%8
 قیمت نیم سکه
   0.82 قیمت نیم سکه امروز ۲۳ آذر ۱۴۰۵ | https://sanjeshbroker.com/assets/seke_nim
   0.78 قیمت نیم سکه امروز 23 آذر 1405 | اینوی | https://invi.ir/gold-price/halfcoin
@@ -776,7 +777,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.98 قیمت نفت امروز شنبه ۲۱ آذر ۱۴۰۵ / قیمت نفت برنت چند؟ + تحلیل | https://www.sharghdaily.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-12/1148747-%D9%82%DB
   1.00 قیمت نفت برنت به 85 دلار و 74 سنت رسید - تسنیم | https://www.tasnimnews.ir/fa/news/1405/09/23/3772075/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%81%D8%AA-%D8%A8%D8%B1%
   1.00 قیمت نفت برنت به ۸۵ دلار و ۷۴ سنت رسید | https://www.javanonline.ir/fa/news/1396077/%D9%82%DB%8C%D9%85%D8%AA-%D9%86%D9%81%D8%AA-%D8%A8%D8%B1%D9%86%D8%A
-  0.99 سقوط ۵ درصدی قیمت نفت | برنت به کانال ۸۶ دلار رسید | https://www.eghtesadonline.com/fa/news/2181041/%D8%B3%D9%82%D9%88%D8%B7-5-%D8%AF%D8%B1%D8%B5%D8%AF%DB%8C-%D9%8
+  0.99 افت قیمت نفت برنت به پایین ترین سطح ماهانه | https://www.khabarfoori.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%DB%8C-145/3266451-%D8%A7%D
 قیمت انس جهانی طلا
   0.98 قیمت انس جهانی طلا امروز 1405/09/27 - سیگنال | https://isignal.ir/gold-currency/gold/
   0.99 قیمت انس جهانی طلا امروز ۲۳ آذر | قیمت اونس جهانی با نمودار | https://exiraz.com/ounce-gold-price
@@ -1180,11 +1181,11 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.91 دانلود برنامه کتاب آشپزی - دستورالعمل غذا ها برای اندروید | مایکت | https://myket.ir/app/com.miroslove.ketabeamuzesheashpazi
   0.99 کتاب های آشپزی | دانلود کتاب های آشپزی | https://fidibo.com/ebooks/lifestyle-cooking
 فیلم سینمایی جدید ایرانی
-  0.97 فیلم های جدید ایرانی ۱۴۰۵ | لیست فیلم سینمایی ایرانی جدید پرطرفدار (آذ | https://www.chetor.com/307821-%d9%84%db%8c%d8%b3%d8%aa-%d9%81%db%8c%d9%84%d9%85%d9%87%d8%a7%db%8c-%d8%a7%db%8c
   0.64 دانلود فیلم های سینمایی ایرانی و خارجی | دانلود فارسی | https://download.ir/topics/film/cinema-movie/
   0.99 فیلم سینمایی ایرانی جدید؛ پرفروش‌ترین های ۱۴۰۵ از کفایت مذاکرات تا است | https://namnak.com/the-best-Iranian-films.p119076
   0.98 فیلم سینمایی | https://shayanews.com/fa/tags/569/1/%D9%81%DB%8C%D9%84%D9%85-%D8%B3%DB%8C%D9%86%D9%85%D8%A7%DB%8C%DB%8C
   0.02 بهترین فیلم سینمایی ایرانی عاشقانه از نگاه مردم | پلازا | https://www.plaza.ir/242479/best-iranian-romance-movies
+  0.95 فیلم ایرانی - جدیدترین و آخرین اخبار فیلم ایرانی | شهر خبر | https://www.shahrekhabar.com/tag/%D9%81%DB%8C%D9%84%D9%85-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86%DB%8C
 مستند حیات وحش
   0.94 مستند حیات وحش / اشتهای ترسناک اژدهای کومودو | https://shayanews.com/fa/news/504581/%D9%85%D8%B3%D8%AA%D9%86%D8%AF-%D8%AD%DB%8C%D8%A7%D8%AA-%D9%88%D8%AD%D8%B
   0.97 مستند حیات وحش / بز کوهی با حرکتی باورنکردنی همه را غافلگیر کرد | https://shayanews.com/fa/news/504588/%D9%85%D8%B3%D8%AA%D9%86%D8%AF-%D8%AD%DB%8C%D8%A7%D8%AA-%D9%88%D8%AD%D8%B
@@ -1254,8 +1255,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 ویلا رامسر
   0.98 اجاره ویلا رامسر، اجاره سوئیت در رامسر با بهترین قیمت | https://www.snapptrip.com/villa/city/ramsar
   0.99 اجاره ویلا در رامسر | سوئیت‌ ارزان از 300 هزار تومان ☀️ کارناوال | https://www.karnaval.ir/house/list-ramsar
-  0.99 اجاره ویلا و سوئیت در رامسر با ارزانترین قیمت – فلای تودی | https://www.flytoday.ir/stays/ramsar
   0.99 اجاره ویلا و سوئیت در رامسر از ۲۴۰ هزار تومان بین ۵۸۷ واحد |شب | https://www.shab.ir/search/city/%D8%B1%D8%A7%D9%85%D8%B3%D8%B1
+  0.99 اجاره ویلا و سوئیت در رامسر با ارزانترین قیمت – فلای تودی | https://www.flytoday.ir/stays/ramsar
   0.98 ویلای دوخوابه بهارنارنج – ویلا و سوئیت در رامسر | شب | https://www.shab.ir/houses/show/20137
 تور کیش لحظه آخری
   0.99 تور لحظه آخری کیش، رزرو تور کیش لحظه آخری واقعی | علی بابا | https://www.alibaba.ir/tour/kish-lastsecond
@@ -1583,10 +1584,10 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 قیمت دوج کوین امروز | نرخ زنده DOGE و نمودار ۱۴۰۵ | https://smartfxac.com/price/doge/
 قیمت خودرو در بازار
   0.85 قیمت خودرو در بازار امروز 3 دی ماه 1403؛ زلزله قیمت‌ها در بازار خودرو | https://www.taadolnewspaper.ir/fa/news/328619/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%AF%D
-  0.74 قیمت خودرو در بازار آزاد جمعه ۲۰ آذر | https://www.yjc.ir/fa/news/9157590/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%AF%D8%B1-%D8%A8
   1.00 قیمت خودرو در بازار | https://www.mojnews.com/tags/%D9%82%DB%8C%D9%85%D8%AA_%D8%AE%D9%88%D8%AF%D8%B1%D9%88_%D8%AF%D8%B1_%D8%A8%D8%A7
   0.43 قیمت خودرو در بازار امروز 21 آذر ماه 1405 | تابناک | https://tabnak.ir/fa/news/4207791/%D9%82%DB%8C%D9%85%D8%AA-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%AF%D8%B1-%D8%A8%
   0.76 قیمت خودرو در بازار آزاد یکشنبه ۲۲ آذر | https://www.tinn.ir/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-63/328642-%D9%82%DB%8C%D9%85%D8%AA-%D8%A
+  0.99 قیمت خودرو در بازار کاهش یافت | https://safheeghtesad.ir/%D8%A8%D8%AE%D8%B4-%D8%AE%D9%88%D8%AF%D8%B1%D9%88-35/364349-%D9%82%DB%8C%D9%85%D8%AA-
 قیمت سیمان
   0.71 قیمت سیمان عمده امروز یکشنبه ۲۲ آذر ۱۴۰۵ | https://aftabnews.ir/fa/news/1083307/%D9%82%DB%8C%D9%85%D8%AA-%D8%B3%DB%8C%D9%85%D8%A7%D9%86-%D8%B9%D9%85%D8%A
   0.97 قیمت سیمان عمده امروز شنبه ۲۱ آذر ۱۴۰۵ + جدول | https://tejaratnews.com/%d9%82%db%8c%d9%85%d8%aa-%d8%b3%db%8c%d9%85%d8%a7%d9%86-%d8%b9%d9%85%d8%af%d9%87-%d8%a
@@ -1631,8 +1632,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.76 قیمت مرغ امروز شنبه ۲۱ آذر ۱۴۰۵؛ جدول قیمت مرغ و تخم‌مرغ | https://namnak.com/chicken-price-today-1405-09-21.p126419
 قیمت روغن
   0.54 لیست قیمت روغن و روغن دان چرخ خیاطی، ۲۳ آذر | ترب | https://torob.com/browse/4536/%D8%B1%D9%88%D8%BA%D9%86-%D9%88-%D8%B1%D9%88%D8%BA%D9%86-%D8%AF%D8%A7%D9%86-%DA%
-  0.98 قیمت روغن خوراکی | https://www.iranjib.ir/showgroup/90/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%BA%D9%86-%D8%AE%D9%88%D8%B1%D8%A7
   0.86 قیمت روغن موتور | https://www.tahlilbazaar.com/tag/%D9%82%DB%8C%D9%85%D8%AA+%D8%B1%D9%88%D8%BA%D9%86+%D9%85%D9%88%D8%AA%D9%88%D8
+  0.98 قیمت روغن خوراکی | https://www.iranjib.ir/showgroup/90/%D9%82%DB%8C%D9%85%D8%AA-%D8%B1%D9%88%D8%BA%D9%86-%D8%AE%D9%88%D8%B1%D8%A7
   0.99 رسمی: قیمت روغن خوراکی افزایش یافت + جزئیات | https://www.parsine.com/%D8%A8%D8%AE%D8%B4-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-43/903251-%D8%B1%D8%B3%D9%85%D
   0.32 خرید و لیست قیمت روغن و کرم ماساژ امروز (۲۵ آذر) | https://emalls.ir/%D9%84%DB%8C%D8%B3%D8%AA-%D9%82%DB%8C%D9%85%D8%AA_%D8%B1%D9%88%D8%BA%D9%86-%D9%88-%DA%A9%D8%
 وام مسکن
@@ -1853,8 +1854,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 خرید توربو شارژ کامل جک S5 | قیمت توربو شارژ کامل جک S5 اصلی | https://chinestor.com/product/%d8%aa%d9%88%d8%b1%d8%a8%d9%88-%d8%b4%d8%a7%d8%b1%da%98-%da%a9%d8%a7%d9%85%d9%84
 قیمت ام وی ام ایکس ۲۲
   0.35 MVM مدیران خودرو ام وی ام - زومیت | https://www.zoomit.ir/mvm/
-  0.51 ام وی ام X22 (اتوماتیک - دنده ای)؛ بررسی جامع و مشخصات فنی | https://khodro45.com/mag/mvm-x22/
   0.99 اجاره ام وی ام X22 در تهران با قیمت و شرایط آسان - سعادت رنت | https://www.saadatrent.com/car/mvm-x22-pro
+  0.51 ام وی ام X22 (اتوماتیک - دنده ای)؛ بررسی جامع و مشخصات فنی | https://khodro45.com/mag/mvm-x22/
   0.37 ام وی ام X33، مشخصات ام وی ام x33 و بررسی تخصصی – همراه مکانیک | https://www.hamrah-mechanic.com/carreview/modirankhodro/mvmx33/
   1.00 ام وی ام X22، مشخصات ام وی ام x22 و بررسی تخصصی – همراه مکانیک | https://www.hamrah-mechanic.com/carreview/modirankhodro/mvmx22/
 قیمت نیسان آبی
@@ -2417,8 +2418,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.99 رزرو هتل يزد با بهترین قیمت و تا ۸۹٪ تخفیف | فدک | https://www.fadaktrains.com/hotel/AZD
 رزرو هتل اصفهان
   0.99 رزرو هتل اصفهان - تا 50% تخفیف هتل های اصفهان | علی بابا | https://www.alibaba.ir/hotel/ir-isfahan
-  1.00 رزرو هتل اصفهان - هتل های اصفهان تا 80% تخفیف و پشتیبانی 24ساعته | فلا | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86
   1.00 رزرو هتل اصفهان قسطی - هتل های اصفهان تا ۸۶٪ تخفیف! | https://www.snapptrip.com/%D8%B1%D8%B2%D8%B1%D9%88-%D9%87%D8%AA%D9%84/%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86
+  1.00 رزرو هتل اصفهان - هتل های اصفهان تا 80% تخفیف و پشتیبانی 24ساعته | فلا | https://www.flytoday.ir/hotel/%D9%87%D8%AA%D9%84-%D9%87%D8%A7%DB%8C-%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86
   0.99 رزرو هتل اصفهان | بهترین هتل های اصفهان تا 85% تخفیف (مقایسه قیمت سایت | https://safarmarket.com/hotels/isfahan
   1.00 رزرو هتل اصفهان تا 90٪تخفیف، بهترین قیمت هتل های اصفهان | اقامت24 | https://www.eghamat24.com/EsfahanHotels.html
 رزرو هتل رشت
@@ -2436,8 +2437,8 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
 بلیط هواپیما استانبول
   0.98 خرید بلیط هواپیما استانبول وان | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D8%A7%D8%B
   0.96 خرید بلیط هواپیما استانبول مشهد | https://www.flytoday.ir/flight/%D8%A8%D9%84%DB%8C%D8%B7-%D9%87%D9%88%D8%A7%D9%BE%DB%8C%D9%85%D8%A7-%D8%A7%D8%B
-  1.00 بلیط هواپیما استانبول - بهترین قیمت بلیط استانبول | علی بابا | https://www.alibaba.ir/cities/istanbul
   1.00 بلیط هواپیما استانبول | بلیط چارتر پرواز تهران استانبول✈️|تریپ | https://www.trip.ir/flight/istanbul
+  1.00 بلیط هواپیما استانبول - بهترین قیمت بلیط استانبول | علی بابا | https://www.alibaba.ir/cities/istanbul
   1.00 بلیط هواپیما استانبول | خرید ارزانترین بلیط هواپیما استانبول - پته | https://www.pateh.com/flight/int-ist/
 بلیط هواپیما دبی
   0.99 بلیط دبی - قیمت بلیط هواپیما دبی امروز |تریپ | https://www.trip.ir/flight/dubai
@@ -2744,7 +2745,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.97 سلامت و تربیت کودک - چطور | https://www.chetor.com/category/health/children/
   0.96 سلامت و تربیت کودک - صفحه 2 از 14 - چطور | https://www.chetor.com/category/health/children/page/2/
   0.68 پیش نویس اساسنامه‌ سازمان ملی تعلیم و تربیت کودک | https://dotic.ir/news/21848
-  0.99 معرفی و دانلود کتاب صوتی تربیت کودک + خلاصه رایگان | https://taaghche.com/audiobook/129890/%D8%AA%D8%B1%D8%A8%DB%8C%D8%AA-%DA%A9%D9%88%D8%AF%DA%A9
+  0.98 کتاب تربیت کودک | https://entesharat.com/product-category/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AA%D8%B1%D8%A8%DB%8C%D8%AA-%DA%A9%D9%88%D
 نگهداری از گربه
   0.95 اصول و راهنمای جامع نگهداری گربه - لیما پت شاپ | https://limapetstore.com/guide-to-cat-care/
   0.80 راهنمای خرید لوازم سگ و گربه | https://khabarpu.com/rp/1686748928.htm
@@ -2816,7 +2817,7 @@ undated: اخبار کشاورزی | year=- source=- | اخبار کشاورزی
   0.72 منطقه پایلوت خودرو‌های برقی | https://fararu.com/fa/news/702298/%D9%85%D9%86%D8%B7%D9%82%D9%87-%D9%BE%D8%A7%DB%8C%D9%84%D9%88%D8%AA-%D8%AE%D
   1.00 خودرو برقی | https://tejaratnews.com/tag/%D8%AE%D9%88%D8%AF%D8%B1%D9%88-%D8%A8%D8%B1%D9%82%DB%8C
   0.96 آشنایی با برترین خودروهای برقی دنیا | https://navaran.com/mag/news/%D8%A2%D8%B4%D9%86%D8%A7%DB%8C%DB%8C-%D8%A8%D8%A7-%D8%A8%D8%B1%D8%AA%D8%B1%DB%8C%
-  1.00 خودرو برقی | https://www.tahlilbazaar.com/tag/%D8%AE%D9%88%D8%AF%D8%B1%D9%88+%D8%A8%D8%B1%D9%82%DB%8C
+  0.65 باتری خودروهای برقی - ایمنا | https://www.imna.ir/tag/%D8%A8%D8%A7%D8%AA%D8%B1%DB%8C+%D8%AE%D9%88%D8%AF%D8%B1%D9%88%D9%87%D8%A7%DB%8C+%D8%A8
 تلویزیون هوشمند
   0.95 دوپینگ تلویزیون‌های هوشمند سامسونگ با تایزن | https://www.1pezeshk.com/archives/2015/01/tizen-os-will-power-samsung-smart-tvs-in-2015.html
   0.91 محبوب‌ترین تلویزیون‌های هوشمند بازار ایران | https://www.iranjib.ir/shownews/1902/%D9%85%D8%AD%D8%A8%D9%88%D8%A8%E2%80%8C%D8%AA%D8%B1%DB%8C%D9%86-%D8%AA%D9
