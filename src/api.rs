@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use axum::extract::{ConnectInfo, Query, State};
@@ -21,10 +22,18 @@ const RATE_WINDOW: Duration = Duration::from_secs(60);
 const SEARCH_RATE_PER_MINUTE: u32 = 120;
 const MEDIA_RATE_PER_MINUTE: u32 = 60;
 const MAX_RATE_KEYS: usize = 50_000;
+const RATE_CLEANUP_EVERY: usize = 1024;
+const SEARCH_QUEUE_WAIT: Duration = Duration::from_millis(200);
+const NEWS_QUEUE_WAIT: Duration = Duration::from_millis(500);
+const MEDIA_QUEUE_WAIT: Duration = Duration::from_secs(2);
+const MAX_SEARCH_WAITERS: usize = 48;
+const MAX_NEWS_WAITERS: usize = 4;
+const MAX_MEDIA_WAITERS: usize = 16;
 
 #[derive(Default)]
 struct RateLimiter {
     windows: Mutex<HashMap<(IpAddr, u8), RateWindow>>,
+    checks: AtomicUsize,
 }
 
 struct RateWindow {
@@ -38,8 +47,11 @@ impl RateLimiter {
         let Ok(mut windows) = self.windows.lock() else {
             return false;
         };
-        if windows.len() > 20_000 {
-            windows.retain(|_, window| now.duration_since(window.started) < RATE_WINDOW * 2);
+        // Expire idle clients periodically, not only after the map has already
+        // grown large. The hard key cap remains a final memory bound.
+        let checks = self.checks.fetch_add(1, Ordering::Relaxed);
+        if checks % RATE_CLEANUP_EVERY == 0 || windows.len() >= MAX_RATE_KEYS {
+            windows.retain(|_, window| now.duration_since(window.started) < RATE_WINDOW);
         }
         let key = (ip, class);
         if !windows.contains_key(&key) && windows.len() >= MAX_RATE_KEYS {
@@ -62,12 +74,16 @@ impl RateLimiter {
 }
 
 struct App {
-    index: SearchIndex,
+    index: Arc<SearchIndex>,
+    media_indexes: Arc<crate::media_index::MediaSearchIndexes>,
     data: PathBuf,
     images_data: PathBuf,
     search_slots: Arc<Semaphore>,
     news_slots: Arc<Semaphore>,
     media_slots: Arc<Semaphore>,
+    search_waiters: AtomicUsize,
+    news_waiters: AtomicUsize,
+    media_waiters: AtomicUsize,
     rate: RateLimiter,
 }
 
@@ -100,38 +116,85 @@ fn configured_limit(name: &str, default: usize, maximum: usize) -> usize {
         .clamp(1, maximum)
 }
 
-fn reserve(app: &App, ip: IpAddr) -> Result<OwnedSemaphorePermit, StatusCode> {
+struct WaiterGuard<'a>(&'a AtomicUsize);
+
+impl Drop for WaiterGuard<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+/// A bounded, timed admission queue. The RAII guard also releases its queue
+/// count when a client disconnects and cancels the request future.
+async fn acquire_bounded(
+    slots: &Arc<Semaphore>,
+    waiters: &AtomicUsize,
+    max_waiters: usize,
+    wait: Duration,
+) -> Result<OwnedSemaphorePermit, StatusCode> {
+    if let Ok(permit) = slots.clone().try_acquire_owned() {
+        return Ok(permit);
+    }
+
+    let mut queued = waiters.load(Ordering::Relaxed);
+    loop {
+        if queued >= max_waiters {
+            return Err(StatusCode::SERVICE_UNAVAILABLE);
+        }
+        match waiters.compare_exchange_weak(
+            queued,
+            queued + 1,
+            Ordering::AcqRel,
+            Ordering::Relaxed,
+        ) {
+            Ok(_) => break,
+            Err(actual) => queued = actual,
+        }
+    }
+    let _guard = WaiterGuard(waiters);
+    match tokio::time::timeout(wait, slots.clone().acquire_owned()).await {
+        Ok(Ok(permit)) => Ok(permit),
+        Ok(Err(_)) | Err(_) => Err(StatusCode::SERVICE_UNAVAILABLE),
+    }
+}
+
+async fn reserve(app: &App, ip: IpAddr) -> Result<OwnedSemaphorePermit, StatusCode> {
     if !app.rate.allow(ip, 0, SEARCH_RATE_PER_MINUTE) {
         return Err(StatusCode::TOO_MANY_REQUESTS);
     }
-    app.search_slots
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+    acquire_bounded(
+        &app.search_slots,
+        &app.search_waiters,
+        MAX_SEARCH_WAITERS,
+        SEARCH_QUEUE_WAIT,
+    )
+    .await
 }
 
 async fn reserve_media(app: &App, ip: IpAddr) -> Result<OwnedSemaphorePermit, StatusCode> {
     if !app.rate.allow(ip, 1, MEDIA_RATE_PER_MINUTE) {
         return Err(StatusCode::TOO_MANY_REQUESTS);
     }
-    // Media ranking can be I/O-heavy. Queue within the existing per-process
-    // limit instead of rejecting an otherwise valid search with an immediate
-    // 503 whenever all media workers are briefly occupied.
-    app.media_slots
-        .clone()
-        .acquire_owned()
-        .await
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+    acquire_bounded(
+        &app.media_slots,
+        &app.media_waiters,
+        MAX_MEDIA_WAITERS,
+        MEDIA_QUEUE_WAIT,
+    )
+    .await
 }
 
-fn reserve_news(app: &App, ip: IpAddr) -> Result<OwnedSemaphorePermit, StatusCode> {
+async fn reserve_news(app: &App, ip: IpAddr) -> Result<OwnedSemaphorePermit, StatusCode> {
     if !app.rate.allow(ip, 2, SEARCH_RATE_PER_MINUTE) {
         return Err(StatusCode::TOO_MANY_REQUESTS);
     }
-    app.news_slots
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+    acquire_bounded(
+        &app.news_slots,
+        &app.news_waiters,
+        MAX_NEWS_WAITERS,
+        NEWS_QUEUE_WAIT,
+    )
+    .await
 }
 
 async fn search(
@@ -143,7 +206,7 @@ async fn search(
     if p.q.len() > 500 || p.page > 50 {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let permit = reserve(&app, peer.ip())?;
+    let permit = reserve(&app, peer.ip()).await?;
     let started = Instant::now();
     let user_agent = headers
         .get(header::USER_AGENT)
@@ -183,9 +246,18 @@ async fn image_search(
     let permit = reserve_media(&app, peer.ip()).await?;
     let images_data = app.images_data.clone();
     let search_data = app.data.clone();
+    let page_index = app.index.clone();
+    let media_indexes = app.media_indexes.clone();
     match tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        crate::images::search(&images_data, &search_data, &p.q, p.page)
+        crate::images::search_with_indexes(
+            &images_data,
+            &search_data,
+            &media_indexes,
+            &page_index,
+            &p.q,
+            p.page,
+        )
     })
     .await
     {
@@ -212,9 +284,18 @@ async fn video_search(
     let permit = reserve_media(&app, peer.ip()).await?;
     let data = app.images_data.clone();
     let search_data = app.data.clone();
+    let page_index = app.index.clone();
+    let media_indexes = app.media_indexes.clone();
     match tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        crate::images::search_videos(&data, &search_data, &p.q, p.page)
+        crate::images::search_videos_with_indexes(
+            &data,
+            &search_data,
+            &media_indexes,
+            &page_index,
+            &p.q,
+            p.page,
+        )
     })
     .await
     {
@@ -238,7 +319,7 @@ async fn news_search(
     if p.q.len() > 500 || p.page > 50 {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let permit = reserve_news(&app, peer.ip())?;
+    let permit = reserve_news(&app, peer.ip()).await?;
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let store = Store::open_search(&app.data)?;
@@ -323,8 +404,10 @@ pub fn router(data: PathBuf) -> anyhow::Result<Router> {
         .map(PathBuf::from)
         .unwrap_or_else(|| crate::images::default_data_root(&data));
     crate::media_index::initialize(&images_data)?;
+    let media_indexes = Arc::new(crate::media_index::open_search_indexes(&images_data)?);
     let app = Arc::new(App {
-        index: SearchIndex::open_current(&data, &Store::open(&data)?)?,
+        index: Arc::new(SearchIndex::open_current(&data, &Store::open(&data)?)?),
+        media_indexes,
         data,
         images_data,
         search_slots: Arc::new(Semaphore::new(configured_limit(
@@ -342,6 +425,9 @@ pub fn router(data: PathBuf) -> anyhow::Result<Router> {
             4,
             16,
         ))),
+        search_waiters: AtomicUsize::new(0),
+        news_waiters: AtomicUsize::new(0),
+        media_waiters: AtomicUsize::new(0),
         rate: RateLimiter::default(),
     });
     Ok(Router::new()
@@ -367,6 +453,43 @@ mod tests {
         assert!(!limiter.allow(ip, 0, 1));
         assert!(limiter.allow(ip, 1, 1));
         assert!(limiter.allow(ip, 2, 1));
+    }
+
+    #[tokio::test]
+    async fn admission_queue_is_bounded_and_releases_waiter_count_on_timeout() {
+        let slots = Arc::new(Semaphore::new(0));
+        let waiters = AtomicUsize::new(0);
+        let result = acquire_bounded(
+            &slots,
+            &waiters,
+            1,
+            Duration::from_millis(1),
+        )
+        .await;
+        assert!(matches!(result, Err(StatusCode::SERVICE_UNAVAILABLE)));
+        assert_eq!(waiters.load(Ordering::Relaxed), 0);
+    }
+
+    #[tokio::test]
+    async fn admission_queue_grants_a_slot_when_capacity_returns() {
+        let slots = Arc::new(Semaphore::new(0));
+        let waiters = AtomicUsize::new(0);
+        let release = slots.clone();
+        let releaser = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+            release.add_permits(1);
+        });
+        let permit = acquire_bounded(
+            &slots,
+            &waiters,
+            1,
+            Duration::from_secs(1),
+        )
+        .await
+        .expect("queued request should receive the released permit");
+        assert_eq!(waiters.load(Ordering::Relaxed), 0);
+        drop(permit);
+        releaser.await.unwrap();
     }
 
     #[test]

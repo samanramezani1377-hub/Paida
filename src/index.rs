@@ -521,13 +521,38 @@ impl SearchIndex {
                     .map(|(score, address)| (0, score, address)),
             );
         }
+        let full = collect(&self.full_query(&terms, &parts, &surfaces))?;
+        // Only skip the fallback when the full-match pool already contains
+        // enough distinct sites to fill every result slot. Raw document count
+        // alone is unsafe: one large site can dominate the top of the index.
+        let needs_partial = if terms.len() <= 1 {
+            false
+        } else if full.len() < limit {
+            true
+        } else {
+            let mut sites = HashSet::with_capacity(wanted);
+            for (_, address) in &full {
+                let document: TantivyDocument = searcher.doc(*address)?;
+                let Some(url) = document.get_first(self.f.url).and_then(|v| v.as_str()) else {
+                    continue;
+                };
+                if let Some(host) = url::Url::parse(url)
+                    .ok()
+                    .and_then(|u| u.host_str().map(str::to_string))
+                {
+                    sites.insert(host.strip_prefix("www.").unwrap_or(&host).to_string());
+                    if sites.len() >= wanted {
+                        break;
+                    }
+                }
+            }
+            sites.len() < wanted
+        };
         found.extend(
-            collect(&self.full_query(&terms, &parts, &surfaces))?
-                .into_iter()
+            full.into_iter()
                 .map(|(score, address)| (0, score, address)),
         );
-        // Always collected: duplicate removal can leave few of the full matches.
-        if terms.len() > 1 {
+        if terms.len() > 1 && needs_partial {
             let partial = collect(&self.query(
                 &terms,
                 &parts,

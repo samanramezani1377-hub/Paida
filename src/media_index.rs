@@ -1,6 +1,7 @@
 //! Incremental Tantivy index for independently stored image metadata.
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use crate::images::ImageHit;
@@ -126,10 +127,10 @@ fn sync(index: &Index, fields: &Fields, c: &Connection) -> Result<usize> {
         }
         writer.commit()?;
         let tx = c.unchecked_transaction()?;
-        for (image_url, page_url, alt, title, width, height, _) in &batch {
+        for (image_url, page_url, alt, title, width, height, last_seen) in &batch {
             tx.execute(
-                "UPDATE images SET index_dirty=0 WHERE image_url=?1 AND page_url=?2 AND alt=?3 AND title=?4 AND width IS ?5 AND height IS ?6",
-                params![image_url, page_url, alt, title, width, height],
+                "UPDATE images SET index_dirty=0 WHERE image_url=?1 AND page_url=?2 AND alt=?3 AND title=?4 AND width IS ?5 AND height IS ?6 AND last_seen=?7",
+                params![image_url, page_url, alt, title, width, height, last_seen],
             )?;
         }
         tx.commit()?;
@@ -344,6 +345,53 @@ fn video_index(data: &Path) -> Result<(Index, tantivy::IndexReader, VideoFields)
     Ok((index, reader, fields))
 }
 
+pub struct MediaSearchIndexes {
+    _image_index: Index,
+    image_reader: tantivy::IndexReader,
+    image_fields: Fields,
+    _video_index: Index,
+    video_reader: tantivy::IndexReader,
+    video_fields: VideoFields,
+    reload_lock: Mutex<()>,
+}
+
+impl MediaSearchIndexes {
+    fn reload_images(&self) -> Result<()> {
+        let _guard = self
+            .reload_lock
+            .lock()
+            .map_err(|_| anyhow::anyhow!("media index reload lock poisoned"))?;
+        self.image_reader.reload()?;
+        Ok(())
+    }
+
+    fn reload_videos(&self) -> Result<()> {
+        let _guard = self
+            .reload_lock
+            .lock()
+            .map_err(|_| anyhow::anyhow!("media index reload lock poisoned"))?;
+        self.video_reader.reload()?;
+        Ok(())
+    }
+}
+
+/// Open media readers once for the lifetime of the HTTP service. Search paths
+/// reload the corresponding reader so commits from the media worker become
+/// visible without reopening Tantivy and its mmap directory on every request.
+pub fn open_search_indexes(data: &Path) -> Result<MediaSearchIndexes> {
+    let (image_index, image_reader, image_fields) = open_image_index(data)?;
+    let (video_index, video_reader, video_fields) = open_video_index(data)?;
+    Ok(MediaSearchIndexes {
+        _image_index: image_index,
+        image_reader,
+        image_fields,
+        _video_index: video_index,
+        video_reader,
+        video_fields,
+        reload_lock: Mutex::new(()),
+    })
+}
+
 fn sync_videos(index: &Index, fields: &VideoFields, c: &Connection) -> Result<usize> {
     let mut writer = index.writer(32_000_000)?;
     let mut indexed = 0;
@@ -387,12 +435,12 @@ fn sync_videos(index: &Index, fields: &VideoFields, c: &Connection) -> Result<us
         }
         writer.commit()?;
         let tx = c.unchecked_transaction()?;
-        for (url, page, title, description, thumbnail, duration, _) in &batch {
+        for (url, page, title, description, thumbnail, duration, last_seen) in &batch {
             tx.execute(
                 "UPDATE videos SET index_dirty=0
                  WHERE video_url=?1 AND page_url=?2 AND title=?3 AND description=?4
-                   AND thumbnail_url=?5 AND duration=?6",
-                params![url, page, title, description, thumbnail, duration],
+                   AND thumbnail_url=?5 AND duration=?6 AND last_seen=?7",
+                params![url, page, title, description, thumbnail, duration, last_seen],
             )?;
         }
         tx.commit()?;
@@ -574,10 +622,36 @@ pub fn search_images(
     raw: &str,
     page: usize,
 ) -> Result<Vec<ImageHit>> {
+    let page_index = SearchIndex::open(search_data)?;
+    let media_indexes = open_search_indexes(data)?;
+    search_images_with_indexes(data, search_data, &media_indexes, &page_index, raw, page)
+}
+
+pub fn search_images_with_index(
+    data: &Path,
+    search_data: &Path,
+    page_index: &SearchIndex,
+    raw: &str,
+    page: usize,
+) -> Result<Vec<ImageHit>> {
+    let media_indexes = open_search_indexes(data)?;
+    search_images_with_indexes(data, search_data, &media_indexes, page_index, raw, page)
+}
+
+pub fn search_images_with_indexes(
+    data: &Path,
+    search_data: &Path,
+    media_indexes: &MediaSearchIndexes,
+    page_index: &SearchIndex,
+    raw: &str,
+    page: usize,
+) -> Result<Vec<ImageHit>> {
     if raw.trim().is_empty() {
         return Ok(Vec::new());
     }
-    let (_index, reader, f) = open_image_index(data)?;
+    media_indexes.reload_images()?;
+    let reader = &media_indexes.image_reader;
+    let f = &media_indexes.image_fields;
     let mut terms = for_query(raw);
     terms.truncate(16);
     if terms.is_empty() {
@@ -664,7 +738,6 @@ pub fn search_images(
     }
 
     let store = Store::open_search(search_data)?;
-    let page_index = SearchIndex::open(search_data)?;
     let page_hits = page_index.search(&store, raw, 0, 500)?;
     let page_urls: Vec<String> = page_hits.iter().map(|hit| hit.url.clone()).collect();
     let mut page_context = HashMap::new();
@@ -798,10 +871,36 @@ pub fn search_videos(
     raw: &str,
     page: usize,
 ) -> Result<Vec<crate::images::VideoHit>> {
+    let page_index = SearchIndex::open(search_data)?;
+    let media_indexes = open_search_indexes(data)?;
+    search_videos_with_indexes(data, search_data, &media_indexes, &page_index, raw, page)
+}
+
+pub fn search_videos_with_index(
+    data: &Path,
+    search_data: &Path,
+    page_index: &SearchIndex,
+    raw: &str,
+    page: usize,
+) -> Result<Vec<crate::images::VideoHit>> {
+    let media_indexes = open_search_indexes(data)?;
+    search_videos_with_indexes(data, search_data, &media_indexes, page_index, raw, page)
+}
+
+pub fn search_videos_with_indexes(
+    data: &Path,
+    search_data: &Path,
+    media_indexes: &MediaSearchIndexes,
+    page_index: &SearchIndex,
+    raw: &str,
+    page: usize,
+) -> Result<Vec<crate::images::VideoHit>> {
     if raw.trim().is_empty() {
         return Ok(Vec::new());
     }
-    let (_index, reader, f) = open_video_index(data)?;
+    media_indexes.reload_videos()?;
+    let reader = &media_indexes.video_reader;
+    let f = &media_indexes.video_fields;
     let mut terms = for_query(raw);
     terms.truncate(16);
     if terms.is_empty() {
@@ -887,7 +986,6 @@ pub fn search_videos(
     }
 
     let store = Store::open_search(search_data)?;
-    let page_index = SearchIndex::open(search_data)?;
     let page_hits = page_index.search(&store, raw, 0, 500)?;
     let page_urls: Vec<String> = page_hits.iter().map(|hit| hit.url.clone()).collect();
     let mut page_context = HashMap::new();

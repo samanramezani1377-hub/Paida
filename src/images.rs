@@ -1231,6 +1231,34 @@ pub struct ImageHit {
 pub fn search(data: &Path, search_data: &Path, query: &str, page: usize) -> Result<Vec<ImageHit>> {
     crate::media_index::search_images(data, search_data, query, page)
 }
+
+pub fn search_with_index(
+    data: &Path,
+    search_data: &Path,
+    page_index: &crate::index::SearchIndex,
+    query: &str,
+    page: usize,
+) -> Result<Vec<ImageHit>> {
+    crate::media_index::search_images_with_index(data, search_data, page_index, query, page)
+}
+
+pub fn search_with_indexes(
+    data: &Path,
+    search_data: &Path,
+    media_indexes: &crate::media_index::MediaSearchIndexes,
+    page_index: &crate::index::SearchIndex,
+    query: &str,
+    page: usize,
+) -> Result<Vec<ImageHit>> {
+    crate::media_index::search_images_with_indexes(
+        data,
+        search_data,
+        media_indexes,
+        page_index,
+        query,
+        page,
+    )
+}
 #[derive(Clone, Debug, Serialize)]
 pub struct VideoHit {
     pub video_url: String,
@@ -1248,6 +1276,34 @@ pub fn search_videos(
     page: usize,
 ) -> Result<Vec<VideoHit>> {
     crate::media_index::search_videos(data, search_data, query, page)
+}
+
+pub fn search_videos_with_index(
+    data: &Path,
+    search_data: &Path,
+    page_index: &crate::index::SearchIndex,
+    query: &str,
+    page: usize,
+) -> Result<Vec<VideoHit>> {
+    crate::media_index::search_videos_with_index(data, search_data, page_index, query, page)
+}
+
+pub fn search_videos_with_indexes(
+    data: &Path,
+    search_data: &Path,
+    media_indexes: &crate::media_index::MediaSearchIndexes,
+    page_index: &crate::index::SearchIndex,
+    query: &str,
+    page: usize,
+) -> Result<Vec<VideoHit>> {
+    crate::media_index::search_videos_with_indexes(
+        data,
+        search_data,
+        media_indexes,
+        page_index,
+        query,
+        page,
+    )
 }
 pub fn ensure_initialized(data: &Path) -> Result<()> {
     drop(open(data)?);
