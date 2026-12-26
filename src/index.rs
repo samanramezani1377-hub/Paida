@@ -548,10 +548,7 @@ impl SearchIndex {
             }
             sites.len() < wanted
         };
-        found.extend(
-            full.into_iter()
-                .map(|(score, address)| (0, score, address)),
-        );
+        found.extend(full.into_iter().map(|(score, address)| (0, score, address)));
         if terms.len() > 1 && needs_partial {
             let partial = collect(&self.query(
                 &terms,

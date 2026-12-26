@@ -3,8 +3,8 @@
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use axum::extract::{ConnectInfo, Query, State};
@@ -50,7 +50,7 @@ impl RateLimiter {
         // Expire idle clients periodically, not only after the map has already
         // grown large. The hard key cap remains a final memory bound.
         let checks = self.checks.fetch_add(1, Ordering::Relaxed);
-        if checks % RATE_CLEANUP_EVERY == 0 || windows.len() >= MAX_RATE_KEYS {
+        if checks.is_multiple_of(RATE_CLEANUP_EVERY) || windows.len() >= MAX_RATE_KEYS {
             windows.retain(|_, window| now.duration_since(window.started) < RATE_WINDOW);
         }
         let key = (ip, class);
@@ -141,12 +141,8 @@ async fn acquire_bounded(
         if queued >= max_waiters {
             return Err(StatusCode::SERVICE_UNAVAILABLE);
         }
-        match waiters.compare_exchange_weak(
-            queued,
-            queued + 1,
-            Ordering::AcqRel,
-            Ordering::Relaxed,
-        ) {
+        match waiters.compare_exchange_weak(queued, queued + 1, Ordering::AcqRel, Ordering::Relaxed)
+        {
             Ok(_) => break,
             Err(actual) => queued = actual,
         }
@@ -459,13 +455,7 @@ mod tests {
     async fn admission_queue_is_bounded_and_releases_waiter_count_on_timeout() {
         let slots = Arc::new(Semaphore::new(0));
         let waiters = AtomicUsize::new(0);
-        let result = acquire_bounded(
-            &slots,
-            &waiters,
-            1,
-            Duration::from_millis(1),
-        )
-        .await;
+        let result = acquire_bounded(&slots, &waiters, 1, Duration::from_millis(1)).await;
         assert!(matches!(result, Err(StatusCode::SERVICE_UNAVAILABLE)));
         assert_eq!(waiters.load(Ordering::Relaxed), 0);
     }
@@ -479,14 +469,9 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(5)).await;
             release.add_permits(1);
         });
-        let permit = acquire_bounded(
-            &slots,
-            &waiters,
-            1,
-            Duration::from_secs(1),
-        )
-        .await
-        .expect("queued request should receive the released permit");
+        let permit = acquire_bounded(&slots, &waiters, 1, Duration::from_secs(1))
+            .await
+            .expect("queued request should receive the released permit");
         assert_eq!(waiters.load(Ordering::Relaxed), 0);
         drop(permit);
         releaser.await.unwrap();

@@ -440,7 +440,15 @@ fn sync_videos(index: &Index, fields: &VideoFields, c: &Connection) -> Result<us
                 "UPDATE videos SET index_dirty=0
                  WHERE video_url=?1 AND page_url=?2 AND title=?3 AND description=?4
                    AND thumbnail_url=?5 AND duration=?6 AND last_seen=?7",
-                params![url, page, title, description, thumbnail, duration, last_seen],
+                params![
+                    url,
+                    page,
+                    title,
+                    description,
+                    thumbnail,
+                    duration,
+                    last_seen
+                ],
             )?;
         }
         tx.commit()?;
